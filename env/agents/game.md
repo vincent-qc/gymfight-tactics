@@ -67,11 +67,11 @@ Current sources disagree on several individual rewards and odds. `research_revie
 
 ## Checks
 
-`env/test_carousel.py` checks weighted source layouts, all13slots, uniform eligibility, pool conservation and item return; `env/test_game_research.py` additionally checks sourced loot, component bounds, consumables, long codes and quest eligibility; `env/test_game.py` covers settled purchases and merges, rejection without mutation, physical pool conservation, unlocks, item and augment choices, trait economies, persistent combat rewards, Gymnasium's API checker, deterministic restoration and synchronous combat advancement. Existing combat and trainer regressions run separately alongside it. Full episodes in `env/game/verification.json` are smoke checks with baseline opponents; no RL training or real-client validation is claimed.
+`env/tests/test_carousel.py` checks weighted source layouts, all13slots, uniform eligibility, pool conservation and item return; `env/tests/test_game_research.py` additionally checks sourced loot, component bounds, consumables, long codes and quest eligibility; `env/tests/test_game.py` covers settled purchases and merges, rejection without mutation, physical pool conservation, unlocks, item and augment choices, trait economies, persistent combat rewards, Gymnasium's API checker, deterministic restoration and synchronous combat advancement. Existing combat and trainer regressions run separately alongside it. Full episodes in `env/game/verification.json` are smoke checks with baseline opponents; no RL training or real-client validation is claimed.
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest \
-  env.tests.test_carousel env.tests.test_game_research env.tests.test_augments env.tests.test_hero_augments env.tests.test_game \
+  env.tests.test_game_interface env.tests.test_carousel env.tests.test_game_research env.tests.test_augments env.tests.test_hero_augments env.tests.test_game \
   env.tests.test_combat env.tests.test_overtime env.tests.test_arrangement env.tests.test_constraints \
   env.tests.test_formulas env.tests.test_official env.tests.test_timing env.tests.test_set19_reference \
   env.tests.test_train
