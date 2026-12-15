@@ -10,11 +10,12 @@ Ending planning marks the player ready. In the Gym wrapper, opponent decisions a
 
 ## Run
 
-The Gym wrapper requires the packages declared in `env/game/requirements.txt`. Install them in your Python environment. The combat and match engines use the standard library.
+The Gymnasium and PettingZoo wrappers require the packages declared in `env/game/requirements.txt`. Install them in your Python environment. The combat and match engines use the standard library.
 
 ```sh
 python3 -m env.cli.play --mode gym --seed 7
 python3 -m env.cli.play --mode match --seed 21
+python3 -m env.cli.play --mode aec --seed 7
 ```
 
 For a fresh installation, run `python3 -m pip install -r env/game/requirements.txt` in your chosen Python environment. Pure combat callers do not need Gymnasium. To preserve the existing frozen trainer baseline, use its recorded interpreter version; changing interpreters changes that baseline fingerprint.
@@ -124,3 +125,57 @@ text keys. Private booster pools, promised rewards and unit histories belong to
 the learning seat; opponent-private inventories/shops/augment bookkeeping and
 pre-sampled global outcomes remain hidden. This completes represented
 player-view state, not omniscience or proof of game-client equivalence.
+
+## Eight-player self-play with PettingZoo
+
+`env/game/pettingzoo.py` is the AEC adapter alongside `env/game/gym.py`.
+Both use the same `Match` engine, action IDs, legal-action builder and player-view
+observation encoder. Game rules stay in `env/game/`; combat stays in `env/combat/`;
+adapter tests stay in `env/tests/test_pettingzoo.py`. No simulator is duplicated.
+`env/game/requirements.txt` pins PettingZoo 1.25.0 for the existing Python 3.9
+baseline and Gymnasium 1.1.1. Gymnasium's opponent callbacks remain unchanged.
+
+```python
+from env.game.pettingzoo import env
+
+world = env()
+world.reset(seed=7)
+for agent in world.agent_iter():
+    observation, reward, terminated, truncated, info = world.last()
+    if terminated or truncated:
+        action = None
+    else:
+        # Replace sampling with policies[agent](observation). Policies may share weights.
+        action = world.action_space(agent).sample(mask=observation['action_mask'])
+    world.step(action)
+world.close()
+```
+
+All eight agents (`player_0` through `player_7`) are controlled externally, with
+no automatic baseline opponents. Planning actions alternate over a seeded shuffled
+seat order; `shuffle_seats=False` gives numeric seat order for debugging. Ready
+players wait without dummy actions. Augment and armory decisions likewise come
+from external policies, while carousel follows the engine's HP-ordered picks.
+When the final player ends planning, combat resolves synchronously and the next
+settled decision is selected. This API is sequential and intentionally not marked
+parallel-convertible: purchases/merges can change the shared state immediately.
+
+Observations are the same player-view numeric schema as Gymnasium. Only the
+selected live agent has a nonzero action mask; opponent-private fields remain
+hidden. A masked action costs only its actor 0.01 and does not change the game.
+Each newly eliminated player receives `(4.5-placement)/3.5` once; PettingZoo
+accumulates rewards until that player's next `last()`. Terminated/truncated
+players must receive a final `step(None)` before removal from `agents`.
+
+`max_steps` defaults to 24000 total live-agent actions across the match;
+`max_actions_per_round` defaults to 64 per seat and forces a legal planning end.
+Global budget exhaustion truncates remaining players without inventing placements
+or terminal rewards. `get_state`/`set_state` preserve the match, turn scheduler,
+per-seat counters, pending terminal rewards and action-sampling RNG states.
+`combat_replays()` retains the existing replay path. The normal `env()` factory
+adds PettingZoo bounds/order guards; `raw_env()` returns the unwrapped adapter.
+
+`python3 -m env.cli.play --mode aec --seed 7` runs eight baseline policies through
+the actual external-agent interface as an integration check; it does not train.
+PettingZoo is the environment protocol. A self-play learner, opponent checkpoint
+pool and policy mapping remain the responsibility of the training algorithm.

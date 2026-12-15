@@ -43,11 +43,44 @@ def play_gym(seed=0):
     raise RuntimeError('Gym rollout did not finish')
 
 
+def play_aec(seed=0):
+    """All eight seats use replaceable external policies through the AEC API."""
+    from env.game.pettingzoo import raw_env
+    environment=raw_env();environment.reset(seed=seed)
+    policy=BaselinePolicy();queued={agent:[]for agent in environment.possible_agents}
+    prior_round=environment.game.round_index;returns={agent:0. for agent in environment.possible_agents}
+    for agent in environment.agent_iter():
+        observation,reward,terminated,truncated,info=environment.last()
+        returns[agent]+=reward
+        if terminated or truncated:
+            environment.step(None);continue
+        game=environment.game;index=environment.agent_name_mapping[agent]
+        if game.round_index!=prior_round:
+            queued={name:[]for name in environment.possible_agents};prior_round=game.round_index
+        phase=game.action_phase(game.players[index])
+        if phase=='planning':
+            if not queued[agent]:queued[agent]=planning_actions(game,index)
+            action=queued[agent].pop(0)
+            if not observation['action_mask'][environment.action_id(action)]:
+                queued[agent]=planning_actions(game,index);action=queued[agent].pop(0)
+        else:
+            queued[agent]=[];action=policy.choose(game,index)
+        action_id=environment.action_id(action)
+        if not observation['action_mask'][action_id]:raise RuntimeError('Baseline selected a masked AEC action')
+        environment.step(action_id)
+    return environment,{'steps':environment.steps,'returns':returns,
+                        'terminated':environment.game.finished,
+                        'truncated':not environment.game.finished,
+                        'placements':[p.placement for p in environment.game.players]}
+
+
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--seed',type=int,default=0);parser.add_argument('--mode',choices=['match','gym'],default='gym');parser.add_argument('--output',type=Path)
+    parser=argparse.ArgumentParser();parser.add_argument('--seed',type=int,default=0);parser.add_argument('--mode',choices=['match','gym','aec'],default='gym');parser.add_argument('--output',type=Path)
     args=parser.parse_args();start=time.perf_counter()
     if args.mode=='match':
         game=play_match(args.seed);result={'mode':'match','seed':args.seed,'placements':[p.placement for p in game.players],'final_round':game.round_name,'pool_conserved':game.pool.audit(game),'state':game.snapshot(omniscient=True)}
+    elif args.mode=='aec':
+        environment,result=play_aec(args.seed);result.update(mode='aec',seed=args.seed,round=environment.game.round_name,pool_conserved=environment.game.pool.audit(environment.game))
     else:
         environment,result=play_gym(args.seed);result.update(mode='gym',seed=args.seed,round=environment.game.round_name,pool_conserved=environment.game.pool.audit(environment.game))
     result['seconds']=round(time.perf_counter()-start,3)
