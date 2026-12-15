@@ -1,0 +1,6 @@
+.venv/
+venv-arm/
+weights/
+*.mp4
+*.webm
+__pycache__/

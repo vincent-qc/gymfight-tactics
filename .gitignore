@@ -153,7 +153,6 @@ activemq-data/
 .env
 .envrc
 .venv
-env/
 venv/
 ENV/
 env.bak/
@@ -221,3 +220,46 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project archives and local environments
+archive/
+archives/
+temp/
+venv-arm/
+weights/
+experiments/updates/
+*.tar.gz
+*.zip
+.DS_Store
+
+# Local datasets, catalogs, observations, and generated training outputs
+data/
+training/
+frames/
+artifacts/
+*.json
+*.jsonl
+*.ndjson
+*.csv
+*.parquet
+*.npy
+*.npz
+*.pkl
+*.pickle
+*.safetensors
+*.pt
+*.pth
+*.mp4
+*.webm
+*.mov
+*.ts
+*.m3u8
+*.part
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.gif
+# Downloaded research pages, while retaining frontend HTML
+sources/
+experiments/research/**/*.html
