@@ -266,15 +266,20 @@ sources/
 # Keep current source packages visible despite generic Python artifact rules
 !env/lib/
 !env/lib/*.py
-!env/training/
-!env/training/*.py
-!env/training/agents/
-!env/training/agents/**
-env/training/baseline/
-env/training/cases/
-env/training/evidence/
-env/training/media/
-env/training/runs/
+!/training/
+!/training/*.py
+!/training/agents/
+!/training/agents/**
 
-# Agent checklists are source, not generated datasets
-!env/agents/*.json
+# Dataset payloads and generated data are always local
+*.data.json
+
+# Local source footage
+/data/videos/
+*.mkv
+*.avi
+*.m4v
+*.mpeg
+*.mpg
+*.ogv
+*.flv

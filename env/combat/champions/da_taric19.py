@@ -1,4 +1,4 @@
-"""Taric: source equations and explicit local combat behavior. See audit_second.json."""
+"""Taric: source equations and explicit local combat behavior. See audit_second.data.json."""
 from env.combat.engine import distance, neighbors
 CHAMPION_ID = 'DA_Taric19'
 PLAN = {'cast': [],

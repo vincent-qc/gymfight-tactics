@@ -7,9 +7,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from env.combat.engine import simulate
-from env.training.compare import compare, validate_reference
+from training.compare import compare, validate_reference
 from env.tests.test_combat import spec
-from env.training.runner import ROOT, STORE, compare_previous, readiness, run, save, freeze
+from training.runner import ROOT, STORE, compare_previous, readiness, run, save, freeze
 
 
 def replay(units, t=3.7):
@@ -76,33 +76,33 @@ class BoardTrainerTests(unittest.TestCase):
               'boards':None,'modifiers':{'reviewed':False},'snapshots':[{'t':5,'teams':{'0':{'count':2}}}]}
         self.assertTrue(readiness(case))
         with tempfile.TemporaryDirectory() as tmp,patch('env.lib.process.execute') as execute:
-            folder=Path(tmp);save(folder/'case.json',case)
-            report=run([folder/'case.json'],folder/'run',seeds=[0])
+            folder=Path(tmp);save(folder/'case.data.json',case)
+            report=run([folder/'case.data.json'],folder/'run',seeds=[0])
             self.assertEqual(report['status'],'no_eligible_data')
             self.assertEqual(report['summary']['blocked'],1)
             self.assertIsNone(report['summary']['mean_loss']);execute.assert_not_called()
 
-    def test_current_store_and_evidence_are_inside_env(self):
-        self.assertEqual(STORE, ROOT/'training')
-        self.assertTrue((STORE/'baseline/manifest.json').is_file())
+    def test_current_store_and_evidence_are_at_project_root(self):
+        self.assertEqual(STORE, ROOT.parent/'data')
+        self.assertTrue((STORE/'baseline/manifest.data.json').is_file())
         def strings(value):
             if isinstance(value,str):yield value
             elif isinstance(value,list):
                 for item in value:yield from strings(item)
             elif isinstance(value,dict):
                 for item in value.values():yield from strings(item)
-        paths=list((STORE/'cases').glob('*.json'))+list((STORE/'evidence/annotations').glob('*.json'))
+        paths=list((STORE/'cases').glob('*.data.json'))+list((STORE/'evidence/annotations').glob('*.data.json'))
         for path in paths:
             for value in strings(json.loads(path.read_text())):
                 self.assertFalse(value.startswith('experiments/'))
                 self.assertFalse(value.startswith('/Users/'))
-                if value.startswith('training/'):
-                    target=(ROOT/value).resolve()
-                    self.assertTrue(target.is_relative_to(ROOT))
+                if value.startswith('data/'):
+                    target=(ROOT.parent/value).resolve()
+                    self.assertTrue(target.is_relative_to(ROOT.parent/'data'))
                     self.assertTrue(target.is_file(),value)
 
     def test_collection_interval_is_configurable_and_keeps_terminal_time(self):
-        from env.training.collect import sample_times
+        from training.collect import sample_times
         self.assertEqual(sample_times(12.3),[0,5,10,12.3])
         self.assertEqual(sample_times(3.5,1),[0,1,2,3,3.5])
         self.assertEqual(sample_times(5,2),[0,2,4,5])
@@ -158,14 +158,14 @@ class BoardTrainerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             folder=Path(tmp);source=folder/'model/env'
             freeze(ROOT,folder/'model')
-            save(folder/'case.json',case)
-            before=run([folder/'case.json'],folder/'before',seeds=[0],source=source)
+            save(folder/'case.data.json',case)
+            before=run([folder/'case.data.json'],folder/'before',seeds=[0],source=source)
             self.assertEqual(before['status'],'compared')
             self.assertGreater(before['summary']['mean_loss'],0)
             path=source/'combat/champions/da_ziggs19.py';original=path.read_text()
             self.assertIn("'effect_seconds': 0.8",original)
             path.write_text(original.replace("'effect_seconds': 0.8","'effect_seconds': 0.2",1))
-            after=run([folder/'case.json'],folder/'after',previous=folder/'before/report.json',seeds=[0],source=source)
+            after=run([folder/'case.data.json'],folder/'after',previous=folder/'before/report.data.json',seeds=[0],source=source)
             self.assertEqual(after['summary']['mean_loss'],0)
             self.assertEqual(after['before_after']['status'],'improved')
             self.assertIn('combat/champions/da_ziggs19.py',after['before_after']['changed_files'])
@@ -173,7 +173,7 @@ class BoardTrainerTests(unittest.TestCase):
             self.assertIn('first_effect',[g['id']for g in after['cases'][0]['candidate_gaps']])
             path=source/'combat/champions/da_sona19.py';path.write_text(path.read_text().replace("{'health': 1000}","{'health': 1100}"))
             with self.assertRaisesRegex(ValueError,'fixed Set19 reference override'):
-                run([folder/'case.json'],folder/'invalid',seeds=[0],source=source)
+                run([folder/'case.data.json'],folder/'invalid',seeds=[0],source=source)
 
     def test_truncated_worker_is_a_failure_not_an_improvement(self):
         case={'schema_version':1,'id':'cutoff','source':{'kind':'synthetic','uri':'test://cutoff','set':19},
@@ -181,8 +181,8 @@ class BoardTrainerTests(unittest.TestCase):
               'modifiers':{'reviewed':True,'combat_augments':False,'unmodeled_effects':False},
               'snapshots':[{'t':5,'teams':{'0':{'count':1}}}]}
         with tempfile.TemporaryDirectory() as tmp:
-            folder=Path(tmp);save(folder/'case.json',case)
-            report=run([folder/'case.json'],folder/'run',seeds=[0])
+            folder=Path(tmp);save(folder/'case.data.json',case)
+            report=run([folder/'case.data.json'],folder/'run',seeds=[0])
             self.assertEqual(report['status'],'failed')
             self.assertIsNone(report['summary']['mean_loss'])
             self.assertTrue(Path(report['cases'][0]['runs'][0]['execution']['log']).exists())

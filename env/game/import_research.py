@@ -1,9 +1,10 @@
-"""Import factual Set19 tables from pinned public pages; keep conflicts in review.json."""
+from env.lib.paths import ASSETS
+"""Import factual Set19 tables from pinned public pages; keep conflicts in review.data.json."""
 from pathlib import Path
 import json,re
 from env.game.import_tables import Parser, Node
 
-SOURCE=Path(__file__).resolve().parent/'sources/research'
+SOURCE=ASSETS / 'game/sources/research'
 
 def tree(slug):
     p=Parser();p.feed((SOURCE/(slug+'.html')).read_text());return p.root
@@ -121,5 +122,5 @@ def parse():
     return out
 
 if __name__=='__main__':
-    output=Path(__file__).resolve().parent/'research_tables.json';data=parse();output.write_text(json.dumps(data,indent=2)+'\n')
+    output=ASSETS / 'game/research_tables.data.json';data=parse();output.write_text(json.dumps(data,indent=2)+'\n')
     print({'stage_tables':8,'orb_tables':len(data['orbs']),'egg_bundles':len(data['golden_egg']),'booster_bundles':sum(map(len,data['booster_packs'].values()))})

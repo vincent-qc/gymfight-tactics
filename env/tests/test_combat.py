@@ -74,7 +74,7 @@ class CombatTests(unittest.TestCase):
         self.assertEqual(b.stat('armor'),100)
         self.assertAlmostEqual(sim.damage(a,b,100,'physical',proc=False),100/1.7)
     def test_reference_comparison(self):
-        from env.training.compare import compare
+        from training.compare import compare
         replay={'snapshots':[{'t':0,'units':[{'id':'0:0','hp':90}]}]}
         result=compare(replay,{'snapshots':[{'t':0,'units':[{'id':'0:0','hp':100,'mana':None}]}]})
         self.assertEqual(result['mismatches'],1)

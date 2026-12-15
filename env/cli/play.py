@@ -1,4 +1,5 @@
 """Run an actual seeded match or a Gymnasium rollout; no learning package required."""
+from env.lib.paths import data_file
 import argparse,json,time
 from copy import deepcopy
 from pathlib import Path
@@ -6,8 +7,8 @@ from env.game.engine import Match
 from env.game.bots import BaselinePolicy
 
 
-def play_match(seed=0,max_decisions=2000):
-    game=Match(seed);policy=BaselinePolicy()
+def play_match(seed=0,max_decisions=2000,domain_randomization=True):
+    game=Match(seed,domain_randomization=domain_randomization);policy=BaselinePolicy()
     for _ in range(max_decisions):
         if game.finished:break
         for p in list(game.living_players):
@@ -29,9 +30,9 @@ def planning_actions(game,player):
     clone.apply=record;BaselinePolicy().plan(clone,player);return actions
 
 
-def play_gym(seed=0):
+def play_gym(seed=0,domain_randomization=True):
     from env.game.gym import TFTEnv
-    environment=TFTEnv();observation,info=environment.reset(seed=seed);policy=BaselinePolicy();queued=[]
+    environment=TFTEnv(domain_randomization=domain_randomization);observation,info=environment.reset(seed=seed);policy=BaselinePolicy();queued=[]
     for step in range(environment.max_steps):
         phase=environment.game.action_phase(environment.game.players[environment.player])
         if phase=='planning':
@@ -43,10 +44,10 @@ def play_gym(seed=0):
     raise RuntimeError('Gym rollout did not finish')
 
 
-def play_aec(seed=0):
+def play_aec(seed=0,domain_randomization=True):
     """All eight seats use replaceable external policies through the AEC API."""
     from env.game.pettingzoo import raw_env
-    environment=raw_env();environment.reset(seed=seed)
+    environment=raw_env(domain_randomization=domain_randomization);environment.reset(seed=seed)
     policy=BaselinePolicy();queued={agent:[]for agent in environment.possible_agents}
     prior_round=environment.game.round_index;returns={agent:0. for agent in environment.possible_agents}
     for agent in environment.agent_iter():
@@ -76,13 +77,17 @@ def play_aec(seed=0):
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--seed',type=int,default=0);parser.add_argument('--mode',choices=['match','gym','aec'],default='gym');parser.add_argument('--output',type=Path)
-    args=parser.parse_args();start=time.perf_counter()
+    parser.add_argument('--domain-randomization',action=argparse.BooleanOptionalAction,default=True,help='Sample uncertain combat mechanics (default: enabled)')
+    args=parser.parse_args()
+    if args.output:args.output=data_file(args.output)
+    start=time.perf_counter()
     if args.mode=='match':
-        game=play_match(args.seed);result={'mode':'match','seed':args.seed,'placements':[p.placement for p in game.players],'final_round':game.round_name,'pool_conserved':game.pool.audit(game),'state':game.snapshot(omniscient=True)}
+        game=play_match(args.seed,domain_randomization=args.domain_randomization);result={'mode':'match','seed':args.seed,'placements':[p.placement for p in game.players],'final_round':game.round_name,'pool_conserved':game.pool.audit(game),'state':game.snapshot(omniscient=True)}
     elif args.mode=='aec':
-        environment,result=play_aec(args.seed);result.update(mode='aec',seed=args.seed,round=environment.game.round_name,pool_conserved=environment.game.pool.audit(environment.game))
+        environment,result=play_aec(args.seed,domain_randomization=args.domain_randomization);result.update(mode='aec',seed=args.seed,round=environment.game.round_name,pool_conserved=environment.game.pool.audit(environment.game))
     else:
-        environment,result=play_gym(args.seed);result.update(mode='gym',seed=args.seed,round=environment.game.round_name,pool_conserved=environment.game.pool.audit(environment.game))
+        environment,result=play_gym(args.seed,domain_randomization=args.domain_randomization);result.update(mode='gym',seed=args.seed,round=environment.game.round_name,pool_conserved=environment.game.pool.audit(environment.game))
+    result['domain_randomization']=args.domain_randomization
     result['seconds']=round(time.perf_counter()-start,3)
     if args.output:args.output.parent.mkdir(parents=True,exist_ok=True);args.output.write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps({k:v for k,v in result.items()if k!='state'},indent=2))

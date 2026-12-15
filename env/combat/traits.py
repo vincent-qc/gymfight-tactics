@@ -4,9 +4,9 @@ from pathlib import Path
 from importlib import import_module
 from env.combat.trait import REGISTRY
 from env.lib.paths import ROOT
-CATALOG=json.loads((ROOT/'data/traits.json').read_text())
-RESEARCH=json.loads((ROOT/'data/effective_traits.json').read_text())
-EMBLEMS=json.loads((ROOT/'data/emblem_traits.json').read_text())
+CATALOG=json.loads((ROOT.parent / 'data/rules/traits.data.json').read_text())
+RESEARCH=json.loads((ROOT.parent / 'data/rules/effective_traits.data.json').read_text())
+EMBLEMS=json.loads((ROOT.parent / 'data/rules/emblem_traits.data.json').read_text())
 MODULES={tid:import_module(f'{__package__}.trait.{module}') for tid,module in REGISTRY.items()}
 
 def unit_traits(u):

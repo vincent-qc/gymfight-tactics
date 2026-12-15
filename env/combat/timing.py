@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from env.combat import reference as reference_rules, augments as augment_rules
 
-POLICY = json.loads((ROOT / 'data/timing_policy.json').read_text())
+POLICY = json.loads((ROOT.parent / 'data/rules/timing_policy.data.json').read_text())
 PROFILES = POLICY['champions']
 
 
@@ -54,13 +54,18 @@ def refresh_mana_lock(sim, unit):
 def effect_delay(sim, unit, state=None):
     plan = augment_rules.cast_plan(unit) or unit.module.PLAN
     scale = state['animation_scale'] if state is not None else (1. if unit.kernel_state.get('augment_hero') else reference_rules.cast_scale(sim, unit))
-    return plan.get('effect_seconds', plan['cast_seconds']) * scale
+    delay = plan.get('effect_seconds', plan['cast_seconds'])
+    if not unit.kernel_state.get('augment_hero'):
+        delay = sim.domain.get('effect_seconds', {}).get(unit.cid, delay)
+    return delay * scale
 
 
 def begin_attack(sim, unit, target):
     profile = {} if unit.kernel_state.get('summon') else PROFILES[unit.cid]['cast']
     period = 1 / sim.attack_speed(unit)
     fraction = profile.get('attackLaunchFraction')
+    if fraction is None:
+        fraction = sim.domain.get('attack_launch_fraction', {}).get(unit.cid)
     unlock_fraction = profile.get('attackUnlockFraction')
     launch = period * (fraction if fraction is not None else 0)
     unlock = period * (unlock_fraction if unlock_fraction is not None else 1)
@@ -83,16 +88,16 @@ def audit(root=None):
     import ast
     import hashlib
     root = Path(root) if root is not None else ROOT
-    policy = json.loads((root / 'data/timing_policy.json').read_text())
-    source_dir = root / 'data/sources/timing'
-    manifest = json.loads((source_dir / 'manifest.json').read_text())
+    policy = json.loads((root.parent / 'data/rules/timing_policy.data.json').read_text())
+    source_dir = root.parent / 'data/rules/sources/timing'
+    manifest = json.loads((source_dir / 'manifest.data.json').read_text())
     errors = []
     for name, source in manifest['sources'].items():
         if source.get('status') != 'downloaded':
             continue
         if hashlib.sha256((source_dir / name).read_bytes()).hexdigest() != source['sha256']:
             errors.append('Timing source hash mismatch: ' + name)
-    raw = {row['characterId']: row for row in json.loads((source_dir / 'champions.json').read_text())}
+    raw = {row['characterId']: row for row in json.loads((source_dir / 'champions.data.json').read_text())}
     for cid, row in policy['champions'].items():
         if raw[row['source_id']]['cast'] != row['cast']:
             errors.append('Timing profile differs from accepted export: ' + cid)

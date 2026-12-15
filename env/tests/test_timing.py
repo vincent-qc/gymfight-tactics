@@ -1,3 +1,4 @@
+from training.runner import freeze
 """Reference timing conformance and phase scheduling regression tests."""
 import ast
 import hashlib
@@ -10,7 +11,7 @@ import tempfile
 import unittest
 
 from env.combat.engine import Combat
-from env.training.constraints import validate_policy
+from training.constraints import validate_policy
 from env.tests.test_combat import spec
 from env.combat.timing import POLICY, PROFILES, audit
 
@@ -52,7 +53,7 @@ class TimingTests(unittest.TestCase):
     def test_every_champion_maps_and_every_reported_timing_is_applied(self):
         self.assertEqual(audit()['errors'], [])
         self.assertEqual(len(PROFILES), 94)
-        raw = {row['characterId']: row for row in json.loads((ROOT / 'data/sources/timing/champions.json').read_text())}
+        raw = {row['characterId']: row for row in json.loads((ROOT.parent / 'data/rules/sources/timing/champions.data.json').read_text())}
         for cid, row in PROFILES.items():
             self.assertEqual(row['cast'], raw[row['source_id']]['cast'])
             module = importlib.import_module('env.combat.champions.' + row['module'])
@@ -63,14 +64,14 @@ class TimingTests(unittest.TestCase):
         self.assertEqual(len(POLICY['unreported_effect_fields']), 26)
 
     def test_pinned_timing_source_hashes(self):
-        directory = ROOT / 'data/sources/timing'
-        manifest = json.loads((directory / 'manifest.json').read_text())
+        directory = ROOT.parent / 'data/rules/sources/timing'
+        manifest = json.loads((directory / 'manifest.data.json').read_text())
         for name, source in manifest['sources'].items():
             self.assertEqual(hashlib.sha256((directory / name).read_bytes()).hexdigest(), source['sha256'])
 
     def test_site_attack_plot_matches_fraction_of_attack_period(self):
         parser = TimelineParser()
-        parser.feed((ROOT / 'data/sources/timing/cast_timelines.html').read_text())
+        parser.feed((ROOT.parent / 'data/rules/sources/timing/cast_timelines.html').read_text())
         self.assertEqual(len(parser.rows), 94)
         first = parser.swings['elise elise'][0]
         profile = PROFILES['DA_Elise19']['cast']
@@ -181,7 +182,7 @@ class TimingTests(unittest.TestCase):
     def test_accepted_timing_is_frozen_but_unreported_effect_is_editable(self):
         with tempfile.TemporaryDirectory() as temporary:
             candidate = Path(temporary) / 'env'
-            shutil.copytree(ROOT, candidate, ignore=shutil.ignore_patterns('training', '__pycache__', 'visualizer'))
+            freeze(ROOT, candidate.parent)
             path = candidate / 'combat/champions/da_garen19.py'
             text = path.read_text()
             text = text.replace("'timing_status': 'accepted_tftraits_reference'", "'timing_status': 'accepted_tftraits_reference', 'effect_seconds': 1.5")

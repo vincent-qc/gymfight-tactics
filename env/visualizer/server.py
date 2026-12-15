@@ -13,7 +13,7 @@ PROJECT = ROOT.parent.parent
 def catalog():
     result = {}
     for kind in ('champions', 'items'):
-        path = PROJECT / 'env' / 'data' / (kind + '.json')
+        path = PROJECT / 'data/rules' / (kind + '.data.json')
         if not path.exists():
             raise ValueError(f'Simulator catalog is not available: {path.name}')
         result[kind] = json.loads(path.read_text())
@@ -43,9 +43,9 @@ def run_combat(payload):
 
 
 def training_history():
-    store = ROOT.parent / 'training'
+    store = ROOT.parents[1] / 'data'
     records, cases = [], []
-    for path in (store / 'runs').glob('*/report.json'):
+    for path in (store / 'runs').glob('*/report.data.json'):
         try:
             data = json.loads(path.read_text())
             rows = []
@@ -59,7 +59,7 @@ def training_history():
                             'report_file': str(path)})
         except (OSError, ValueError, KeyError, TypeError):
             continue
-    for path in (store / 'cases').glob('*.json'):
+    for path in (store / 'cases').glob('*.data.json'):
         try:
             data = json.loads(path.read_text())
             cases.append({'id': data['id'], 'name': data.get('name', data['id']), 'source': data['source']})

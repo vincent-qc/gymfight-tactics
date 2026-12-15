@@ -1,4 +1,4 @@
-"""Renegade: documented trait rules; unresolved parts are in audit.json."""
+"""Renegade: documented trait rules; unresolved parts are in audit.data.json."""
 from env.combat.trait.helpers import *
 TRAIT_ID = 'DA_Renegade19'
 

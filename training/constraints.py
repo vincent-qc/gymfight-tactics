@@ -48,7 +48,7 @@ def validate_policy(base_env_root, candidate_env_root):
     base, candidate = Path(base_env_root), Path(candidate_env_root)
     violations = []
     try:
-        policy_path = Path('data/parameter_policy.json')
+        policy_path = Path('../data/rules/parameter_policy.data.json')
         policy = _read(base / policy_path)
         if _read(candidate / policy_path) != policy:
             violations.append('Parameter policy cannot change during ordinary fitting')
@@ -56,9 +56,9 @@ def validate_policy(base_env_root, candidate_env_root):
         if reference_file:
             if _read(base / reference_file) != _read(candidate / reference_file):
                 violations.append('Set19 reference policy cannot change during ordinary fitting')
-            source_dir = Path('data/sources/reference')
-            manifest = _read(base / source_dir / 'manifest.json')
-            for name in ['manifest.json'] + [name for name, row in manifest['sources'].items() if row.get('status') == 'downloaded']:
+            source_dir = Path('../data/rules/sources/reference')
+            manifest = _read(base / source_dir / 'manifest.data.json')
+            for name in ['manifest.data.json'] + [name for name, row in manifest['sources'].items() if row.get('status') == 'downloaded']:
                 if (base / source_dir / name).read_bytes() != (candidate / source_dir / name).read_bytes():
                     violations.append('Set19 reference source changed: ' + name)
         timing_file = policy.get('timing_policy_file')
@@ -71,9 +71,9 @@ def validate_policy(base_env_root, candidate_env_root):
                 for field, value in row['plan_locks'].items():
                     if isinstance(plan.get(field), bool) or plan.get(field) != value:
                         violations.append(f'{cid}.{field}: accepted reference timing changed')
-            source_dir = Path('data/sources/timing')
-            manifest = _read(base / source_dir / 'manifest.json')
-            for name in ['manifest.json'] + [name for name, row in manifest['sources'].items() if row.get('status') == 'downloaded']:
+            source_dir = Path('../data/rules/sources/timing')
+            manifest = _read(base / source_dir / 'manifest.data.json')
+            for name in ['manifest.data.json'] + [name for name, row in manifest['sources'].items() if row.get('status') == 'downloaded']:
                 if (base / source_dir / name).read_bytes() != (candidate / source_dir / name).read_bytes():
                     violations.append(f'Accepted timing source changed: {name}')
         official_file = policy.get('official_rules_file')
@@ -92,12 +92,12 @@ def validate_policy(base_env_root, candidate_env_root):
                         violations.append(f"{file}{fact['pointer']}: reviewed official fact changed")
                 except (KeyError, IndexError, TypeError):
                     violations.append(f"Missing reviewed official field: {file}{fact['pointer']}")
-            source_dir = Path('data/sources/riot')
-            manifest = _read(base / source_dir / 'manifest.json')
-            for name in ['manifest.json'] + list(manifest['sources']):
+            source_dir = Path('../data/rules/sources/riot')
+            manifest = _read(base / source_dir / 'manifest.data.json')
+            for name in ['manifest.data.json'] + list(manifest['sources']):
                 if (base / source_dir / name).read_bytes() != (candidate / source_dir / name).read_bytes():
                     violations.append(f'Pinned official source changed: {name}')
-        catalogs = {root: _read(root / 'data/champions.json') for root in (base, candidate)}
+        catalogs = {root: _read(root.parent / 'data/rules/champions.data.json') for root in (base, candidate)}
         original, proposed = catalogs[base], catalogs[candidate]
         if set(original) != set(proposed):
             violations.append('Champion identity set cannot change during ordinary fitting')

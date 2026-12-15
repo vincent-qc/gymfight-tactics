@@ -1,11 +1,12 @@
 """Audit official snapshots offline and expose reviewed system rules."""
+from env.lib.paths import data_file
 import argparse
 import hashlib
 import json
 from pathlib import Path
 
 from env.lib.paths import ROOT
-RULES = json.loads((ROOT / 'data/official_rules.json').read_text())
+RULES = json.loads((ROOT.parent / 'data/rules/official_rules.data.json').read_text())
 
 
 def pointer(value, path):
@@ -17,9 +18,9 @@ def pointer(value, path):
 
 def audit(root=ROOT):
     root = Path(root)
-    source_root = root / 'data/sources/riot'
-    manifest = json.loads((source_root / 'manifest.json').read_text())
-    rules = json.loads((root / 'data/official_rules.json').read_text())
+    source_root = root.parent / 'data/rules/sources/riot'
+    manifest = json.loads((source_root / 'manifest.data.json').read_text())
+    rules = json.loads((root.parent / 'data/rules/official_rules.data.json').read_text())
     errors, checks = [], []
     for name, source in manifest['sources'].items():
         path = source_root / name
@@ -27,16 +28,16 @@ def audit(root=ROOT):
         valid = valid and hashlib.sha256(path.read_bytes()).hexdigest() == source.get('sha256')
         if not valid:
             errors.append(f'Official source hash mismatch or missing file: {name}')
-    catalog = json.loads((root / 'data/catalog.json').read_text())
+    catalog = json.loads((root.parent / 'data/rules/catalog.data.json').read_text())
     for filename, key, runtime in (
-        ('tft-champion.json', 'champions', 'champions.json'),
-        ('tft-item.json', 'items', 'items.json'),
-        ('tft-trait.json', 'traits', 'traits.json'),
-        ('tft-augments.json', 'augments', None),
+        ('tft-champion.data.json', 'champions', 'champions.data.json'),
+        ('tft-item.data.json', 'items', 'items.data.json'),
+        ('tft-trait.data.json', 'traits', 'traits.data.json'),
+        ('tft-augments.data.json', 'augments', None),
     ):
         exported = json.loads((source_root / filename).read_text())
         official = exported['data']
-        local = json.loads((root / 'data' / runtime).read_text()) if runtime else catalog[key]
+        local = json.loads((root.parent / 'data/rules' / runtime).read_text()) if runtime else catalog[key]
         missing = sorted(set(official) - set(local))
         mismatches = []
         for identity in sorted(set(official) & set(local)):
@@ -72,6 +73,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
+    if args.output: args.output = data_file(args.output)
     result = audit()
     output = json.dumps(result, indent=2) + '\n'
     if args.output:

@@ -23,12 +23,12 @@ class ServerCheck(unittest.TestCase):
         import tempfile
         from pathlib import Path
         with tempfile.TemporaryDirectory() as tmp:
-            root=Path(tmp);store=root/'env/training'
+            root=Path(tmp);store=root/'data'
             (store/'runs/one').mkdir(parents=True);(store/'cases').mkdir()
-            (store/'runs/one/report.json').write_text(json.dumps({'status':'compared','summary':{'mean_loss':0},
+            (store/'runs/one/report.data.json').write_text(json.dumps({'status':'compared','summary':{'mean_loss':0},
                 'cases':[{'id':'fight','status':'compared','loss':0,'reasons':[],
                           'candidate_gaps':[{'id':'first_effect'}], 'runs':[{'comparison':{'first_mismatch':None}}]}]}))
-            (store/'cases/fight.json').write_text(json.dumps({'id':'fight','source':{'kind':'synthetic'}}))
+            (store/'cases/fight.data.json').write_text(json.dumps({'id':'fight','source':{'kind':'synthetic'}}))
             with patch.object(server,'ROOT',root/'env/visualizer'):
                 history=server.training_history()
             self.assertEqual(history['records'][0]['summary']['mean_loss'],0)

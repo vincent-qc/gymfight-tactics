@@ -1,3 +1,4 @@
+from env.lib.paths import ASSETS
 """Across-round trait progression backed by pinned Set19 formulas and reward tables."""
 from pathlib import Path
 import json,re
@@ -5,7 +6,7 @@ from env.game.state import CHAMPIONS, ITEMS, COMPONENTS, COMPLETED, RADIANT, EMB
 from env.game.augments import NAME_ITEMS, NAME_CHAMPS, norm
 from env.combat.traits import RESEARCH
 from env.combat.items import REGISTRY
-TABLES=json.loads((Path(__file__).resolve().parent/'loot_tables.json').read_text())
+TABLES=json.loads((ASSETS / 'game/loot_tables.data.json').read_text())
 
 class GameTraits:
     def trait_effect_index(self,p,tid):

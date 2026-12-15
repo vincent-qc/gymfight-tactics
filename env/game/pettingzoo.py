@@ -21,7 +21,8 @@ class TFTAECEnv(AECEnv):
     def __init__(self, render_mode=None, max_steps=24000,
                  max_actions_per_round=64, snapshot_interval=5.,
                  combat_backend=None, max_observation_nodes=DEFAULT_NODES,
-                 max_observation_text=DEFAULT_TEXT, shuffle_seats=True):
+                 max_observation_text=DEFAULT_TEXT, shuffle_seats=True,
+                 domain_randomization=True):
         super().__init__()
         if render_mode not in (None, 'ansi'):
             raise ValueError('Supported render mode: ansi')
@@ -30,6 +31,7 @@ class TFTAECEnv(AECEnv):
         self.render_mode = render_mode
         self.max_steps = max_steps
         self.max_actions_per_round = max_actions_per_round
+        self.domain_randomization = domain_randomization
         self.shuffle_seats = shuffle_seats
         self.possible_agents = ['player_' + str(i) for i in range(8)]
         self.agent_name_mapping = {name: i for i, name in enumerate(self.possible_agents)}
@@ -38,7 +40,8 @@ class TFTAECEnv(AECEnv):
             max_actions_per_round=max_actions_per_round,
             snapshot_interval=snapshot_interval, combat_backend=combat_backend,
             max_observation_nodes=max_observation_nodes,
-            max_observation_text=max_observation_text)
+            max_observation_text=max_observation_text,
+            domain_randomization=domain_randomization)
         self.action_spaces = {agent: spaces.Discrete(len(ACTIONS))
                               for agent in self.possible_agents}
         self.observation_spaces = {agent: self._interface.observation_space
@@ -62,7 +65,8 @@ class TFTAECEnv(AECEnv):
             self.np_random, _ = seeding.np_random(seed)
         actual_seed = int(seed) if seed is not None else int(self.np_random.integers(0, 2**31))
         self.game = Match(actual_seed, combat_backend=self._interface.combat_backend,
-                          snapshot_interval=self._interface.snapshot_interval)
+                          snapshot_interval=self._interface.snapshot_interval,
+                          domain_randomization=self.domain_randomization)
         self._interface.game = self.game
         self.steps = 0
         self.round_actions = {agent: 0 for agent in self.possible_agents}

@@ -1,3 +1,4 @@
+from training.runner import freeze
 """Source evidence remains fixed while genuinely uncertain mechanics can change."""
 import json
 import ast
@@ -5,7 +6,7 @@ from pathlib import Path
 import shutil
 import tempfile
 import unittest
-from env.training.constraints import validate_policy
+from training.constraints import validate_policy
 from env.lib.paths import ROOT
 
 
@@ -13,7 +14,7 @@ class ConstraintTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
         self.candidate=Path(self.tmp.name)/'env'
-        shutil.copytree(ROOT,self.candidate,ignore=shutil.ignore_patterns('training','__pycache__','visualizer'))
+        freeze(ROOT, self.candidate.parent)
 
     def mutate_json(self,name,fn):
         p=self.candidate/name;d=json.loads(p.read_text());fn(d);p.write_text(json.dumps(d))
@@ -23,12 +24,12 @@ class ConstraintTests(unittest.TestCase):
 
     def test_unchanged_and_numeric_format_are_allowed(self):
         self.assertEqual(validate_policy(ROOT,self.candidate),[])
-        self.mutate_json('data/champions.json',lambda d:d['DA_Jax19']['base_stats'].update(health=750.0))
+        self.mutate_json('../data/rules/champions.data.json',lambda d:d['DA_Jax19']['base_stats'].update(health=750.0))
         self.assertEqual(validate_policy(ROOT,self.candidate),[])
 
     def test_known_base_stat_and_disputed_stat_are_not_fitting_knobs(self):
-        self.mutate_json('data/champions.json',lambda d:d['DA_Jax19']['base_stats'].update(health=999))
-        self.mutate_json('data/champions.json',lambda d:d['DA_LeeSin19']['base_stats'].update(health=1200))
+        self.mutate_json('../data/rules/champions.data.json',lambda d:d['DA_Jax19']['base_stats'].update(health=999))
+        self.mutate_json('../data/rules/champions.data.json',lambda d:d['DA_LeeSin19']['base_stats'].update(health=1200))
         v=validate_policy(ROOT,self.candidate)
         self.assertTrue(any('DA_Jax19/base_stats/health' in x for x in v))
         self.assertTrue(any('DA_LeeSin19/base_stats/health' in x for x in v))
@@ -61,9 +62,9 @@ class ConstraintTests(unittest.TestCase):
                             for x in validate_policy(ROOT,self.candidate)))
 
     def test_source_formulas_and_policy_are_frozen(self):
-        self.mutate_json('data/champions.json',lambda d:d['DA_Sett19']['ability'].update(calculations={}))
+        self.mutate_json('../data/rules/champions.data.json',lambda d:d['DA_Sett19']['ability'].update(calculations={}))
         self.assertTrue(any('source ability evidence' in x for x in validate_policy(ROOT,self.candidate)))
-        self.mutate_json('data/parameter_policy.json',lambda d:d.update(schema_version=2))
+        self.mutate_json('../data/rules/parameter_policy.data.json',lambda d:d.update(schema_version=2))
         self.assertTrue(any('policy cannot change' in x for x in validate_policy(ROOT,self.candidate)))
 
     def test_crit_constant_guard_does_not_freeze_entire_kernel(self):

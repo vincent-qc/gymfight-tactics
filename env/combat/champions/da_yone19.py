@@ -1,4 +1,4 @@
-"""Yone: source equations and explicit local combat behavior. See audit_second.json."""
+"""Yone: source equations and explicit local combat behavior. See audit_second.data.json."""
 from env.combat.engine import distance, neighbors
 CHAMPION_ID = 'DA_Yone19'
 PLAN = {'cast': [],

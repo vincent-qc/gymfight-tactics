@@ -171,17 +171,18 @@ class ArrangementTests(unittest.TestCase):
 
     def test_version_covers_rules_data_and_configuration(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            (root / 'data').mkdir()
+            root = Path(tmp)/'env'
+            root.mkdir()
+            (root.parent / 'data/rules').mkdir(parents=True)
             (root / 'rules.py').write_text('DAMAGE = 1\n')
-            (root / 'data' / 'stats.json').write_text('{"ad":1}')
+            (root.parent / 'data/rules/stats.data.json').write_text('{"ad":1}')
             config = {'dt': .05}
             first = model_manifest(config, root)['sha256']
-            nested = root / 'training/runs/old_rules/env'
+            nested = root.parent / 'data/runs/oldrules/env'
             nested.mkdir(parents=True)
             (nested / 'combat.py').write_text('STALE_RULE = 99\n')
-            (root / 'training/cases').mkdir()
-            (root / 'training/cases/observation.json').write_text('{"t":5}')
+            (root.parent / 'data/cases').mkdir()
+            (root.parent / 'data/cases/observation.data.json').write_text('{"t":5}')
             self.assertEqual(first, model_manifest(config, root)['sha256'])
             (root / 'readme.md').write_text('documentation only')
             self.assertEqual(first, model_manifest(config, root)['sha256'])
@@ -189,7 +190,7 @@ class ArrangementTests(unittest.TestCase):
             (root / 'rules.py').write_text('DAMAGE = 2\n')
             second = model_manifest(config, root)['sha256']
             self.assertNotEqual(first, second)
-            (root / 'data' / 'stats.json').write_text('{"ad":2}')
+            (root.parent / 'data/rules/stats.data.json').write_text('{"ad":2}')
             self.assertNotEqual(second, model_manifest(config, root)['sha256'])
         sim = Combat([[spec()], [spec()]], traits=False, max_time=.05)
         result = sim.run()
@@ -200,7 +201,7 @@ class ArrangementTests(unittest.TestCase):
         script = """import json,hashlib
 from pathlib import Path
 from env.combat import simulate
-boards=json.loads(Path('env/examples/teamfight.json').read_text())['boards']
+boards=json.loads(Path('data/examples/teamfight.data.json').read_text())['boards']
 r=simulate(boards,seed=5,max_time=1)
 print(hashlib.sha256(json.dumps(r,sort_keys=True).encode()).hexdigest())
 """

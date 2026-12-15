@@ -1,4 +1,4 @@
-"""Goth: documented trait rules; unresolved parts are in audit.json."""
+"""Goth: documented trait rules; unresolved parts are in audit.data.json."""
 from env.combat.trait.helpers import *
 TRAIT_ID = 'DA_Zeri19_UniqueTrait'
 

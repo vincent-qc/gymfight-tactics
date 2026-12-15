@@ -1,4 +1,4 @@
-"""Documented item rules from pinned canonical sources; see audit.json for limits."""
+"""Documented item rules from pinned canonical sources; see audit.data.json for limits."""
 from env.combat.item.helpers import *
 
 def start_primary(sim,u,cid,original_hp):

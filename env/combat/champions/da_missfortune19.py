@@ -1,4 +1,4 @@
-"""Miss Fortune: source equations and explicit local combat behavior. See audit_second.json."""
+"""Miss Fortune: source equations and explicit local combat behavior. See audit_second.data.json."""
 from env.combat.engine import distance, neighbors
 CHAMPION_ID = 'DA_MissFortune19'
 PLAN = {'cast': [],

@@ -1,3 +1,4 @@
+from env.lib.paths import ASSETS
 """Extract factual reward/roster tables from the pinned public HTML, without site scripts."""
 from html.parser import HTMLParser
 from pathlib import Path
@@ -53,5 +54,5 @@ def parse(folder=None):
     out['collab_rosters']=groups;return out
 
 if __name__=='__main__':
-    output=Path(__file__).resolve().parent/'loot_tables.json';data=parse();output.write_text(json.dumps(data,indent=2)+'\n')
+    output=ASSETS / 'game/loot_tables.data.json';data=parse();output.write_text(json.dumps(data,indent=2)+'\n')
     print({k:len(v)for k,v in data.items()})

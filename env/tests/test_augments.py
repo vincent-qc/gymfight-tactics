@@ -18,7 +18,7 @@ class AugmentTests(unittest.TestCase):
         self.assertEqual(len(augments.CATALOG),383)
         self.assertEqual(len(augments.COMBAT_IDS),122)
         self.assertNotIn('DA_CheatCode',augments.COMBAT_IDS)
-        folder=ROOT/'data/sources/augments';manifest=json.loads((folder/'manifest.json').read_text())
+        folder=ROOT.parent / 'data/rules/sources/augments';manifest=json.loads((folder/'manifest.data.json').read_text())
         self.assertEqual(manifest['set'],19)
         for name,row in manifest['sources'].items():self.assertEqual(hashlib.sha256((folder/name).read_bytes()).hexdigest(),row['sha256'])
         self.assertEqual(augments.CATALOG['DA_FocusedFire']['rule']['params'],{'initial':.1,'gain':.04,'period':5})

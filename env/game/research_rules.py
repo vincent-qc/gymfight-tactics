@@ -1,10 +1,11 @@
-"""Sourced reward/quest adapters. Conflicts and unsourced choices stay in research_review.json."""
+from env.lib.paths import ASSETS
+"""Sourced reward/quest adapters. Conflicts and unsourced choices stay in research_review.data.json."""
 from pathlib import Path
 from collections import Counter
 import json
 from env.game.state import CHAMPIONS, SOURCE_TO_ID
 from env.game.loot import TABLES, BASIC_COMPONENTS
-FACTS=json.loads((Path(__file__).resolve().parent/'rule_facts.json').read_text())
+FACTS=json.loads((ASSETS / 'game/rule_facts.data.json').read_text())
 
 class ResearchRules:
     def sourced_stat_boosters(self,p,count):

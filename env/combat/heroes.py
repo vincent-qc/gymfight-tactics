@@ -4,7 +4,7 @@ from copy import deepcopy
 import json
 from pathlib import Path
 
-PROFILES=json.loads((ROOT/'data/hero_augments.json').read_text())['profiles']
+PROFILES=json.loads((ROOT.parent / 'data/rules/hero_augments.data.json').read_text())['profiles']
 
 
 def prepare_hero(sim,team,cid,p,ctx):

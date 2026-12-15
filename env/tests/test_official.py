@@ -1,3 +1,4 @@
+from training.runner import freeze
 """Source-backed regression probes, not a real-client conformance benchmark."""
 from pathlib import Path
 import json
@@ -7,7 +8,7 @@ import unittest
 
 from env.combat import items, traits
 from env.combat.engine import Combat, distance
-from env.training.constraints import validate_policy
+from training.constraints import validate_policy
 from env.lib.audit import audit
 from env.tests.test_combat import spec
 
@@ -21,7 +22,7 @@ class OfficialTests(unittest.TestCase):
         self.assertEqual([r['matched_entities'] for r in report['identity_checks']], [94, 171, 50, 345])
         self.assertEqual(report['reviewed_numeric_fields'], 67)
         self.assertEqual(report['ddragon_cdn_version'], '16.23.1')
-        policy = json.loads((ROOT / 'data/parameter_policy.json').read_text())
+        policy = json.loads((ROOT.parent / 'data/rules/parameter_policy.data.json').read_text())
         self.assertEqual(policy['disputed_base_fields'], [])
         self.assertEqual(len(policy['missing_base_fields']), 4)
 
@@ -29,16 +30,16 @@ class OfficialTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         destination = Path(temporary.name) / 'env'
-        shutil.copytree(ROOT, destination, ignore=shutil.ignore_patterns('training', '__pycache__', 'visualizer'))
+        freeze(ROOT, destination.parent)
         return destination
 
     def test_official_effect_and_normalized_stat_cannot_be_fitted(self):
         candidate = self.candidate()
-        path = candidate / 'data/items.json'
+        path = candidate.parent / 'data/rules/items.data.json'
         data = json.loads(path.read_text())
         data['DA_Crownguard']['effects']['HealingShieldingMultiplier'] = .9
         path.write_text(json.dumps(data))
-        path = candidate / 'data/item_stats_live_crosscheck.json'
+        path = candidate.parent / 'data/rules/item_stats_live_crosscheck.data.json'
         data = json.loads(path.read_text())
         data['entities']['DA_Crownguard']['stats']['health'] = 999
         path.write_text(json.dumps(data))
@@ -48,11 +49,11 @@ class OfficialTests(unittest.TestCase):
 
     def test_official_rule_and_source_snapshot_are_protected(self):
         candidate = self.candidate()
-        path = candidate / 'data/official_rules.json'
+        path = candidate.parent / 'data/rules/official_rules.data.json'
         data = json.loads(path.read_text())
         data['runtime']['retarget_before_chase'] = False
         path.write_text(json.dumps(data))
-        path = candidate / 'data/sources/riot/patch_19_1.html'
+        path = candidate.parent / 'data/rules/sources/riot/patch_19_1.html'
         path.write_text(path.read_text() + '\nchanged')
         violations = validate_policy(ROOT, candidate)
         self.assertTrue(any('Reviewed official rules' in v for v in violations))

@@ -18,8 +18,8 @@ class Set19ReferenceTests(unittest.TestCase):
         return sim,a,b
 
     def test_source_hashes_and_explicit_set_scope(self):
-        folder=ROOT/'data/sources/reference'
-        manifest=json.loads((folder/'manifest.json').read_text())
+        folder=ROOT.parent / 'data/rules/sources/reference'
+        manifest=json.loads((folder/'manifest.data.json').read_text())
         self.assertEqual(manifest['target_set'],19)
         self.assertEqual(reference_rules.POLICY['set'],19)
         for name,row in manifest['sources'].items():

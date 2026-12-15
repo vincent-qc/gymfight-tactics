@@ -1,4 +1,4 @@
-"""Boy Band: documented trait rules; unresolved parts are in audit.json."""
+"""Boy Band: documented trait rules; unresolved parts are in audit.data.json."""
 from env.combat.trait.helpers import *
 TRAIT_ID = 'DA_Rakan19_UniqueTrait'
 

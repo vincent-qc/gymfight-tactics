@@ -1,4 +1,4 @@
-"""Disco: documented trait rules; unresolved parts are in audit.json."""
+"""Disco: documented trait rules; unresolved parts are in audit.data.json."""
 from env.combat.trait.helpers import *
 TRAIT_ID = 'DA_Nunu19_UniqueTrait'
 

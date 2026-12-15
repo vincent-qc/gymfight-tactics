@@ -1,4 +1,4 @@
-"""Heartsteel: documented trait rules; unresolved parts are in audit.json."""
+"""Heartsteel: documented trait rules; unresolved parts are in audit.data.json."""
 from env.combat.trait.helpers import *
 TRAIT_ID = 'DA_Heartsteel19'
 

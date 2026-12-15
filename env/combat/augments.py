@@ -7,9 +7,9 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from env.lib.paths import ROOT
-CATALOG = json.loads((ROOT/'data/augments.json').read_text())
+CATALOG = json.loads((ROOT.parent / 'data/rules/augments.data.json').read_text())
 COMBAT_IDS = {k for k,v in CATALOG.items() if v['classification']=='combat'}
-BANDS = {k for k,v in json.loads((ROOT/'data/traits.json').read_text()).items() if v['category']=='origin' and not json.loads((ROOT/'data/effective_traits.json').read_text())[k].get('unique')}
+BANDS = {k for k,v in json.loads((ROOT.parent / 'data/rules/traits.data.json').read_text()).items() if v['category']=='origin' and not json.loads((ROOT.parent / 'data/rules/effective_traits.data.json').read_text())[k].get('unique')}
 
 
 def resolve_id(value):

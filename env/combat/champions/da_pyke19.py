@@ -1,4 +1,4 @@
-"""Pyke: source equations and explicit local combat behavior. See audit_second.json."""
+"""Pyke: source equations and explicit local combat behavior. See audit_second.data.json."""
 from env.combat.engine import distance, neighbors
 CHAMPION_ID = 'DA_Pyke19'
 PLAN = {'cast': [],

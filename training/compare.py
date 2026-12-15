@@ -159,7 +159,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('replay', type=Path)
     parser.add_argument('reference', type=Path)
-    parser.add_argument('--output', type=Path, default=Path('differences.json'))
+    parser.add_argument('--output', type=Path, default=Path('differences.data.json'))
     args = parser.parse_args()
     result = compare(json.loads(args.replay.read_text()), json.loads(args.reference.read_text()))
     args.output.write_text(json.dumps(result, indent=2, allow_nan=False))

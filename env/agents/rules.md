@@ -1,7 +1,7 @@
 # Simulator rules and gaps
 
 Updated December 15, 2026. We have a working Set 19 combat environment with
-explicit approximations. The active [gap list](gaps.json) records the remaining
+explicit approximations. The active [gap list](../../data/rules/agents/gaps.data.json) records the remaining
 behavior questions, code locations, and accepted categories. It replaces the
 older narrative backlogs. Detailed champion, item, and trait audit JSON remains
 source history rather than an independently current completion checklist.
@@ -10,7 +10,7 @@ source history rather than an independently current completion checklist.
 
 Champion stats, source ability coefficients, item values, trait values, and
 accepted timing values stay fixed. The existing source guards compare edits
-against `env/training/baseline`. They protect the pinned primary export,
+against `data/baseline`. They protect the pinned primary export,
 reviewed official facts, literal source variables, reference health overrides,
 and accepted plan timings. These guards inspect selected code and data. They do
 not prove that arbitrary Python preserves every sourced formula at runtime.
@@ -33,7 +33,7 @@ Keep the original source and patch visible. These labels express project
 acceptance, not a new client measurement. The seven negligible categories cover
 extreme overflow, fine restoration frames, Prodigy rounding, tiny phase errors,
 fine hit boundaries, cosmetic motion, and numerical precision. Their exact
-bounds appear in `gaps.json`. Reopen one if it causes a material contradiction.
+bounds appear in `gaps.data.json`. Reopen one if it causes a material contradiction.
 
 Ordinary targeting uses hex distance, role preference, estimated surface distance,
 then stable ID. The radius estimate is 0.25 hex units with 10% growth per extra
@@ -43,7 +43,7 @@ with a recheck flag. No prior-set global movement initiative was imported.
 
 ## Remaining corrections
 
-Only `open` entries in `gaps.json` enter the default investigation backlog.
+Only `open` entries in `gaps.data.json` enter the default investigation backlog.
 They cover missing first effects, projectile travel, multihit spacing, Jhin's
 attack phase, cast-speed interpolation, interruption, spell geometry and target
 choice, movement contention, proc interactions, damage-to-mana, and summons.
@@ -74,8 +74,8 @@ and relevant gaps for a direct code edit, followed by the same replay comparison
 ## Source provenance
 
 Pinned exports and manifests remain under `data/sources`. The numerical policies
-remain in `data/parameter_policy.json`, `data/official_rules.json`,
-`data/timing_policy.json`, and `data/set19_reference_policy.json`. Their original
+remain in `data/parameter_policy.data.json`, `data/official_rules.data.json`,
+`data/timing_policy.data.json`, and `data/set19_reference_policy.data.json`. Their original
 confidence wording is historical evidence. The acceptance rules above govern
 current completion reports. Source-backed corrections require a deliberate source
 revision rather than a loss-driven stat edit.
@@ -86,17 +86,44 @@ search, learned scorer, proposal queue, or train/holdout split machinery.
 
 ## Current collection contract
 
-The [collection skill](../training/agents/collect/SKILL.md) defaults to five seconds and
+The [collection skill](../../training/agents/collect/SKILL.md) defaults to five seconds and
 accepts another interval. New cases tag augments on each side and record positions
 for every tracked actor, including a complete terminal roster with death locations.
 Combat augments are allowed in collected footage. The trainer records unsupported
 effects separately. It does not fit ordinary combat rules to compensate.
 
-## Self-contained layout
+## Project layout
 
-The active trainer store, fixed-source baseline, cases, frames, source video,
-registry, and new runs all live under `training/` within this `env` folder.
-Other project folders are optional archives. The current version neither reads
-nor writes them. Local case paths are relative to the `env` folder. Runtime
-training artifacts do not contribute to the simulator fingerprint or enter a
-rule snapshot. Tests that copy rules omit the training store.
+The simulator code lives in `env/`. Trainer code and collection instructions live
+in root `training/`. Root `data/` contains rule assets, source snapshots, cases,
+frames, videos, frozen baselines, and comparison outputs. Every structured record
+uses `[id].data.json`, and Git ignores every such file. Git also ignores local videos.
+
+Evidence paths are relative to the project root. The simulator fingerprint includes
+runtime code and `data/rules/`, but excludes collected cases, video, and run outputs.
+The trainer freezes both simulator code and rule assets for an isolated worker.
+
+## Domain randomization
+
+Gymnasium, PettingZoo, and full matches default to `domain_randomization=True`.
+The constructor option `domain_randomization=False` restores the baseline mechanics.
+The play command accepts `--no-domain-randomization` for each mode.
+Standalone combat and board-verification runs default to the baseline mechanics.
+
+Each combat samples one parameter set from its seed through a separate random stream.
+That set stays constant for the combat and applies equally to both teams.
+Repeated seeds reproduce the samples, and saved match states preserve the flag.
+Replays include the flag and every sampled parameter under `domain_randomization`.
+The policy observation does not expose the samples.
+
+The current ranges in `combat/domain.py` are engineering judgments, not measured confidence bounds:
+
+- Source-null first-effect delays vary by 20 percent with a minimum width of 0.05 seconds and a floor of zero.
+- Jhin's missing attack-launch fraction varies from 0.1 to 0.3 of the attack period.
+- Ziggs and Ashe use a curve exponent from 0.8 to 1.2, with unchanged animation endpoints.
+- Otherwise equal target choices use a seeded order instead of stable actor IDs.
+
+Passive-only abilities and hero-augment cast plans keep their current delays.
+Known stats, damage coefficients, reported timings, attack periods, role priorities,
+and surface-distance priorities stay fixed.
+Other open gaps retain their current behavior and remain in the gap list.

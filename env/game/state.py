@@ -1,3 +1,4 @@
+from env.lib.paths import ASSETS
 """Persistent match ownership, separate from transient combat actors."""
 from dataclasses import dataclass,field,asdict
 from collections import Counter
@@ -5,8 +6,8 @@ from copy import deepcopy
 import json
 from pathlib import Path
 
-ROOT=Path(__file__).resolve().parent
-RULES=json.loads((ROOT/'rules.json').read_text())
+ROOT=ASSETS / 'game'
+RULES=json.loads((ROOT/'rules.data.json').read_text())
 from env.combat.engine import CHAMPIONS
 from env.combat.items import CATALOG as ITEMS
 from env.combat.augments import CATALOG as AUGMENTS

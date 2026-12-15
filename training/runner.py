@@ -9,10 +9,11 @@ import sys
 import uuid
 
 if __package__ in (None, ''):
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from env.lib.paths import ROOT
 PROJECT = ROOT.parent
-STORE = ROOT / 'training'
+STORE = PROJECT / 'data'
+CODE = PROJECT / 'training'
 
 
 def read(path):
@@ -27,6 +28,8 @@ def digest(value):
 
 def save(path, value):
     path = Path(path)
+    if not path.name.endswith('.data.json'):
+        raise ValueError('Data filenames must end in .data.json')
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + '.tmp')
     temporary.write_text(json.dumps(value, indent=2, allow_nan=False) + '\n')
@@ -36,17 +39,24 @@ def save(path, value):
 def freeze(source, destination):
     from env.lib.version import model_manifest
     manifest = model_manifest({}, source)
-    for relative in [*manifest['files'], *(p.relative_to(source).as_posix() for p in (source / 'training').glob('*.py')), 'agents/gaps.json']:
+    for relative in manifest['files']:
         target = destination / 'env' / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source / relative, target)
+    for path in CODE.glob('*.py'):
+        target = destination / 'training' / path.name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, target)
+    target = destination / 'data/rules/agents/gaps.data.json'
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source.parent / 'data/rules/agents/gaps.data.json', target)
     if model_manifest({}, destination / 'env') != manifest:
         raise ValueError('Simulator changed during snapshot. Retry the run.')
     return manifest
 
 
 def load_cases(paths):
-    files = sorted({p.resolve() for path in paths for p in (path.glob('*.json') if path.is_dir() else [path])})
+    files = sorted({p.resolve() for path in paths for p in (path.glob('*.data.json') if path.is_dir() else [path])})
     if not files or len(files) > 256:
         raise ValueError('Supply 1..256 case files')
     if sum(p.stat().st_size for p in files) > 16 * 1024 * 1024:
@@ -54,6 +64,8 @@ def load_cases(paths):
     cases = []
     ids = set()
     for path in files:
+        if not path.name.endswith('.data.json'):
+            raise ValueError('Data filenames must end in .data.json')
         if path.stat().st_size > 2 * 1024 * 1024:
             raise ValueError('Case JSON exceeds 2 MB')
         case = read(path)
@@ -68,7 +80,7 @@ def load_cases(paths):
 
 
 def readiness(case):
-    from env.training.compare import validate_reference, number
+    from training.compare import validate_reference, number
     if case.get('schema_version') not in (1, 2):
         raise ValueError('Use board-snapshot schema_version 1 or 2')
     validate_reference(case)
@@ -97,7 +109,7 @@ def readiness(case):
     if modifiers.get('reviewed') is not True:
         reasons.append('Both sides need a modifier review')
     if case['schema_version'] == 2:
-        from env.training.collect import augment_reasons
+        from training.collect import augment_reasons
         collection = case.get('collection', {})
         if not isinstance(collection, dict):
             raise ValueError('collection must record interval_seconds')
@@ -171,8 +183,8 @@ def compare_previous(report, previous):
 
 
 def run(paths, output, previous=None, seeds=(0, 1, 2), timeout=30, memory_mb=512, note='', source=ROOT, baseline=STORE / 'baseline'):
-    from env.training.compare import number
-    from env.training.constraints import validate_policy
+    from training.compare import number
+    from training.constraints import validate_policy
     from env.lib.process import execute
     from env.lib.version import model_manifest
     if not seeds or len(seeds) > 16 or any(type(s) is not int for s in seeds) or len(set(seeds)) != len(seeds):
@@ -180,9 +192,9 @@ def run(paths, output, previous=None, seeds=(0, 1, 2), timeout=30, memory_mb=512
     number(timeout, 'timeout', .01)
     number(memory_mb, 'memory budget', 32)
     source, baseline, output = Path(source).resolve(), Path(baseline).resolve(), Path(output).resolve()
-    if output.is_relative_to(source) and not output.is_relative_to(source / 'training/runs'):
-        raise ValueError('Store env-local reports under training/runs')
-    baseline_manifest = read(baseline / 'manifest.json')
+    if output.is_relative_to(source):
+        raise ValueError('Store comparison reports outside env')
+    baseline_manifest = read(baseline / 'manifest.data.json')
     if model_manifest({}, baseline / 'env') != baseline_manifest:
         raise ValueError('Frozen source baseline changed')
     violations = validate_policy(baseline / 'env', source)
@@ -193,8 +205,8 @@ def run(paths, output, previous=None, seeds=(0, 1, 2), timeout=30, memory_mb=512
     report = {'schema_version': 1, 'method': 'board_snapshots', 'created_utc': datetime.now(timezone.utc).isoformat(),
               'note': note, 'seeds': list(seeds), 'baseline_sha256': baseline_manifest['sha256'],
               'dataset_sha256': digest({c['id']: c for _, c in cases}),
-              'comparison_sha256': hashlib.sha256((source / 'training/compare.py').read_bytes()).hexdigest(),
-              'trainer_sha256': digest({name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in ('training/runner.py', 'lib/process.py', 'training/constraints.py')}),
+              'comparison_sha256': hashlib.sha256((CODE / 'compare.py').read_bytes()).hexdigest(),
+              'trainer_sha256': digest({name: hashlib.sha256((PROJECT / name).read_bytes()).hexdigest() for name in ('training/runner.py', 'env/lib/process.py', 'training/constraints.py')}),
               'cases': []}
     prior = read(previous) if previous else None
     if prior:
@@ -202,10 +214,10 @@ def run(paths, output, previous=None, seeds=(0, 1, 2), timeout=30, memory_mb=512
     output.mkdir(parents=True, exist_ok=False)
     manifest = freeze(source, output / 'rules')
     report.update(env_sha256=manifest['sha256'], model_files=manifest['files'])
-    gaps = read(source / 'agents/gaps.json')
-    save(output / 'gaps.json', gaps)
-    save(output / 'cases.json', {c['id']: c for _, c in cases})
-    catalog = read(source / 'data/champions.json')
+    gaps = read(source.parent / 'data/rules/agents/gaps.data.json')
+    save(output / 'gaps.data.json', gaps)
+    save(output / 'cases.data.json', {c['id']: c for _, c in cases})
+    catalog = read(source.parent / 'data/rules/champions.data.json')
     for path, case in cases:
         row = {'id': case['id'], 'name': case.get('name', case['id']), 'source': case['source'],
                'case_file': str(path), 'augments': case.get('augments'), 'status': 'blocked' if checks[case['id']] else 'compared',
@@ -214,13 +226,13 @@ def run(paths, output, previous=None, seeds=(0, 1, 2), timeout=30, memory_mb=512
         if not row['reasons']:
             for seed in seeds:
                 work = output / digest(case['id'])[:16] / str(seed)
-                save(work / 'request.json', {'case': case, 'seed': seed})
-                execution = execute([sys.executable, '-I', str(output / 'rules/env/training/runner.py'), '_worker',
-                                     str(output / 'rules'), str(work / 'request.json'), str(work / 'comparison.json')],
+                save(work / 'request.data.json', {'case': case, 'seed': seed})
+                execution = execute([sys.executable, '-I', str(output / 'rules/training/runner.py'), '_worker',
+                                     str(output / 'rules'), str(work / 'request.data.json'), str(work / 'comparison.data.json')],
                                     output / 'rules', work / 'worker.log', timeout, memory_mb)
                 sample = {'seed': seed, 'execution': execution}
                 if execution['ok']:
-                    sample.update(read(work / 'comparison.json'))
+                    sample.update(read(work / 'comparison.data.json'))
                 else:
                     row['status'] = 'failed'
                     row['reasons'].append(f"Seed {seed} failed. See {execution['log']}")
@@ -238,7 +250,7 @@ def run(paths, output, previous=None, seeds=(0, 1, 2), timeout=30, memory_mb=512
         report['before_after'] = compare_previous(report, prior)
         report['before_after']['previous_report'] = str(Path(previous).resolve())
         report['before_after']['changed_files'] = sorted(k for k in manifest['files'].keys() | prior['model_files'].keys() if manifest['files'].get(k) != prior['model_files'].get(k))
-    save(output / 'report.json', report)
+    save(output / 'report.data.json', report)
     return report
 
 
@@ -246,8 +258,8 @@ def worker():
     frozen, request, destination = map(Path, sys.argv[2:])
     sys.path.insert(0, str(frozen))
     from env import simulate
-    from env.training.compare import compare
-    from env.training.runner import direction, read, save
+    from training.compare import compare
+    from training.runner import direction, read, save
     payload = read(request)
     case = payload['case']
     config = case.get('config', {})
@@ -258,8 +270,8 @@ def worker():
     previous_t = max((f['t'] for f in case['snapshots'] if first and f['t'] < first['t']), default=0)
     nearby = [e for e in replay['events'] if first and previous_t <= e['t'] <= first['t']][-40:]
     save(destination, {'comparison': comparison, 'errors': errors, 'events_before_first_error': nearby,
-                       'winner': replay['winner'], 'duration': replay['duration'], 'replay': str(destination.with_name('replay.json'))})
-    save(destination.with_name('replay.json'), replay)
+                       'winner': replay['winner'], 'duration': replay['duration'], 'replay': str(destination.with_name('replay.data.json'))})
+    save(destination.with_name('replay.data.json'), replay)
 
 
 def main():
@@ -277,7 +289,7 @@ def main():
         report = run(args.cases, output, args.previous, args.seeds, args.timeout, args.memory_mb, args.note)
     except (ValueError, OSError, KeyError, TypeError) as error:
         parser.exit(2, f'{error}\n')
-    print(json.dumps({'status': report['status'], **report['summary'], 'report': str(output.resolve() / 'report.json'),
+    print(json.dumps({'status': report['status'], **report['summary'], 'report': str(output.resolve() / 'report.data.json'),
                       'before_after': report.get('before_after')}, indent=2))
     return 1 if report['summary']['failed'] else 0
 
@@ -288,5 +300,5 @@ if __name__ == '__main__':
     else:
         if __package__ in (None, ''):
             sys.path.insert(0, str(PROJECT))
-            from env.training.runner import main
+            from training.runner import main
         raise SystemExit(main())

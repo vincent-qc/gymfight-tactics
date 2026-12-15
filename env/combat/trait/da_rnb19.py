@@ -1,4 +1,4 @@
-"""R&B: documented trait rules; unresolved parts are in audit.json."""
+"""R&B: documented trait rules; unresolved parts are in audit.data.json."""
 from env.combat.trait.helpers import *
 TRAIT_ID = 'DA_RnB19'
 

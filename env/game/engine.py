@@ -16,7 +16,9 @@ from env.combat.engine import simulate
 from env.combat.traits import RESEARCH, EMBLEMS, CATALOG as TRAIT_CATALOG
 
 class Match(Inventory,Unlocks,GameAugments,CombatAdapter,GameTraits,Loot,Carousel):
-    def __init__(self,seed=0,combat_backend=None,snapshot_interval=5.):
+    def __init__(self,seed=0,combat_backend=None,snapshot_interval=5.,domain_randomization=True):
+        if type(domain_randomization) is not bool:raise ValueError('domain_randomization must be a boolean')
+        self.domain_randomization=domain_randomization
         self.seed=seed;self.rng=random.Random(seed);self.combat_backend=combat_backend or simulate;self.snapshot_interval=snapshot_interval
         self.players=[Player(i)for i in range(8)];self.pool=SharedPool();self.unlocks=UNLOCKS;self.emblem_traits=EMBLEMS;self.trait_catalog=TRAIT_CATALOG
         self.collab_roster=self.choose_collab_roster()

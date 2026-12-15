@@ -2,8 +2,8 @@
 import json
 from pathlib import Path
 from env.lib.paths import ROOT
-CATALOG = json.loads((ROOT / 'data/items.json').read_text())
-STATS = json.loads((ROOT / 'data/item_stats_live_crosscheck.json').read_text())['entities']
+CATALOG = json.loads((ROOT.parent / 'data/rules/items.data.json').read_text())
+STATS = json.loads((ROOT.parent / 'data/rules/item_stats_live_crosscheck.data.json').read_text())['entities']
 
 def effect(u, name, default):
     for i in u.items:

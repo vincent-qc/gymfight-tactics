@@ -1,4 +1,4 @@
-"""Swiftstriker: documented trait rules; unresolved parts are in audit.json."""
+"""Swiftstriker: documented trait rules; unresolved parts are in audit.data.json."""
 from env.combat.trait.helpers import *
 TRAIT_ID = 'DA_Swiftstriker19'
 

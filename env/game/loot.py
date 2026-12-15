@@ -1,8 +1,9 @@
+from env.lib.paths import ASSETS
 """Published Set19 stage/orb tables and reward tokens, separate from combat mechanics."""
 from pathlib import Path
 import json,re
 from env.game.state import COMPONENTS, COMPLETED, ARTIFACTS, RADIANT, EMBLEMS, ITEMS, CHAMPIONS, IllegalAction
-TABLES=json.loads((Path(__file__).resolve().parent/'research_tables.json').read_text())
+TABLES=json.loads((ASSETS / 'game/research_tables.data.json').read_text())
 BASIC_COMPONENTS=[x for x in COMPONENTS if not any(k in x for k in('Spatula','FryingPan'))]
 CONSUMABLE_NAMES={'Reforger':'reforger','Item Remover':'remover','Magnetic Remover':'remover','Golden Item Remover':'golden_remover','Lesser Champion Duplicator':'lesser_duplicator','Tiny Champion Duplicator':'tiny_duplicator','Champion Duplicator':'duplicator','Masterwork Upgrade':'masterwork','Lucky Item Chest':'lucky_chest','Radiant Lucky Item Chest':'radiant_lucky_chest'}
 

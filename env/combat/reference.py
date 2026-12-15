@@ -3,7 +3,7 @@ from env.lib.paths import ROOT
 import json
 from pathlib import Path
 
-POLICY = json.loads((ROOT / 'data/set19_reference_policy.json').read_text())
+POLICY = json.loads((ROOT.parent / 'data/rules/set19_reference_policy.data.json').read_text())
 
 
 def cast_scale(sim, unit):
@@ -14,7 +14,12 @@ def cast_scale(sim, unit):
     if base <= 0:
         return 1.
     inverse = profile['reference_attack_speed'] / sim.attack_speed(unit)
-    return max(profile['minimum_animation_seconds'] / base, min(1., inverse))
+    lower = profile['minimum_animation_seconds'] / base
+    scale = max(lower, min(1., inverse))
+    exponent = sim.domain.get('cast_curve_exponent', {}).get(unit.cid, 1.)
+    if exponent != 1. and lower < scale < 1.:
+        scale = lower + (1. - lower) * ((scale - lower) / (1. - lower)) ** exponent
+    return scale
 
 
 def mana_trigger(sim):
@@ -47,9 +52,9 @@ def audit(root=None):
     import ast
     import hashlib
     root=Path(root) if root is not None else ROOT
-    policy=json.loads((root/'data/set19_reference_policy.json').read_text())
-    folder=root/'data/sources/reference'
-    manifest=json.loads((folder/'manifest.json').read_text())
+    policy=json.loads((root.parent / 'data/rules/set19_reference_policy.data.json').read_text())
+    folder=root.parent / 'data/rules/sources/reference'
+    manifest=json.loads((folder/'manifest.data.json').read_text())
     errors=[]
     if policy['set']!=19 or manifest['target_set']!=19:
         errors.append('Wrong target set')
@@ -59,7 +64,7 @@ def audit(root=None):
             errors.append('Source hash mismatch: '+name)
         if name!='tftraits_board.html' and 'set 19' not in body.decode().lower():
             errors.append('Missing explicit Set19 scope: '+name)
-    catalog=json.loads((root/'data/champions.json').read_text())
+    catalog=json.loads((root.parent / 'data/rules/champions.data.json').read_text())
     for cid,row in policy['health_overrides'].items():
         tree=ast.parse((root/'combat/champions'/(catalog[cid]['module']+'.py')).read_text())
         overrides=next(ast.literal_eval(n.value) for n in tree.body if isinstance(n,ast.Assign)

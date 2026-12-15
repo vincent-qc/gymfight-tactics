@@ -8,7 +8,7 @@ import math
 import random
 from collections import deque
 from pathlib import Path
-from env.combat import overtime, timing, reference as reference_rules, augments as augment_rules
+from env.combat import overtime, timing, domain, reference as reference_rules, augments as augment_rules
 from env.combat.state import make_state
 from copy import deepcopy
 from contextlib import contextmanager
@@ -16,8 +16,8 @@ from env.lib.version import model_manifest
 
 _INHERIT = object()
 from env.lib.paths import ROOT
-CHAMPIONS = json.loads((ROOT/'data/champions.json').read_text())
-OFFICIAL_RULES = json.loads((ROOT/'data/official_rules.json').read_text())
+CHAMPIONS = json.loads((ROOT.parent / 'data/rules/champions.data.json').read_text())
+OFFICIAL_RULES = json.loads((ROOT.parent / 'data/rules/official_rules.data.json').read_text())
 
 
 def cube(pos):
@@ -69,7 +69,7 @@ class Unit:
         self.items=items.resolve(spec.get('items',[]));self.initial_items=list(self.items)
         self.initial_state=spec.get('state',{})
         if not isinstance(self.initial_state,dict):raise ValueError('state must be a mapping')
-        owners=json.loads((ROOT/'data/counter_owners.json').read_text())
+        owners=json.loads((ROOT.parent / 'data/rules/counter_owners.data.json').read_text())
         self.mechanics,self.counters=make_state(self.initial_state,owners)
         self.champion_state=self.mechanics['champion']
         self.items_state=self.mechanics['items']
@@ -94,13 +94,15 @@ class Unit:
 
 
 class Combat:
-    def __init__(self,boards,seed=0,dt=.05,max_time=45,snapshot_interval=.25,traits=True,stage=2,augments=None):
+    def __init__(self,boards,seed=0,dt=.05,max_time=45,snapshot_interval=.25,traits=True,stage=2,augments=None,domain_randomization=False):
         if not isinstance(boards,list) or len(boards)!=2:raise ValueError('Provide exactly two boards')
         for x in (dt,max_time,snapshot_interval):
             if isinstance(x,bool) or not isinstance(x,(int,float)) or not math.isfinite(x) or x<=0:raise ValueError('timings must be finite positive numbers')
         if not .01<=dt<=.25 or max_time>180 or snapshot_interval<dt:raise ValueError('Use dt .01..25, max_time <=180 and snapshot_interval >=dt')
         if sum(len(b) for b in boards)>56:raise ValueError('At most 56 initial combatants')
         if type(stage) is not int or not 1<=stage<=10:raise ValueError('stage must be an integer 1..10')
+        if type(domain_randomization) is not bool:raise ValueError('domain_randomization must be a boolean')
+        self.domain_randomization=domain_randomization
         self.stage=stage
         self.augments=augment_rules.resolve(augments)
         self.input_boards=deepcopy(boards)
@@ -108,7 +110,7 @@ class Combat:
         self._overtime_stacks=0
         self.t=0.;self.units=[];self.queue=[];self.serial=0;self.events=[];self.snapshots=[]
         self._rule_id=None;self._parent_event_id=None;self._actor=None;self._damage_depth=0
-        self.model_config={'dt':dt,'max_time':self.max_time,'snapshot_interval':snapshot_interval,'traits':traits,'stage':stage}
+        self.model_config={'dt':dt,'max_time':self.max_time,'snapshot_interval':snapshot_interval,'traits':traits,'stage':stage,'domain_randomization':domain_randomization}
         if any(self.augments):self.model_config['augments']=deepcopy(self.augments)
         self.manifest=model_manifest(self.model_config)
         for team,board in enumerate(boards):
@@ -117,6 +119,7 @@ class Combat:
                 u=Unit(spec,team,f'{team}:{local_index}')
                 if u.pos in occupied:raise ValueError('Duplicate occupied hex on team')
                 occupied.add(u.pos);self.units.append(u)
+        self.domain=domain.sample(seed,self.units) if domain_randomization else {}
         self.assumptions={'champions':sorted({u.cid for u in self.units}),'items':sorted({i for u in self.units for i in u.items}),'traits_enabled':traits}
         augment_rules.prepare(self)
         for u in list(self.units):items.start(self,u)
@@ -181,7 +184,7 @@ class Combat:
         candidates=[v for v in self.enemies(u) if v.status.get('untargetable',0)<=self.t and (not for_attack or v.status.get('attack_untargetable',0)<=self.t)]
         def key(v):
             if not role_priority or not reference_rules.POLICY['rules']['role_target_priority']:
-                return distance(u.pos,v.pos),v.uid
+                return distance(u.pos,v.pos),domain.target_key(self,v)
             role=v.definition['role_source']
             priority=0 if 'Tank' in role else 2 if 'Assassin' in role else 1
             geometric=math.sqrt(sum((a-b)**2 for a,b in zip(cube(u.pos),cube(v.pos)))/2)
@@ -190,7 +193,7 @@ class Combat:
             if type(radius) not in (int,float) or not math.isfinite(radius) or radius<0:
                 radius=.25*(1+.1*(v.star-1))
             surface=max(0.,geometric-radius)
-            return distance(u.pos,v.pos),priority,surface,v.uid
+            return distance(u.pos,v.pos),priority,surface,domain.target_key(self,v)
         return sorted(candidates,key=key)
     def later(self,delay,fn):
         rule_id,parent,actor=self._rule_id,self._parent_event_id,self._actor
@@ -556,6 +559,7 @@ class Combat:
           'winner':winner,'draw':winner is None and not truncated,'timed_out':all(alive),'truncated':truncated,
           'resolution':resolution,'team_outcomes':outcomes,'duration':round(self.t,5),
           'client_identical':False,'input':{'boards':deepcopy(self.input_boards)},'model_sha256':manifest['sha256'],'model_manifest':manifest,'code_sha256':fingerprint.hexdigest(),'assumptions':self.assumptions,
+          'domain_randomization':{'enabled':self.domain_randomization,'parameters':deepcopy(self.domain)},
           'dt':self.dt,'snapshot_interval':self.interval,'active_traits':getattr(self,'active_traits',[{},{}]),
           **({'augments':deepcopy(self.augments),'augment_state':deepcopy(self.augment_runtime)}if any(self.augments)else{}),
           'events':self.events,'snapshots':self.snapshots,'survivors':[u.snapshot() for u in self.units if u.alive]}

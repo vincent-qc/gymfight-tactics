@@ -1,4 +1,4 @@
-"""Superstar: documented trait rules; unresolved parts are in audit.json."""
+"""Superstar: documented trait rules; unresolved parts are in audit.data.json."""
 from env.combat.trait.helpers import *
 TRAIT_ID = 'DA_Seraphine19_SuperstarTrait'
 

@@ -1,7 +1,7 @@
 # Board snapshot collection instructions
 
 Collect Set 19 PvP fights for the board-comparison training loop. Choose footage
-that contains champions or interactions with open entries in [gaps.json](../../agents/gaps.json).
+that contains champions or interactions with open entries in [gap list](../../data/rules/agents/gaps.data.json).
 The collection skill is [collect](collect/SKILL.md).
 Its `interval_seconds` parameter defaults to 5. Use 1, 2, or another positive
 interval when requested. Save the chosen interval in each case. The trainer uses
@@ -14,8 +14,8 @@ actual terminal board even when its time falls between scheduled observations.
 The helper prints a schedule:
 
 ```sh
-python3 -m env.training.collect --duration 27.3
-python3 -m env.training.collect --interval-seconds 2 --duration 27.3
+python3 -m training.collect --duration 27.3
+python3 -m training.collect --interval-seconds 2 --duration 27.3
 ```
 
 Check [the video registry](videos.md) and reserve a source
@@ -67,7 +67,7 @@ and Little Legends are not extra deployed combat actors.
 
 ## New case format
 
-Save one JSON file under `env/training/cases` with `schema_version: 2`.
+Save each case as `data/cases/[id].data.json` with `schema_version: 2`. The filename uses the case ID.
 Existing schema-version-1 snapshots remain usable without fabricated new tags.
 The following values illustrate the shape and are not observed game data.
 
@@ -83,7 +83,7 @@ The following values illustrate the shape and are not observed game data.
   ],
   "config": {"stage": 2},
   "augments": {
-    "0": [{"id": null, "name": "Observed combat augment", "combat": true, "evidence": ["training/evidence/example/icon.jpg"]}],
+    "0": [{"id": null, "name": "Observed combat augment", "combat": true, "evidence": ["data/evidence/example/icon.jpg"]}],
     "1": []
   },
   "modifiers": {"reviewed": true, "unmodeled_effects": false},
@@ -94,7 +94,7 @@ The following values illustrate the shape and are not observed game data.
         {"id": "0:0", "champion": "DA_Sett19", "alive": true, "position": [3, 3], "hp": null},
         {"id": "1:0", "champion": "DA_Jax19", "alive": true, "position": [4, 3], "hp": null}
       ],
-      "evidence": ["training/evidence/example/start.jpg"]
+      "evidence": ["data/evidence/example/start.jpg"]
     },
     {
       "t": 12.3,
@@ -103,8 +103,8 @@ The following values illustrate the shape and are not observed game data.
         {"id": "0:0", "champion": "DA_Sett19", "alive": true, "position": [4, 3], "hp": {"min": 300, "max": 500}},
         {"id": "1:0", "champion": "DA_Jax19", "alive": false, "position": [4, 4], "hp": 0}
       ],
-      "unit_evidence": {"1:0": {"position_status": "confirmed_death_hex", "observed_t": 12.2, "frame": "training/evidence/example/death.jpg"}},
-      "evidence": ["training/evidence/example/end.jpg"]
+      "unit_evidence": {"1:0": {"position_status": "confirmed_death_hex", "observed_t": 12.2, "frame": "data/evidence/example/death.jpg"}},
+      "evidence": ["data/evidence/example/end.jpg"]
     }
   ],
   "assumptions": []
@@ -135,10 +135,11 @@ Report observed fights, timestamps, fully tracked units, unresolved tags, unknow
 positions, and replay-ready cases separately. The trainer can retain a useful
 observation even when its inputs or augment support prevent scoring.
 
-Run `python3 -m env.training env/training/cases` for the handoff check. The
+Run `python3 -m training data/cases` for the handoff check. The
 report stores augment tags, observed states, errors, and eligibility reasons.
 
-All local video, evidence, and retained-annotation paths are relative to the `env`
-folder. Store source video under `training/media` and evidence under
-`training/evidence`. Do not point a new case at an archive or an absolute workspace
-path. Keep enough source material inside `env` to recheck every observation.
+All local paths are relative to the project root. Store source video under
+`data/videos/` and frames under `data/evidence/`. Preserve raw media in its original
+format. Store structured records as `[id].data.json`. Git ignores every `.data.json`
+file and every local video. Do not place collected payloads inside `env/` or
+`training/`. Keep enough evidence under `data/` to recheck every observation.

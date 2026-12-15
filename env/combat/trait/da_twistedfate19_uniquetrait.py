@@ -1,4 +1,4 @@
-"""Tango: documented trait rules; unresolved parts are in audit.json."""
+"""Tango: documented trait rules; unresolved parts are in audit.data.json."""
 from env.combat.trait.helpers import *
 TRAIT_ID = 'DA_TwistedFate19_UniqueTrait'
 
