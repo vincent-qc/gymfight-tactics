@@ -1,0 +1,57 @@
+"""Run an actual seeded match or a Gymnasium rollout; no learning package required."""
+import argparse,json,time
+from copy import deepcopy
+from pathlib import Path
+from env.game.engine import Match
+from env.game.bots import BaselinePolicy
+
+
+def play_match(seed=0,max_decisions=2000):
+    game=Match(seed);policy=BaselinePolicy()
+    for _ in range(max_decisions):
+        if game.finished:break
+        for p in list(game.living_players):
+            phase=game.action_phase(p)
+            if phase=='planning':policy.plan(game,p.index)
+            elif phase not in('waiting','terminal'):game.apply(p.index,policy.choose(game,p.index))
+        game.pool.audit(game)
+    if not game.finished:raise RuntimeError('Match did not finish within decision budget')
+    return game
+
+
+def planning_actions(game,player):
+    clone=game.clone();actions=[];original=clone.apply
+    for other in clone.players:
+        if other.index!=player:other.ready=False
+    def record(index,action):
+        if index==player:actions.append(deepcopy(action))
+        original(index,action)
+    clone.apply=record;BaselinePolicy().plan(clone,player);return actions
+
+
+def play_gym(seed=0):
+    from env.game.gym import TFTEnv
+    environment=TFTEnv();observation,info=environment.reset(seed=seed);policy=BaselinePolicy();queued=[]
+    for step in range(environment.max_steps):
+        phase=environment.game.action_phase(environment.game.players[environment.player])
+        if phase=='planning':
+            if not queued:queued=planning_actions(environment.game,environment.player)
+            action=queued.pop(0)
+        else:queued=[];action=policy.choose(environment.game,environment.player)
+        observation,reward,terminated,truncated,info=environment.step(environment.action_id(action))
+        if terminated or truncated:return environment,{'steps':step+1,'reward':reward,'terminated':terminated,'truncated':truncated,'placement':info['placement']}
+    raise RuntimeError('Gym rollout did not finish')
+
+
+def main():
+    parser=argparse.ArgumentParser();parser.add_argument('--seed',type=int,default=0);parser.add_argument('--mode',choices=['match','gym'],default='gym');parser.add_argument('--output',type=Path)
+    args=parser.parse_args();start=time.perf_counter()
+    if args.mode=='match':
+        game=play_match(args.seed);result={'mode':'match','seed':args.seed,'placements':[p.placement for p in game.players],'final_round':game.round_name,'pool_conserved':game.pool.audit(game),'state':game.snapshot(omniscient=True)}
+    else:
+        environment,result=play_gym(args.seed);result.update(mode='gym',seed=args.seed,round=environment.game.round_name,pool_conserved=environment.game.pool.audit(environment.game))
+    result['seconds']=round(time.perf_counter()-start,3)
+    if args.output:args.output.parent.mkdir(parents=True,exist_ok=True);args.output.write_text(json.dumps(result,indent=2)+'\n')
+    print(json.dumps({k:v for k,v in result.items()if k!='state'},indent=2))
+
+if __name__=='__main__':main()

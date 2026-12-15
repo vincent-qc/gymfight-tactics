@@ -3,18 +3,19 @@ from copy import deepcopy
 from collections import Counter
 from pathlib import Path
 import itertools,json,random
-from .state import RULES,Player,IllegalAction,CHAMPIONS,ITEMS,COMPONENTS,RECIPES,AUGMENTS,SOURCE_TO_ID
-from .market import SharedPool
-from .loot import Loot,BASIC_COMPONENTS
-from .inventory import Inventory
-from .unlocks import Unlocks,UNLOCKS
-from .augments import GameAugments,SUPPORTED
-from .combat import CombatAdapter
-from .traits import GameTraits
-from ..combat import simulate
-from ..traits import RESEARCH,EMBLEMS,CATALOG as TRAIT_CATALOG
+from env.game.state import RULES, Player, IllegalAction, CHAMPIONS, ITEMS, COMPONENTS, RECIPES, AUGMENTS, SOURCE_TO_ID
+from env.game.market import SharedPool
+from env.game.carousel import Carousel
+from env.game.loot import Loot, BASIC_COMPONENTS
+from env.game.inventory import Inventory
+from env.game.unlocks import Unlocks, UNLOCKS
+from env.game.augments import GameAugments, SUPPORTED
+from env.game.combat import CombatAdapter
+from env.game.traits import GameTraits
+from env.combat.engine import simulate
+from env.combat.traits import RESEARCH, EMBLEMS, CATALOG as TRAIT_CATALOG
 
-class Match(Inventory,Unlocks,GameAugments,CombatAdapter,GameTraits,Loot):
+class Match(Inventory,Unlocks,GameAugments,CombatAdapter,GameTraits,Loot,Carousel):
     def __init__(self,seed=0,combat_backend=None,snapshot_interval=5.):
         self.seed=seed;self.rng=random.Random(seed);self.combat_backend=combat_backend or simulate;self.snapshot_interval=snapshot_interval
         self.players=[Player(i)for i in range(8)];self.pool=SharedPool();self.unlocks=UNLOCKS;self.emblem_traits=EMBLEMS;self.trait_catalog=TRAIT_CATALOG
@@ -71,7 +72,7 @@ class Match(Inventory,Unlocks,GameAugments,CombatAdapter,GameTraits,Loot):
         return 'waiting'if p.ready else 'planning'
     def apply(self,player,action):
         if not isinstance(action,dict):raise IllegalAction('Action must be a mapping')
-        bounds={'index':9,'slot':37,'source':37,'target':37,'item':20,'a':20,'b':20}
+        bounds={'index':13,'slot':37,'source':37,'target':37,'item':20,'a':20,'b':20}
         for key,upper in bounds.items():
             if key in action and(type(action[key])is not int or not 0<=action[key]<upper):raise IllegalAction('Invalid action index '+key)
         if type(player)is not int or not 0<=player<8:raise IllegalAction('Invalid player')
@@ -190,18 +191,20 @@ class Match(Inventory,Unlocks,GameAugments,CombatAdapter,GameTraits,Loot):
         order=self.living_players[:];self.rng.shuffle(order)
         order.sort(key=lambda p:(2 if 'DA_HardBargain'in p.augments else 0 if 'DA_YoungAndWildAndFree'in p.augments else 1,p.hp))
         self.carousel_order=[p.index for p in order]
-        items=self.carousel_items()
-        for i in range(9):
-            p=order[0];tier=1 if self.stage==2 else min(5,self.stage-1)
-            cid=self.pool.draw(self,p,tier)
-            self.carousel.append({'champion':cid,'item':items[i]}if cid else None)
+        layout=self.carousel_layout()
+        for cost,item in zip(layout['costs'],layout['items']):
+            cid=self.pool.draw_carousel(self,cost)
+            self.carousel.append({'champion':cid,'item':item}if cid else None)
+        self.emit('carousel_generated',size=layout['size'],rarities=list(layout['costs']),source=layout['source'],champion_arrangement=layout['champion_arrangement'],identity_policy='uniform_non_unlockable_in_stock')
+        if not any(self.carousel):
+            self.carousel_order=[];self.emit('carousel_empty_pool');self.advance_round();return
         if self.carousel_order and 'DA_HardBargain'in self.players[self.carousel_order[0]].augments:
             p=self.players[self.carousel_order[0]];p.hp=min(p.max_hp,p.hp+6);p.gold+=8;self.pick_carousel(p,next(i for i,x in enumerate(self.carousel)if x),True)
     def pick_carousel(self,p,index,automatic=False):
         if 'DA_HardBargain'in p.augments and not automatic:raise IllegalAction('Hard Bargain chooses a leftover automatically')
         if not 0<=index<len(self.carousel)or not self.carousel[index]:raise IllegalAction('Carousel choice already taken')
         choice=self.carousel[index];self.carousel[index]=None;self.carousel_order.pop(0)
-        self.acquire(p,choice['champion'],reserved=1,items=[choice['item']],grant=True)
+        self.acquire(p,choice['champion'],reserved=1,grant=True);self.add_item(p,choice['item'])
         self.emit('carousel_pick',player=p.index,**choice)
         while self.carousel_order and 'DA_HardBargain'in self.players[self.carousel_order[0]].augments:
             owner=self.players[self.carousel_order[0]];available=[i for i,x in enumerate(self.carousel)if x]
@@ -212,21 +215,8 @@ class Match(Inventory,Unlocks,GameAugments,CombatAdapter,GameTraits,Loot):
                 if other:self.pool.put(other['champion'])
             self.carousel=[];self.advance_round()
     def pairings(self):
-        ids=[p.index for p in self.living_players];self.rng.shuffle(ids);ghost=None
-        if len(ids)%2:ghost=ids.pop()
-        def cost(a,b):
-            pa,pb=self.players[a],self.players[b]
-            return sum((4-i)for i,x in enumerate(reversed(pa.last_opponents[-3:]))if x==b)+sum((4-i)for i,x in enumerate(reversed(pb.last_opponents[-3:]))if x==a)
-        def match(xs):
-            if not xs:return 0,[]
-            a=xs[0];options=[]
-            for j,b in enumerate(xs[1:],1):
-                n,pairs=match(xs[1:j]+xs[j+1:]);options.append((cost(a,b)+n,[(a,b,False)]+pairs))
-            return min(options,key=lambda row:row[0])
-        pairs=match(ids)[1]
-        if ghost is not None:
-            candidates=[i for i in ids];other=min(candidates,key=lambda i:cost(ghost,i));pairs.append((ghost,other,True))
-        return pairs
+        from env.game.matchmaking import pairings
+        return pairings(self)
     def resolve_round(self):
         self.phase='combat';self.last_combats=[];before={p.index:p.hp for p in self.living_players}
         if self.stage==1 or self.round==7:

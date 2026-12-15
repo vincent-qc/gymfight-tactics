@@ -1,7 +1,0 @@
-"""Classical: documented trait rules; unresolved parts are in audit.json."""
-from .helpers import *
-TRAIT_ID = 'DA_Virtuosos19'
-
-def apply(sim,u,member,v,counts):
-    register(u,TRAIT_ID,member,v)
-    if member:sim.buff(u,'amp',v['VirtuosoDA'])

@@ -1,8 +1,0 @@
-"""Documented item rules from the pinned canonical catalog; see audit.json for limits."""
-from .helpers import *
-
-def on_damaged_primary(sim,u,cid,source,amount):
-    def trigger():
-        duration=effect(cid,'InvulnerableDuration')
-        sim.cc(u,'untargetable',duration);sim.cc(u,'immune',duration);sim.cc(u,'invulnerable',duration)
-    once_threshold(sim,u,cid,effect(cid,'HealthRatioThreshold'),trigger)

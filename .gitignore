@@ -226,7 +226,6 @@ archives/
 temp/
 venv-arm/
 weights/
-experiments/updates/
 *.tar.gz
 *.zip
 .DS_Store
@@ -261,7 +260,21 @@ artifacts/
 *.gif
 # Downloaded research pages, while retaining frontend HTML
 sources/
-experiments/research/**/*.html
 
 # Local game Python environment
-experiments/.game-venv39/
+
+# Keep current source packages visible despite generic Python artifact rules
+!env/lib/
+!env/lib/*.py
+!env/training/
+!env/training/*.py
+!env/training/agents/
+!env/training/agents/**
+env/training/baseline/
+env/training/cases/
+env/training/evidence/
+env/training/media/
+env/training/runs/
+
+# Agent checklists are source, not generated datasets
+!env/agents/*.json

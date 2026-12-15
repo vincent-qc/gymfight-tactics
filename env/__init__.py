@@ -1,1 +1,1 @@
-from .combat import simulate
+from env.combat.engine import simulate

@@ -1,7 +1,0 @@
-"""Documented item rules from pinned canonical sources; see audit.json for limits."""
-from .helpers import *
-
-def start_primary(sim,u,cid,original_hp):
-    if u.cid!='DA_Bard19':raise ValueError("Bard's Horn can only be equipped by Bard")
-    u.stats['max_mana']+=130
-    u.items_state['bard_horn']=True

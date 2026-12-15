@@ -1,8 +1,0 @@
-"""Documented item rules from the pinned canonical catalog; see audit.json for limits."""
-from .helpers import *
-
-def start_primary(sim,u,cid,original_hp):mana(sim,u,effect(cid,'StartingMana'))
-def on_damaged_primary(sim,u,cid,source,amount):
-    def trigger():
-        mana(sim,u,effect(cid,'ProcGainMana'));sim.shield(u,u.stat('max_hp')*effect(cid,'ProcShield%MaxHealth'),45)
-    once_threshold(sim,u,cid,effect(cid,'Proc%HealthThreshold'),trigger)

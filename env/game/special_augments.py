@@ -1,9 +1,9 @@
 """Bespoke economy chains. Undocumented loot weights use explicit, logged approximations."""
 from collections import Counter
-from .state import CHAMPIONS,ITEMS,COMPONENTS,COMPLETED,ARTIFACTS,RADIANT,EMBLEMS,SOURCE_TO_ID
+from env.game.state import CHAMPIONS, ITEMS, COMPONENTS, COMPLETED, ARTIFACTS, RADIANT, EMBLEMS, SOURCE_TO_ID
 
-from .research_rules import ResearchRules
-from .loot import TABLES
+from env.game.research_rules import ResearchRules
+from env.game.loot import TABLES
 
 class SpecialAugments(ResearchRules):
     def approximate_reward(self,p,cid,gold=0,components=0,completed=0):
@@ -20,7 +20,7 @@ class SpecialAugments(ResearchRules):
             if not choices:break
             cid=self.rng.choice(choices);self.acquire(p,cid,grant=True);budget-=CHAMPIONS[cid]['cost']
     def replace_with_random_augment(self,p,cid,tier,penalty=0):
-        from .augments import AUGMENTS,SUPPORTED
+        from env.game.augments import AUGMENTS, SUPPORTED
         wrappers=('BlindBox','Destiny','PandorasBox')
         excluded=[key for key in SUPPORTED if any(token in key for token in wrappers)]
         child=self.offer_augment(p,tier,excluded);p.gold=max(0,p.gold-penalty)
@@ -40,7 +40,7 @@ class SpecialAugments(ResearchRules):
         # The action and dice are modeled; exact reward-weight tables are a named gap.
         self.approximate_reward(p,cid,gold=total,components=int(total>=9),completed=int(total>=15));return rolls
     def blueprint(self,p,cid):
-        from ..traits import CATALOG
+        from env.combat.traits import CATALOG
         frontline=cid=='DA_FrontlineFoundation';star=2 if frontline or cid=='DA_StarOfTheShow'else 1;cost=1 if star==2 else 3
         choices=[k for k,v in CHAMPIONS.items()if v['cost']==cost and('Tank'in v['role_source'])==frontline and k not in self.unlocks]
         unit=self.acquire(p,self.rng.choice(choices),star,grant=True)
@@ -50,7 +50,7 @@ class SpecialAugments(ResearchRules):
         if emblems:self.add_item(p,self.rng.choice(emblems))
         if cid=='DA_StarOfTheShow':p.augment_state[cid]['champion']=unit.champion
     def special_select(self,p,cid):
-        from .augments import AUGMENTS
+        from env.game.augments import AUGMENTS
         s=p.augment_state[cid]
         if self.researched_select(p,cid):return False
         if 'BlindBox'in cid:

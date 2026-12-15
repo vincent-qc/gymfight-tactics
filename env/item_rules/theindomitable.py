@@ -1,7 +1,0 @@
-"""Documented item rules from the pinned canonical catalog; see audit.json for limits."""
-from .helpers import *
-
-def start_primary(sim,u,cid,original_hp):
-    percent_hp(sim,u,effect(cid,'HealthMaxPercentMinusOne'));sim.cc(u,'immune',45)
-    u.items_state['move_speed_multiplier']=u.items_state.get('move_speed_multiplier',1)*effect(cid,'MovementSlow')
-    u.items_state['pull_target_to_melee']=True

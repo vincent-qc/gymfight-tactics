@@ -1,0 +1,196 @@
+"""Reference timing conformance and phase scheduling regression tests."""
+import ast
+import hashlib
+from html.parser import HTMLParser
+import importlib
+import json
+from pathlib import Path
+import shutil
+import tempfile
+import unittest
+
+from env.combat.engine import Combat
+from env.training.constraints import validate_policy
+from env.tests.test_combat import spec
+from env.combat.timing import POLICY, PROFILES, audit
+
+from env.lib.paths import ROOT
+
+
+class TimelineParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.rows = []
+        self.name = None
+        self.swings = {}
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if 'data-row' in attrs:
+            self.rows.append(attrs)
+            self.name = attrs.get('data-name')
+        if 'data-swings' in attrs:
+            self.swings[self.name] = json.loads(attrs['data-swings'])
+
+
+class TimingTests(unittest.TestCase):
+    def fixture(self, champion='DA_Elise19', dt=.01):
+        sim = Combat([[spec(champion)], [spec('DA_Alistar19', 3)]], traits=False,
+                     dt=dt, snapshot_interval=.25, max_time=10)
+        actor, enemy = sim.units
+        enemy.next_action = 1000
+        enemy.stats.update(max_hp=1e9, armor=0, mr=0)
+        enemy.hp = 1e9
+        actor.stats['crit'] = 0
+        actor.mana = 0
+        return sim, actor, enemy
+
+    def advance(self, sim, time):
+        while sim.t < time - 1e-8:
+            sim.step()
+
+    def test_every_champion_maps_and_every_reported_timing_is_applied(self):
+        self.assertEqual(audit()['errors'], [])
+        self.assertEqual(len(PROFILES), 94)
+        raw = {row['characterId']: row for row in json.loads((ROOT / 'data/sources/timing/champions.json').read_text())}
+        for cid, row in PROFILES.items():
+            self.assertEqual(row['cast'], raw[row['source_id']]['cast'])
+            module = importlib.import_module('env.combat.champions.' + row['module'])
+            for key, value in row['plan_locks'].items():
+                self.assertEqual(module.PLAN[key], value, (cid, key))
+        self.assertEqual(len(POLICY['changes']), 18)
+        self.assertEqual(POLICY['matching_effective_numeric_fields_before'], 238)
+        self.assertEqual(len(POLICY['unreported_effect_fields']), 26)
+
+    def test_pinned_timing_source_hashes(self):
+        directory = ROOT / 'data/sources/timing'
+        manifest = json.loads((directory / 'manifest.json').read_text())
+        for name, source in manifest['sources'].items():
+            self.assertEqual(hashlib.sha256((directory / name).read_bytes()).hexdigest(), source['sha256'])
+
+    def test_site_attack_plot_matches_fraction_of_attack_period(self):
+        parser = TimelineParser()
+        parser.feed((ROOT / 'data/sources/timing/cast_timelines.html').read_text())
+        self.assertEqual(len(parser.rows), 94)
+        first = parser.swings['elise elise'][0]
+        profile = PROFILES['DA_Elise19']['cast']
+        self.assertAlmostEqual(first[1] - first[0], profile['attackLaunchFraction'] / .6, delta=.006)
+        self.assertAlmostEqual(first[2] - first[0], profile['attackUnlockFraction'] / .6, delta=.006)
+
+    def test_attack_damage_and_mana_wait_for_launch(self):
+        sim, actor, enemy = self.fixture()
+        before = enemy.hp
+        sim.step()
+        start = next(e for e in sim.events if e['kind'] == 'attack_start' and e['source'] == actor.uid)
+        self.assertEqual(actor.attacks, 0)
+        self.assertEqual(actor.mana, 0)
+        self.assertEqual(enemy.hp, before)
+        self.advance(sim, .42)
+        self.assertEqual(actor.attacks, 0)
+        self.advance(sim, .43)
+        self.assertEqual(actor.attacks, 1)
+        self.assertEqual(actor.mana, 5)
+        self.assertLess(enemy.hp, before)
+        attack = next(e for e in sim.events if e['kind'] == 'attack' and e['source'] == actor.uid)
+        self.assertEqual(attack['parent_event_id'], start['id'])
+
+    def test_cast_begins_after_attack_unlock_without_waiting_full_cycle(self):
+        sim, actor, _ = self.fixture()
+        sim.step()
+        actor.mana = actor.stat('max_mana')
+        self.advance(sim, .63)
+        self.assertEqual(actor.casts, 0)
+        self.advance(sim, .64)
+        self.assertEqual(actor.casts, 1)
+        cast = next(e for e in sim.events if e['kind'] == 'cast' and e['source'] == actor.uid)
+        self.assertLess(cast['t'], 1 / .6)
+        self.assertAlmostEqual(actor.attack_ready_at, cast['t'] + .929)
+
+    def test_stun_during_windup_cancels_pending_attack(self):
+        for duration in (.1, 1):
+            with self.subTest(duration=duration):
+                sim, actor, enemy = self.fixture()
+                sim.step()
+                sim.cc(actor, 'stun', duration)
+                before = enemy.hp
+                self.advance(sim, .5)
+                self.assertEqual(actor.attacks, 0)
+                self.assertEqual(actor.mana, 0)
+                self.assertEqual(enemy.hp, before)
+
+    def test_ahri_precise_first_effect_and_action_unlock(self):
+        sim, actor, _ = self.fixture('DA_19_Ahri')
+        actor.mana = actor.stat('max_mana')
+        sim.step()
+        onset = sim.t
+        self.assertAlmostEqual(actor.next_action - onset, .944)
+        self.assertAlmostEqual(actor.mana_locked_until - onset, .944)
+        self.advance(sim, .53)
+        effect = next(e for e in sim.events if e['kind'] == 'cast_effect' and e['source'] == actor.uid)
+        self.assertAlmostEqual(effect['t'] - onset, .516, delta=sim.dt)
+
+    def test_thresh_channel_extends_action_lock_beyond_cast_animation(self):
+        sim, actor, _ = self.fixture('DA_Thresh19')
+        actor.mana = actor.stat('max_mana')
+        sim.step()
+        self.assertEqual(actor.module.PLAN['cast_seconds'], 1)
+        self.assertEqual(actor.module.PLAN['channel_seconds'], 3)
+        self.assertAlmostEqual(actor.next_action - sim.t, 4)
+        self.advance(sim, 3.99)
+        self.assertFalse(any(e['kind'] == 'attack_start' and e['source'] == actor.uid for e in sim.events))
+
+    def test_spell_shield_break_unlocks_while_foreign_shield_remains(self):
+        for champion in ('DA_Taric19', 'DA_Tibbers19'):
+            with self.subTest(champion=champion):
+                sim, actor, _ = self.fixture(champion)
+                actor.mana = actor.stat('max_mana')
+                sim.step()
+                self.assertEqual(sim.gain_mana(actor, 5), 0)
+                self.advance(sim, 1)
+                tracked = actor.kernel_state['cast_timing']['shields']
+                self.assertTrue(tracked)
+                self.assertEqual(sim.gain_mana(actor, 5), 0)
+                sim.shield(actor, 100, 10)
+                for shield in tracked:
+                    shield[1] = 0
+                self.assertEqual(sim.gain_mana(actor, 5), 5)
+                self.assertTrue(any(shield[1] > 0 for shield in actor.shields))
+                self.assertTrue(any(e['kind'] == 'mana_unlock' for e in sim.events))
+
+    def test_shield_break_does_not_unlock_before_animation_ends(self):
+        sim, actor, _ = self.fixture('DA_Taric19')
+        actor.mana = actor.stat('max_mana')
+        sim.step()
+        self.advance(sim, .3)
+        for shield in actor.kernel_state['cast_timing']['shields']:
+            shield[1] = 0
+        self.assertEqual(sim.gain_mana(actor, 5), 0)
+        self.advance(sim, .79)
+        self.assertEqual(sim.gain_mana(actor, 5), 5)
+
+    def test_gragas_retains_timed_buff_lock_without_invented_shield(self):
+        sim, actor, _ = self.fixture('DA_Gragas19')
+        actor.mana = actor.stat('max_mana')
+        sim.step()
+        self.advance(sim, 1)
+        self.assertEqual(PROFILES[actor.cid]['lock_mode'], 'effect')
+        self.assertFalse(actor.shields)
+        self.assertEqual(sim.gain_mana(actor, 5), 0)
+        self.assertAlmostEqual(actor.mana_locked_until, 5.01)
+
+    def test_accepted_timing_is_frozen_but_unreported_effect_is_editable(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            candidate = Path(temporary) / 'env'
+            shutil.copytree(ROOT, candidate, ignore=shutil.ignore_patterns('training', '__pycache__', 'visualizer'))
+            path = candidate / 'combat/champions/da_garen19.py'
+            text = path.read_text()
+            text = text.replace("'timing_status': 'accepted_tftraits_reference'", "'timing_status': 'accepted_tftraits_reference', 'effect_seconds': 1.5")
+            path.write_text(text)
+            self.assertEqual(validate_policy(ROOT, candidate), [])
+            path = candidate / 'combat/champions/da_jax19.py'
+            path.write_text(path.read_text().replace("'effect_seconds': 0.42", "'effect_seconds': 0.5"))
+            self.assertTrue(any('accepted reference timing' in v for v in validate_policy(ROOT, candidate)))
+
+
+if __name__ == '__main__':
+    unittest.main()

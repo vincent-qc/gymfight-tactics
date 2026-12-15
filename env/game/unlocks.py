@@ -1,7 +1,7 @@
 """Set19 unlock predicates. Cumulative counters are visible and can be audited."""
 import json
 from pathlib import Path
-from .state import SOURCE_TO_ID,CHAMPIONS
+from env.game.state import SOURCE_TO_ID, CHAMPIONS
 RAW=json.loads((Path(__file__).resolve().parents[1]/'data/sources/riot/tft-unlockable.json').read_text())['data']
 UNLOCKS={SOURCE_TO_ID[k]:v for k,v in RAW.items()if k in SOURCE_TO_ID}
 

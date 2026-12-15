@@ -1,4 +1,0 @@
-mlx-vlm==0.8.4
-opencv-python
-yt-dlp
-imageio-ffmpeg

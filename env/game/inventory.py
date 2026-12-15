@@ -1,5 +1,5 @@
 """Atomic buy, merge, movement and item settlement; no animation intermediate states."""
-from .state import Piece,IllegalAction,CHAMPIONS,ITEMS,RECIPES,COMPONENTS,COMPLETED,RADIANT,ARTIFACTS,EMBLEMS
+from env.game.state import Piece, IllegalAction, CHAMPIONS, ITEMS, RECIPES, COMPONENTS, COMPLETED, RADIANT, ARTIFACTS, EMBLEMS
 
 class Inventory:
     def team_cap(self,p):
@@ -125,7 +125,7 @@ class Inventory:
         if kind.startswith('stat_'):
             u=p.slots[slot]
             if not u or p.consumables.get(kind,0)<=0:raise IllegalAction('Stat booster needs a champion')
-            from .research_rules import FACTS
+            from env.game.research_rules import FACTS
             p.consumables[kind]-=1;bonuses=u.state.setdefault('permanent_bonuses',{})
             for key,amount in FACTS['stat_boosters'][kind].items():bonuses[key]=bonuses.get(key,0)+amount
         elif kind=='masterwork':
@@ -137,7 +137,7 @@ class Inventory:
             u=p.slots[slot]
             if not u or p.consumables.get(kind,0)<=0 or u.items:raise IllegalAction('Item chest needs an unequipped champion')
             from types import SimpleNamespace
-            from ..augments import recommended
+            from env.combat.augments import recommended
             p.consumables[kind]-=1
             for item in recommended(SimpleNamespace(definition=CHAMPIONS[u.champion])):self.add_equipped(p,u,self.radiant(item)if kind=='radiant_lucky_chest'else item)
         elif kind in('duplicator','lesser_duplicator','tiny_duplicator'):

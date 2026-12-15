@@ -2,8 +2,8 @@
 from pathlib import Path
 from collections import Counter
 import json
-from .state import CHAMPIONS,SOURCE_TO_ID
-from .loot import TABLES,BASIC_COMPONENTS
+from env.game.state import CHAMPIONS, SOURCE_TO_ID
+from env.game.loot import TABLES, BASIC_COMPONENTS
 FACTS=json.loads((Path(__file__).resolve().parent/'rule_facts.json').read_text())
 
 class ResearchRules:

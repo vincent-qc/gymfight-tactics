@@ -7,9 +7,9 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parent
 RULES=json.loads((ROOT/'rules.json').read_text())
-from ..combat import CHAMPIONS
-from ..items import CATALOG as ITEMS
-from ..augments import CATALOG as AUGMENTS
+from env.combat.engine import CHAMPIONS
+from env.combat.items import CATALOG as ITEMS
+from env.combat.augments import CATALOG as AUGMENTS
 
 # Catalog IDs and source IDs can differ; all market ownership uses combat-canonical IDs.
 SOURCE_TO_ID={v['source_id']:k for k,v in CHAMPIONS.items()}

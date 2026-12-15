@@ -1,6 +1,6 @@
 """Cheap deterministic-baseline opponents. They are replaceable policies, not training targets."""
-from .state import CHAMPIONS,IllegalAction
-from .augments import AUGMENTS
+from env.game.state import CHAMPIONS, IllegalAction
+from env.game.augments import AUGMENTS
 
 class BaselinePolicy:
     def choose(self,game,index):

@@ -1,9 +1,9 @@
 """Import factual Set19 tables from pinned public pages; keep conflicts in review.json."""
 from pathlib import Path
 import json,re
-from .import_tables import Parser,Node
+from env.game.import_tables import Parser, Node
 
-SOURCE=Path(__file__).resolve().parent/'sources/research_2026_12_15'
+SOURCE=Path(__file__).resolve().parent/'sources/research'
 
 def tree(slug):
     p=Parser();p.feed((SOURCE/(slug+'.html')).read_text());return p.root
@@ -60,6 +60,41 @@ def flow_packs():
         if stage not in result:result[stage]=rows
     return result
 
+def flow_carousels():
+    result={};stage=None;kind=None
+    for node in tree('flow-carousel-odds').walk():
+        if node.tag in('h2','h3'):
+            match=re.fullmatch(r'Stage (\d+)\+?',clean(node.text()))
+            if match:stage=match.group(1);result.setdefault(stage,{});kind=None
+        if node.tag!='table'or stage is None:continue
+        rows=[row for row in node.walk()if row.tag=='tr'];header=clean(rows[0].text())
+        if header=='Champions Odds':
+            result[stage]['sizes']=[{'size':int(clean(row.children[0].text())),'weight':float(clean(row.children[1].text()).rstrip('%'))}for row in rows[1:]if all(isinstance(x,Node)for x in row.children[:2])];kind='champions'
+            continue
+        if header!='Type Contents Odds':continue
+        if kind not in('champions','items'):raise ValueError('Carousel table order changed')
+        values=[]
+        for row in rows[1:]:
+            cells=[c for c in row.children if isinstance(c,Node)and c.tag=='td']
+            if len(cells)!=3:raise ValueError('Unexpected carousel row')
+            name=re.sub(r'^\d+ \d+ ','',clean(cells[0].text()));weight=float(clean(cells[2].text()).rstrip('%'))
+            group=next(n for n in cells[1].walk()if n.has_class('tft-system-carousel-slots'));slots=[]
+            for child in group.children:
+                if not isinstance(child,Node)or not child.has_class('tft-system-carousel-slot'):continue
+                if kind=='champions':
+                    match=re.fullmatch(r'Random ([1-7])-cost',child.attrs.get('alt',''))
+                    if not match:raise ValueError('Unknown carousel champion icon')
+                    slots.append(int(match.group(1)))
+                elif child.tag=='img':slots.append(child.attrs.get('data-item-apiname')or child.attrs['alt'])
+                else:slots.append([x.attrs.get('data-item-apiname')or x.attrs['alt']for x in child.walk()if x.tag=='img'])
+            values.append({'name':name,'weight':weight,'slots':slots})
+        result[stage][kind]=values;kind='items'if kind=='champions'else None
+    for stage,data in result.items():
+        maximum=max(x['size']for x in data['sizes'])
+        for row in data['champions']+data['items']:
+            if len(row['slots'])<maximum:raise ValueError('Missing slots in stage'+stage+':'+row['name'])
+    return result
+
 def parse():
     stage=tables('rounds-loot');orb=tables('loot-orbs')
     out={'set':19,'target_patch':'19.1c','stage_loot':{},'orbs':{}}
@@ -69,6 +104,7 @@ def parse():
     out['high_stage_count_weights']=[63,30,5.8,1,.2]
     for key,table in zip(('silver_early','silver_late','blue_early','blue_late','gold_early','gold_late','prismatic'),orb):out['orbs'][key]=weighted(table)
     out['booster_box']=flow_packs()
+    out['carousel']=flow_carousels()
     out['golden_egg']=weighted(tables('golden-egg')[0])
     out['booster_packs']={str(i):weighted(table)for i,table in enumerate(tables('booster-packs'))}
     out['academy']={slug:academy(slug)for slug in('booster-box','trait-ladder','cheat-code','expedition','warpath','magic-roll','expected-unexpectedness')}

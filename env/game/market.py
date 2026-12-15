@@ -1,6 +1,6 @@
 """One conserved shared pool: shop offers reserve copies until bought or refreshed."""
 from collections import Counter
-from .state import RULES,CHAMPIONS
+from env.game.state import RULES, CHAMPIONS
 
 class SharedPool:
     def __init__(self):
@@ -26,6 +26,11 @@ class SharedPool:
                 if CHAMPIONS[cid]['cost']in(4,5)and p.count(cid)>=3 and sum(cid in other.unlocked for other in game.players)<4:weight*=.2
             weights.append(weight)
         cid=game.rng.choices(choices,weights)[0];self.take(cid);return cid
+    def draw_carousel(self,game,cost):
+        # Carousel identity is uniform by user decision, independent of shops/unlocks.
+        choices=[cid for cid,row in CHAMPIONS.items()if row['cost']==cost and cid not in game.unlocks and self.available[cid]>0]
+        if not choices:return None
+        cid=game.rng.choice(sorted(choices));self.take(cid);return cid
     def refresh(self,game,p,force=False):
         if p.locked and not force:return
         for cid in p.shop:

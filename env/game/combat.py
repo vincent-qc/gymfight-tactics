@@ -1,9 +1,9 @@
 """Game/combat adapter. Persistent ownership never depends on surviving combat actors."""
 from copy import deepcopy
 from types import SimpleNamespace
-from .state import CHAMPIONS,ITEMS,SOURCE_TO_ID,AUGMENTS
-from ..combat import Combat
-from ..augments import CATALOG
+from env.game.state import CHAMPIONS, ITEMS, SOURCE_TO_ID, AUGMENTS
+from env.combat.engine import Combat
+from env.combat.augments import CATALOG
 
 PERSISTENT=('permanent_ap_percent','permanent_health','fame','platinum','hype_level','hype','bling','permanent_swords','takedowns')
 
@@ -17,7 +17,7 @@ class CombatAdapter:
             if p.progress.get('team_permanent_hp'):
                 bonuses=state.setdefault('permanent_bonuses',{});bonuses['max_hp']=bonuses.get('max_hp',0)+p.progress['team_permanent_hp']
             if u.champion in self.collab_roster:state['additional_traits']=['DA_Collab19']
-            from ..combat import distance
+            from env.combat.engine import distance
             count=self.active_traits(p).get('DA_OceanSong19',0);instruments=p.progress.get('instrument_hexes',[])[:2 if count>=5 else 1 if count>=3 else 0]
             empowered=[i for i in range(28)if any(distance((3-i//7,i%7),(3-pos//7,pos%7))<=1 for pos in instruments)]
             p.progress['beach_hexes']=empowered

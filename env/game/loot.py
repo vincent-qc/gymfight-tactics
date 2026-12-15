@@ -1,7 +1,7 @@
 """Published Set19 stage/orb tables and reward tokens, separate from combat mechanics."""
 from pathlib import Path
 import json,re
-from .state import COMPONENTS,COMPLETED,ARTIFACTS,RADIANT,EMBLEMS,ITEMS,CHAMPIONS,IllegalAction
+from env.game.state import COMPONENTS, COMPLETED, ARTIFACTS, RADIANT, EMBLEMS, ITEMS, CHAMPIONS, IllegalAction
 TABLES=json.loads((Path(__file__).resolve().parent/'research_tables.json').read_text())
 BASIC_COMPONENTS=[x for x in COMPONENTS if not any(k in x for k in('Spatula','FryingPan'))]
 CONSUMABLE_NAMES={'Reforger':'reforger','Item Remover':'remover','Magnetic Remover':'remover','Golden Item Remover':'golden_remover','Lesser Champion Duplicator':'lesser_duplicator','Tiny Champion Duplicator':'tiny_duplicator','Champion Duplicator':'duplicator','Masterwork Upgrade':'masterwork','Lucky Item Chest':'lucky_chest','Radiant Lucky Item Chest':'radiant_lucky_chest'}
@@ -21,7 +21,7 @@ class Loot:
             chance,contents=label.split(': ',1);rows.append({'weight':float(chance.rstrip('%')),'tokens':contents.split(', ')})
         return self.weighted_reward(p,rows,'academy:'+slug+':'+heading)
     def reward_token(self,p,token):
-        from .augments import NAME_ITEMS,norm
+        from env.game.augments import NAME_ITEMS, norm
         n,token=token_count(token);token=token.strip()
         gold=re.fullmatch(r'(\d+) gold',token,re.I)
         if gold:p.gold+=int(gold.group(1))*n;return
@@ -130,24 +130,3 @@ class Loot:
             if ratio<=.66:self.open_orb(p,'silver')
             if ratio<=.33:self.open_orb(p,'blue')
             if replay['winner']==0:self.open_orb(p,'completed_anvil')
-
-    def carousel_items(self):
-        from .research_rules import FACTS
-        facts=FACTS['carousel_items'];special=['DA_Component_Spatula','DA_Component_FryingPan']
-        if self.stage<=4:
-            which=self.rng.choices(range(3),facts['stage2_4_weights'])[0]
-            items=list(BASIC_COMPONENTS)+[self.rng.choice(BASIC_COMPONENTS)]if which==0 else list(BASIC_COMPONENTS)+[self.rng.choice(special)]if which==1 else [self.rng.choice(BASIC_COMPONENTS)for _ in range(6)]+[self.rng.choice(special)for _ in range(3)]
-        else:
-            stage5=self.stage==5;which=self.rng.choices(range(5 if stage5 else 4),facts['stage5_weights'if stage5 else 'stage6_weights'])[0]
-            if stage5 and which==4:items=['DA_TacticiansCrown']*3+['DA_TacticiansCape']*3+['DA_TacticiansShield']*3
-            elif not stage5 and which==0:items=[self.rng.choice(COMPLETED)for _ in range(5)]+self.rng.sample(BASIC_COMPONENTS,4)
-            else:
-                emblem_count=({0:0,1:1,2:2,3:3}if stage5 else{1:0,2:2,3:3})[which]
-                emblems=[self.rng.choice(EMBLEMS)for _ in range(emblem_count)]
-                pool=COMPLETED
-                if stage5 and which==1:
-                    component=self.rng.choice(BASIC_COMPONENTS);pool=[i for i in COMPLETED if component in ITEMS[i].get('components',[])]
-                    candidates=[i for i in EMBLEMS if component in ITEMS[i].get('components',[])]
-                    if candidates:emblems=[self.rng.choice(candidates)]
-                items=[self.rng.choice(pool)for _ in range(9-emblem_count)]+emblems
-        self.rng.shuffle(items);return items

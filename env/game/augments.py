@@ -1,10 +1,10 @@
 """Game-level augment events. Supported offer pool is explicit and audited."""
 import re
-from .state import AUGMENTS,CHAMPIONS,ITEMS,COMPONENTS,COMPLETED,ARTIFACTS,RADIANT,EMBLEMS,SOURCE_TO_ID,IllegalAction
-from ..augments import COMBAT_IDS
-from .loot import BASIC_COMPONENTS
+from env.game.state import AUGMENTS, CHAMPIONS, ITEMS, COMPONENTS, COMPLETED, ARTIFACTS, RADIANT, EMBLEMS, SOURCE_TO_ID, IllegalAction
+from env.combat.augments import COMBAT_IDS
+from env.game.loot import BASIC_COMPONENTS
 
-from .special_augments import SpecialAugments
+from env.game.special_augments import SpecialAugments
 # Solo base game excludes Double Up and received-only Pyramid copies.
 MODE_EXCLUDED={cid for cid,row in AUGMENTS.items()if any(token in row['description_plain'].lower()for token in('your partner','your teammate','teamwork cannon','timers for cannons'))}
 RECEIVED_ONLY={cid for cid in AUGMENTS if cid.startswith('DA_19_PyramidScheme_Level')}
@@ -237,7 +237,7 @@ class GameAugments(SpecialAugments):
             s=p.augment_state[cid];age=self.combat_index-s['selected_combat_round']
             self.special_round(p,cid,new_stage)
             if cid=='DA_CookingPot':
-                from ..combat import distance
+                from env.combat.engine import distance
                 holders=[(slot,u)for slot,u in p.board if any('Spatula'in item or 'FryingPan'in item or 'Emblem'in item for item in u.items)]
                 for slot,owner in holders:
                     candidates=[(i,u)for i,u in p.board if u is not owner]or[(slot,owner)]
