@@ -1,0 +1,8 @@
+"""Documented item rules from the pinned canonical catalog; see audit.json for limits."""
+from .helpers import *
+
+def on_damaged_primary(sim,u,cid,source,amount):
+    def trigger():
+        sim.shield(u,u.stat('max_hp')*effect(cid,'ShieldMaxHealthRatio'),effect(cid,'Duration'))
+        sim.buff(u,'vamp',effect(cid,'AdditionalOmnivamp'))
+    once_threshold(sim,u,cid,effect(cid,'ThresholdMaxHealthRatio'),trigger)

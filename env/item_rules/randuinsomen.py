@@ -1,0 +1,6 @@
+"""Documented item rules from the pinned canonical catalog; see audit.json for limits."""
+from .helpers import *
+
+def start_primary(sim,u,cid,original_hp):
+    for ally in sim.allies(u):
+        if distance(ally.pos,u.pos)<=1:sim.buff(ally,'armor',33);sim.buff(ally,'mr',33)

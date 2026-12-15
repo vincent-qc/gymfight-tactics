@@ -154,7 +154,6 @@ activemq-data/
 .envrc
 .venv
 venv/
-ENV/
 env.bak/
 venv.bak/
 
@@ -263,3 +262,6 @@ artifacts/
 # Downloaded research pages, while retaining frontend HTML
 sources/
 experiments/research/**/*.html
+
+# Local game Python environment
+experiments/.game-venv39/

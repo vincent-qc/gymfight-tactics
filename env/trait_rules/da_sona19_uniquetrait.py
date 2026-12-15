@@ -1,0 +1,6 @@
+"""Producer: documented trait rules; unresolved parts are in audit.json."""
+from .helpers import *
+TRAIT_ID = 'DA_Sona19_UniqueTrait'
+
+def apply(sim,u,member,v,counts):
+    register(u,TRAIT_ID,member,v)

@@ -1,0 +1,159 @@
+"""Atomic buy, merge, movement and item settlement; no animation intermediate states."""
+from .state import Piece,IllegalAction,CHAMPIONS,ITEMS,RECIPES,COMPONENTS,COMPLETED,RADIANT,ARTIFACTS,EMBLEMS
+
+class Inventory:
+    def team_cap(self,p):
+        if 'DA_SoloLeveling'in p.augments and p.augment_state.get('DA_SoloLeveling',{}).get('combats_remaining',0)>0:return 1
+        bonus=2 if 'DA_CursedCrown'in p.augments else 0
+        bonus+=sum(i in ('DA_TacticiansCrown','DA_TacticiansCape','DA_TacticiansShield')for i in p.items+p.overflow_items+[item for u in p.units for item in u.items])
+        return min(28,p.level+bonus)
+    def piece_size(self,p,u):
+        extra=int(CHAMPIONS[u.champion]['source_id']=='DA_BaronNashor19')
+        if 'DA_TheGoldenDragon'in p.augments:extra+=sum('MogulsMail'in item for item in u.items)
+        return 1+extra
+    def used_team_size(self,p):return sum(self.piece_size(p,u)for _,u in p.board)
+    def can_buy(self,p,index):
+        if not 0<=index<5 or not p.shop[index]:return False
+        cid=p.shop[index]
+        if p.gold<CHAMPIONS[cid]['cost']:return False
+        merge=sum(u.champion==cid and u.star==1 for u in p.units)>=2
+        return any(x is None for x in p.slots[28:])or merge
+    def add_item(self,p,item,from_choice=False):
+        if item not in ITEMS:raise ValueError('Unknown item '+item)
+        if item in COMPONENTS and 'DA_ComponentBuffet'in p.augments and not from_choice:
+            self.offer_anvil(p,'component',4);return
+        (p.items if len(p.items)<20 else p.overflow_items).append(item)
+    def can_equip(self,u,item):
+        if not u or ITEMS[item].get('category_source')=='consumable':return False
+        if any('ThiefsGloves'in x for x in u.items):return False
+        if 'ThiefsGloves'in item:return not u.items
+        if item in COMPONENTS and any(tuple(sorted((old,item)))in RECIPES for old in u.items if old in COMPONENTS):return True
+        return len(u.items)<3
+    def add_equipped(self,p,u,item):
+        if not self.can_equip(u,item):self.add_item(p,item);return False
+        if item in COMPONENTS:
+            for j,old in enumerate(u.items):
+                recipe=RECIPES.get(tuple(sorted((old,item))))if old in COMPONENTS else None
+                if recipe:
+                    u.items[j]=recipe;self.on_craft(p,recipe);return True
+        u.items.append(item);return True
+    def acquire(self,p,cid,star=1,reserved=0,items=(),grant=False):
+        if cid not in CHAMPIONS:raise ValueError('Unknown canonical champion '+cid)
+        copies=3**(star-1);owned=reserved
+        if not reserved:
+            owned=min(copies,self.pool.available[cid]);self.pool.take(cid,owned)
+        self.serial+=1;unit=Piece(f'p{p.index}:{self.serial}',cid,star,list(items),owned)
+        free=next((i for i in range(28,37)if p.slots[i]is None),None)
+        if free is None:
+            if sum(u.champion==cid and u.star==star for u in p.units)>=2:p.slots.append(unit)
+            else:p.overflow_units.append(unit);return unit
+        else:p.slots[free]=unit
+        self.settle(p);return next((u for u in p.units if u.uid==unit.uid),None)or next((u for u in p.units if u.champion==cid and u.star>=star),unit)
+    def settle(self,p):
+        changed=True
+        while changed:
+            changed=False
+            for star in(1,2):
+                if star==2 and 'DA_DuplicatorDeal'in p.augments:continue
+                for cid in sorted({u.champion for u in p.slots if u and u.star==star}):
+                    matches=[i for i,u in enumerate(p.slots)if u and u.champion==cid and u.star==star]
+                    if len(matches)<3:continue
+                    matches=sorted(matches,key=lambda i:(i>=28,-len(p.slots[i].items),i))[:3];target=matches[0];base=p.slots[target]
+                    all_items=[it for i in matches for it in p.slots[i].items]
+                    base.pool_copies=sum(p.slots[i].pool_copies for i in matches);base.star+=1;base.items=[]
+                    base.rounds_fought=max(p.slots[i].rounds_fought for i in matches);base.kills=sum(p.slots[i].kills for i in matches)
+                    base.permanent_health=max(p.slots[i].permanent_health for i in matches)
+                    for i in matches[1:]:p.slots[i]=None
+                    for it in all_items:self.add_equipped(p,base,it)
+                    self.emit('merge',player=p.index,unit=base.uid,champion=cid,star=base.star)
+                    self.on_merge(p,base);changed=True;break
+                if changed:break
+        if len(p.slots)>37:
+            overflow=p.slots[37:];p.slots=p.slots[:37]
+            p.overflow_units.extend(u for u in overflow if u)
+        while p.overflow_items and len(p.items)<20:p.items.append(p.overflow_items.pop(0))
+        while p.overflow_units:
+            free=next((i for i in range(28,37)if p.slots[i]is None),None)
+            if free is None:break
+            p.slots[free]=p.overflow_units.pop(0);self.settle(p)
+    def buy(self,p,index):
+        if not self.can_buy(p,index):raise IllegalAction('Shop purchase cannot settle onto the bench')
+        cid=p.shop[index];p.gold-=CHAMPIONS[cid]['cost'];p.shop[index]=None;p.bought_this_round=True
+        p.unlock_weights[cid]=1.;u=self.acquire(p,cid,reserved=1)
+        self.on_buy(p,u);self.emit('buy',player=p.index,champion=cid,shop_slot=index)
+    def sell(self,p,slot):
+        u=p.slots[slot]
+        if not u:raise IllegalAction('Cannot sell an empty slot')
+        if 'DA_NoScoutNoPivot'in p.augments and u.rounds_fought:raise IllegalAction('NO SCOUT NO PIVOT locks fielded champions')
+        p.gold+=u.sell_value;self.pool.put(u.champion,u.pool_copies);p.slots[slot]=None
+        for item in u.items:
+            recipe=ITEMS[item].get('components',[])
+            if any(x in p.augments for x in('DA_SalvageBin','DA_SalvageBinPlus'))and len(recipe)==2 and 'Emblem'not in item and 'Tactician'not in item:
+                for component in recipe:self.add_item(p,component)
+            else:self.add_item(p,item)
+        self.settle(p);self.emit('sell',player=p.index,unit=u.uid,gold=u.sell_value)
+    def can_move(self,p,source,target):
+        if not 0<=source<37 or not 0<=target<37 or source==target or not p.slots[source]:return False
+        if target<28 and target in p.progress.get('dummy_positions',{}).values():return False
+        a,b=p.slots[source],p.slots[target]
+        if source<28<=target and 'DA_NoScoutNoPivot'in p.augments and a.rounds_fought:return False
+        if target<28<=source and self.used_team_size(p)+self.piece_size(p,a)-(self.piece_size(p,b)if b else 0)>self.team_cap(p):return False
+        if target<28<=source and b and 'DA_NoScoutNoPivot'in p.augments and b.rounds_fought:return False
+        return True
+    def move_piece(self,p,source,target):
+        if not self.can_move(p,source,target):raise IllegalAction('Illegal board/bench movement')
+        p.slots[source],p.slots[target]=p.slots[target],p.slots[source]
+        self.settle(p);self.emit('move',player=p.index,source=source,target=target)
+    def equip(self,p,item_index,slot):
+        if not 0<=item_index<len(p.items)or not self.can_equip(p.slots[slot],p.items[item_index]):raise IllegalAction('Illegal equip')
+        item=p.items.pop(item_index);self.add_equipped(p,p.slots[slot],item);self.settle(p)
+        self.emit('equip',player=p.index,item=item,slot=slot)
+    def combine_items(self,p,a,b):
+        if a==b or not 0<=a<len(p.items)or not 0<=b<len(p.items):raise IllegalAction('Illegal bench recipe')
+        recipe=RECIPES.get(tuple(sorted((p.items[a],p.items[b]))))
+        if not recipe:raise IllegalAction('Items do not form a recipe')
+        for i in sorted((a,b),reverse=True):p.items.pop(i)
+        self.add_item(p,recipe);self.on_craft(p,recipe);self.settle(p)
+
+    def can_duplicate(self,p,slot,kind):
+        u=p.slots[slot]
+        if not u or p.consumables.get(kind,0)<=0:return False
+        if kind=='lesser_duplicator'and u.cost>3:return False
+        if kind=='tiny_duplicator'and u.cost>1:return False
+        return any(x is None for x in p.slots[28:])or sum(x.champion==u.champion and x.star==1 for x in p.units)>=2
+    def use_consumable(self,p,kind,slot):
+        if kind.startswith('stat_'):
+            u=p.slots[slot]
+            if not u or p.consumables.get(kind,0)<=0:raise IllegalAction('Stat booster needs a champion')
+            from .research_rules import FACTS
+            p.consumables[kind]-=1;bonuses=u.state.setdefault('permanent_bonuses',{})
+            for key,amount in FACTS['stat_boosters'][kind].items():bonuses[key]=bonuses.get(key,0)+amount
+        elif kind=='masterwork':
+            u=p.slots[slot]
+            choices=[item for item in u.items if item in COMPLETED]if u else []
+            if not choices or p.consumables.get(kind,0)<=0:raise IllegalAction('Masterwork needs a craftable completed item')
+            p.consumables[kind]-=1;p.choices.append({'kind':'masterwork','source':'masterwork','unit':u.uid,'originals':choices,'options':[self.radiant(item)for item in choices]})
+        elif kind in('lucky_chest','radiant_lucky_chest'):
+            u=p.slots[slot]
+            if not u or p.consumables.get(kind,0)<=0 or u.items:raise IllegalAction('Item chest needs an unequipped champion')
+            from types import SimpleNamespace
+            from ..augments import recommended
+            p.consumables[kind]-=1
+            for item in recommended(SimpleNamespace(definition=CHAMPIONS[u.champion])):self.add_equipped(p,u,self.radiant(item)if kind=='radiant_lucky_chest'else item)
+        elif kind in('duplicator','lesser_duplicator','tiny_duplicator'):
+            if not self.can_duplicate(p,slot,kind):raise IllegalAction('Duplicator cannot settle')
+            cid=p.slots[slot].champion;p.consumables[kind]-=1;self.acquire(p,cid,grant=True)
+        elif kind in('remover','golden_remover'):
+            u=p.slots[slot]
+            if not u or not u.items or p.consumables.get(kind,0)<=0:raise IllegalAction('Remover needs an equipped unit')
+            if kind!='golden_remover':p.consumables[kind]-=1
+            for item in u.items:self.add_item(p,item)
+            u.items=[];self.settle(p)
+        elif kind=='reforger':
+            if not 0<=slot<len(p.items)or p.consumables.get(kind,0)<=0:raise IllegalAction('Reforger needs an item')
+            old=p.items[slot];pool=COMPONENTS if old in COMPONENTS else RADIANT if old in RADIANT else ARTIFACTS if old in ARTIFACTS else EMBLEMS if old in EMBLEMS else COMPLETED
+            pool=[x for x in pool if x!=old]
+            if not pool:raise IllegalAction('No alternative in this item family')
+            p.consumables[kind]-=1;p.items[slot]=self.rng.choice(pool)
+        else:raise IllegalAction('Unknown consumable')
+        self.emit('consumable',player=p.index,consumable=kind,target=slot)
