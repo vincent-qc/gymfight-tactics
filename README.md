@@ -97,25 +97,6 @@ trajectory = simulate(boards, seed=42, snapshot_interval=5.0,
 
 Input positions are `[row, column]` on each team's local 4×7 board, with row `0` at the front. Use canonical IDs from the local catalogs. Set the snapshot interval to the observation cadence you need; five seconds is a collection default.
 
-## Calibrating against gameplay
-
-The `training/` tools compare simulated fights with observed starting boards, intermediate snapshots, and explicit ending boards. Unseen state stays unknown, and cases with unresolved replay inputs remain flagged. This calibration workflow updates simulator behavior; it is separate from training an RL policy.
-
-- [Collection instructions](training/agents/collect/SKILL.md)
-- [Detailed annotation format](training/agents/collection.md)
-- [Source video registry](training/agents/videos.md)
-
-Local structured data uses `[id].data.json`; footage belongs in `data/videos/`. Keep local data and videos out of commits.
-
-## Layout
-
-```text
-env/          Combat engine, match logic, RL interfaces, and tests
-training/     Board comparison and collection tools
-data/         Local rule catalogs, observations, and footage
-assets/       Project artwork
-```
-
 ## License
 
-Project code is available under the [MIT license](LICENSE). Teamfight Tactics and its associated names and artwork belong to Riot Games. This is an independent project, unaffiliated with Riot Games or the Farama Foundation.
+Project code is available under the [MIT license](LICENSE).
