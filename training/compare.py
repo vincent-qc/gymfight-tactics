@@ -4,6 +4,7 @@ from collections import Counter
 import json
 import math
 from pathlib import Path
+from env.lib.hex import distance
 
 UNIT_FIELDS = {'alive', 'hp', 'mana', 'shield', 'position', 'champion', 'star', 'items'}
 
@@ -121,10 +122,7 @@ def compare(replay, reference, tolerance=.051):
             extra = Counter() if partial else Counter(actual) - Counter(expected)
             error = sum(missing.values()) + sum(extra.values())
         elif field == 'position':
-            def cube(p):
-                x = p[1] - (p[0] - (p[0] & 1)) // 2
-                return x, -x - p[0], p[0]
-            error = max(abs(a - b) for a, b in zip(cube(actual), cube(expected)))
+            error = distance(actual, expected)
         elif field == 'items':
             error = float(Counter(actual) != Counter(expected))
         else:

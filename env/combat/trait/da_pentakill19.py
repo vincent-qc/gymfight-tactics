@@ -5,3 +5,26 @@ TRAIT_ID = 'DA_Pentakill19'
 def apply(sim,u,member,v,counts):
     register(u,TRAIT_ID,member,v)
     if member:sim.buff(u,'ad',u.base_ad*v['ADAP']);sim.buff(u,'ap',100*v['ADAP'])
+
+
+def finish_hit(sim, source, victim):
+    tier = getattr(sim, 'active_traits', ({}, {}))[source.team].get(TRAIT_ID)
+    if not tier or source.team == victim.team or not victim.alive:
+        return
+    values = tier['variables']
+    if victim.hp >= victim.stat('max_hp') * values['ExecuteThreshold']:
+        return
+    if not hasattr(sim, 'pentakill_used'):
+        sim.pentakill_used = [0, 0]
+    team = source.team
+    index = sim.pentakill_used[team]
+    if index >= values['NumGhouls']:
+        return
+    with sim.rule('traits.DA_Pentakill19.execute'):
+        sim.pentakill_used[team] += 1
+        sim.execute(source, victim, 'pentakill_execute')
+        if victim.alive:
+            sim.pentakill_used[team] -= 1
+            return
+        name = 'IronMaiden' if tier['tier'] >= 7 and index == 0 else 'PentakillGhoul'
+        sim.summon(source, name, position=victim.pos, identity=f'trait:{team}:{TRAIT_ID}:{index}')

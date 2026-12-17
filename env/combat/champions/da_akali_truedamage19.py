@@ -1,5 +1,7 @@
 """Akali: editable initial combat hypothesis, not client-certified."""
 from env.combat.behavior import cast_plan, attack_plan, distance
+from env.combat.projectiles import relocate
+from env.lib.hex import neighbors
 CHAMPION_ID = 'DA_Akali_TrueDamage19'
 PLAN = {'cast': [{'kind': 'magic',
            'values': [550.0, 835.0, 9999.0],
@@ -40,11 +42,22 @@ def on_start(sim, u):
 def on_attack(sim, u, target):
     attack_plan(sim, u, target, PLAN)
 
+def on_cast_start(sim, u, target):
+    duration = PLAN['cast_seconds']
+    sim.buff(u, 'durability', .3, duration)
+    sim.cc(u, 'attack_untargetable', duration)
+
+
 def on_cast(sim, u, target):
-    sim.buff(u,'durability',.3,PLAN['cast_seconds']);sim.cc(u,'attack_untargetable',PLAN['cast_seconds'])
-    _packet(sim,u,target,0,1.5 if 'Tank' in target.definition['role_source'] else 1)
-    victims=[v for v in sim.enemies(u) if distance(v.pos,target.pos)<=2]
-    for v in victims:_packet(sim,u,v,1,1/max(1,len(victims)))
+    _packet(sim, u, target, 0, 1.5 if 'Tank' in target.definition['role_source'] else 1)
+    start = u.pos
+    for pos in sorted(neighbors(target.pos), key=lambda p: (-distance(start, p), p)):
+        if distance(start, pos) > distance(start, target.pos) and relocate(sim, u, pos, 'akali_blink'):
+            break
+    victims = [v for v in sim.nearest(u) if distance(v.pos, target.pos) <= SOURCE_VARIABLES['ShroudHexRadius'][u.star]]
+    for v in victims:
+        _packet(sim, u, v, 1, 1 / len(victims))
+
 
 def on_tick(sim, u, dt):
     second = int(sim.t)

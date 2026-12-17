@@ -1,5 +1,6 @@
 """Sett: source equations and explicit local combat behavior. See audit_second.data.json."""
 from env.combat.engine import distance, neighbors
+from env.combat.trait.da_heartsteel19 import upgraded
 CHAMPION_ID = 'DA_Sett19'
 PLAN = {'cast': [],
  'passive': None,
@@ -64,11 +65,6 @@ def _period(u,key,period,dt):
 def _mana(sim,u,n,reason):
     sim.gain_mana(u,n,u,reason=reason,ignore_lock=(reason=='qiyana_blue'))
 
-def _upgrade(sim,u,name):
-    tid={'heartsteel':'DA_Heartsteel19','edm':'DA_EDM19'}[name]
-    state=getattr(sim,'active_traits',[{},{}])[u.team].get(tid,{})
-    return bool(u.champion_state.get(name+'_upgrade') or u.traits_state.get(name+'_upgrade') or u.cid in state.get('upgraded_champions',[]))
-
 def _execute(sim,u,v):
     return sim.execute(u,v)
 
@@ -85,7 +81,7 @@ def on_attack(sim,u,target):
     pass
 
 def on_tick(sim,u,dt):
-    if _upgrade(sim,u,'heartsteel') and _period(u,'heartsteel_heal',4,dt):
+    if upgraded(sim, u) and _period(u,'heartsteel_heal',4,dt):
         missing=1-u.hp/max(1,u.stat('max_hp'))
         sim.heal(u,.04*u.stat('max_hp')*(1+missing),u)
 

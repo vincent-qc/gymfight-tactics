@@ -1,5 +1,6 @@
 """Locke: editable initial combat hypothesis, not client-certified."""
 from env.combat.behavior import cast_plan, attack_plan, distance
+from env.combat.projectiles import segment_hits, dash_to_target
 CHAMPION_ID = 'DA_Locke19'
 PLAN = {'cast': [{'kind': 'magic',
            'values': [15.0, 22.0, 400.0],
@@ -40,17 +41,32 @@ def on_start(sim, u):
     if 'Caster' in u.definition['role_source']:
         sim.buff(u, 'mana_regen', 2)
 
+def outgoing_multiplier(u, victim):
+    return 1 + .15 * u.champion_state.get('marks', {}).get(victim.uid, 0)
+
+
 def on_attack(sim, u, target):
-    marks=u.champion_state.get('marks',{}).get(target.uid,0)
-    sim.damage(u,target,[50,75,500][u.star-1]*u.stat('ap')/100*(1+.15*marks),'magic',label='passive')
+    raw = SOURCE_VARIABLES['APDamageOnAttack'][u.star] * u.stat('ap') / 100
+    sim.damage(u, target, raw, 'magic', label='passive')
+
 
 def on_cast(sim, u, target):
-    victims=[v for v in sim.nearest(u,for_attack=True) if distance(u.pos,v.pos)<=4]
-    if not victims:return
-    v=max(victims,key=lambda v:(distance(u.pos,v.pos),v.uid));marks=u.champion_state.setdefault('marks',{})
-    for nail in range(3):
-        _packet(sim,u,v,0,1+.15*marks.get(v.uid,0));marks[v.uid]=marks.get(v.uid,0)+1
-    _packet(sim,u,v,1,1+.15*marks.get(v.uid,0))
+    victims = [v for v in sim.nearest(u, for_attack=True) if distance(u.pos, v.pos) <= 4]
+    if not victims:
+        return
+    target = max(victims, key=lambda v: (distance(u.pos, v.pos), v.uid))
+    marks = u.champion_state.setdefault('marks', {})
+    line = segment_hits(sim, u, target.pos, .2)
+    for _ in range(3):
+        for v in line:
+            if v.alive and v.status.get('attack_untargetable', 0) <= sim.t:
+                _packet(sim, u, v, 0)
+                marks[v.uid] = marks.get(v.uid, 0) + 1
+    dash_to_target(sim, u, target, 'locke_teleport')
+    if target.alive:
+        u.target = target.uid
+        _packet(sim, u, target, 1)
+
 
 def on_tick(sim, u, dt):
     second = int(sim.t)

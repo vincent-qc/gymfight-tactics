@@ -1,0 +1,36 @@
+import unittest
+from env.combat.engine import Combat, distance
+
+
+class TumbleTests(unittest.TestCase):
+    def test_backline_cast_and_hit_share_cooldown(self):
+        for team in (0, 1):
+            boards = [[dict(champion='DA_Vayne19', position=[3,0]),
+                       dict(champion='DA_Sett19', position=[3,2])],
+                      [dict(champion='DA_Sett19', position=[0,4])]]
+            sim = Combat(boards[::1 if team == 0 else -1], traits=False)
+            u, ally = sim.living(team)
+            target = sim.enemies(u)[0]
+            start = u.pos
+            u.module.on_cast(sim,u,target)
+            self.assertNotIn(u.pos, (start, ally.pos))
+            self.assertLessEqual(distance(start,u.pos),3)
+            self.assertGreater(distance(u.pos,target.pos),1)
+            self.assertLessEqual(distance(u.pos,target.pos),u.stat('range'))
+            landing = u.pos
+            sim.t = 3.95
+            u.module.on_damaged(sim,u,target,1,'attack')
+            self.assertEqual(u.pos,landing)
+            sim.t = 4
+            u.module.on_damaged(sim,u,target,1,'attack')
+            self.assertNotEqual(u.pos,landing)
+
+    def test_packed_corner_still_grants_durability(self):
+        sim = Combat([[dict(champion='DA_Vayne19' if (r,c)==(3,0) else 'DA_Sett19',
+                            position=[r,c]) for r in range(4) for c in range(5)],
+                      [dict(champion='DA_Sett19',position=[0,3])]],traits=False)
+        u = next(v for v in sim.units if v.cid=='DA_Vayne19')
+        before = u.stat('durability')
+        u.module.on_cast(sim,u,sim.enemies(u)[0])
+        self.assertEqual(u.pos,(0,0))
+        self.assertGreater(u.stat('durability'),before)

@@ -16,7 +16,7 @@ PLAN = {'cast': [{'kind': 'heal',
            'scaling': 'ap',
            'enabled': True},
           {'kind': 'stun',
-           'values': [1.25, 1.25, 1.25],
+           'values': [1.25, 1.5, 1.75],
            'targets': 'nearest',
            'radius': 1,
            'scaling': 'flat',
@@ -48,7 +48,7 @@ def on_attack(sim, u, target):
 def on_cast(sim, u, target):
     _packet(sim,u,u,0)
     for v in sim.nearest(u)[:4]:
-        _packet(sim,u,v,1);sim.cc(v,'stun',1.25)
+        _packet(sim,u,v,1);sim.cc(v,'stun',SOURCE_VARIABLES['StunDuration'][u.star])
 
 def on_tick(sim, u, dt):
     second = int(sim.t)

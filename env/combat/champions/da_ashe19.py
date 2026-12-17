@@ -35,8 +35,9 @@ def on_attack(sim, u, target):
 def on_cast(sim, u, target):
     u.champion_state['empowered_attacks']=6
     u.champion_state['replace_basic_attack']=True
-    bonus=u.base_as*0.5
-    sim.buff(u,'as',bonus);u.champion_state['attack_window_as']=u.champion_state.get('attack_window_as',0)+bonus
+    bonus=u.base_as*(.30+.20*u.stat('ap')/100)
+    sim.buff(u, 'as', bonus - u.champion_state.get('attack_window_as', 0))
+    u.champion_state['attack_window_as'] = bonus
 
 def on_tick(sim, u, dt):
     second = int(sim.t)

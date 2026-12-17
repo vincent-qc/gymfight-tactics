@@ -73,7 +73,7 @@ class Set19ReferenceTests(unittest.TestCase):
         from env.combat.engine import distance
         sim,a,b=self.fixture()
         c=Unit(spec('DA_Jax19',pos=[1,2]),1,'1:1');sim.units.append(c)
-        a.pos=(3,3);b.pos=(3,5);c.pos=(4,5);b.star=1
+        a.pos=(3,3);b.pos=(3,5);c.pos=(4,4);b.star=1
         b.definition['role_source']=c.definition['role_source']='Magic Tank'
         self.assertEqual(distance(a.pos,b.pos),distance(a.pos,c.pos))
         self.assertEqual(sim.nearest(a,role_priority=True)[0],c)
@@ -90,6 +90,27 @@ class Set19ReferenceTests(unittest.TestCase):
         c.pos=(3,1);c.kernel_state['targeting_radius_hex']=float('nan')
         self.assertEqual(sim.nearest(a,role_priority=True)[0],b)
         self.assertEqual(sim.nearest(a)[0],b)
+
+    def test_ranged_diagonal_reach_and_melee_boundary(self):
+        from env.combat.engine import distance
+        sim,senna,kennen=self.fixture('DA_Senna19')
+        senna.pos=(7,5)
+        kennen.pos=(4,1)
+        self.assertEqual(distance(senna.pos,kennen.pos),5)
+        self.assertEqual(senna.stat('range'),4)
+        self.assertTrue(sim.attack_reaches(senna,senna.pos,kennen))
+        kennen.star=1
+        kennen.pos=(3,2)
+        self.assertFalse(sim.attack_reaches(senna,senna.pos,kennen))
+        kennen.kernel_state['targeting_radius_hex']=.4
+        self.assertTrue(sim.attack_reaches(senna,senna.pos,kennen))
+        kennen.kernel_state['targeting_radius_hex']=float('nan')
+        self.assertFalse(sim.attack_reaches(senna,senna.pos,kennen))
+        kennen.kernel_state['targeting_radius_hex']=10
+        senna.stats['range']=1
+        self.assertFalse(sim.attack_reaches(senna,senna.pos,kennen))
+        kennen.pos=(7,4)
+        self.assertTrue(sim.attack_reaches(senna,senna.pos,kennen))
 
     def test_post_move_retarget_preserves_an_incumbent_in_range(self):
         for in_range in (False,True):

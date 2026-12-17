@@ -1,5 +1,7 @@
 """Zeri: source equations and explicit local combat behavior. See audit_second.data.json."""
 from env.combat.engine import distance, neighbors
+from env.combat.behavior import ability_ad_multiplier
+from env.combat.projectiles import ray_hits, relocate
 CHAMPION_ID = 'DA_Zeri19'
 PLAN = {'cast': [],
  'passive': None,
@@ -24,7 +26,7 @@ def _ap(u,key):
     return _n(u,key)*u.stat('ap')/100
 
 def _ad(u,key):
-    return _n(u,key)*u.stat('ad')/100
+    return _n(u,key)*ability_ad_multiplier(u)
 
 def _base_as(u):
     return getattr(u,'base_as',u.stats['as'])
@@ -74,9 +76,26 @@ def _execute(sim,u,v):
 def on_start(sim,u):
     sim.buff(u,'mana_regen',2)
 
-def on_cast(sim,u,target):
+def on_cast(sim, u, target):
+    # Approximate the path with two lateral dashes, keeping the target in range.
+    visited = {u.pos}
+    def fire(i):
+        aim = target if target.alive else next(iter(sim.nearest(u)), None)
+        if not aim:
+            return
+        if i in (0, 3) and u.status.get('root', 0) <= sim.t:
+            occupied = {v.pos for v in sim.units if v.alive}
+            choices = [p for p in neighbors(u.pos) if p not in occupied and p not in visited
+                       and distance(p, aim.pos) <= u.stat('range')]
+            if choices:
+                pos = min(choices, key=lambda p: (abs(distance(p, aim.pos) - distance(u.pos, aim.pos)), p))
+                relocate(sim, u, pos, 'zeri_dash')
+                visited.add(pos)
+        for v in ray_hits(sim, u, u.pos, aim.pos, width=.2):
+            _hit(sim, u, v, _ad(u, 'LaserDamageAD') + _ap(u, 'LaserDamageAP'), 'physical', armor_ignore=.35)
     for i in range(6):
-        _after(sim,u,i*_spacing(6),lambda:[_hit(sim,u,v,_ad(u,'LaserDamageAD')+_ap(u,'LaserDamageAP'),'physical',armor_ignore=.35) for v in _line(sim,u,target)])
+        _after(sim, u, i * _spacing(6), lambda i=i: fire(i))
+
 
 def on_attack(sim,u,target):
     pass

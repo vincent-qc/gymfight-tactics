@@ -1,5 +1,6 @@
 """Qiyana: source equations and explicit local combat behavior. See audit_second.data.json."""
 from env.combat.engine import distance, neighbors
+from env.combat.behavior import ability_ad_multiplier
 CHAMPION_ID = 'DA_Qiyana19'
 PLAN = {'cast': [],
  'passive': None,
@@ -26,7 +27,7 @@ def _ap(u,key):
     return _n(u,key)*u.stat('ap')/100
 
 def _ad(u,key):
-    return _n(u,key)*u.stat('ad')/100
+    return _n(u,key)*ability_ad_multiplier(u)
 
 def _base_as(u):
     return getattr(u,'base_as',u.stats['as'])

@@ -107,9 +107,11 @@ class AugmentTests(unittest.TestCase):
 
     def test_gunblade_second_target_and_spirit_periodic_healing(self):
         from env.combat.items import CATALOG as ITEMS
-        boards=[[spec('DA_Jax19',items=['DA_HextechGunblade']),spec('DA_Sett19',pos=[0,2]),spec('DA_Sett19',pos=[1,3],items=['DA_SpiritVisage'])],[spec('DA_Alistar19',3)]]
+        boards=[[spec('DA_Jax19',items=['DA_HextechGunblade']),spec('DA_Sett19',pos=[0,2]),spec('DA_Sett19',pos=[1,2],items=['DA_SpiritVisage'])],[spec('DA_Alistar19',3)]]
         s=Combat(boards,traits=False,dt=.01,augments=[['Armed and Generous','Spirit Of Redemption'],[]])
         a,b,c,enemy=s.units
+        from env.lib.hex import distance
+        self.assertEqual(distance(b.pos,c.pos),1)  # Spirit's target must be adjacent.
         a.hp=a.stat('max_hp');b.hp=100;c.hp=200
         before=c.hp;s.damage(a,enemy,100,'true',proc=False)
         ratio=ITEMS['DA_HextechGunblade']['effects']['DamageToHealRatio']

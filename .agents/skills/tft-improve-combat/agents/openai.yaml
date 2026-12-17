@@ -1,0 +1,4 @@
+interface:
+  display_name: "TFT Combat Review"
+  short_description: "Review one video and verify local combat fixes"
+  default_prompt: "Use $tft-improve-combat to review a Set 19 video and log each round."

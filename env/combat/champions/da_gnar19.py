@@ -26,7 +26,8 @@ def on_start(sim, u):
 
 def on_attack(sim, u, target):
     attack_plan(sim, u, target, PLAN)
-    if u.attacks%3==0:sim.buff(u,'as',u.base_as*.09)
+    # Pinned AttackSpeedCalc1: 9% attack speed, scaled by current AP.
+    if u.attacks%3==0:sim.buff(u,'as',u.base_as*.09*u.stat('ap')/100)
 
 def on_cast(sim, u, target):
     cast_plan(sim, u, target, PLAN)

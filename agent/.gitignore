@@ -1,0 +1,7 @@
+# Keep generator source visible despite the root data/ exclusion.
+!/data/
+/data/*
+!/data/gen/
+
+# Local policy checkpoints, training logs and temporary run files.
+/checkpoints/

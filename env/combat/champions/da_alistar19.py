@@ -16,7 +16,7 @@ PLAN = {'cast': [{'kind': 'heal',
            'origin': 'legacy_range_based',
            'enabled': True},
           {'kind': 'stun',
-           'values': [1.5, 1.5, 1.5],
+           'values': [1.5, 1.75, 8],
            'targets': 'area',
            'radius': 1,
            'scaling': 'flat',
@@ -49,7 +49,7 @@ def on_cast(sim, u, target):
     _packet(sim,u,u,0,1+(1-u.hp/u.stat('max_hp')))
     for v in list(sim.enemies(u)):
         if distance(v.pos,target.pos)<=3:
-            _packet(sim,u,v,1);sim.cc(v,'stun',1.5)
+            _packet(sim,u,v,1);sim.cc(v,'stun',SOURCE_VARIABLES['StunDuration'][u.star])
 
 def on_tick(sim, u, dt):
     second = int(sim.t)

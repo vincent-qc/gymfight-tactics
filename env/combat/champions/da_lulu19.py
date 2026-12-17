@@ -44,7 +44,7 @@ def on_cast(sim, u, target):
     if not allies:return
     v=allies[0]
     if u.casts%2==1:
-        bonus=[.8,.9,1][u.star-1]*v.base_as;sim.buff(v,'as',bonus,1)
+        bonus=(35+SOURCE_VARIABLES['WhimsyASAP'][u.star]*u.stat('ap')/100)*v.base_as/100;sim.buff(v,'as',bonus,1)
         for step in range(1,5):sim.later(step,lambda step=step:sim.buff(v,'as',bonus*(5-step)/5,1) if v.alive else None)
         v.champion_state['lulu_onhit_until']=sim.t+5;v.champion_state['lulu_onhit_value']=[20,30,45][u.star-1]*u.stat('ap')/100
     else:

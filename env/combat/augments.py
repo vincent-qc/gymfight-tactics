@@ -521,7 +521,8 @@ def on_death(sim,victim,killer):
         nearby=[u for u in all_allies if distance(u.pos,victim.pos)<=p['radius']]
         chosen=min(nearby,key=lambda u:(u.hp/max(1,u.stat('max_hp')),distance(u.pos,victim.pos),u.uid))if nearby else min(all_allies,key=lambda u:(distance(u.pos,victim.pos),u.uid),default=None)
         if chosen:sim.heal(chosen,p['heal'])
-    credited={killer.uid,*victim.kernel_state.get('damage_contributors',{}).keys()}
+    credited=set(victim.kernel_state.get('damage_contributors',{}))
+    if killer is not None:credited.add(killer.uid)
     for u in units(sim,1-victim.team):
         if u.uid not in credited:continue
         for cid,p,ctx in selections(sim,u.team):
@@ -529,10 +530,11 @@ def on_death(sim,victim,killer):
             if kind=='challenger':challenger(sim,u,cid,p,dash=True)
             elif kind=='deadlier_blade'and family_items(u,'deathblade'):boost(sim,u,ad_pct=p['gain']*len(family_items(u,'deathblade')))
             elif kind=='deadlier_cap'and family_items(u,'rabadonsdeathcap'):boost(sim,u,ap=p['gain']*len(family_items(u,'rabadonsdeathcap')))
-        if u.uid==killer.uid:hero_kill(sim,u,victim)
-    for cid,p,ctx in selections(sim,killer.team,'deathbringer'):
-        if killer.team!=victim.team and (member(killer,'DA_DemonVision19')or 'Idol'in killer.definition['name']):
-            n=sim.augment_runtime[killer.team][cid].get('takedowns',0)+1;apply_deathbringer(sim,killer.team,cid,p,n)
+        if u is killer:hero_kill(sim,u,victim)
+    if killer is not None and killer.team!=victim.team:
+        for cid,p,ctx in selections(sim,killer.team,'deathbringer'):
+            if member(killer,'DA_DemonVision19')or 'Idol'in killer.definition['name']:
+                n=sim.augment_runtime[killer.team][cid].get('takedowns',0)+1;apply_deathbringer(sim,killer.team,cid,p,n)
     if not victim.kernel_state.get('summon'):
         for cid,p,ctx in selections(sim,victim.team,'statues'):
             runtime=sim.augment_runtime[victim.team][cid]

@@ -27,7 +27,8 @@ def on_cast(sim, u, target):
 
 def on_tick(sim, u, dt):
     second = int(sim.t)
-    if u.champion_state.get('last_second', -1) == second:
+    # Only completed seconds trigger a zap, even with an adjacent starting target.
+    if u.champion_state.get('last_second', 0) == second:
         return
     u.champion_state['last_second'] = second
     damage = [12, 18, 30][u.star - 1]

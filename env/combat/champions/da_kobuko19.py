@@ -28,7 +28,11 @@ def on_start(sim, u):
     if 'Caster' in u.definition['role_source']:sim.buff(u,'mana_regen',2)
     hype=u.champion_state.get('hyperpop_hype',0)
     strongest=max((v for v in sim.allies(u) if v.cid==u.cid),key=lambda v:(v.star,v.stat('max_hp'),v.uid),default=u)
-    if u is strongest and hype:sim.buff(u,'max_hp',.75*hype)
+    if u is strongest and hype:
+        # Spawn health was filled before this hook. Include multipliers on the bonus.
+        before = u.stat('max_hp')
+        sim.buff(u, 'max_hp', .75 * hype)
+        u.hp += u.stat('max_hp') - before
 
 def on_attack(sim, u, target):
     attack_plan(sim, u, target, PLAN)

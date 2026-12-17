@@ -1,5 +1,6 @@
 """Alune: editable initial combat hypothesis, not client-certified."""
 from env.combat.behavior import cast_plan, attack_plan, distance
+from env.combat.trait.da_heartsteel19 import upgraded
 CHAMPION_ID = 'DA_Alune19'
 PLAN = {'cast': [{'kind': 'magic',
            'values': [315.0, 475.0, 2250.0],
@@ -47,13 +48,29 @@ def on_attack(sim, u, target):
     attack_plan(sim, u, target, PLAN)
 
 def on_cast(sim, u, target):
-    before=target.hp
-    lost=_packet(sim,u,target,0)
-    near=[v for v in sim.enemies(u) if distance(v.pos,target.pos)<=2]
-    for v in near:_packet(sim,u,v,1,1/max(1,len(near)))
-    if _upgraded(u):
+    center = target.pos
+
+    def hit(v, index, share=1.):
+        if not v.alive:
+            return
+        dealt = _packet(sim, u, v, index, share)
+        excess = v.kernel_state.get('fatal_overkill', 0)
+        if v is not target or v.alive or excess <= 0:
+            return
+        # Reuse the unspent fraction of the raw hit. Each new victim then
+        # applies its own defenses, without amplifying the first hit twice.
+        recipients = sorted(sim.nearest(u), key=lambda other: (distance(center, other.pos), other.uid))[:2]
+        for other in recipients:
+            _packet(sim, u, other, index, share * excess / (dealt + excess) / len(recipients))
+
+    hit(target, 0)
+    near = [v for v in sim.nearest(u) if distance(v.pos, center) <= 2]
+    for v in near:
+        hit(v, 1, 1 / len(near))
+    if upgraded(sim, u):
         for _ in range(5):
-            if target.alive:_packet(sim,u,target,2)
+            hit(target, 2)
+
 
 def on_tick(sim, u, dt):
     second = int(sim.t)
@@ -80,9 +97,6 @@ def _packet(sim, u, target, index, multiplier=1):
     if op['kind'] == 'heal': return sim.heal(target, n, u)
     if op['kind'] == 'shield': return sim.shield(target, n, op.get('duration', 4))
     return sim.damage(u, target, n, op['kind'])
-
-def _upgraded(u):
-    return bool(u.champion_state.get('heartsteel_upgraded', False))
 
 def _active(sim, u, trait):
     return trait in getattr(sim, 'active_traits', [{}, {}])[u.team]

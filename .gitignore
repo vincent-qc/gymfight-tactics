@@ -269,7 +269,8 @@ sources/
 !/training/
 !/training/*.py
 !/training/agents/
-!/training/agents/**
+!/training/agents/*.py
+!/training/agents/collection.md
 
 # Dataset payloads and generated data are always local
 *.data.json
@@ -283,3 +284,27 @@ sources/
 *.mpg
 *.ogv
 *.flv
+
+# Training observations, review notes and model outputs stay local.
+/combat-reviews/
+/experiments/video_pilot/
+/experiments/model/REPORT.md
+/experiments/.game-venv*/
+/env/training/agents/videos.md
+/training/agents/videos.md
+/training/cases/
+/training/evidence/
+/training/media/
+/training/runs/
+/training/observations/
+datasets/
+checkpoints/
+runs/
+*.ckpt
+*.h5
+*.onnx
+*.arrow
+*.tar.zst
+
+# Personal Drive destination and incremental backup cache
+/.drive-tft/

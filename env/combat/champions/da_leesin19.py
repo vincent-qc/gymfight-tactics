@@ -7,6 +7,8 @@ PLAN = {'cast': [{'kind': 'physical',
            'radius': 2,
            'hits': 1,
            'scaling': 'ad_ratio',
+           'terms': [{'values': [200, 320, 9900], 'scaling': 'ad_ratio'},
+                     {'values': [15, 20, 660], 'scaling': 'ap'}],
            'origin': 'legacy_range_based',
            'enabled': True},
           {'kind': 'physical',
@@ -16,7 +18,9 @@ PLAN = {'cast': [{'kind': 'physical',
            'hits': 1,
            'scaling': 'ad_ratio',
            'enabled': True,
-           'terms': [{'values': [135.0, 215.0, 340.0], 'scaling': 'flat'}],
+           'terms': [{'values': [200, 320, 9900], 'scaling': 'ad_ratio'},
+                     {'values': [15, 20, 660], 'scaling': 'ap'}],
+           'percent_of_total': [135, 135, 135],
            'source_calculation': 'Spin Damage'},
           {'kind': 'physical',
            'values': [483.75, 765.0, 23760.0],
@@ -25,7 +29,9 @@ PLAN = {'cast': [{'kind': 'physical',
            'hits': 1,
            'scaling': 'ad_ratio',
            'enabled': True,
-           'terms': [{'values': [225.0, 215.0, 340.0], 'scaling': 'flat'}],
+           'terms': [{'values': [200, 320, 9900], 'scaling': 'ad_ratio'},
+                     {'values': [15, 20, 660], 'scaling': 'ap'}],
+           'percent_of_total': [225, 225, 225],
            'source_calculation': 'Punch Damage'},
           {'kind': 'stun',
            'values': [1, 1, 1],
@@ -69,7 +75,7 @@ def on_cast(sim, u, target):
             for other in victims:
                 if other is not v and distance(other.pos,v.pos)<=2:_packet(sim,u,other,0,.4)
         elif move==1:
-            _packet(sim,u,v,1);sim.cc(v,'stun',1)
+            _packet(sim,u,v,1);sim.cc(v,'stun',SOURCE_VARIABLES['SpinKnockupDuration'][u.star])
             for other in victims:
                 if other is not v and distance(other.pos,v.pos)<=1:_packet(sim,u,other,1,.5)
         else:

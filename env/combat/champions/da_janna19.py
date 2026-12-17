@@ -42,7 +42,7 @@ def on_attack(sim, u, target):
 
 def on_cast(sim, u, target):
     for v in sim.nearest(u)[:3]:_packet(sim,u,v,0)
-    if u.casts>=4 and not u.champion_state.get('heavens_gale'):
+    if u.casts>=SOURCE_VARIABLES['NumCastsForStorm'][u.star] and not u.champion_state.get('heavens_gale'):
         u.champion_state['heavens_gale']=True
         for tick in range(1,46):
             def gale():

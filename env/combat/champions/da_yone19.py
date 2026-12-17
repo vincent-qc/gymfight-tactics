@@ -1,5 +1,7 @@
 """Yone: source equations and explicit local combat behavior. See audit_second.data.json."""
 from env.combat.engine import distance, neighbors
+from env.combat.behavior import ability_ad_multiplier
+from env.combat.trait.da_heartsteel19 import upgraded
 CHAMPION_ID = 'DA_Yone19'
 PLAN = {'cast': [],
  'passive': None,
@@ -28,7 +30,7 @@ def _ap(u,key):
     return _n(u,key)*u.stat('ap')/100
 
 def _ad(u,key):
-    return _n(u,key)*u.stat('ad')/100
+    return _n(u,key)*ability_ad_multiplier(u)
 
 def _base_as(u):
     return getattr(u,'base_as',u.stats['as'])
@@ -67,23 +69,18 @@ def _period(u,key,period,dt):
 def _mana(sim,u,n,reason):
     sim.gain_mana(u,n,u,reason=reason,ignore_lock=(reason=='qiyana_blue'))
 
-def _upgrade(sim,u,name):
-    tid={'heartsteel':'DA_Heartsteel19','edm':'DA_EDM19'}[name]
-    state=getattr(sim,'active_traits',[{},{}])[u.team].get(tid,{})
-    return bool(u.champion_state.get(name+'_upgrade') or u.traits_state.get(name+'_upgrade') or u.cid in state.get('upgraded_champions',[]))
-
 def _execute(sim,u,v):
     return sim.execute(u,v)
 
 def _yone(u,key):
-    return _n(u,key)/100*max(u.stat('ap'),u.stat('ad'))
+    return _n(u,key)*max(u.stat('ap')/100, ability_ad_multiplier(u))
 
 def on_start(sim,u):
     pass
 
 def on_cast(sim,u,target):
-    count=int(_n(u,'NumSpirits'))+(2 if _upgrade(sim,u,'heartsteel') else 0)
-    ignore=.3 if _upgrade(sim,u,'heartsteel') else 0
+    count=int(_n(u,'NumSpirits'))+(2 if upgraded(sim, u) else 0)
+    ignore=.3 if upgraded(sim, u) else 0
     choices=[target]+[v for v in sim.nearest(u) if v is not target][:2]
     for i in range(count):
         _after(sim,u,i*_spacing(count),lambda:[_hit(sim,u,v,_yone(u,'PrimaryDamage'),'physical',armor_ignore=ignore) for v in choices])

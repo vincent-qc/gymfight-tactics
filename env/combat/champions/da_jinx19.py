@@ -7,6 +7,8 @@ PLAN = {'cast': [{'kind': 'physical',
            'radius': 1,
            'hits': 8,
            'scaling': 'ad_ratio',
+           'terms': [{'values': [43, 65, 350], 'scaling': 'ad_ratio'},
+                     {'values': [6, 9, 30], 'scaling': 'ap'}],
            'enabled': True}],
  'passive': None,
  'passive_only': False,
@@ -30,7 +32,9 @@ def on_attack(sim, u, target):
     attack_plan(sim, u, target, PLAN)
 
 def on_cast(sim, u, target):
-    count=int(u.champion_state.get('missile_count',8))
+    # Count complete 35% increments, allowing for roundoff at exact boundaries.
+    bonus_as = max(0., u.stat('as') / u.base_as - 1)
+    count = int(u.champion_state.get('missile_count', 16 + int((bonus_as + 1e-9) / .35)))
     for i in range(max(0,count)):
         def missile():
             if u.alive:

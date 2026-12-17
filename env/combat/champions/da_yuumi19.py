@@ -8,7 +8,7 @@ PLAN = {'cast': [],
  'effect_seconds': 0.365,
  'source_lock_seconds': 1,
  'estimate': True,
- 'limitations': ['Transfertoalready4+discs waitsnextcast ratherthaninstanttopple',
+ 'limitations': ['Transfer recipient estimated by caster proximity',
                  'MRreductionperdisc interpretedstacking; exactdiscdamagewhileattached '
                  'ambiguousvariableDoTnameversustext'],
  'mana_lock_seconds': 1,
@@ -76,27 +76,52 @@ def _execute(sim,u,v):
 def on_start(sim,u):
     sim.buff(u,'mana_regen',2)
 
-def on_cast(sim,u,target):
-    sim.damage(u,target,_ap(u,'DoTDamageAP'),'magic')
-    key='discs:'+target.uid;discs=u.champion_state.setdefault(key,[]);discs.append(_ap(u,'DoTDamageAP'))
-    if len(discs)>=5:
-        total=sum(discs);u.champion_state[key]=[]
-        sim.damage(u,target,.4*total,'magic')
-        choices=[v for v in sim.nearest(u) if v is not target][:4]
-        for v in choices:sim.damage(u,v,.4*total/max(1,len(choices)),'magic')
+# The pinned 19.1 units export and TFT Codex agree on five, while the
+# TFTraits description above says four. Keep timing and effect sources distinct.
+TOPPLE_COUNT = 5
 
-def on_attack(sim,u,target):
+
+def _attach(sim, u, target, incoming):
+    discs = u.champion_state.setdefault('discs:' + target.uid, [])
+    discs.extend(incoming)
+    while target.alive and len(discs) >= TOPPLE_COUNT:
+        total = sum(discs[:TOPPLE_COUNT])
+        del discs[:TOPPLE_COUNT]
+        sim.damage(u, target, .4 * total, 'magic')
+        choices = [v for v in sim.nearest(u) if v is not target]
+        choices.sort(key=lambda v: distance(v.pos, target.pos))
+        for v in choices[:4]:
+            sim.damage(u, v, .4 * total / min(4, len(choices)), 'magic')
+
+
+def on_cast(sim, u, target):
+    raw = _ap(u, 'DoTDamageAP')
+    sim.damage(u, target, raw, 'magic')
+    if not target.alive:
+        target = next(iter(sim.nearest(u)), None)
+    if target:
+        _attach(sim, u, target, [raw])
+
+
+def on_enemy_death(sim, u, victim):
+    discs = u.champion_state.pop('discs:' + victim.uid, [])
+    if discs:
+        choices = sim.nearest(u)
+        if choices:
+            _attach(sim, u, choices[0], discs)
+
+
+def on_attack(sim, u, target):
     pass
 
-def on_tick(sim,u,dt):
-    if _period(u,'disc_mr',1,dt):
-        for v in list(sim.units):
-            key='discs:'+v.uid;discs=u.champion_state.get(key,[])
-            if not discs:continue
-            if v.alive:sim.buff(v,'mr',-len(discs))
-            else:
-                u.champion_state[key]=[];choices=sim.nearest(u)
-                if choices:u.champion_state.setdefault('discs:'+choices[0].uid,[]).extend(discs)
+
+def on_tick(sim, u, dt):
+    if _period(u, 'disc_mr', 1, dt):
+        for v in sim.enemies(u):
+            count = len(u.champion_state.get('discs:' + v.uid, []))
+            if count:
+                sim.buff(v, 'mr', -count)
+
 
 def modify_incoming_damage(sim,u,amount):
     return amount

@@ -2,17 +2,27 @@
 from env.combat.engine import distance
 from copy import deepcopy
 
+def ability_ad_multiplier(unit):
+    """Set 19 scaleAD starts at 100% at each star, independent of auto damage."""
+    return unit.stat('ad') / unit.base_ad if unit.base_ad else 0.
+
+
 def value(unit, op):
     if 'terms' in op:
-        return sum(value(unit, term) for term in op['terms'])
+        total = sum(value(unit, term) for term in op['terms'])
+        if 'percent_of_total' in op:
+            total *= op['percent_of_total'][unit.star - 1] / 100
+        return total
     n = op['values'][unit.star - 1]
     scaling = op['scaling']
     if scaling == 'ap':
         return n * unit.stat('ap') / 100
     if scaling == 'ad_ratio':
-        return n * unit.stat('ad') / max(1, unit.base_ad)
+        return n * ability_ad_multiplier(unit)
     if scaling == 'ad_percent':
         return n * unit.stat('ad') / 100
+    if scaling in ('armor_percent', 'mr_percent'):
+        return n * unit.stat(scaling.split('_')[0]) / 100
     if scaling == 'hp_percent':
         return n * unit.stat('max_hp') / 100
     if scaling == 'max_hp_ratio':

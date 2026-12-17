@@ -1,5 +1,6 @@
 """Gwen: editable initial combat hypothesis, not client-certified."""
 from env.combat.behavior import cast_plan, attack_plan, distance
+from env.combat.projectiles import cone_hits, dash_to_target
 CHAMPION_ID = 'DA_Gwen19'
 PLAN = {'cast': [{'kind': 'magic',
            'values': [90.0, 135.0, 4000.0],
@@ -42,15 +43,32 @@ def on_start(sim, u):
     if 'Caster' in u.definition['role_source']:
         sim.buff(u, 'mana_regen', 2)
 
+def on_enemy_death(sim, u, victim):
+    if u.target == victim.uid:
+        target = next(iter(sim.nearest(u, for_attack=True, role_priority=True)), None)
+        if target:
+            dash_to_target(sim, u, target, 'gwen_dash')
+            u.target = target.uid
+
+
 def on_attack(sim, u, target):
-    sim.damage(u,target,[60,90,1000][u.star-1]*u.stat('ap')/100,'magic',label='passive')
-    for v in sim.enemies(u):
-        if v is not target and distance(v.pos,target.pos)<=1:sim.damage(u,v,[22,35,500][u.star-1]*u.stat('ap')/100,'magic',label='passive')
+    victims = cone_hits(sim, u, target.pos, reach=2)
+    sim.damage(u, target, SOURCE_VARIABLES['BonusAutoDamageAP'][u.star] * u.stat('ap') / 100,
+               'magic', label='passive')
+    for v in victims:
+        if v is not target:
+            sim.damage(u, v, SOURCE_VARIABLES['BonusConeDamageAP'][u.star] * u.stat('ap') / 100,
+                       'magic', label='passive')
+
 
 def on_cast(sim, u, target):
-    victims=[v for v in sim.enemies(u) if distance(v.pos,target.pos)<=1]
-    for v in victims:_packet(sim,u,v,0);_packet(sim,u,v,1,1/max(1,len(victims)))
-    if len(victims)<=1:u.mana=min(u.stat('max_mana'),u.mana+50)
+    victims = [v for v in sim.nearest(u) if v.pos[0] == target.pos[0]]
+    for v in victims:
+        _packet(sim, u, v, 0)
+        _packet(sim, u, v, 1, 1 / len(victims))
+    if len(victims) <= 1:
+        u.mana = min(u.stat('max_mana'), u.mana + SOURCE_VARIABLES['RefundManaAmount'][u.star])
+
 
 def on_tick(sim, u, dt):
     second = int(sim.t)

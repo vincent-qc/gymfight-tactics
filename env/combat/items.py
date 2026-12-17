@@ -1,5 +1,7 @@
 """Item data and ordered canonical-ID dispatch. Family rules live in combat/item/."""
 import json
+import math
+from collections import Counter
 from pathlib import Path
 from env.lib.paths import ROOT
 CATALOG = json.loads((ROOT.parent / 'data/rules/items.data.json').read_text())
@@ -139,20 +141,100 @@ def dispatch(phase,sim,u,*args):
             with sim.rule(f'items.{cid}.{phase}'),sim.actor(u):
                 fn(sim,u,cid,*args)
 
+def apply_stats(sim, u, cid, sign=1):
+    with sim.rule(f'items.{cid}.base_stats'):
+        for stat, value in base_stats(cid).items():
+            n = sign * value
+            if stat == 'mana':
+                u.mana += n
+            elif stat == 'ad_pct':
+                sim.buff(u, 'ad', u.base_ad * n)
+            elif stat == 'as_pct':
+                sim.buff(u, 'as', u.base_as * n)
+            else:
+                sim.buff(u, stat, n)
+
+
+def primary(sim, u, cid, original_hp):
+    fn = getattr(MODULES[cid], 'start_primary', None)
+    if fn is not None:
+        with sim.rule(f'items.{cid}.start_primary'), sim.actor(u):
+            fn(sim, u, cid, original_hp)
+
+
+# Timed grants use normal item stats and ongoing effects. A passive explicitly
+# tied to combat start cannot fire retroactively. Quicksilver needs a separate
+# remaining-duration rule, so exclude it pending verification.
+_START_ONLY = {'DA_BlueBuff', 'DA_ProtectorsVow', 'DA_Crownguard', 'DA_Evenshroud'}
+
+
+def schedule(boards, events, limit):
+    if events is None:
+        return []
+    if not isinstance(events, list):
+        raise ValueError('item_events must be a list')
+    if not events:
+        return []
+    owned = {f'{team}:{i}': resolve(spec.get('items', []))
+             for team, board in enumerate(boards) for i, spec in enumerate(board)}
+    result = []
+    for event in events:
+        if not isinstance(event, dict) or set(event) != {'unit', 't', 'before', 'after'}:
+            raise ValueError('Each item event requires unit, t, before and after')
+        uid, t = event['unit'], event['t']
+        if (not isinstance(uid, str) or uid not in owned or type(t) not in (int, float)
+                or not math.isfinite(t) or not 0 < t <= limit or (result and t < result[-1]['t'])):
+            raise ValueError('Invalid item owner, time or event order')
+        before, after = resolve(event['before']), resolve(event['after'])
+        if Counter(before) != Counter(owned[uid]):
+            raise ValueError('Item event disagrees with previous inventory')
+        added = list((Counter(after) - Counter(before)).elements())
+        removed = list((Counter(before) - Counter(after)).elements())
+        if len(added) != 1 or len(removed) > 1:
+            raise ValueError('Only one addition or component upgrade per event')
+        cid = added[0]
+        if (CATALOG[cid].get('category_source') != 'basic' and
+                (cid not in GENERATED_POOLS['completed'] or cid.startswith('DA_Tacticians') or cid == 'DA_Quicksilver')):
+            raise ValueError(f'Unsupported timed item: {cid}')
+        if removed and removed[0] not in CATALOG[cid].get('components', []):
+            raise ValueError('Only recipe components may be replaced')
+        owned[uid] = after
+        result.append(dict(unit=uid, t=t, before=before, after=after))
+    return result
+
+
+def equip(sim, u, event):
+    if not u.alive or Counter(u.items) != Counter(event['before']):
+        sim.emit('item_equip_skipped', u, requested_t=event['t'],
+                 reason='dead' if not u.alive else 'inventory_changed')
+        return
+    old_max, hp = u.stat('max_hp'), u.hp
+    before, after = Counter(u.items), Counter(event['after'])
+    cid = next(iter(after - before))
+    sim.emit('item_equip', u, item=cid, requested_t=event['t'],
+             before=list(u.items), after=list(event['after']))
+    for component in (before - after).elements():
+        apply_stats(sim, u, component, -1)
+    u.items = list(event['after'])
+    apply_stats(sim, u, cid)
+    if cid == 'DA_Crownguard':
+        MODULES[cid].on_equip(sim, u, cid)
+    elif cid not in _START_ONLY:
+        primary(sim, u, cid, old_max)
+    # Keep missing health constant, including the net change from a recipe.
+    u.hp = min(u.stat('max_hp'), max(0., hp + u.stat('max_hp') - old_max))
+    u.mana = min(u.stat('max_mana'), u.mana)
+    if u.hp <= 0:
+        sim.die(u, None)
+
+
 def start(sim,u):
     original_hp=u.stat('max_hp')
     # Preserve original order: stats + primary hook for each permanent item,
     # then secondary hooks (including generated children), then HP reset.
     for cid in list(u.items):
-        with sim.rule(f'items.{cid}.base_stats'):
-            for stat,n in base_stats(cid).items():
-                if stat=='mana':u.mana+=n
-                elif stat=='ad_pct':sim.buff(u,'ad',u.base_ad*n)
-                elif stat=='as_pct':sim.buff(u,'as',u.base_as*n)
-                else:sim.buff(u,stat,n)
-        fn=getattr(MODULES[cid],'start_primary',None)
-        if fn is not None:
-            with sim.rule(f'items.{cid}.start_primary'),sim.actor(u):fn(sim,u,cid,original_hp)
+        apply_stats(sim, u, cid)
+        primary(sim, u, cid, original_hp)
     u.hp=u.stat('max_hp');u.mana=min(u.stat('max_mana'),u.mana)
     dispatch('start_secondary',sim,u,original_hp)
     u.hp=u.stat('max_hp')

@@ -3,6 +3,7 @@ import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
+import math
 from pathlib import Path
 import shutil
 import sys
@@ -11,6 +12,7 @@ import uuid
 if __package__ in (None, ''):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from env.lib.paths import ROOT
+from env.lib.hex import to_global
 PROJECT = ROOT.parent
 STORE = PROJECT / 'data'
 CODE = PROJECT / 'training'
@@ -24,6 +26,12 @@ def read(path):
 
 def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()).hexdigest()
+
+
+def comparator_sha256():
+    # Geometry is part of the scorer now; changing it must invalidate old scores.
+    return digest({name: hashlib.sha256((PROJECT / name).read_bytes()).hexdigest()
+                   for name in ('training/compare.py', 'env/lib/hex.py')})
 
 
 def save(path, value):
@@ -79,6 +87,28 @@ def load_cases(paths):
     return cases
 
 
+def item_additions(case):
+    """Observed inventory gains after combat starts; null inventory stays unknown."""
+    from collections import Counter
+    previous = {f'{team}:{i}': Counter(u['items'])
+                for team, board in enumerate(case.get('boards') or [])
+                for i, u in enumerate(board) if u.get('items') is not None}
+    mapping = case.get('unit_map', {})
+    additions = []
+    for frame in case.get('snapshots', []):
+        for unit in frame.get('units', []):
+            uid = mapping.get(unit['id'], unit['id'])
+            if unit.get('items') is None:
+                continue
+            current = Counter(unit['items'])
+            if frame['t'] > 0 and uid in previous:
+                gained = list((current - previous[uid]).elements())
+                if gained:
+                    additions.append({'t': frame['t'], 'unit': uid, 'items': gained})
+            previous[uid] = current
+    return additions
+
+
 def readiness(case):
     from training.compare import validate_reference, number
     if case.get('schema_version') not in (1, 2):
@@ -87,8 +117,8 @@ def readiness(case):
     if not isinstance(case.get('unit_map', {}), dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in case.get('unit_map', {}).items()):
         raise ValueError('unit_map must map observed IDs to simulator IDs')
     config = case.get('config', {})
-    if not isinstance(config, dict) or set(config) - {'stage', 'dt', 'max_time', 'traits'}:
-        raise ValueError('Configuration supports stage, dt, max_time, and traits')
+    if not isinstance(config, dict) or set(config) - {'stage', 'dt', 'max_time', 'traits', 'item_events'}:
+        raise ValueError('Configuration supports stage, dt, max_time, traits and item_events')
     dt = number(config.get('dt', .05), 'dt')
     if not .01 <= dt <= .25 or not 0 < number(config.get('max_time', 45), 'max_time') <= 45:
         raise ValueError('Use dt .01..25 and max_time in (0,45]')
@@ -103,7 +133,37 @@ def readiness(case):
         raise ValueError('Starting board units must be objects')
     if not isinstance(boards, list) or len(boards) != 2 or any(not isinstance(b, list) or not b for b in boards):
         reasons.append('Missing two defensible starting boards')
+    if isinstance(boards, list) and len(boards) == 2 and all(isinstance(b, list) for b in boards):
+        catalog = read(STORE / 'rules/champions.data.json')
+        initial = {}
+        for team, board in enumerate(boards):
+            for index, unit in enumerate(board):
+                uid = f'{team}:{index}'
+                if not isinstance(unit.get('champion'), str) or unit['champion'] not in catalog:
+                    reasons.append(f'{uid}: starting champion must use a canonical catalog ID')
+                if unit.get('champion') == 'DA_Neeko19':
+                    permanent_ap = unit.get('state', {}).get('permanent_ap_percent')
+                    if (type(permanent_ap) not in (int, float) or
+                        not math.isfinite(permanent_ap) or permanent_ap < 0):
+                        reasons.append(f'{uid}: Neeko requires known state.permanent_ap_percent; unknown is not zero')
+                position = unit.get('position')
+                if (not isinstance(position, list) or len(position) != 2 or
+                    any(type(v) is not int for v in position) or
+                    not 0 <= position[0] < 4 or not 0 <= position[1] < 7):
+                    reasons.append(f'{uid}: starting position must use local row 0..3, column 0..6')
+                else:
+                    initial[uid] = list(to_global(team, position))
+        mapping = case.get('unit_map', {})
+        for frame in case['snapshots']:
+            if frame['t'] != 0:
+                continue
+            for unit in frame.get('units', []):
+                uid = mapping.get(unit['id'], unit['id'])
+                if uid in initial and unit.get('position') is not None and unit['position'] != initial[uid]:
+                    reasons.append(f'{uid}: observed t=0 global position disagrees with starting local position')
     modifiers = case.get('modifiers', {})
+    if case.get('comparison', {}).get('eligible') is False:
+        reasons.append('Collection explicitly marks this fight ineligible for comparison')
     if not isinstance(modifiers, dict):
         raise ValueError('modifiers must be an object')
     if modifiers.get('reviewed') is not True:
@@ -133,6 +193,11 @@ def readiness(case):
         reasons.append('Combat augments are present or unresolved')
     if modifiers.get('unmodeled_effects') is not False:
         reasons.append('Other combat effects are present or unresolved')
+    if config.get('item_events') and not reasons:
+        from training.timed_items import validate
+        validate(case)
+    elif 'item-added' in case.get('tags', []) or item_additions(case):
+        reasons.append('item-added: mid-combat item additions are excluded from training; data retained')
     return reasons
 
 
@@ -205,7 +270,7 @@ def run(paths, output, previous=None, seeds=(0, 1, 2), timeout=30, memory_mb=512
     report = {'schema_version': 1, 'method': 'board_snapshots', 'created_utc': datetime.now(timezone.utc).isoformat(),
               'note': note, 'seeds': list(seeds), 'baseline_sha256': baseline_manifest['sha256'],
               'dataset_sha256': digest({c['id']: c for _, c in cases}),
-              'comparison_sha256': hashlib.sha256((CODE / 'compare.py').read_bytes()).hexdigest(),
+              'comparison_sha256': comparator_sha256(),
               'trainer_sha256': digest({name: hashlib.sha256((PROJECT / name).read_bytes()).hexdigest() for name in ('training/runner.py', 'env/lib/process.py', 'training/constraints.py')}),
               'cases': []}
     prior = read(previous) if previous else None
@@ -259,11 +324,12 @@ def worker():
     sys.path.insert(0, str(frozen))
     from env import simulate
     from training.compare import compare
+    from training.collect import combat_augments
     from training.runner import direction, read, save
     payload = read(request)
     case = payload['case']
     config = case.get('config', {})
-    replay = simulate(case['boards'], **config, seed=payload['seed'], snapshot_interval=config.get('dt', .05))
+    replay = simulate(case['boards'], **config, seed=payload['seed'], snapshot_interval=config.get('dt', .05), augments=combat_augments(case))
     comparison = compare(replay, case, tolerance=config.get('dt', .05) + 1e-8)
     first = comparison['first_mismatch']
     errors = [{**row, 'investigation': direction(row)} for row in comparison['comparisons'] if not row['equal']]

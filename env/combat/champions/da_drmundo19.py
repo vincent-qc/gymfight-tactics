@@ -42,28 +42,53 @@ SOURCE_VARIABLES = {'PumpedUpPercentHealthGain': [25, 25, 25, 300, 300],
  'AOEDamageAP': [12, 12, 16, 50, 50],
  'AOEHexRadius': [2, 2, 2, 5, 5]}
 
+def _pumped_up(sim, u):
+    # Buff the unmultiplied pool so item and trait HP multipliers apply once.
+    previous = u.champion_state.get('pumped_bonus', 0)
+    pool = u.stats['max_hp'] + sum(b[2] for b in u.buffs if b[1] == 'max_hp')
+    before = u.stat('max_hp')
+    unbuffed = pool - previous
+    pumped = pool > 0 and before * unbuffed / pool >= 3000
+    bonus = unbuffed * SOURCE_VARIABLES['PumpedUpPercentHealthGain'][u.star] / 100 if pumped else 0
+    u.champion_state['pumped'] = pumped
+    if abs(bonus - previous) > 1e-8:
+        sim.buff(u, 'max_hp', bonus - previous)
+        u.champion_state['pumped_bonus'] = bonus
+        u.hp = min(u.stat('max_hp'), u.hp + max(0, u.stat('max_hp') - before))
+
+
 def on_start(sim, u):
-    if 'Caster' in u.definition['role_source']:sim.buff(u,'mana_regen',2)
-    if u.stat('max_hp')>=3000:
-        u.champion_state['pumped']=True;sim.buff(u,'max_hp',u.stat('max_hp')*.25)
+    if 'Caster' in u.definition['role_source']:
+        sim.buff(u, 'mana_regen', 2)
+    _pumped_up(sim, u)
+
 
 def on_attack(sim, u, target):
-    if u.champion_state.get('pumped'):sim.damage(u,target,[89,114,2300][u.star-1]*u.stat('ap')/100,'magic',label='passive')
+    if u.champion_state.get('pumped'):
+        percent = SOURCE_VARIABLES['PumpedUpDamagePercentHealth'][u.star]
+        raw = SOURCE_VARIABLES['PumpedUpFlatDamage'][u.star] + u.stat('max_hp') * percent / 100
+        sim.damage(u, target, raw, 'magic', label='passive')
+
 
 def on_cast(sim, u, target):
-    for tick in range(1,6):
-        def pulse():
-            if not u.alive:return
-            _packet(sim,u,u,0,.2)
+    from math import ceil
+    duration = SOURCE_VARIABLES['Duration'][u.star]
+    radius = SOURCE_VARIABLES['AOEHexRadius'][u.star]
+    # Prorate the final partial second at three stars.
+    for tick in range(ceil(duration)):
+        def pulse(seconds=min(1, duration - tick)):
+            if not u.alive:
+                return
+            _packet(sim, u, u, 0, seconds / duration)
             for v in sim.enemies(u):
-                if distance(u.pos,v.pos)<=2:_packet(sim,u,v,1)
-        sim.later(tick,pulse)
+                if distance(u.pos, v.pos) <= radius:
+                    _packet(sim, u, v, 1, seconds)
+        sim.later(min(tick + 1, duration), pulse)
+
 
 def on_tick(sim, u, dt):
-    second = int(sim.t)
-    if u.champion_state.get('last_second', -1) == second:
-        return
-    u.champion_state['last_second'] = second
+    _pumped_up(sim, u)
+
 
 def modify_incoming_damage(sim, u, amount):
     return amount

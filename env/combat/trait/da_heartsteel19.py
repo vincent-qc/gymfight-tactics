@@ -14,3 +14,12 @@ def apply(sim,u,member,v,counts):
     if 'DA_Yone19' in ids:sim.buff(u,'vamp',v['YoneOmnivamp']*mult)
     if 'DA_Aphelios19' in ids:sim.buff(u,'as',u.definition['base_stats']['attack_speed']*v['ApheliosAS']*mult)
     if 'DA_Sona19' in ids:u.traits_state['heal_shield_received_multiplier']=u.traits_state.get('heal_shield_received_multiplier',1)+v['SonaHealShieldPower']*mult
+
+
+def upgraded(sim, u):
+    """Match bias selections and explicit standalone replay overrides."""
+    tier = getattr(sim, 'active_traits', ({}, {}))[u.team].get(TRAIT_ID, {})
+    return bool(u.champion_state.get('heartsteel_upgrade')
+                or u.champion_state.get('heartsteel_upgraded')
+                or u.traits_state.get('heartsteel_upgrade')
+                or u.cid in tier.get('upgraded_champions', ()))

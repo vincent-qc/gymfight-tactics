@@ -39,7 +39,7 @@ def on_attack(sim, u, target):
 
 def on_cast(sim, u, target):
     _packet(sim,u,u,0)
-    for beam in range(7):
+    for beam in range(SOURCE_VARIABLES['NumLasers'][u.star]):
         victims=sim.nearest(u)
         if not victims:break
         v=victims[beam%len(victims)];_packet(sim,u,v,1);sim.buff(v,'mr',-4)

@@ -76,7 +76,7 @@ def _execute(sim,u,v):
     return sim.execute(u,v)
 
 def on_start(sim,u):
-    sim.buff(u,'mana_regen',10)
+    sim.buff(u,'mana_regen',_n(u,'ManaRegen'))
     u.status['disarm']=999999
 
 def on_cast(sim,u,target):

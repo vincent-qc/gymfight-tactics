@@ -1,5 +1,8 @@
 """Camille: editable initial combat hypothesis, not client-certified."""
 from env.combat.behavior import cast_plan, attack_plan, distance
+from env.combat.projectiles import dash_to_target
+from env.combat.behavior import ability_ad_multiplier
+from env.combat.projectiles import cone_hits
 CHAMPION_ID = 'DA_Camille19'
 PLAN = {'cast': [{'kind': 'physical',
            'values': [240.0, 360.0, 585.0],
@@ -7,6 +10,8 @@ PLAN = {'cast': [{'kind': 'physical',
            'radius': 1,
            'hits': 1,
            'scaling': 'ad_ratio',
+           'terms': [{'values': [180, 270, 450], 'scaling': 'ad_ratio'},
+                     {'values': [60, 90, 135], 'scaling': 'ap'}],
            'origin': 'legacy_range_based',
            'enabled': True}],
  'passive': None,
@@ -33,7 +38,9 @@ def on_attack(sim, u, target):
     attack_plan(sim, u, target, PLAN)
 
 def on_cast(sim, u, target):
-    cast_plan(sim,u,target,PLAN)
+    for v in cone_hits(sim, u, target.pos, reach=2):
+        _packet(sim, u, v, 0)
+
 
 def on_tick(sim, u, dt):
     second = int(sim.t)
@@ -48,8 +55,21 @@ def on_death(sim, u):
     return False
 
 def on_kill(sim, u, target):
-    victims=sim.nearest(u)
-    if victims:sim.damage(u,victims[0],[90,135,210][u.star-1]*u.stat('ad')/max(1,u.base_ad),'physical',label='passive')
+    pass
+
+
+def on_enemy_death(sim, u, victim):
+    if victim.uid != u.target:
+        return
+    choices = sim.nearest(u, for_attack=True, role_priority=True)
+    if not choices:
+        u.target = None
+        return
+    target = choices[0]
+    u.target = target.uid
+    dash_to_target(sim, u, target, 'camille_hookshot')
+    raw = SOURCE_VARIABLES['PassiveDamage'][u.star] * ability_ad_multiplier(u)
+    sim.damage(u, target, raw, 'physical', label='passive')
 
 
 BASE_STATS_OVERRIDES = {}

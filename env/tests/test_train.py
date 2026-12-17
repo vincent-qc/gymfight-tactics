@@ -92,6 +92,8 @@ class BoardTrainerTests(unittest.TestCase):
             elif isinstance(value,dict):
                 for item in value.values():yield from strings(item)
         paths=list((STORE/'cases').glob('*.data.json'))+list((STORE/'evidence/annotations').glob('*.data.json'))
+        receipt = STORE/'evidence/retired_media.data.json'
+        retired = {row['path'] for row in json.loads(receipt.read_text())['files']} if receipt.exists() else set()
         for path in paths:
             for value in strings(json.loads(path.read_text())):
                 self.assertFalse(value.startswith('experiments/'))
@@ -99,7 +101,10 @@ class BoardTrainerTests(unittest.TestCase):
                 if value.startswith('data/'):
                     target=(ROOT.parent/value).resolve()
                     self.assertTrue(target.is_relative_to(ROOT.parent/'data'))
-                    self.assertTrue(target.is_file(),value)
+                    if value.startswith('data/videos/') and not target.exists():
+                        self.assertIn(value, retired)
+                    else:
+                        self.assertTrue(target.is_file(),value)
 
     def test_collection_interval_is_configurable_and_keeps_terminal_time(self):
         from training.collect import sample_times
@@ -116,6 +121,37 @@ class BoardTrainerTests(unittest.TestCase):
                 'snapshots':[{'t':2,'terminal':True,'units':[{'id':'0:0','alive':True,'position':[3,3]},
                                                                         {'id':'1:0','alive':False,'position':[4,3]}]}]}
 
+    def test_midcombat_item_gain_is_blocked_before_worker_and_data_retained(self):
+        from training.runner import item_additions
+        case = self.new_collection()
+        case['snapshots'][0]['units'][0]['items'] = ['DA_Component_NegatronCloak']
+        frozen = deepcopy(case)
+        self.assertEqual(item_additions(case), [{'t': 2, 'unit': '0:0', 'items': ['DA_Component_NegatronCloak']}])
+        self.assertTrue(any('item-added' in reason for reason in readiness(case)))
+        with tempfile.TemporaryDirectory() as tmp, patch('env.lib.process.execute') as execute:
+            folder = Path(tmp)
+            save(folder / 'case.data.json', case)
+            report = run([folder / 'case.data.json'], folder / 'run', seeds=[0])
+            self.assertEqual(report['summary']['blocked'], 1)
+            execute.assert_not_called()
+            self.assertEqual(json.loads((folder / 'case.data.json').read_text()), frozen)
+
+    def test_item_added_tag_blocks_even_when_inventory_is_unknown(self):
+        case = self.new_collection()
+        case['tags'] = ['item-added']
+        self.assertTrue(any('item-added' in reason for reason in readiness(case)))
+
+    def test_unchanged_starting_items_unknown_inventory_and_removals_are_allowed(self):
+        from training.runner import item_additions
+        case = self.new_collection()
+        case['boards'][0][0]['items'] = ['DA_Component_NegatronCloak']
+        case['snapshots'][0]['units'][0]['items'] = ['DA_Component_NegatronCloak']
+        self.assertEqual(readiness(case), [])
+        case['snapshots'][0]['units'][0]['items'] = None
+        self.assertEqual(item_additions(case), [])
+        case['snapshots'][0]['units'][0]['items'] = []
+        self.assertEqual(readiness(case), [])
+
     def test_new_collection_keeps_side_tags_and_flags_unsupported_augments(self):
         case=self.new_collection();self.assertEqual(readiness(case),[])
         case['augments']['1']=[{'id':'test_augment','name':'Observed augment','combat':True,'evidence':['icon.jpg']}]
@@ -127,6 +163,73 @@ class BoardTrainerTests(unittest.TestCase):
         case.pop('augments')
         with self.assertRaisesRegex(ValueError,'sides 0 and 1'):readiness(case)
 
+    def test_comparator_fingerprint_includes_shared_geometry(self):
+        from training.runner import comparator_sha256
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'training').mkdir()
+            (root / 'env/lib').mkdir(parents=True)
+            scorer = root / 'training/compare.py'
+            geometry = root / 'env/lib/hex.py'
+            scorer.write_text('scorer-v1')
+            geometry.write_text('geometry-v1')
+            with patch('training.runner.PROJECT', root):
+                before = comparator_sha256()
+                geometry.write_text('geometry-v2')
+                self.assertNotEqual(comparator_sha256(), before)
+                before = comparator_sha256()
+                scorer.write_text('scorer-v2')
+                self.assertNotEqual(comparator_sha256(), before)
+
+    def test_readiness_blocks_noncanonical_champion_before_worker(self):
+        case = self.new_collection()
+        case['boards'][0][0]['champion'] = 'DA_Seraphine19'
+        self.assertTrue(any('canonical catalog ID' in reason for reason in readiness(case)))
+        case['boards'][0][0]['champion'] = 'DA_Seraphine19_Indie'
+        self.assertEqual(readiness(case), [])
+
+    def test_readiness_checks_t0_global_against_local_with_actor_mapping(self):
+        case = self.new_collection()
+        case['unit_map'] = {'observed_sett': '0:0'}
+        case['snapshots'].insert(0, {'t': 0, 'units': [
+            {'id': 'observed_sett', 'position': [3, 3]},
+            {'id': '1:0', 'position': [4, 3]}]})
+        self.assertEqual(readiness(case), [])
+        case['boards'][0][0]['position'] = [3, 3]
+        self.assertTrue(any('t=0 global position' in reason for reason in readiness(case)))
+        case['snapshots'][0]['units'][0]['position'] = None
+        self.assertEqual(readiness(case), [])
+
+    def test_readiness_rejects_global_coordinates_in_starting_board(self):
+        case = self.new_collection()
+        case['boards'][1][0]['position'] = [4, 3]
+        self.assertTrue(any('local row 0..3' in reason for reason in readiness(case)))
+
+    def test_supported_combat_augment_reaches_actual_frozen_worker(self):
+        case=self.new_collection();case['source']['kind']='synthetic'
+        case['boards'][0][0]['items']=['DA_ProtectorsVow']
+        case['augments']['0']=[{'id':'DA_PromisedProtection','combat':True,'evidence':['icon.jpg']}]
+        self.assertEqual(readiness(case),[])
+        with tempfile.TemporaryDirectory() as tmp:
+            folder=Path(tmp);save(folder/'case.data.json',case)
+            report=run([folder/'case.data.json'],folder/'run',seeds=[0])
+            self.assertEqual(report['status'],'compared')
+            row=report['cases'][0]['runs'][0]
+            result=json.loads(Path(row['replay']).read_text())
+            self.assertEqual(result['augments'][0][0]['id'],'DA_PromisedProtection')
+            self.assertTrue(any(e['rule_id'].startswith('augments.DA_PromisedProtection.') for e in result['events']))
+        case['augments']['0'][0]['combat']=False
+        self.assertTrue(any('classification conflicts' in reason for reason in readiness(case)))
+
+    def test_supported_augment_missing_required_context_stays_blocked(self):
+        from training.collect import combat_augments
+        from env.combat.augments import CATALOG
+        self.assertEqual(combat_augments({'schema_version':1,'augments':None}),[[],[]])
+        cid=next(cid for cid,row in CATALOG.items() if row.get('rule',{}).get('requires')
+                 and row['rule']['kind']!='hero')
+        case=self.new_collection();case['augments']['0']=[{'id':cid,'combat':True}]
+        self.assertTrue(any('requires state.' in reason for reason in readiness(case)))
+
     def test_new_collection_requires_all_tracks_and_terminal_positions(self):
         case=self.new_collection();self.assertEqual(readiness(case),[])
         case['snapshots'][0]['units'].pop()
@@ -137,6 +240,28 @@ class BoardTrainerTests(unittest.TestCase):
         self.assertEqual(readiness(case),[])
         case['snapshots'][0]['terminal']=False
         self.assertTrue(any('terminal board' in x for x in readiness(case)))
+
+    def test_neeko_requires_known_permanent_ap_without_inventing_zero(self):
+        case = self.new_collection()
+        case['boards'][1][0]['champion'] = 'DA_Neeko19'
+        for value in [None, -1, True, float('nan'), float('inf')]:
+            case['boards'][1][0]['state'] = {'permanent_ap_percent': value}
+            self.assertTrue(any('Neeko requires known' in r for r in readiness(case)))
+        for value in [0, .05]:
+            case['boards'][1][0]['state'] = {'permanent_ap_percent': value}
+            self.assertEqual(readiness(case), [])
+
+    def test_explicit_collection_ineligibility_blocks_worker(self):
+        case = self.new_collection()
+        case['comparison'] = {'eligible': False, 'reasons': ['missing history']}
+        frozen = deepcopy(case)
+        with tempfile.TemporaryDirectory() as tmp, patch('env.lib.process.execute') as execute:
+            folder = Path(tmp)
+            save(folder / 'case.data.json', case)
+            report = run([folder / 'case.data.json'], folder / 'run', seeds=[0])
+            self.assertEqual(report['summary']['blocked'], 1)
+            execute.assert_not_called()
+        self.assertEqual(case, frozen)
 
     def test_dead_unit_position_is_compared_not_only_survivors(self):
         ref={'snapshots':[{'t':3.7,'units':[{'id':'1:0','alive':False,'position':[4,4]}]}]}

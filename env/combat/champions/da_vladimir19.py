@@ -87,7 +87,7 @@ def on_attack(sim,u,target):
 
 def on_tick(sim,u,dt):
     for v in sim.enemies(u):
-        if any(v.status.get(k,0)>sim.t for k in ('burn','wound','shred','sunder','mana_reave','weaken','slow','vulnerable')):sim.cc(v,'captivated',dt)
+        if any(v.status.get(k,0)>sim.t for k in ('burn','wound','shred','sunder','mana_reave','weaken','weaken_amp','slow','vulnerable')):sim.cc(v,'captivated',dt)
 
 def modify_incoming_damage(sim,u,amount):
     return amount

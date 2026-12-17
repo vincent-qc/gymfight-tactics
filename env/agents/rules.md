@@ -35,18 +35,35 @@ extreme overflow, fine restoration frames, Prodigy rounding, tiny phase errors,
 fine hit boundaries, cosmetic motion, and numerical precision. Their exact
 bounds appear in `gaps.data.json`. Reopen one if it causes a material contradiction.
 
+Global row 0 is the bottom row; even rows are shifted right by half a hex.
+`env/lib/hex.py` owns distances, neighbors, cube conversion, projectile projection,
+and local/global transforms. Combat and snapshot scoring share this geometry.
+The board viewer uses the same even-row stagger. See the batch002 diagnosis for
+the visible-grid and melee-adjacency evidence; later pathfinding remains under review.
+
 Ordinary targeting uses hex distance, role preference, estimated surface distance,
 then stable ID. The radius estimate is 0.25 hex units with 10% growth per extra
 star and an explicit kernel-state override. This is accepted by project decision.
+Ranged basic attacks, attack retargeting and chase destinations use center
+distance less both estimated radii. Melee keeps hex adjacency. This is a
+[measured project estimate](../../combat-reviews/core/CORE-ranged-reach.json).
+Spells and snapshot scoring retain their prior geometry.
 Post-move target re-evaluation and documented older system rules count as confirmed
 with a recheck flag. No prior-set global movement initiative was imported.
+
+## Diagnosis register
+
+Use per-video Markdown logs for video reviews. Maintain [ISSUES.md](../../ISSUES.md) for other mismatch hypotheses,
+source conflict and source-backed implementation gap. Give findings stable IDs,
+link the replay/video evidence, separate causes from candidates, and retain
+resolved entries. A source conflict does not automatically replace accepted values.
 
 ## Remaining corrections
 
 Only `open` entries in `gaps.data.json` enter the default investigation backlog.
 They cover missing first effects, projectile travel, multihit spacing, Jhin's
 attack phase, cast-speed interpolation, interruption, spell geometry and target
-choice, movement contention, proc interactions, damage-to-mana, and summons.
+choice, movement contention, proc interactions and summons. Damage-to-mana is inherited and stays fixed.
 
 Ziggs and Ashe currently use bounded inverse attack-speed interpolation between
 published animation endpoints. The curve remains an assumption. Mana locks stay
@@ -80,23 +97,47 @@ confidence wording is historical evidence. The acceptance rules above govern
 current completion reports. Source-backed corrections require a deliberate source
 revision rather than a loss-driven stat edit.
 
-The rebuild preserves original media and annotations. It archives the superseded
-trainer and Markdown. It uses no direct-measurement training, automated parameter
-search, learned scorer, proposal queue, or train/holdout split machinery.
+## Hillclimbing
 
-## Current collection contract
+Run [joint repair](../../training/repair/README.md) by default. Compare exact
+ending boards first, then survivors, then ending loss. Start with local timing.
+Always inspect all remaining open parameters in the same run, including
+movement, damage application, AD/AP scaling, attack speed, equipment, traits
+and summons. Test the unfixed interpretation of a sourced amount while
+preserving the published amount. Record missing inputs, untested questions,
+inert trials, contradictory cases and search limits. Extend the candidate
+list when a plausible local cause is missing. Never infer that a global
+change is necessary or impossible from an incomplete or unsuccessful search.
+Shared comparisons require the champion evidence below before adoption.
 
-The [collection skill](../../training/agents/collect/SKILL.md) defaults to five seconds and
-accepts another interval. New cases tag augments on each side and record positions
-for every tracked actor, including a complete terminal roster with death locations.
-Combat augments are allowed in collected footage. The trainer records unsupported
-effects separately. It does not fit ordinary combat rules to compensate.
+## Video review
+
+Start with the affected champion's own timing when an adjustable local
+parameter could explain the event. Test it against repeats and negative
+controls. Never change a sourced value or invent a per-champion offset.
+If no local explanation holds, keep the discrepancy open. A shared change
+requires at least two distinct champions independently supporting the same
+mechanistic prediction. Extra copies, seeds, unrelated improvements and
+other champions merely present on the board do not count. This applies to
+automatic adoption too. Keep stricter existing review thresholds in force.
+
+The [single-agent review skill](../../.agents/skills/tft-improve-combat/SKILL.md)
+uses the [evidence contract](../../training/agents/collection.md). It retains
+JSON and timestamped stills after removing private video downloads. The PR
+log records each reviewed stage, including exclusions. Shared rules, even
+confirmed ones, can be challenged in `combat-reviews/core/`. Video reviewers
+first investigate across rounds and test tentative shared changes on isolated
+copies. Preserve contradictory observations and failed trials. The [review skill](../../.agents/skills/tft-improve-combat/SKILL.md)
+can adopt an automatically approved change to open behavior or a project
+estimate after paired validation and tests. Other proposals use the
+[separate core updater](../../.agents/skills/tft-update-core/SKILL.md)
+after enough independent votes. Keep source guards intact.
 
 ## Project layout
 
 The simulator code lives in `env/`. Trainer code and collection instructions live
 in root `training/`. Root `data/` contains rule assets, source snapshots, cases,
-frames, videos, frozen baselines, and comparison outputs. Every structured record
+frames, videos, frozen baselines, and comparison outputs. Every local dataset record
 uses `[id].data.json`, and Git ignores every such file. Git also ignores local videos.
 
 Evidence paths are relative to the project root. The simulator fingerprint includes
@@ -127,3 +168,20 @@ Passive-only abilities and hero-augment cast plans keep their current delays.
 Known stats, damage coefficients, reported timings, attack periods, role priorities,
 and surface-distance priorities stay fixed.
 Other open gaps retain their current behavior and remain in the gap list.
+
+The user authorized autonomous combat correction iterations: fix a justified issue, compare paired frozen replays, investigate the next discrepancy, and repeat without approval pauses. Stop when observations agree within uncertainty or no further change has sufficient evidence; retain mixed results and stopping reasons in ISSUES.md.
+
+## Batch005 estimates under movement_order
+
+HC5-CHASE holds ordinary out-of-range movement for units with range above
+one through the first 0.25 seconds. In-range attacks, casting and melee
+movement remain available. HC5-VAYNE bounds tumble destinations to three
+hexes and prefers reachable targets and safer landings. Both are provisional
+estimates from paired replays. See ISSUES.md for counterexamples.
+
+## Lucian movement estimate (HC6-DASH)
+
+Under movement_order, Lucian's dash may land up to four hexes away on a
+free cell within basic attack range of an enemy. Favor the back row and
+lateral displacement. The cap and priority are estimates from batch006.
+The two physical packets use the separate pinned AD and AP terms.

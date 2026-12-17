@@ -1,4 +1,4 @@
-"""Local board editor and replay viewer. Run: python3 env/visualizer/server.py"""
+"""Local board editor and replay viewer. Run: python3 visualizer/server.py"""
 import argparse
 import json
 from pathlib import Path
@@ -7,7 +7,7 @@ import sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = Path(__file__).resolve().parent
-PROJECT = ROOT.parent.parent
+PROJECT = ROOT.parent
 
 
 def catalog():
@@ -33,9 +33,9 @@ def run_combat(payload):
     # Timeout bounds a broken simulator without affecting the web server.
     worker = ('import json,sys; from env.combat import simulate; '
               'p=json.load(sys.stdin); '
-              'json.dump(simulate(p["boards"],seed=p["seed"],snapshot_interval=.25),sys.stdout)')
+              'json.dump(simulate(p["boards"],seed=p["seed"],snapshot_interval=.25,**p.get("options",{})),sys.stdout)')
     result = subprocess.run([sys.executable, '-c', worker], cwd=PROJECT,
-                            input=json.dumps({'boards': boards, 'seed': seed}),
+                            input=json.dumps({'boards': boards, 'seed': seed, 'options': {k: payload[k] for k in ('augments', 'stage', 'domain_randomization') if k in payload}}),
                             capture_output=True, text=True, timeout=30)
     if result.returncode:
         raise ValueError('Simulator could not run. ' + result.stderr.strip()[-1500:])
@@ -43,9 +43,9 @@ def run_combat(payload):
 
 
 def training_history():
-    store = ROOT.parents[1] / 'data'
+    store = PROJECT / 'data'
     records, cases = [], []
-    for path in (store / 'runs').glob('*/report.data.json'):
+    for path in store.glob('**/runs/*/report.data.json'):
         try:
             data = json.loads(path.read_text())
             rows = []
@@ -59,7 +59,7 @@ def training_history():
                             'report_file': str(path)})
         except (OSError, ValueError, KeyError, TypeError):
             continue
-    for path in (store / 'cases').glob('*.data.json'):
+    for path in store.glob('**/cases/*.data.json'):
         try:
             data = json.loads(path.read_text())
             cases.append({'id': data['id'], 'name': data.get('name', data['id']), 'source': data['source']})

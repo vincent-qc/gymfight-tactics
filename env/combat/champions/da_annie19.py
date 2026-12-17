@@ -1,5 +1,6 @@
 """Annie: editable initial combat hypothesis, not client-certified."""
 from env.combat.behavior import cast_plan, attack_plan, distance
+from env.combat.projectiles import cone_hits
 CHAMPION_ID = 'DA_Annie19'
 PLAN = {'cast': [{'kind': 'shield',
            'values': [325.0, 375.0, 525.0],
@@ -45,7 +46,13 @@ def on_attack(sim, u, target):
     attack_plan(sim, u, target, PLAN)
 
 def on_cast(sim, u, target):
-    cast_plan(sim, u, target, PLAN)
+    _packet(sim, u, u, 0)
+    burn = PLAN['cast'][2]
+    for v in cone_hits(sim, u, target.pos, reach=2):
+        _packet(sim, u, v, 1)
+        if v.alive:
+            sim.apply_burn(u, v, burn['values'][u.star - 1], burn['duration'])
+
 
 def on_tick(sim, u, dt):
     second = int(sim.t)

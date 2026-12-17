@@ -7,6 +7,35 @@ from env.combat.augments import CATALOG
 
 PERSISTENT=('permanent_ap_percent','permanent_health','fame','platinum','hype_level','hype','bling','permanent_swords','takedowns')
 
+def captivate_time(replay, side):
+    """Use integrated combat time, or merge status intervals in older replays."""
+    if 'captivate_seconds' in replay:
+        return replay['captivate_seconds'][side]
+    last = replay['snapshots'][-1]
+    elapsed = [unit.get('mechanics', {}).get('kernel', {}).get('time_captivated', 0)
+               for unit in last['units'] if unit.get('team') == 1-side]
+    if any(elapsed):
+        return round(sum(elapsed), 8)
+    end = replay.get('duration', last.get('t', 0))
+    intervals = {}
+    for event in replay.get('events', []):
+        target = event.get('source') if event['kind'] == 'summon_expire' else event.get('target')
+        if not str(target).startswith(f'{1-side}:'):
+            continue
+        t = event.get('t', 0)
+        if event['kind'] in ('death', 'summon_expire'):
+            if target in intervals:
+                intervals[target][-1][1] = min(t, intervals[target][-1][1])
+        elif event['kind'] in ('status', 'cc') and event.get('status') == 'captivated':
+            spans = intervals.setdefault(target, [])
+            stop = min(end, t + event['duration'])
+            if spans and t <= spans[-1][1]:
+                spans[-1][1] = max(spans[-1][1], stop)
+            else:
+                spans.append([t, stop])
+    return round(sum(max(0, b-a) for spans in intervals.values() for a,b in spans), 8)
+
+
 class CombatAdapter:
     def combat_board(self,p):
         result=[]
@@ -139,7 +168,11 @@ class CombatAdapter:
                 if 'DA_GlitterBomb19'in active:p.add_progress('hyperpop_kills',1)
                 for cid in p.augments:
                     s=p.augment_state[cid];counts=s.setdefault('takedowns_by_unit',{});counts[u.uid]=counts.get(u.uid,0)+1
-            elif event['kind']=='cc'and event.get('status')=='captivated'and u:p.add_progress('captivate_seconds',event.get('duration',0))
+            elif pvp and event['kind']=='classical_recruit' and event['team']==side:
+                self.acquire(p, event['champion'], grant=True)
+        seconds = captivate_time(replay, side)
+        if seconds:
+            p.add_progress('captivate_seconds', seconds)
         if pvp:self.quest_combat(p,replay,side)
         for cid in p.augments:
             s=p.augment_state[cid];history=s.setdefault('unit_combats',{})

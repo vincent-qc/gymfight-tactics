@@ -1,5 +1,6 @@
 """Illaoi: editable initial combat hypothesis, not client-certified."""
 from env.combat.behavior import cast_plan, attack_plan, distance
+from env.combat.projectiles import ray_hits
 CHAMPION_ID = 'DA_Illaoi19'
 PLAN = {'cast': [{'kind': 'heal',
            'values': [300.0, 350.0, 550.0],
@@ -36,7 +37,9 @@ def on_attack(sim, u, target):
     attack_plan(sim, u, target, PLAN)
 
 def on_cast(sim, u, target):
-    cast_plan(sim,u,target,PLAN)
+    _packet(sim, u, u, 0)
+    for v in ray_hits(sim, u, u.pos, target.pos, length=2, width=.25):
+        _packet(sim, u, v, 1)
     if u.champion_state.get('platinum'):u.champion_state['gold_generated']=u.champion_state.get('gold_generated',0)+1
     else:
         gold=u.champion_state.get('gold',0);u.champion_state['fame']=u.champion_state.get('fame',0)+3+int(min(70,gold)//10)

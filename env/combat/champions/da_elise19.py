@@ -1,4 +1,4 @@
-"""Elise: editable initial combat hypothesis, not client-certified."""
+"""Elise: sourced damage-leader aim and first-hit Cocoon; geometry estimated."""
 from env.combat.behavior import cast_plan, attack_plan, distance
 CHAMPION_ID = 'DA_Elise19'
 PLAN = {'cast': [{'kind': 'heal',
@@ -31,8 +31,9 @@ PLAN = {'cast': [{'kind': 'heal',
  'passive_only': False,
  'cast_seconds': 0.929,
  'estimate': True,
- 'limitations': ['Tooltip packet order, targeting geometry, scaling, and passives are initial '
-                 'hypotheses. See agents/rules.md.'],
+ 'limitations': ['Cocoon first-hit interception is sourced; circular unit radii and 0.25-hex '
+                 'missile radius are estimates. Flight remains immediate at the existing effect time.'],
+ 'projectile_radius_hex': 0.25,
  'mana_lock_seconds': 0.929,
  'source_cast_seconds': 0.929,
  'source_lock_seconds': 0.929,
@@ -54,8 +55,16 @@ def on_cast(sim, u, target):
         from env.combat.behavior import value
         gain=value(u,PLAN['cast'][0]);sim.buff(u,'max_hp',gain);sim.heal(u,gain,u);u.champion_state['spider_form']=True
     else:_packet(sim,u,u,2)
-    v=max(sim.enemies(u),key=lambda x:(x.damage,x.uid),default=None)
-    if v:_packet(sim,u,v,1);sim.cc(v,'stun',1.5)
+    aimed=max(sim.enemies(u),key=lambda x:(x.damage,x.uid),default=None)
+    if aimed is None:return
+    from env.combat.projectiles import segment_hits
+    hits=segment_hits(sim,u,aimed.pos,PLAN['projectile_radius_hex'])
+    if not hits:return
+    victim=hits[0]
+    sim.emit('projectile_collision',u,victim,aimed_target=aimed.uid,
+             projectile='elise_cocoon',approximate_geometry=True)
+    _packet(sim,u,victim,1)
+    sim.cc(victim,'stun',1.5)
 
 def on_tick(sim, u, dt):
     second = int(sim.t)

@@ -8,9 +8,9 @@ PLAN = {'cast': [],
  'effect_seconds': 0.288,
  'source_lock_seconds': 1.814,
  'estimate': True,
- 'limitations': ['Firstcollisionalongbackward/redirectedpathnotimplemented',
-                 'Excesscomputedraw-minusHPnotpostmitigationoverkill; '
-                 'pendingkerneloverkillpayloadAPI'],
+ 'projectile_radius_hex': .25,
+ 'limitations': ['First enemy collision implemented on redirected segment; projectile width uses an estimated0.25hex radius.',
+                 'Backward leg, curved flight, travel time and ricochet path remain approximated.'],
  'mana_lock_seconds': 1.814,
  'source_cast_seconds': 1.814,
  'channel_seconds': 0,
@@ -79,7 +79,12 @@ def on_start(sim,u):
 def on_cast(sim,u,target):
     choices=sorted(sim.enemies(u),key=lambda v:(-distance(u.pos,v.pos),v.uid))
     if not choices:return
-    v=choices[0];raw=_ap(u,'SpellDamageAP')
+    aimed=choices[0]
+    from env.combat.projectiles import segment_hits
+    hits=segment_hits(sim,u,aimed.pos,PLAN['projectile_radius_hex'])
+    if not hits:return
+    v=hits[0];raw=_ap(u,'SpellDamageAP')
+    sim.emit('projectile_collision',u,v,aimed_target=aimed.uid,projectile='zoe_paddle_ball',approximate_geometry=True)
     start=len(sim.events)
     sim.damage(u,v,raw,'magic')
     packet=next((e for e in sim.events[start:] if e['kind']=='damage' and e['source']==u.uid and e['target']==v.uid and e.get('label')=='ability'),{})

@@ -20,24 +20,12 @@ CHAMPIONS = json.loads((ROOT.parent / 'data/rules/champions.data.json').read_tex
 OFFICIAL_RULES = json.loads((ROOT.parent / 'data/rules/official_rules.data.json').read_text())
 
 
-def cube(pos):
-    r,c=pos
-    x=c-(r-(r&1))//2
-    return x,-x-r,r
-
-
-def distance(a,b):
-    return max(abs(x-y) for x,y in zip(cube(a),cube(b)))
-
-
-def neighbors(p):
-    r,c=p
-    for dr,dc in ((0,-1),(0,1),(-1,0),(1,0),(-1,1 if r&1 else -1),(1,1 if r&1 else -1)):
-        q=(r+dr,c+dc)
-        if 0<=q[0]<8 and 0<=q[1]<7:yield q
+from env.lib.hex import cube, distance, neighbors, to_global
 
 
 from env.combat import items, traits as trait_rules
+from env.combat import economy
+from env.combat.trait import da_virtuosos19 as classical
 
 
 class Unit:
@@ -53,7 +41,7 @@ class Unit:
         pos=spec['position']
         if not isinstance(pos,list) or len(pos)!=2 or any(type(v) is not int for v in pos) or not 0<=pos[0]<4 or not 0<=pos[1]<7:raise ValueError('position must be local [row 0..3, column 0..6]')
         # Both teams specify row0 at their front, columns from their own viewpoint.
-        self.pos=(3-pos[0],pos[1]) if team==0 else (4+pos[0],6-pos[1])
+        self.pos=to_global(team,pos)
         self.module=importlib.import_module(f'{__package__}.champions.{self.definition["module"]}')
         self.definition=deepcopy(self.definition)
         self.definition['base_stats'].update(self.module.BASE_STATS_OVERRIDES)
@@ -79,6 +67,8 @@ class Unit:
     def stat(self,key):
         value=self.stats.get(key,0.)
         total=value+sum(b[2] for b in self.buffs if b[1]==key)
+        if key in ('ad','as') and hasattr(self.module, 'converted_stat'):
+            total = self.module.converted_stat(self, key, total)
         if key in ('ad','ap'):total*=self.items_state.get(key+'_multiplier',1.)
         if key=='max_hp':total*=(self.items_state.get('hp_multiplier',1.)+self.traits_state.get('hp_multiplier',1.)-1+self.kernel_state.get('augment_hp_multiplier',0.))*(1. if self.kernel_state.get('summon') else self.kernel_state.get('augment_champion_hp_multiplier',getattr(self.module,'MAX_HEALTH_MULTIPLIER',1.)))
         return total
@@ -94,7 +84,7 @@ class Unit:
 
 
 class Combat:
-    def __init__(self,boards,seed=0,dt=.05,max_time=45,snapshot_interval=.25,traits=True,stage=2,augments=None,domain_randomization=False):
+    def __init__(self,boards,seed=0,dt=.05,max_time=45,snapshot_interval=.25,traits=True,stage=2,augments=None,domain_randomization=False,item_events=None):
         if not isinstance(boards,list) or len(boards)!=2:raise ValueError('Provide exactly two boards')
         for x in (dt,max_time,snapshot_interval):
             if isinstance(x,bool) or not isinstance(x,(int,float)) or not math.isfinite(x) or x<=0:raise ValueError('timings must be finite positive numbers')
@@ -107,11 +97,16 @@ class Combat:
         self.augments=augment_rules.resolve(augments)
         self.input_boards=deepcopy(boards)
         self.rng=random.Random(seed);self.seed=seed;self.dt=dt;self.max_time=min(max_time,overtime.END);self.interval=snapshot_interval
+        self.captivate_seconds = [0., 0.]
+        self.classical_misses = [0, 0]
         self._overtime_stacks=0
         self.t=0.;self.units=[];self.queue=[];self.serial=0;self.events=[];self.snapshots=[]
         self._rule_id=None;self._parent_event_id=None;self._actor=None;self._damage_depth=0
         self.model_config={'dt':dt,'max_time':self.max_time,'snapshot_interval':snapshot_interval,'traits':traits,'stage':stage,'domain_randomization':domain_randomization}
         if any(self.augments):self.model_config['augments']=deepcopy(self.augments)
+        self.item_events = items.schedule(boards, item_events, self.max_time)
+        if self.item_events:
+            self.model_config['item_events'] = deepcopy(self.item_events)
         self.manifest=model_manifest(self.model_config)
         for team,board in enumerate(boards):
             occupied=set()
@@ -119,6 +114,7 @@ class Combat:
                 u=Unit(spec,team,f'{team}:{local_index}')
                 if u.pos in occupied:raise ValueError('Duplicate occupied hex on team')
                 occupied.add(u.pos);self.units.append(u)
+        economy.initialize(self)
         self.domain=domain.sample(seed,self.units) if domain_randomization else {}
         self.assumptions={'champions':sorted({u.cid for u in self.units}),'items':sorted({i for u in self.units for i in u.items}),'traits_enabled':traits}
         augment_rules.prepare(self)
@@ -187,12 +183,7 @@ class Combat:
                 return distance(u.pos,v.pos),domain.target_key(self,v)
             role=v.definition['role_source']
             priority=0 if 'Tank' in role else 2 if 'Assassin' in role else 1
-            geometric=math.sqrt(sum((a-b)**2 for a,b in zip(cube(u.pos),cube(v.pos)))/2)
-            # Radius is an accepted approximation, in adjacent-hex distance units.
-            radius=v.kernel_state.get('targeting_radius_hex',.25*(1+.1*(v.star-1)))
-            if type(radius) not in (int,float) or not math.isfinite(radius) or radius<0:
-                radius=.25*(1+.1*(v.star-1))
-            surface=max(0.,geometric-radius)
+            surface=max(0.,self.center_distance(u.pos,v.pos)-self.targeting_radius(v))
             return distance(u.pos,v.pos),priority,surface,domain.target_key(self,v)
         return sorted(candidates,key=key)
     def later(self,delay,fn):
@@ -200,6 +191,8 @@ class Combat:
         def execute():
             with self.rule(rule_id,parent),self.actor(actor):fn()
         self.serial+=1;heapq.heappush(self.queue,(self.t+max(delay,self.dt),self.serial,execute))
+    def current_gold(self,team):return economy.current(self,team)
+    def set_gold(self,team,gold):economy.set_bank(self,team,gold)
     def capture(self):self.snapshots.append({'t':round(self.t,5),'overtime':overtime.state(self.t),'units':[u.snapshot() for u in self.units]})
     def attack_speed(self,u,t=None):
         state=overtime.state(self.t if t is None else t)
@@ -308,7 +301,7 @@ class Combat:
         lost=target.hp;target.hp=0;source.damage+=lost
         self.emit('damage',source,target,amount=lost,damage_type='true',label=label,bypass_mitigation=True)
         self.die(target,source)
-        augment_rules.on_execute(self,source,target,label)
+        if not target.alive:augment_rules.on_execute(self,source,target,label)
         return lost
 
     def apply_burn(self,source,target,rate,duration):
@@ -352,11 +345,14 @@ class Combat:
     def _damage(self,source,target,value,kind,proc,label,resist_ignore,armor_ignore,mr_ignore,can_crit):
         if target.status.get('invulnerable',0)>self.t:return 0.
         raw=value
+        if hasattr(source.module, 'outgoing_multiplier'):
+            value *= source.module.outgoing_multiplier(source, target)
         value=items.modify_outgoing_damage(self,source,target,max(0,value),kind,label)
         amplifier=1+source.stat('amp')-self.status_strength(source,'weaken_amp',.1)
         ot_multiplier=overtime.state(self.t)['damage_multiplier']
         value=max(0,value)*max(0,amplifier)*ot_multiplier
         value*=1-self.status_strength(source,'weaken',.1)
+        value*=1-classical.reduction(self,source)
         value*=1+self.status_strength(target,'vulnerable',.1)
         eligible=(label=='attack' or label in ('ability','passive') and (items.has(source,'infinityedge','jeweledgauntlet') or (source.traits_state.get('ability_crit') or source.kernel_state.get('augment_precision')))) if can_crit is None else can_crit
         critical=bool(eligible and self.rng.random()<max(0,min(1,source.stat('crit'))))
@@ -417,6 +413,9 @@ class Combat:
                 items.on_damaged(self,target,source,dealt)
                 trait_rules.on_damaged(self,target,source,dealt)
                 if hasattr(target.module,'on_damaged'):self.invoke(target,'on_damaged',source,dealt,label)
+            if lost and target.alive:
+                from env.combat.trait.da_pentakill19 import finish_hit
+                finish_hit(self,source,target)
             if target.hp<=0 and target.alive:self.die(target,source)
         return dealt
     def die(self,u,killer):
@@ -425,26 +424,54 @@ class Combat:
         if items.on_death(self,u):return
         u.alive=False;u.hp=0;death_event=self.emit('death',killer,u)
         with self.rule('kernel.death',death_event):
+            with self.rule('traits.DA_Virtuosos19.on_enemy_death', death_event):
+                classical.on_enemy_death(self, u)
             augment_rules.on_death(self,u,killer)
-            items.on_kill(self,killer,u)
-            self.invoke(killer,'on_kill',u)
+            if killer is not None:
+                items.on_kill(self,killer,u)
+                self.invoke(killer,'on_kill',u)
+            for enemy in list(self.enemies(u)):
+                if enemy.alive and hasattr(enemy.module, 'on_enemy_death'):
+                    self.invoke(enemy, 'on_enemy_death', u)
             for ally in list(self.living(u.team)):
                 items.on_ally_death(self,ally,u)
                 trait_rules.on_ally_death(self,ally,u)
+    @staticmethod
+    def targeting_radius(unit):
+        # Estimated in adjacent-hex widths. Ignore malformed state overrides.
+        default = .25 * (1 + .1 * (unit.star - 1))
+        radius = unit.kernel_state.get('targeting_radius_hex', default)
+        return radius if type(radius) in (int, float) and math.isfinite(radius) and radius >= 0 else default
+
+    @staticmethod
+    def center_distance(pos, other):
+        return math.sqrt(sum((a - b) ** 2 for a, b in zip(cube(pos), cube(other))) / 2)
+
+    def attack_reaches(self, u, pos, victim):
+        # CORE-ranged-reach estimates ranged basic attack reach between unit edges.
+        reach = u.stat('range')
+        if reach <= 1:
+            return distance(pos, victim.pos) <= reach
+        return self.center_distance(pos, victim.pos) <= (
+            reach + self.targeting_radius(u) + self.targeting_radius(victim)
+        )
+
     def move(self,u,target):
         if u.status.get('root',0)>self.t:return
         occupied={v.pos for v in self.units if v.alive and v is not u}
         todo=deque([(u.pos,[])]);seen={u.pos};best=None
         while todo:
             pos,path=todo.popleft()
-            if pos!=u.pos and distance(pos,target.pos)<=u.stat('range'):
+            if pos!=u.pos and self.attack_reaches(u,pos,target):
                 best=path[0];break
-            for n in neighbors(pos):
+            # Among shortest paths prefer steps closer to the target in world space.
+            goal=cube(target.pos)
+            for n in sorted(neighbors(pos),key=lambda cell:sum((a-b)**2 for a,b in zip(cube(cell),goal))):
                 if n not in seen and n not in occupied:seen.add(n);todo.append((n,path+[n]))
         if best is not None:
             old=u.pos;u.pos=best;self.emit('move',u,position=list(best),previous=list(old))
         u.next_action=self.t+.25/(overtime.state(self.t)['movement_multiplier']*u.items_state.get('move_speed_multiplier',1.));u.action_kind='move'
-    def summon(self,owner,name,hp=500,ad=40):
+    def summon(self,owner,name,hp=500,ad=40,*,position=None,identity=None):
         if len(self.units)>=100:return
         occupied={u.pos for u in self.units if u.alive}
         slots=sorted(((r,c) for r in range(8) for c in range(7) if (r,c) not in occupied),key=lambda p:(distance(owner.pos,p),p))
@@ -457,11 +484,29 @@ class Combat:
         u.champion_state=u.mechanics['champion'];u.items_state=u.mechanics['items']
         u.traits_state=u.mechanics['traits'];u.kernel_state=u.mechanics['kernel']
         u.shields=[];u.status={};u.buffs=[];u.alive=True;u.damage=0;u.attacks=0;u.casts=0
+        if identity is not None:
+            # Independent trait summons use generic melee estimates, never owner bonuses.
+            from types import SimpleNamespace
+            u.uid=identity;u.cid=name;u.star=1
+            u.pos=position if position in slots else min(slots,key=lambda p:distance(position,p))
+            u.definition={'traits':[],'role_source':'Fighter','name':name}
+            u.module=SimpleNamespace(PLAN={'passive_only':True},on_kill=lambda *_:None)
+            u.stats.update({'as':.7,'armor':20,'mr':20,'ap':100.,'mana_regen':0.,
+                            'crit':.25,'crit_mult':1.4,'amp':0.,'durability':0.,'vamp':0.})
+            u.base_as=.7;u.initial_items=[];u.initial_state={}
+            u.target=u.action_kind=None;u.attack_ready_at=u.next_action=self.t;u.attack_generation=0
         self.units.append(u);self.emit('summon',owner,u,name=name)
     def step(self):
+        previous = self.t
         self.t=min(round(self.t+self.dt,8),self.max_time)
+        classical.advance(self, previous)
         if self.t>=overtime.END:return
         self.sync_overtime()
+        while self.item_events and self.item_events[0]['t'] <= self.t + 1e-8:
+            event = self.item_events.pop(0)
+            unit = next(u for u in self.units if u.uid == event['unit'])
+            with self.rule('items.equip'), self.actor(unit):
+                items.equip(self, unit, event)
         while self.queue and self.queue[0][0]<=self.t+1e-8:
             _,_,fn=heapq.heappop(self.queue);fn()
         order=[u for u in self.units if u.alive];self.rng.shuffle(order)
@@ -481,7 +526,7 @@ class Combat:
             targets=self.nearest(u,role_priority=True)
             if not targets:continue
             target=next((v for v in targets if v.uid==u.target),targets[0])
-            if reference_rules.POLICY['rules']['retarget_after_move'] and u.action_kind=='move' and distance(u.pos,target.pos)>u.stat('range'):
+            if reference_rules.POLICY['rules']['retarget_after_move'] and u.action_kind=='move' and not self.attack_reaches(u,u.pos,target):
                 if target is not targets[0]:
                     self.emit('retarget',u,targets[0],previous_target=target.uid,reason='after_move')
                 target=targets[0]
@@ -505,12 +550,13 @@ class Combat:
                 targets=self.nearest(u,for_attack=True,role_priority=True)
                 if not targets:continue
                 target=targets[0];u.target=target.uid
-            if distance(u.pos,target.pos)>u.stat('range'):
-                in_range=[v for v in self.nearest(u,for_attack=True,role_priority=True) if distance(u.pos,v.pos)<=u.stat('range')]
+            if not self.attack_reaches(u,u.pos,target):
+                in_range=[v for v in self.nearest(u,for_attack=True,role_priority=True) if self.attack_reaches(u,u.pos,v)]
                 if OFFICIAL_RULES['runtime']['retarget_before_chase'] and in_range:
                     previous=u.target;target=in_range[0];u.target=target.uid
                     self.emit('retarget',u,target,previous_target=previous,reason='in_range_before_chase')
                 else:
+                    if self.t<=.25 and u.stat("range")>1:continue
                     self.move(u,target);continue
             if u.status.get('disarm',0)>self.t:continue
             if self.t<u.attack_ready_at:continue
@@ -562,6 +608,7 @@ class Combat:
           'domain_randomization':{'enabled':self.domain_randomization,'parameters':deepcopy(self.domain)},
           'dt':self.dt,'snapshot_interval':self.interval,'active_traits':getattr(self,'active_traits',[{},{}]),
           **({'augments':deepcopy(self.augments),'augment_state':deepcopy(self.augment_runtime)}if any(self.augments)else{}),
+          'captivate_seconds':list(self.captivate_seconds),
           'events':self.events,'snapshots':self.snapshots,'survivors':[u.snapshot() for u in self.units if u.alive]}
 
 

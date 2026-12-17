@@ -2,7 +2,7 @@
 import json
 import unittest
 from unittest.mock import patch
-from env.visualizer import server
+from visualizer import server
 
 
 class ServerCheck(unittest.TestCase):
@@ -29,7 +29,7 @@ class ServerCheck(unittest.TestCase):
                 'cases':[{'id':'fight','status':'compared','loss':0,'reasons':[],
                           'candidate_gaps':[{'id':'first_effect'}], 'runs':[{'comparison':{'first_mismatch':None}}]}]}))
             (store/'cases/fight.data.json').write_text(json.dumps({'id':'fight','source':{'kind':'synthetic'}}))
-            with patch.object(server,'ROOT',root/'env/visualizer'):
+            with patch.object(server,'PROJECT',root):
                 history=server.training_history()
             self.assertEqual(history['records'][0]['summary']['mean_loss'],0)
             self.assertEqual(history['records'][0]['cases'][0]['gaps'],['first_effect'])

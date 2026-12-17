@@ -1,5 +1,8 @@
 """Pyke: source equations and explicit local combat behavior. See audit_second.data.json."""
 from env.combat.engine import distance, neighbors
+from env.combat.behavior import ability_ad_multiplier
+from env.combat.projectiles import dash_to_target
+from env.lib.hex import cube
 CHAMPION_ID = 'DA_Pyke19'
 PLAN = {'cast': [],
  'passive': None,
@@ -28,7 +31,7 @@ def _ap(u,key):
     return _n(u,key)*u.stat('ap')/100
 
 def _ad(u,key):
-    return _n(u,key)*u.stat('ad')/100
+    return _n(u,key)*ability_ad_multiplier(u)
 
 def _base_as(u):
     return getattr(u,'base_as',u.stats['as'])
@@ -81,8 +84,12 @@ def on_start(sim,u):
 def on_cast(sim,u,target):
     threshold=.08+_ap(u,'ExecuteAP')/100
     sim.damage(u,target,_ad(u,'BigBoomADDamage'),'physical')
-    for v in _area(sim,u,target.pos,1):
-        if v is not target:sim.damage(u,v,_ad(u,'DashADDamage'),'physical')
+    # The two diagonal axes of the hex grid form the X through the target.
+    x, y, _ = cube(target.pos)
+    for v in sim.nearest(u):
+        vx, vy, _ = cube(v.pos)
+        if v is not target and (vx == x or vy == y):
+            sim.damage(u, v, _ad(u, 'DashADDamage'), 'physical')
     for v in sim.enemies(u):
         if v.hp/v.stat('max_hp')<threshold:_execute(sim,u,v)
 
@@ -94,7 +101,12 @@ def on_tick(sim,u,dt):
     choices=[v for v in sim.enemies(u) if v.hp/v.stat('max_hp')<threshold]
     if choices and not u.champion_state.get('execute_busy'):
         u.champion_state['execute_busy']=True;u.casts+=1
-        sim.invoke(u,'on_cast',choices[0]);u.champion_state['execute_busy']=False
+        current = next((v for v in sim.nearest(u) if v.uid == u.target), None)
+        dash_to_target(sim, u, choices[0], 'pyke_execute')
+        sim.invoke(u, 'on_cast', choices[0])
+        if current and current.alive:
+            dash_to_target(sim, u, current, 'pyke_return')
+        u.champion_state['execute_busy'] = False
 
 def modify_incoming_damage(sim,u,amount):
     return amount

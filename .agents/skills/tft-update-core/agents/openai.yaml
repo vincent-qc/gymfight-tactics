@@ -1,0 +1,4 @@
+interface:
+  display_name: "TFT Core Review"
+  short_description: "Evaluate passed proposals for shared combat rules"
+  default_prompt: "Use $tft-update-core to independently evaluate a passed combat proposal."

@@ -3,6 +3,9 @@ from env.combat.item.helpers import *
 
 def start_primary(sim,u,cid,original_hp):
     from env.combat.items import MODULES
+    # Gloves consume all three slots. An observed roll is already in the
+    # starting inventory and items.start applies those children directly.
+    if cid in u.initial_items and len(u.initial_items)==3:return
     radiant=cid=='DA_ThiefsGlovesRadiant'
     pool=GENERATED_POOLS['radiant' if radiant else 'completed']
     if not radiant:pool=u.kernel_state.get('augment_glove_pool',pool)

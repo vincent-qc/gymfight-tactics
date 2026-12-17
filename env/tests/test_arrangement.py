@@ -29,7 +29,7 @@ class ArrangementTests(unittest.TestCase):
                          'modify_incoming_damage', 'on_death', 'on_kill'):
                 self.assertTrue(callable(getattr(module, hook)))
             for op in module.PLAN['cast'] + ([module.PLAN['passive']] if module.PLAN['passive'] else []):
-                self.assertIn(op['scaling'], ('ap', 'ad_ratio', 'flat'))
+                self.assertIn(op['scaling'], ('ap', 'ad_ratio', 'ad_percent', 'flat'))
                 self.assertIsInstance(op['enabled'], bool)
 
     def test_mechanic_namespaces_and_input_are_independent(self):

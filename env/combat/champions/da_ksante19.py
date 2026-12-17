@@ -1,5 +1,8 @@
 """K'Sante: editable initial combat hypothesis, not client-certified."""
 from env.combat.behavior import cast_plan, attack_plan, distance
+from env.combat.projectiles import dash_to_target, relocate, segment_hits
+from env.lib.hex import cube, from_cube
+from env.combat.trait.da_heartsteel19 import upgraded
 CHAMPION_ID = 'DA_KSante19'
 PLAN = {'cast': [{'kind': 'shield',
            'values': [550.0, 650.0, 800.0],
@@ -21,8 +24,8 @@ PLAN = {'cast': [{'kind': 'shield',
            'hits': 1,
            'scaling': 'ad_ratio',
            'enabled': True,
-           'terms': [{'values': [50.0, 75.0, 120.0], 'scaling': 'flat'},
-                     {'values': [50.0, 75.0, 120.0], 'scaling': 'flat'}],
+           'terms': [{'values': [50.0, 75.0, 120.0], 'scaling': 'armor_percent'},
+                     {'values': [50.0, 75.0, 120.0], 'scaling': 'mr_percent'}],
            'source_calculation': 'ALL OUT Damage'},
           {'kind': 'stun',
            'values': [4.0, 4.0, 4.0],
@@ -49,17 +52,43 @@ SOURCE_VARIABLES = {'APShield': [550, 550, 650, 800, 800],
 def on_start(sim, u):
     if 'Caster' in u.definition['role_source']:
         sim.buff(u, 'mana_regen', 2)
+    if upgraded(sim, u):
+        sim.buff(u, 'armor', 25)
+        sim.buff(u, 'mr', 25)
+
 
 def on_attack(sim, u, target):
-    if _upgraded(u):_packet(sim,u,target,2)
+    if upgraded(sim, u):
+        _packet(sim, u, target, 2)
+
 
 def on_cast(sim, u, target):
-    _packet(sim,u,u,0)
-    _packet(sim,u,target,1);sim.cc(target,'stun',1.25)
-    for v in sim.enemies(u):
-        if distance(v.pos,u.pos)<=1:v.target=u.uid;sim.cc(v,'taunted',1.25)
-    if _upgraded(u) and not u.champion_state.get('heartsteel_defenses'):
-        u.champion_state['heartsteel_defenses']=True;sim.buff(u,'armor',25);sim.buff(u,'mr',25)
+    _packet(sim, u, u, 0)
+    if not target.alive or target.status.get('untargetable', 0) > sim.t:
+        target = next(iter(sim.nearest(u)), None)
+    if not target:
+        return
+    # Estimate one hex of push along the charge. A blocker is hit, never
+    # overwritten. The caster follows only after the target actually moves.
+    line = segment_hits(sim, u, target.pos, .25)
+    for enemy in line:
+        if enemy is not target:
+            sim.cc(enemy, 'stun', 1.25)
+    dash_to_target(sim, u, target, 'ksante_charge')
+    stunned = sim.cc(target, 'stun', 1.25)
+    if stunned and distance(u.pos, target.pos) == 1 and u.status.get('root', 0) <= sim.t:
+        old = target.pos
+        dest = from_cube([2*b-a for a,b in zip(cube(u.pos), cube(old))])
+        blocker = next((v for v in sim.enemies(u) if v.pos == dest), None)
+        if blocker:
+            sim.cc(blocker, 'stun', 1.25)
+        elif relocate(sim, target, dest, 'ksante_push'):
+            relocate(sim, u, old, 'ksante_follow')
+    _packet(sim, u, target, 1)
+    for v in sim.nearest(u, for_attack=True):
+        if distance(v.pos, u.pos) <= 1 and sim.cc(v, 'taunted', 1.25):
+            v.target = u.uid
+
 
 def on_tick(sim, u, dt):
     second = int(sim.t)
@@ -86,9 +115,6 @@ def _packet(sim, u, target, index, multiplier=1):
     if op['kind'] == 'heal': return sim.heal(target, n, u)
     if op['kind'] == 'shield': return sim.shield(target, n, op.get('duration', 4))
     return sim.damage(u, target, n, op['kind'])
-
-def _upgraded(u):
-    return bool(u.champion_state.get('heartsteel_upgraded', False))
 
 def _active(sim, u, trait):
     return trait in getattr(sim, 'active_traits', [{}, {}])[u.team]

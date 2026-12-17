@@ -7,6 +7,8 @@ PLAN = {'cast': [{'kind': 'physical',
            'radius': 1,
            'hits': 1,
            'scaling': 'ad_ratio',
+           'terms': [{'values': [70, 105, 5000], 'scaling': 'ad_ratio'},
+                     {'values': [10, 15, 999], 'scaling': 'ap'}],
            'enabled': True},
           {'kind': 'physical',
            'values': [260.0, 390.0, 19496.75],
@@ -16,7 +18,9 @@ PLAN = {'cast': [{'kind': 'physical',
            'scaling': 'ad_ratio',
            'origin': 'legacy_range_based',
            'enabled': True,
-           'terms': [{'values': [325.0, 80.0, 120.0], 'scaling': 'flat'}],
+           'terms': [{'values': [70, 105, 5000], 'scaling': 'ad_ratio'},
+                     {'values': [10, 15, 999], 'scaling': 'ap'}],
+           'percent_of_total': [325, 325, 325],
            'source_calculation': 'Ignite Damage'}],
  'passive': None,
  'passive_only': False,
@@ -40,7 +44,7 @@ def on_attack(sim, u, target):
     attack_plan(sim, u, target, PLAN)
 
 def on_cast(sim, u, target):
-    from env.combat.engine import cube
+    from env.lib.hex import cube, from_cube
     paint=u.champion_state.setdefault('painted_units',[])
     ground=u.champion_state.setdefault('painted_hexes',[])
     enemies=sim.enemies(u)
@@ -52,7 +56,7 @@ def on_cast(sim, u, target):
         for i in range(steps+1):
             f=i/steps;point=[start[k]+(end[k]-start[k])*f for k in range(3)];rounded=list(map(round,point))
             k=max(range(3),key=lambda k:abs(rounded[k]-point[k]));rounded[k]=-sum(rounded[j] for j in range(3) if j!=k)
-            row=rounded[2];col=rounded[0]+(row-(row&1))//2;hexes.append([row,col])
+            hexes.append(list(from_cube(rounded)))
         selected=[v for v in enemies if list(v.pos) in hexes]
         if sum(v.uid not in paint for v in selected)>sum(v.uid not in paint for v in best) or not best:best=selected;best_hexes=hexes
     for pos in best_hexes:

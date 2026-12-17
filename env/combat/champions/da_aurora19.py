@@ -1,5 +1,7 @@
 """Aurora: editable initial combat hypothesis, not client-certified."""
 from env.combat.behavior import cast_plan, attack_plan, distance
+from env.combat.projectiles import ray_hits, relocate
+from env.lib.hex import neighbors
 CHAMPION_ID = 'DA_Aurora19'
 PLAN = {'cast': [{'kind': 'magic',
            'values': [320.0, 480.0, 2000.0],
@@ -37,8 +39,26 @@ def on_attack(sim, u, target):
     attack_plan(sim, u, target, PLAN)
 
 def on_cast(sim, u, target):
-    ordered=sorted(sim.enemies(u),key=lambda v:(-v.hp,v.uid))
-    for v in ordered:_packet(sim,u,v,0 if v in ordered[:2] else 1)
+    enemies = sim.nearest(u)
+    if not enemies:
+        return
+    start = u.pos
+    occupied = {v.pos for v in sim.units if v.alive}
+    # Try free backsteps and fire through the most enemies. Prefer the
+    # incumbent target on ties. Exact blink range and beam width are estimates.
+    origins = [p for p in neighbors(start) if p not in occupied
+               and distance(p, target.pos) >= distance(start, target.pos)]
+    if u.status.get('root', 0) > sim.t or not origins:
+        origins = [start]
+    options = ((p, ray_hits(sim, u, p, v.pos, width=.35)) for p in origins for v in enemies)
+    origin, victims = max(options, key=lambda row: (len(row[1]), target in row[1],
+                                                    distance(row[0], target.pos)))
+    relocate(sim, u, origin, 'aurora_blink')
+    strongest = sorted(victims, key=lambda v: (-v.hp, v.uid))[:2]
+    for victim in victims:
+        _packet(sim, u, victim, 0 if victim in strongest else 1)
+    relocate(sim, u, start, 'aurora_return')
+
 
 def on_tick(sim, u, dt):
     second = int(sim.t)

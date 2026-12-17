@@ -20,6 +20,7 @@ def sample_times(duration, interval_seconds=5):
 
 
 def augment_reasons(case):
+    from env.combat.augments import CATALOG, COMBAT_IDS, resolve, resolve_id
     tags = case.get('augments')
     if not isinstance(tags, dict) or set(tags) != {'0', '1'}:
         raise ValueError('New collections require augments for sides 0 and 1')
@@ -38,10 +39,31 @@ def augment_reasons(case):
             identity = tag.get('id') or tag.get('name')
             if not identity or tag['combat'] is None:
                 reasons.append(f'Team {team} has an unresolved augment')
-            elif tag['combat']:
-                # ponytail: retain tagged combat-augment footage; no augment engine is invented here.
-                reasons.append(f'Team {team} combat augment is not simulated: {identity}')
+            else:
+                try:
+                    cid = resolve_id(identity)
+                except ValueError:
+                    if tag['combat']:
+                        reasons.append(f'Team {team} combat augment is not simulated: {identity}')
+                    continue
+                if (cid in COMBAT_IDS) != tag['combat']:
+                    reasons.append(f'Team {team} augment classification conflicts with catalog: {identity}')
+                elif tag['combat']:
+                    try:
+                        if not CATALOG[cid].get('rule'):
+                            raise ValueError('No implemented combat rule')
+                        resolve({team: [tag]})
+                    except (ValueError, TypeError, KeyError) as error:
+                        reasons.append(f'Team {team} combat augment is not simulated: {identity} ({error})')
     return reasons
+
+
+def combat_augments(case):
+    """Pass only combat tags to the engine after readiness validates both sides."""
+    if case.get('schema_version') != 2:
+        return [[], []]
+    return [[tag for tag in case.get('augments', {}).get(str(side), [])
+             if tag.get('combat') is True] for side in (0, 1)]
 
 
 def main():

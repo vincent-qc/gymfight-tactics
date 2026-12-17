@@ -1,5 +1,6 @@
 """Briar: editable initial combat hypothesis, not client-certified."""
 from env.combat.behavior import cast_plan, attack_plan, distance
+from env.combat.projectiles import dash_to_target
 CHAMPION_ID = 'DA_Briar19'
 PLAN = {'cast': [{'kind': 'heal',
            'values': [80.0, 120.0, 160.0],
@@ -53,10 +54,14 @@ def on_cast(sim, u, target):
     victims=[v for v in sim.nearest(u,for_attack=True) if distance(v.pos,u.pos)<=3]
     if victims:
         target=max(victims,key=lambda v:(distance(v.pos,u.pos),v.uid))
+        dash_to_target(sim, u, target, 'briar_dash')
+        u.target = target.uid
         for v in sim.enemies(u):
             if distance(v.pos,target.pos)<=1:_packet(sim,u,v,1)
     u.champion_state['empowered_attacks']=3;u.champion_state['replace_basic_attack']=True
-    bonus=u.base_as*2;sim.buff(u,'as',bonus);u.champion_state['attack_window_as']=u.champion_state.get('attack_window_as',0)+bonus
+    bonus=u.base_as*2
+    sim.buff(u, 'as', bonus - u.champion_state.get('attack_window_as', 0))
+    u.champion_state['attack_window_as'] = bonus
 
 def on_tick(sim, u, dt):
     second = int(sim.t)

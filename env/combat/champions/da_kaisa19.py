@@ -1,5 +1,5 @@
 """Kai'Sa: editable initial combat hypothesis, not client-certified."""
-from env.combat.behavior import cast_plan, attack_plan, distance
+from env.combat.behavior import cast_plan, attack_plan, distance, value
 CHAMPION_ID = 'DA_Kaisa19'
 PLAN = {'cast': [{'kind': 'buff',
            'stat': 'as',
@@ -10,8 +10,10 @@ PLAN = {'cast': [{'kind': 'buff',
            'enabled': True}],
  'passive': {'every': 3,
              'kind': 'physical',
-             'values': [123, 186, 300],
+             'values': [41, 62, 100], 'hits': 3,
              'scaling': 'ad_ratio',
+             'terms': [{'values': [35, 53, 85], 'scaling': 'ad_ratio'},
+                       {'values': [6, 9, 15], 'scaling': 'ap'}],
              'enabled': True},
  'passive_only': False,
  'cast_seconds': 0,
@@ -31,7 +33,7 @@ def on_start(sim, u):
 
 def on_attack(sim, u, target):
     if u.attacks%3==0:
-        for _ in range(3):sim.damage(u,target,[41,62,100][u.star-1]*u.stat('ad')/max(1,u.base_ad),'physical',label='passive')
+        for _ in range(3):sim.damage(u,target,value(u, PLAN['passive']),'physical',label='passive')
 
 def on_cast(sim, u, target):
     sim.buff(u,'as',u.base_as*.15)

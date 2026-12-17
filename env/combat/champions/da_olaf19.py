@@ -83,7 +83,7 @@ def on_attack(sim,u,target):
 def on_tick(sim,u,dt):
     if u.champion_state.get('olaf_revived'):
         u.hp=max(0,u.hp-.22*u.stat('max_hp')*dt)
-        if u.hp==0:sim.die(u,u)
+        if u.hp==0:sim.die(u,None)
 
 def modify_incoming_damage(sim,u,amount):
     return amount

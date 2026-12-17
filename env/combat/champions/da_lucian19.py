@@ -2,11 +2,13 @@
 from env.combat.behavior import cast_plan, attack_plan, distance
 CHAMPION_ID = 'DA_Lucian19'
 PLAN = {'cast': [{'kind': 'physical',
-           'values': [98.0, 147.0, 223.0],
+           'values': [90.0, 135.0, 205.0],
            'targets': 'target',
            'radius': 1,
            'hits': 2,
            'scaling': 'ad_ratio',
+           'terms': [{'values': [90.0, 135.0, 205.0], 'scaling': 'ad_ratio'},
+                     {'values': [8.0, 12.0, 18.0], 'scaling': 'ap'}],
            'enabled': True}],
  'passive': None,
  'passive_only': False,
@@ -29,11 +31,23 @@ def on_attack(sim, u, target):
     attack_plan(sim, u, target, PLAN)
 
 def on_cast(sim, u, target):
-    from env.combat.engine import neighbors
+    # HC6-DASH: provisional four-hex lateral envelope from batch006.
     occupied={v.pos for v in sim.units if v.alive}
-    options=[p for p in neighbors(u.pos) if p not in occupied and distance(p,target.pos)<=u.stat('range')]
+    enemies=sim.enemies(u)
+    options=[]
+    for row in range(8):
+        for col in range(7):
+            p=(row,col)
+            if p in occupied or distance(u.pos,p)>4:continue
+            if any(distance(p,v.pos)<=u.stat('range') for v in enemies):
+                options.append(p)
     if options:
-        previous=u.pos;u.pos=min(options,key=lambda p:(distance(p,target.pos),p));sim.emit('move',u,position=list(u.pos),previous=list(previous),label='lucian_dash')
+        previous=u.pos
+        def priority(p):
+            depth=p[0] if u.team==0 else 7-p[0]
+            return depth,-abs(p[1]-previous[1]),distance(p,target.pos)
+        u.pos=min(options,key=priority)
+        sim.emit('move',u,position=list(u.pos),previous=list(previous),label='lucian_dash')
     cast_plan(sim, u, target, PLAN)
 
 def on_tick(sim, u, dt):

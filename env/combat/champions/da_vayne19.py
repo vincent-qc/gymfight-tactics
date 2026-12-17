@@ -1,5 +1,6 @@
 """Vayne: source equations and explicit local combat behavior. See audit_second.data.json."""
 from env.combat.engine import distance, neighbors
+from env.combat.behavior import ability_ad_multiplier
 CHAMPION_ID = 'DA_Vayne19'
 PLAN = {'cast': [],
  'passive': None,
@@ -8,9 +9,7 @@ PLAN = {'cast': [],
  'effect_seconds': 0.073,
  'source_lock_seconds': 0.697,
  'estimate': True,
- 'limitations': ['On-hit tumble requiresincoming-damagehook; onlycasttrigger implemented',
-                 'Tumbledestination '
-                 'usesemptyadjacenttargethex,notcertifiedaway-from-threatmovement'],
+ 'limitations': ['Tumble radius and landing priorities estimated from batch005.'],
  'mana_lock_seconds': 0.697,
  'source_cast_seconds': 0.697,
  'channel_seconds': 0,
@@ -26,7 +25,7 @@ def _ap(u,key):
     return _n(u,key)*u.stat('ap')/100
 
 def _ad(u,key):
-    return _n(u,key)*u.stat('ad')/100
+    return _n(u,key)*ability_ad_multiplier(u)
 
 def _base_as(u):
     return getattr(u,'base_as',u.stats['as'])
@@ -39,10 +38,23 @@ def _line(sim,u,target):
     return [v for v in sim.enemies(u) if distance(u.pos,v.pos)+distance(v.pos,target.pos)<=span+1]
 
 def _dash(sim,u,center):
-    occupied={v.pos for v in sim.units if v.alive and v is not u}
-    choices=[p for p in neighbors(center) if p not in occupied]
-    if choices:
-        old=u.pos;u.pos=min(choices,key=lambda p:(distance(u.pos,p),p));sim.emit('move',u,position=list(u.pos),previous=list(old))
+    # Estimated from batch005 back-row displacements. The damage source
+    # can be distant, so keep an existing attack target when possible.
+    enemies=sim.enemies(u)
+    if not enemies:return
+    focus=next((v.pos for v in enemies if v.uid==u.target),center)
+    occupied={v.pos for v in sim.units if v.alive}
+    cells=[(r,c) for r in range(8) for c in range(7)]
+    choices=[p for p in cells if p not in occupied and 0<distance(u.pos,p)<=3]
+    if not choices:return
+    def score(p):
+        reach=max(0,distance(p,focus)-u.stat('range'))
+        safety=min(distance(p,v.pos) for v in enemies)
+        depth=p[0] if u.team==0 else 7-p[0]
+        return reach,-safety,depth,-distance(u.pos,p)
+    old=u.pos
+    u.pos=min(choices,key=score)
+    sim.emit('move',u,position=list(u.pos),previous=list(old))
 
 def _hit(sim,u,target,n,kind='magic',**kwargs):
     if u.alive and target.alive:return sim.damage(u,target,n,kind,**kwargs)
