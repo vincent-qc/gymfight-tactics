@@ -103,6 +103,25 @@ class ItemSynergyTests(unittest.TestCase):
                 sim.damage(source, target, 1, 'true', label='attack')
                 self.assertAlmostEqual(source.stat('amp'), initial + gain)
 
+    def test_burn_refresh_cannot_steal_or_cancel_a_due_tick(self):
+        for dt in (.05, .15, .24):
+            for opening, refresh, count in [('RedBuffRadiant', 'Morellonomicon', 10),
+                                            ('RedBuff', 'RedBuffRadiant', 5)]:
+                for schedule_at in (0, 4.3):
+                    with self.subTest(dt=dt, opening=opening, schedule_at=schedule_at):
+                        attackers = [spec('DA_Jax19', items=['DA_' + opening]),
+                                     spec('DA_Ashe19', items=['DA_' + refresh], pos=[2, 2])]
+                        sim = Combat([attackers, [spec('DA_Taric19', 3)]], traits=False, dt=dt)
+                        first, second, target = sim.units
+                        for unit in sim.units:
+                            unit.next_action = 20
+                        sim.damage(first, target, 1)
+                        advance(sim, schedule_at)
+                        sim.later(5 - sim.t, lambda: sim.damage(second, target, 1))
+                        advance(sim, 16)
+                        owners = [e['source'] for e in sim.events if e.get('label') == 'burn']
+                        self.assertEqual(owners, [first.uid] * 5 + [second.uid] * count)
+
     def test_overlapping_burns_keep_tick_deadlines_and_source(self):
         for dt in (.05, .03, .15, .24):
             with self.subTest(dt=dt):

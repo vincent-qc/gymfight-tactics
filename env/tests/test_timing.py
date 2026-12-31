@@ -35,6 +35,47 @@ class TimelineParser(HTMLParser):
 
 
 class TimingTests(unittest.TestCase):
+    def test_cast_mana_lock_ends_on_exact_step_with_overflow(self):
+        from env.combat.timing import begin_cast
+
+        for name, start, duration in [('Lulu', .14, 1), ('Sett', 1.08, 1.2)]:
+            with self.subTest(name=name):
+                sim = Combat([[spec('DA_' + name + '19')], [spec()]], traits=False, dt=.01)
+                actor = sim.units[0]
+                actor.mana = 0
+                actor.kernel_state['mana_overflow_bank'] = 4
+                sim.t = start
+                begin_cast(sim, actor)
+                sim.t = round(start + duration - sim.dt, 8)
+                self.assertEqual(sim.gain_mana(actor, 1), 0)
+                sim.t = round(start + duration, 8)
+                self.assertEqual(sim.gain_mana(actor, 1), 1)
+                self.assertEqual(actor.mana, 5)
+
+    def test_attack_deadlines_do_not_slip_a_step_when_equipment_is_reordered(self):
+        bows = ['DA_LastWhisper', 'DA_LastWhisperRadiant']
+        for order in (bows, bows[::-1]):
+            with self.subTest(order=order):
+                gear = ['DA_Artifact_TitanicHydra', *order]
+                sim = Combat([[spec('DA_Mordekaiser19', items=gear)], [spec('DA_Taric19', 3)]],
+                             stage=4, seed=4, max_time=6)
+                events = [e for e in sim.run()['events'] if e['source'] == '0:0']
+                self.assertEqual([e['t'] for e in events if e['kind'] == 'attack_start'],
+                                 [.05, 1.05, 2.05, 3.05, 4.05, 5.05])
+                self.assertEqual([e['t'] for e in events if e['kind'] == 'cast'], [5.6])
+
+    def test_action_unlock_and_attack_cooldown_use_the_same_clock(self):
+        for key in ('next_action', 'attack_ready_at'):
+            for deadline, expected in ((.1 + .2, .3), (.30001, .35)):
+                with self.subTest(key=key, deadline=deadline):
+                    sim = Combat([[spec('DA_Mordekaiser19')], [spec()]], traits=False)
+                    actor, enemy = sim.units
+                    enemy.next_action = 1
+                    setattr(actor, key, deadline)
+                    while sim.t < .35:
+                        sim.step()
+                    self.assertEqual([e['t'] for e in sim.events if e['kind'] == 'attack_start'], [expected])
+
     def test_scheduled_hit_sees_only_unexpired_shields_and_buffs(self):
         for duration, expected_loss in ((.05, 100), (.10, 25)):
             with self.subTest(duration=duration):

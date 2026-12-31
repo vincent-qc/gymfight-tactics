@@ -12,12 +12,12 @@ def begin_cast(sim, unit):
     plan = augment_rules.cast_plan(unit) or unit.module.PLAN
     profile = PROFILES[unit.cid]
     scale = 1. if unit.kernel_state.get('augment_hero') else reference_rules.cast_scale(sim, unit)
-    action_end = sim.t + plan['cast_seconds'] * scale + plan.get('channel_seconds', 0)
+    action_end = round(sim.t + plan['cast_seconds'] * scale + plan.get('channel_seconds', 0), 8)
     unit.attack_generation += 1
     unit.next_action = action_end
     unit.attack_ready_at = action_end
     unit.action_kind = 'cast'
-    unit.mana_locked_until = sim.t + plan['mana_lock_seconds']
+    unit.mana_locked_until = round(sim.t + plan['mana_lock_seconds'], 8)
     unit.kernel_state.pop('mana_fill_trigger', None)
     unit.kernel_state['mana_overflow_pending'] = unit.kernel_state.get('mana_overflow_bank', 0) > 0
     state = {'mode': 'time' if unit.kernel_state.get('augment_hero') else profile['lock_mode'], 'action_end': action_end, 'animation_scale': scale,
