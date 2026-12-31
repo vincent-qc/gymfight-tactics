@@ -10,9 +10,8 @@ PLAN = {'cast': [],
  'effect_seconds': 2,
  'source_lock_seconds': 2,
  'estimate': True,
- 'limitations': ['Defensivebuff/healcurrentlybeginatfirsteffectaftercharge; needsbeforecast '
-                 'hookforcorrect2scharge phase',
-                 'Briefknockup0.25snotexported'],
+ 'limitations': ['Three-star charge ends before the fixed impact time.',
+                 'Knockup uses the combat stun status.'],
  'mana_lock_seconds': 2,
  'source_cast_seconds': 2,
  'channel_seconds': 0,
@@ -22,6 +21,10 @@ SOURCE_VARIABLES = {'ChargeDuration': [2, 2, 2, 1, 1],
  'HealAP': [475, 475, 525, 2500, 2500],
  'DamageAP': [250, 250, 375, 3500, 3500]}
 apply_spell(CHAMPION_ID, SOURCE_VARIABLES, PLAN)
+HEAL_TICK_SECONDS = 0.25
+INITIAL_HEAL_FRACTION = 0.4
+IMPACT_RADIUS = (1, 1, 2)
+KNOCKUP_SECONDS = (0.5, 0.5, 4)
 BASE_STATS_OVERRIDES = {}
 SOURCE_DESCRIPTION = 'Charge up for @ChargeDuration@ seconds, gaining @Durability@% Durability and healing for <healing>12%&nbsp;(%i:scaleHealth%) max Health + @HealAP@&nbsp;(%i:scaleAP%)</healing>. Then leap and crash on the target, dealing <magicDamage>@DamageAP@&nbsp;(%i:scaleAP%)</magicDamage> magic damage to adjacent enemies and briefly knocking them up.'
 
@@ -45,13 +48,21 @@ def _after(sim,u,delay,fn):
         if u.alive:fn()
     else:sim.later(delay,lambda:fn() if u.alive else None)
 
-def on_cast(sim,u,target):
-    for v in _area(sim,u,target.pos,1):sim.damage(u,v,_ap(u,'DamageAP'),'magic');sim.cc(v,'stun',.25)
-    _dash(sim,u,target.pos)
+def on_cast(sim, u, target):
+    for v in _area(sim, u, target.pos, IMPACT_RADIUS[u.star - 1]):
+        sim.damage(u, v, _ap(u, 'DamageAP'), 'magic')
+        sim.cc(v, 'stun', KNOCKUP_SECONDS[u.star - 1], source=u)
+    _dash(sim, u, target.pos)
 
-def on_cast_start(sim,u,target):
-    duration=_n(u,'ChargeDuration')
-    sim.buff(u,'durability',_n(u,'Durability')/100,duration)
-    total=_ap(u,'HealAP')+.12*u.stat('max_hp')
-    for i in range(4):
-        _after(sim,u,(i+1)*duration/4,lambda:sim.heal(u,total/4,u))
+def on_cast_start(sim, u, target):
+    duration = _n(u, 'ChargeDuration')
+    sim.buff(u, 'durability', _n(u, 'Durability') / 100, duration)
+
+def on_cast_committed(sim, u, target):
+    duration = _n(u, 'ChargeDuration')
+    total = _ap(u, 'HealAP') + .12 * u.stat('max_hp')
+    sim.heal(u, total * INITIAL_HEAL_FRACTION, u)
+    ticks = round(duration / HEAL_TICK_SECONDS)
+    per_tick = total * (1 - INITIAL_HEAL_FRACTION) / ticks
+    for i in range(1, ticks + 1):
+        _after(sim, u, i * HEAL_TICK_SECONDS, lambda: sim.heal(u, per_tick, u))

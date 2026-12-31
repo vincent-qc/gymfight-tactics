@@ -30,10 +30,23 @@ def _ap(u,key):
 def _area(sim,u,center,radius):
     return [v for v in sim.enemies(u) if distance(v.pos,center)<=radius]
 
-def _infect(sim,u,v):
-    if v.alive:
-        u.champion_state['viral:'+v.uid]=True
-        sim.dot(u,v,_ap(u,'ViralDamage'),15,'magic')
+VIRAL_DURATION = 15
+
+def _infect(sim, u, v):
+    if not v.alive:
+        return
+    key = 'viral:' + v.uid
+    u.champion_state[key] = u.champion_state.get(key, 0) + 1
+    sim.dot(u, v, _ap(u, 'ViralDamage'), VIRAL_DURATION, 'magic', interval=.5)
+
+    def expire():
+        # A lethal final pulse leaves the infection for the next death check.
+        if v.alive and key in u.champion_state:
+            u.champion_state[key] -= 1
+            if not u.champion_state[key]:
+                del u.champion_state[key]
+
+    sim.later(VIRAL_DURATION, expire)
 
 def on_start(sim,u):
     sim.buff(u,'mana_regen',2)

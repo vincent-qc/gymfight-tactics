@@ -46,13 +46,13 @@ SOURCE_VARIABLES = {'PumpedUpPercentHealthGain': [25, 25, 25, 300, 300],
 apply_spell(CHAMPION_ID, SOURCE_VARIABLES, PLAN)
 
 def _pumped_up(sim, u):
-    # Buff the unmultiplied pool so item and trait HP multipliers apply once.
+    # Remove only the previous buff. Base-health grants stay in the threshold check.
     previous = u.champion_state.get('pumped_bonus', 0)
-    pool = u.stats['max_hp'] + sum(b[2] for b in u.buffs if b[1] == 'max_hp')
+    scale = u.health_multiplier()
     before = u.stat('max_hp')
-    unbuffed = pool - previous
-    pumped = pool > 0 and before * unbuffed / pool >= 3000
-    bonus = unbuffed * SOURCE_VARIABLES['PumpedUpPercentHealthGain'][u.star] / 100 if pumped else 0
+    unbuffed = before - previous * scale
+    pumped = unbuffed >= 3000
+    bonus = unbuffed * SOURCE_VARIABLES['PumpedUpPercentHealthGain'][u.star] / (100 * scale) if pumped else 0
     u.champion_state['pumped'] = pumped
     if abs(bonus - previous) > 1e-8:
         sim.buff(u, 'max_hp', bonus - previous)

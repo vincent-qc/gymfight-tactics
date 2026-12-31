@@ -6,6 +6,7 @@ import unittest
 from env.combat.behavior import value
 from env.combat.engine import Combat
 from env.tests.test_combat import spec
+from env.tests.test_mechanics import advance
 
 
 def duel(champion, star=1):
@@ -38,7 +39,8 @@ class ChampionScalingTests(unittest.TestCase):
                     sim, u, v = duel("Garen", star)
                     u.stats["ap"] = ap
                     u.hp = 1
-                    sim.invoke(u, "on_cast", v)
+                    sim.invoke(u, "on_cast_committed", v)
+                    drain(sim)
                     expected = 0.12 * u.stat("max_hp") + heal_ap * ap / 100
                     self.assertAlmostEqual(u.hp - 1, expected)
 
@@ -96,6 +98,23 @@ class ChampionScalingTests(unittest.TestCase):
         sim.invoke(u, "on_tick", 0.05)
         self.assertFalse(u.champion_state["pumped"])
         self.assertAlmostEqual(u.stat("max_hp"), 2399 * 1.25)
+
+    def test_mundo_pumped_up_stays_active_with_base_health_items(self):
+        gear = ['DA_BrambleVest', 'DA_DragonsClaw', 'DA_SunfireCape']
+        for timed in (False, True):
+            with self.subTest(timed=timed):
+                start = gear[:2] if timed else gear
+                events = [dict(t=.05, unit='0:0', before=start, after=gear)] if timed else []
+                boards = [[spec('DA_DrMundo19', 2, start)], [spec('DA_Ashe19', pos=[3, 0])]]
+                sim = Combat(boards, item_events=events)
+                unit = sim.units[0]
+                self.assertEqual(unit.champion_state['pumped'], not timed)
+                expected = (2340 * 1.23 + 150) * 1.25
+                for _ in range(6):
+                    sim.step()
+                    self.assertTrue(unit.champion_state['pumped'])
+                    self.assertAlmostEqual(unit.stat('max_hp'), expected)
+                    self.assertAlmostEqual(unit.hp + sim.units[1].damage, expected)
 
     def test_mundo_three_star_radius_duration_and_total(self):
         sim, u, v = duel("DrMundo", 3)
@@ -269,8 +288,8 @@ class PublishedCalculationTests(unittest.TestCase):
             u.champion_state["senna_mark:" + v.uid] = True
         if name in ("Gnar", "KSante", "Olaf"):
             sim.invoke(u, "on_attack", v)
-        elif name == "Zac":
-            sim.invoke(u, "on_cast_start", v)
+        elif name in ("Garen", "Zac"):
+            sim.invoke(u, "on_cast_committed", v)
         else:
             sim.invoke(u, "on_cast", v)
         if name == "Nunu":
@@ -318,3 +337,202 @@ class PublishedCalculationTests(unittest.TestCase):
         if name == "Tristana":
             result["Final Damage"] = amounts[-1]
         return result
+
+
+class HealingPulseTests(unittest.TestCase):
+    def cast(self, champion, star):
+        sim = Combat([[spec(f"DA_{champion}19", star)], [spec()]], traits=False)
+        caster, target = sim.units
+        caster.hp = 1
+        caster.next_action = target.next_action = 10
+        hook = "on_cast_committed" if champion == "Zac" else "on_cast"
+        sim.invoke(caster, hook, target)
+        return sim
+
+    def heals(self, sim):
+        while sim.t < 5.25:
+            sim.step()
+        return [e for e in sim.events if e["kind"] == "heal"]
+
+    def test_gragas_quarter_second_healing_and_kda_bonus(self):
+        for star, per_second in enumerate((74, 94.2, 126.56 * 1.12), 1):
+            with self.subTest(star=star):
+                sim = self.cast("Gragas", star)
+                heals = self.heals(sim)
+                self.assertEqual([e["t"] for e in heals], [i / 4 for i in range(1, 21)])
+                for event in heals:
+                    self.assertAlmostEqual(event["amount"], per_second / 4, places=4)
+                self.assertAlmostEqual(sim.units[0].hp - 1, 5 * per_second)
+
+    def test_zac_initial_heal_and_remaining_charge(self):
+        for star, total in enumerate((631, 805.8, 2005.44), 1):
+            with self.subTest(star=star):
+                sim = self.cast("Zac", star)
+                self.assertAlmostEqual(sim.units[0].hp - 1, total * 0.4)
+                ticks = 4 if star == 3 else 8
+                heals = self.heals(sim)
+                self.assertEqual([e["t"] for e in heals], [i / 4 for i in range(ticks + 1)])
+                for event in heals[1:]:
+                    self.assertAlmostEqual(event["amount"], total * 0.6 / ticks, places=4)
+                self.assertAlmostEqual(sim.units[0].hp - 1, total)
+
+    def test_death_stops_remaining_pulses(self):
+        for champion in ("Gragas", "Zac"):
+            with self.subTest(champion=champion):
+                sim = self.cast(champion, 1)
+                caster, target = sim.units
+                while sim.t < 0.25:
+                    sim.step()
+                sim.damage(target, caster, 1e6, "true")
+                expected = [0, 0.25] if champion == "Zac" else [0.25]
+                self.assertEqual([e["t"] for e in self.heals(sim)], expected)
+                self.assertFalse(caster.alive)
+
+    def test_zac_impact_radius_and_knockup_by_star(self):
+        for star, radius, seconds in ((1, 1, 0.5), (2, 1, 0.5), (3, 2, 4)):
+            with self.subTest(star=star):
+                enemies = [spec("DA_Garen19", 3, pos=[0, col]) for col in range(4)]
+                sim = Combat([[spec("DA_Zac19", star)], enemies], traits=False)
+                caster, *targets = sim.units
+                sim.invoke(caster, "on_cast", targets[0])
+                for distance, unit in enumerate(targets):
+                    with self.subTest(distance=distance):
+                        hit = distance <= radius
+                        self.assertEqual(unit.hp < unit.base_hp, hit)
+                        self.assertEqual(unit.status.get("stun"), seconds if hit else None)
+
+    def test_zac_impact_damages_cc_immune_target_without_stunning(self):
+        sim = Combat([[spec("DA_Zac19", 3)], [spec("DA_Garen19", 3)]], traits=False)
+        caster, target = sim.units
+        sim.cc(target, "immune", 5)
+        sim.invoke(caster, "on_cast", target)
+        self.assertLess(target.hp, target.base_hp)
+        self.assertNotIn("stun", target.status)
+
+
+class GarenHealingTests(unittest.TestCase):
+    def start(self, star=1, dt=.05):
+        sim = Combat([[spec('DA_Garen19', star)], [spec('DA_Alistar19', 3)]],
+                     traits=False, dt=dt)
+        garen, enemy = sim.units
+        enemy.next_action = 100
+        garen.hp = 1
+        garen.mana = garen.stat('max_mana')
+        sim.step()
+        return sim, garen, enemy
+
+    def test_healing_precedes_wave_without_shortening_lock(self):
+        for star, ap in enumerate((375, 435, 1500), 1):
+            with self.subTest(star=star):
+                sim, garen, enemy = self.start(star)
+                start = sim.t
+                total = ap + .12 * garen.stat('max_hp')
+                self.assertAlmostEqual(garen.hp - 1, .30 * total)
+                self.assertAlmostEqual(garen.mana_locked_until, start + 1.75)
+                self.assertAlmostEqual(garen.next_action, start + 1.75)
+                advance(sim, start + .45)
+                self.assertGreater(garen.hp - 1, .30 * total)
+                self.assertLess(garen.hp - 1, total)
+                advance(sim, start + .9)
+                self.assertAlmostEqual(garen.hp - 1, total)
+                self.assertEqual(enemy.hp, enemy.stat('max_hp'))
+                advance(sim, start + 1.75)
+                self.assertLess(enemy.hp, enemy.stat('max_hp'))
+                self.assertAlmostEqual(garen.hp - 1, total)
+                self.assertAlmostEqual(enemy.status['weaken'], start + 1.75 + 4)
+
+    def test_pending_heals_stop_on_death(self):
+        sim, garen, enemy = self.start()
+        sim.execute(enemy, garen)
+        advance(sim, 2)
+        self.assertEqual(garen.hp, 0)
+        self.assertEqual(len([e for e in sim.events if e['kind'] == 'heal']), 1)
+        self.assertEqual(enemy.hp, enemy.stat('max_hp'))
+
+
+class YorickZoneTests(unittest.TestCase):
+    def cast(self, star=1):
+        sim = Combat([[spec("DA_Yorick19", star)], [spec("DA_Garen19", 3)]], traits=False)
+        caster, target = sim.units
+        caster.hp = 1
+        target.hp = target.stats["max_hp"] = 100000
+        sim.invoke(caster, "on_cast", target)
+        return sim, caster, target
+
+    def test_zone_damage_includes_partial_last_interval_before_finale(self):
+        for star, (dps, finale) in enumerate(((25, 100), (40, 150), (1250, 2400)), 1):
+            with self.subTest(star=star):
+                sim, caster, target = self.cast(star)
+                drain(sim)
+                hits = [e for e in sim.events if e["kind"] == "damage"]
+                self.assertEqual([e["t"] for e in hits],
+                                 [i / 4 for i in range(1, 11)] + [2.556, 2.556])
+                raw = [e["calculation"]["raw"] for e in hits]
+                for amount in raw[:10]:
+                    self.assertAlmostEqual(amount, dps / 4)
+                self.assertAlmostEqual(raw[-2], dps * 0.056)
+                self.assertAlmostEqual(raw[-1], finale)
+                self.assertAlmostEqual(sum(raw), dps * 2.556 + finale)
+                self.assertAlmostEqual(target.status["slow"], 6.556)
+
+    def test_heal_is_split_over_full_window(self):
+        for star, total in enumerate((579, 752.2, 1836.96), 1):
+            with self.subTest(star=star):
+                sim, caster, _ = self.cast(star)
+                self.assertAlmostEqual(caster.hp - 1, 0.4 * total)
+                drain(sim)
+                heals = [e for e in sim.events if e["kind"] == "heal"]
+                self.assertEqual([e["t"] for e in heals], [i / 4 for i in range(11)] + [2.556])
+                for event in heals[1:-1]:
+                    self.assertAlmostEqual(event["amount"], total * 0.6 * 0.25 / 2.556, places=4)
+                self.assertAlmostEqual(caster.hp - 1, total)
+
+    def test_death_cancels_zone_and_finale(self):
+        sim, caster, target = self.cast()
+        sim.later(0.3, lambda: sim.die(caster, target))
+        drain(sim)
+        self.assertEqual([e["t"] for e in sim.events if e["kind"] == "heal"], [0, 0.25])
+        self.assertEqual([e["t"] for e in sim.events if e["kind"] == "damage"], [0.25])
+        self.assertNotIn("slow", target.status)
+
+
+class StormAndSwainTests(unittest.TestCase):
+    def test_storm_starts_once_and_splits_45_seconds_of_damage(self):
+        for star, casts, total in ((1, 4, 1950), (2, 4, 3000), (3, 1, 9000)):
+            with self.subTest(star=star):
+                sim, caster, target = duel("Janna", star)
+                for count in range(1, casts + 2):
+                    caster.casts = count
+                    sim.invoke(caster, "on_cast", target)
+                    self.assertEqual(bool(caster.champion_state.get("heavens_gale")),
+                                     caster.casts >= casts)
+                drain(sim)
+                storm = [e for e in sim.events if e["kind"] == "damage" and e["t"] > 0]
+                self.assertEqual([e["t"] for e in storm], [i / 2 for i in range(1, 91)])
+                for hit in storm:
+                    self.assertAlmostEqual(hit["calculation"]["raw"], total * 1.5 / 90)
+
+    def test_demon_form_recast_adds_damage_without_restarting_pulses(self):
+        for star, base, bonus in ((1, 20, 5), (2, 30, 8), (3, 48, 12)):
+            with self.subTest(star=star):
+                sim, caster, target = duel("Swain", star)
+                caster.next_action = target.next_action = 10
+                advance(sim, .15)
+                sim.invoke(caster, "on_cast", target)
+                advance(sim, .9)
+                sim.invoke(caster, "on_cast", target)
+                advance(sim, 2.15)
+                pulses = [e for e in sim.events if e.get("label") == "passive"]
+                self.assertEqual([e["t"] for e in pulses], [.65, 1.15, 1.65, 2.15])
+                for i, pulse in enumerate(pulses):
+                    self.assertAlmostEqual(pulse["calculation"]["raw"],
+                                           (base + (bonus if i else 0)) * 1.5 / 2)
+
+    def test_demon_form_waits_half_second_from_cast_effect(self):
+        sim, caster, target = duel("Swain")
+        caster.mana = caster.stat("max_mana")
+        target.next_action = 10
+        advance(sim, 2)
+        effect = next(e["t"] for e in sim.events if e["kind"] == "cast_effect")
+        pulses = [e["t"] for e in sim.events if e.get("label") == "passive"]
+        self.assertEqual(pulses, [effect + .5, effect + 1])

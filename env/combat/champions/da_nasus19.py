@@ -30,18 +30,23 @@ def _ap(u,key):
 def _area(sim,u,center,radius):
     return [v for v in sim.enemies(u) if distance(v.pos,center)<=radius]
 
-def _after(sim,u,delay,fn):
-    if delay<=0:
-        if u.alive:fn()
-    else:sim.later(delay,lambda:fn() if u.alive else None)
+FIELD_INTERVAL = .5
+FIELD_DURATION = 5
 
-def on_cast(sim,u,target):
-    for i in range(5):
-        def field():
-            sim.heal(u,_ap(u,'SelfHPSAP'),u)
-            for ally in sim.allies(u):
-                if ally is not u and distance(ally.pos,u.pos)<=2:sim.heal(ally,_ap(u,'HealPerSecondAP'),u)
-            for v in _area(sim,u,u.pos,2):
-                sim.damage(u,v,_ap(u,'DamagePerSecondAP'),'magic')
-                if v.stat('max_hp')<u.stat('max_hp'):sim.cc(v,'captivated',1)
-        _after(sim,u,i+1,field)
+
+def on_cast(sim, u, target):
+    def field():
+        center = u.pos
+        if not u.alive:
+            return
+        sim.heal(u, _ap(u, 'SelfHPSAP') * FIELD_INTERVAL, u)
+        for ally in sim.allies(u):
+            if ally is not u and distance(ally.pos, center) <= 2:
+                sim.heal(ally, _ap(u, 'HealPerSecondAP') * FIELD_INTERVAL, u)
+        for v in _area(sim, u, center, 2):
+            sim.damage(u, v, _ap(u, 'DamagePerSecondAP') * FIELD_INTERVAL, 'magic')
+            if v.stat('max_hp') < u.stat('max_hp'):
+                sim.cc(v, 'captivated', .55)
+
+    for i in range(1, round(FIELD_DURATION / FIELD_INTERVAL) + 1):
+        sim.later(i * FIELD_INTERVAL, field)

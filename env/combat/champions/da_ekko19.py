@@ -19,8 +19,7 @@ PLAN = {'cast': [{'kind': 'heal',
  'passive_only': False,
  'cast_seconds': 1.101,
  'estimate': True,
- 'limitations': ['Tooltip packet order, targeting geometry, scaling, and passives are initial '
-                 'hypotheses. See agents/rules.md.'],
+ 'limitations': ['Rewind uses health lost after shields and starts one interval after each hit.'],
  'effect_seconds': 0.092,
  'mana_lock_seconds': 1.101,
  'source_cast_seconds': 1.101,
@@ -36,17 +35,41 @@ def on_start(sim, u):
 def on_attack(sim, u, target):
     attack_plan(sim, u, target, PLAN)
 
+REWIND_INTERVAL = .25
+REWIND_TICKS = round(4 / REWIND_INTERVAL)
+REWIND_FRACTION = .35
+
+
+def _collect_rewind(sim, u):
+    start = u.champion_state.get('rewind_event_index', 0)
+    pending = u.champion_state.setdefault('rewind', [])
+    for event in sim.events[start:]:
+        if event['kind'] == 'damage' and event.get('target') == u.uid and event['amount'] > 0:
+            per_tick = event['amount'] * REWIND_FRACTION / REWIND_TICKS
+            pending.append((event['t'] + REWIND_INTERVAL, per_tick, REWIND_TICKS))
+    u.champion_state['rewind_event_index'] = len(sim.events)
+    return pending
+
+
 def on_cast(sim, u, target):
-    _collect_rewind(sim,u)
-    sim.heal(u,sum(r[1] for r in u.champion_state.get('rewind',[])),u);u.champion_state['rewind']=[]
-    _packet(sim,u,u,0);_packet(sim,u,target,1)
+    pending = _collect_rewind(sim, u)
+    if pending:
+        sim.heal(u, sum(amount * ticks for _, amount, ticks in pending), u)
+        pending.clear()
+    _packet(sim, u, u, 0)
+    _packet(sim, u, target, 1)
+
 
 def on_tick(sim, u, dt):
-    _collect_rewind(sim,u)
-    pending=u.champion_state.setdefault('rewind',[])
-    for record in pending:
-        fraction=min(1,dt/max(dt,record[0]-sim.t));heal=record[1]*fraction;record[1]-=heal;sim.heal(u,heal,u)
-    u.champion_state['rewind']=[r for r in pending if r[1]>1e-8]
+    active = []
+    for due, amount, ticks in _collect_rewind(sim, u):
+        if sim.t + 1e-8 >= due:
+            sim.heal(u, amount, u)
+            due += REWIND_INTERVAL
+            ticks -= 1
+        if ticks:
+            active.append((due, amount, ticks))
+    u.champion_state['rewind'] = active
 
 
 BASE_STATS_OVERRIDES = {}
@@ -58,11 +81,3 @@ def _packet(sim, u, target, index, multiplier=1):
     if op['kind'] == 'heal': return sim.heal(target, n, u)
     if op['kind'] == 'shield': return sim.shield(target, n, op.get('duration', 4))
     return sim.damage(u, target, n, op['kind'])
-
-def _collect_rewind(sim,u):
-    start=u.champion_state.get('rewind_event_index',0)
-    pending=u.champion_state.setdefault('rewind',[])
-    for event in sim.events[start:]:
-        if event['kind']=='damage' and event.get('target')==u.uid:
-            pending.append([event['t']+4,event['amount']*.35])
-    u.champion_state['rewind_event_index']=len(sim.events)

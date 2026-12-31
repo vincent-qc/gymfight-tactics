@@ -26,6 +26,20 @@ def assignments(source):
 
 
 class JointTests(unittest.TestCase):
+    def test_scaling_audit_checks_delivered_damage_and_unprobed_patch_terms(self):
+        from copy import deepcopy
+        from training import audit_scaling
+
+        subset = {cid: audit_scaling.mods[cid] for cid in ('DA_Garen19', 'DA_RenataGlasc19')}
+        garen = subset['DA_Garen19']
+        stale = deepcopy(garen.PLAN)
+        stale['cast'][0]['terms'][1]['values'][2] += 1
+        with patch.object(audit_scaling, 'mods', subset), patch.object(garen, 'PLAN', stale), \
+                patch.object(audit_scaling.Combat, 'dot', return_value=None):
+            checks = {r['id']: r for r in audit_scaling.audit()['rows']}
+        self.assertEqual(checks['DA_Garen19']['formula_status'], 'variable mismatch')
+        self.assertNotEqual(checks['DA_RenataGlasc19']['formula_status'], 'pass')
+
     def test_rank_preserves_exact_boards_then_survivors(self):
         def key(*args):
             return rank({'fight': row(*args)}, Variant(), 'ending')

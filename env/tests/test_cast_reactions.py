@@ -124,3 +124,38 @@ def case(cid):
 
 for champion in CHAMPIONS:
     setattr(CastReactions, 'test_pact_and_spark_' + champion, case(champion))
+
+
+class OpeningReactions(unittest.TestCase):
+    def test_timed_aura_applies_before_same_tick_damage(self):
+        for gear, debuff in [('DA_IonicSpark', 'shred'), ('DA_Evenshroud', 'sunder')]:
+            with self.subTest(gear=gear):
+                event = dict(t=.55, unit='1:0', before=[], after=[gear])
+                sim = Combat([[spec()], [spec('DA_Braum19')]], item_events=[event])
+                target, holder = sim.units
+                target.next_action = holder.next_action = 5
+                seen = []
+                sim.later(.55, lambda: seen.append(target.status.get(debuff)))
+                advance(sim, .55)
+                self.assertEqual(seen, [1.6])
+
+    def test_aura_and_cast_defense_precede_spark_in_both_team_orders(self):
+        for name, reduction in [('Akali_TrueDamage', .30), ('Mordekaiser', .40), ('Zac', .15)]:
+            for side in (0, 1):
+                with self.subTest(champion=name, side=side):
+                    teams = [[spec('DA_' + name + '19')], [spec('DA_Braum19', 3, ['DA_IonicSpark'])]]
+                    sim = Combat(teams[::-1] if side else teams, seed=0, traits=False)
+                    caster = sim.units[side]
+                    caster.mana = caster.stat('max_mana')
+                    sim.step()
+                    hit, = [e for e in sim.events if e.get('label') == 'item' and e['kind'] == 'damage']
+                    self.assertAlmostEqual(hit['calculation']['effective_resistance'], caster.stat('mr') * .7)
+                    self.assertAlmostEqual(hit['calculation']['durability_multiplier'], 1 - reduction)
+
+    def test_lethal_spark_prevents_initial_healing(self):
+        for name in ('Zac', 'Garen'):
+            sim, _, caster, _ = encounter('DA_' + name + '19', 'DA_IonicSparkRadiant', lethal=True)
+            caster.hp = 1
+            sim.step()
+            self.assertFalse(caster.alive)
+            self.assertFalse(any(e['kind'] == 'heal' and e['target'] == caster.uid for e in sim.events))

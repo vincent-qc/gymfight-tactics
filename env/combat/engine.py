@@ -48,6 +48,8 @@ class Unit:
         self.module=importlib.import_module(f'{__package__}.champions.{self.definition["module"]}')
         self.definition=deepcopy(self.definition)
         self.definition['base_stats'].update(self.module.BASE_STATS_OVERRIDES)
+        for key, values in getattr(self.module, 'BASE_STATS_BY_STAR', {}).items():
+            self.definition['base_stats'][key] = values[self.star - 1]
         s=self.definition['base_stats']; h=s['health']
         self.stats={'max_hp':h*1.8**(self.star-1),'ad':s['attack_damage']*1.5**(self.star-1),
           'as':s['attack_speed'],'armor':s['armor'],'mr':s['magic_resist'],'ap':100.,
@@ -67,6 +69,12 @@ class Unit:
         self.traits_state=self.mechanics['traits']
         self.kernel_state=self.mechanics['kernel']
 
+    def health_multiplier(self):
+        """Factor applied to flat health, excluding grants based on base HP."""
+        return (self.items_state.get('hp_multiplier', 1.)
+                + self.traits_state.get('hp_multiplier', 1.) - 1
+                + self.kernel_state.get('augment_hp_multiplier', 0.))
+
     def stat(self,key):
         value=self.stats.get(key,0.)
         total=value+sum(b[2] for b in self.buffs if b[1]==key)
@@ -78,14 +86,16 @@ class Unit:
             extra = self.items_state.get(key + '_multiplier', 1.) - 1.
             total += max(0., total - base) * extra
         if key == 'max_hp':
-            total *= (self.items_state.get('hp_multiplier', 1.)
-                      + self.traits_state.get('hp_multiplier', 1.) - 1
-                      + self.kernel_state.get('augment_hp_multiplier', 0.))
+            total *= self.health_multiplier()
             total += self.base_hp * self.items_state.get('base_hp_percent', 0.)
             if not self.kernel_state.get('summon'):
                 multiplier = self.kernel_state.get(
                     'augment_champion_hp_multiplier', getattr(self.module, 'BONUS_HEALTH_MULTIPLIER', 1.))
                 total += max(0., total - self.base_hp) * (multiplier - 1.)
+            # A flat drain is applied after gains and survives temporary health expiry.
+            total = max(1., total - self.stats.get('health_drained', 0.))
+        if 'stat_factors' in self.traits_state:
+            total *= self.traits_state['stat_factors'].get(key, 1.)
         return total
 
     def snapshot(self):
@@ -255,7 +265,7 @@ class Combat:
             u.kernel_state['shielding_received']=u.kernel_state.get('shielding_received',0)+value
             u.shields.append([self.t+duration,value]);self.emit('shield',u,amount=value,duration=duration)
     def heal(self,u,value,source=None):
-        if not u.alive:return 0
+        if not u.alive or u.hp <= 0:return 0
         value=max(0,value)*(1-self.status_strength(u,'wound',.33))*self.received_heal_shield_multiplier(u)*overtime.state(self.t)['healing_shield_multiplier']
         applied=min(value,max(0,u.stat('max_hp')-u.hp));u.hp+=applied
         u.kernel_state['healing_received']=u.kernel_state.get('healing_received',0)+applied
@@ -352,11 +362,16 @@ class Combat:
             self.later(1, tick)
         self.later(1, tick)
 
-    def dot(self,source,target,total,duration,kind='magic'):
+    def dot(self, source, target, total, duration, kind='magic', *, interval=1.):
+        ticks = max(1, math.ceil(duration / interval))
+        amount = total / ticks
 
-        ticks=max(1,math.ceil(duration))
-        for i in range(ticks):
-            self.later(i+1,lambda s=source,v=target,n=total/ticks,k=kind:self.damage(s,v,n,k,proc=False,label='dot'))
+        def pulse():
+            self.damage(source, target, amount, kind, proc=False, label='dot')
+
+        for i in range(1, ticks + 1):
+            self.later(i * interval, pulse)
+
     def damage(self,source,target,value,kind='physical',proc=True,label='ability',resist_ignore=0.,armor_ignore=0.,mr_ignore=0.,can_crit=None):
         if not target.alive:return 0.
         owners={id(u):u for u in (source,target)}
@@ -550,6 +565,7 @@ class Combat:
         else:
             u = copy.copy(owner)
             u.stats = dict(owner.stats)
+            u.stats.pop('health_drained', None)
         u.uid=f'summon:{len(self.units)}';u.pos=slots[0]
         u.stats.update(max_hp=hp,ad=ad,max_mana=0,range=1);u.base_ad=ad;u.base_hp=hp;u.base_as=u.stats['as'];u.mana_locked_until=0.;u.hp=hp;u.mana=0;u.items=[]
         u.mechanics,u.counters=make_state({'summon':name},{'summon':'kernel'})
@@ -616,6 +632,10 @@ class Combat:
             unit = next(u for u in self.units if u.uid == event['unit'])
             with self.rule('items.equip'), self.actor(unit):
                 items.equip(self, unit, event)
+        # Aura coverage must be independent of the order in which units act.
+        for u in self.units:
+            if u.alive and u.items and u.items_state.get('item_second') != int(self.t):
+                items.dispatch('tick_aura', self, u)
         while self.queue and self.queue[0][0]<=self.t+1e-8:
             _,_,fn=heapq.heappop(self.queue);fn()
         order=[u for u in self.units if u.alive];self.rng.shuffle(order)
@@ -644,10 +664,16 @@ class Combat:
                 mana_spent=u.stat('max_mana');u.mana=0;u.casts+=1
                 cast_state=timing.begin_cast(self,u)
                 cast_event=self.emit('cast',u,target,ability=u.definition['ability']['name'],mana_spent=mana_spent)
-                if hasattr(u.module,'on_cast_start'):self.invoke(u,'on_cast_start',target)
-                with self.rule(f'champions.{u.cid}.on_cast',cast_event):
-                    self.later(timing.effect_delay(self,u,cast_state),lambda u=u,v=target,state=cast_state:timing.resolve_cast(self,u,v,state))
+                if hasattr(u.module, 'on_cast_start'):
+                    self.invoke(u, 'on_cast_start', target)
+                # Defenses are active during mana-spend reactions. Healing requires survival.
                 self.cast_reactions(u, cast_event, mana_spent)
+                if not u.alive:
+                    continue
+                with self.rule(f'champions.{u.cid}.on_cast',cast_event):
+                    if hasattr(u.module, 'on_cast_committed'):
+                        self.invoke(u, 'on_cast_committed', target)
+                    self.later(timing.effect_delay(self,u,cast_state),lambda u=u,v=target,state=cast_state:timing.resolve_cast(self,u,v,state))
                 continue
             if target.status.get('attack_untargetable',0)>self.t:
                 targets=self.nearest(u,for_attack=True,role_priority=True)

@@ -5,6 +5,7 @@ from unittest.mock import patch
 from env.combat.engine import CHAMPIONS, Combat
 from env.combat import traits
 from env.tests import test_game
+from env.tests.test_combat import spec
 from env.tests.test_mechanics import advance, fixture
 
 
@@ -106,3 +107,52 @@ class TraitPatchTests(unittest.TestCase):
         for hit in hits:
             self.assertEqual(hit['calculation']['raw'], 700)
             self.assertEqual(hit['calculation']['resistance_ignore'], .5)
+
+
+class BaronTraitTests(unittest.TestCase):
+    def test_first_cast_scales_baron_and_each_enemy_once(self):
+        for star, fraction in ((1, .05), (2, .05), (3, .30)):
+            with self.subTest(star=star):
+                team = [spec('DA_BaronNashor19', star), spec('DA_Ashe19', pos=[3, 0])]
+                enemies = [spec('DA_Amumu19', 2, pos=[0, i]) for i in range(5)]
+                sim = Combat([team, enemies])
+                baron, ally, *targets = sim.units
+                sim.buff(targets[-1], 'ap', 50)
+                stats = ('ad', 'ap', 'as', 'crit', 'armor')
+                before = {u.uid: {k: u.stat(k) for k in stats} for u in sim.units}
+                ally.casts = 1
+                traits.on_cast(sim, ally)
+                self.assertEqual(targets[-1].stat('ap'), 150)
+                for cast in (1, 2):
+                    baron.casts = cast
+                    traits.on_cast(sim, baron)
+                    for unit in sim.units:
+                        factor = 1 + fraction if unit is baron else 1 if unit is ally else 1 - fraction
+                        for key, base in before[unit.uid].items():
+                            expected = base if key == 'armor' else base * factor
+                            self.assertAlmostEqual(unit.stat(key), expected, msg=(unit.uid, key))
+                sim.summon(baron, 'orchestra', ad=35)
+                self.assertEqual(sim.units[-1].stat('ad'), 35)
+
+    def test_only_baron_is_unstoppable(self):
+        allies = [spec('DA_BaronNashor19'), spec('DA_Ashe19', pos=[3, 0])]
+        boards = [allies, [spec('DA_Alistar19', 3)]]
+        sim = Combat(boards)
+        baron, ally, enemy = sim.units
+        for status in ('stun', 'root', 'disarm', 'slow'):
+            self.assertFalse(sim.cc(baron, status, 1, enemy))
+            self.assertTrue(sim.cc(ally, status, 1, enemy))
+        self.assertTrue(sim.cc(baron, 'wound', 1, enemy))
+        disabled = Combat(boards, traits=False)
+        self.assertTrue(disabled.cc(disabled.units[0], 'stun', 1))
+
+    def test_alistar_damages_baron_without_stunning_him(self):
+        baron = spec('DA_BaronNashor19', items=['DA_Component_BFSword'])
+        sim = Combat([[baron], [spec('DA_Alistar19', 3)]], stage=4, seed=0)
+        events = sim.run()['events']
+        self.assertTrue(any(e['kind'] == 'damage' and e.get('label') == 'ability'
+                            and e['source'] == '1:0' and e['target'] == '0:0'
+                            and e['amount'] > 0 for e in events))
+        stuns = [e['target'] for e in events if e.get('status') == 'stun'
+                 and e['source'] == '1:0']
+        self.assertNotIn('0:0', stuns)

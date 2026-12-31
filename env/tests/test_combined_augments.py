@@ -163,3 +163,22 @@ register(CombinedAugments.equipment, product(
 register(CombinedAugments.overheal, product(
     DROP, BLESSING, ["TonsOfStatsI", "TonsOfStatsII", "TwinGuardians", "GiantAndMighty"],
     ["empty", "near_cap"]))
+
+
+class RetaliationAugments(unittest.TestCase):
+    def test_nested_kill_rewards_only_living_recipients(self):
+        storm = {"id": "DA_Pentakill19_GatheringStorm", "state": {"executions": 0}}
+        for picks, expected in (([storm], 58), (["DA_HealingOrbsI"], 300),
+                                ([storm, "DA_HealingOrbsI"], 308)):
+            with self.subTest(picks=picks):
+                team = [spec("DA_Yorick19", items=["DA_BrambleVest"]),
+                        spec("DA_Olaf19", pos=[0, 2]), spec("DA_Gnar19", pos=[0, 1])]
+                sim = Combat([team, [spec()]], augments=[picks, []])
+                yorick, olaf, _, sett = sim.units[:4]
+                yorick.hp = sett.hp = 1
+                olaf.hp = 50
+                sim.resolve_attack(sett, yorick, sett.attack_generation)
+                self.assertFalse(sett.alive)
+                self.assertFalse(yorick.alive)
+                self.assertEqual(yorick.hp, 0)
+                self.assertEqual(olaf.hp, expected)

@@ -1,7 +1,7 @@
 """Garen: editable initial combat hypothesis, not client-certified."""
 from env.combat.champions import modify_incoming_damage, on_death, on_kill
 from env.combat.patch19_2 import apply_spell
-from env.combat.behavior import attack_plan, distance
+from env.combat.behavior import attack_plan, distance, value
 CHAMPION_ID = 'DA_Garen19'
 PLAN = {'cast': [{'kind': 'heal',
            'values': [531.0, 591.0, 2556.0],
@@ -23,8 +23,8 @@ PLAN = {'cast': [{'kind': 'heal',
  'passive_only': False,
  'cast_seconds': 1.75,
  'estimate': True,
- 'limitations': ['Tooltip packet order, targeting geometry, scaling, and passives are initial '
-                 'hypotheses. See agents/rules.md.'],
+ 'limitations': ['Healing is assumed to begin at cast start and tick every 0.1 seconds. '
+                 'Wave impact time and targeting geometry are estimates.'],
  'mana_lock_seconds': 1.75,
  'source_cast_seconds': 1.75,
  'source_lock_seconds': 1.75,
@@ -32,6 +32,9 @@ PLAN = {'cast': [{'kind': 'heal',
  'timing_status': 'accepted_tftraits_reference'}
 SOURCE_VARIABLES = {'HealAP': [375, 375, 435, 2400, 2400], 'Damage': [70, 70, 105, 2800, 2800]}
 apply_spell(CHAMPION_ID, SOURCE_VARIABLES, PLAN)
+INITIAL_HEAL_FRACTION = .30
+HEAL_DURATION = .9
+HEAL_TICKS = 9
 
 def on_start(sim, u):
     if 'Caster' in u.definition['role_source']:
@@ -40,10 +43,20 @@ def on_start(sim, u):
 def on_attack(sim, u, target):
     attack_plan(sim, u, target, PLAN)
 
+def on_cast_committed(sim, u, target):
+    total = value(u, PLAN['cast'][0])
+    sim.heal(u, total * INITIAL_HEAL_FRACTION, u)
+    per_tick = total * (1 - INITIAL_HEAL_FRACTION) / HEAL_TICKS
+    for i in range(1, HEAL_TICKS + 1):
+        sim.later(i * HEAL_DURATION / HEAL_TICKS, lambda: sim.heal(u, per_tick, u))
+
+
 def on_cast(sim, u, target):
-    _packet(sim, u, u, 0)
+    damage = value(u, PLAN['cast'][1])
     for v in sim.enemies(u):
-        if distance(v.pos,target.pos)<=1:_packet(sim,u,v,1);sim.cc(v,'weaken',4)
+        if distance(v.pos, target.pos) <= 1:
+            sim.damage(u, v, damage, 'physical')
+            sim.cc(v, 'weaken', 4)
 
 def on_tick(sim, u, dt):
     second = int(sim.t)
@@ -53,11 +66,3 @@ def on_tick(sim, u, dt):
 
 
 BASE_STATS_OVERRIDES = {}
-
-def _packet(sim, u, target, index, multiplier=1):
-    from env.combat.behavior import value
-    op = PLAN['cast'][index]
-    n = value(u, op) * multiplier
-    if op['kind'] == 'heal': return sim.heal(target, n, u)
-    if op['kind'] == 'shield': return sim.shield(target, n, op.get('duration', 4))
-    return sim.damage(u, target, n, op['kind'])

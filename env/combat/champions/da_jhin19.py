@@ -28,6 +28,9 @@ PLAN = {'cast': [],
 SOURCE_VARIABLES = {'ViolinDamageAD': [25, 25, 38, 124, 124],
  '4thShotDamageAD': [80, 80, 120, 744, 744],
  '4thShotDamageAP': [14, 14, 21, 104, 104]}
+BASE_STATS_BY_STAR = {'attack_speed': (.84, .84, 1.04)}
+SEQUENCES_TO_ASCEND = (3, 3, 1)
+MIN_PIERCE_FACTOR = .4
 
 def converted_stat(u, key, total):
     # Convert positive AS from stats and live buffs, not slows or overtime.
@@ -46,9 +49,10 @@ def on_attack(sim, u, target):
     state = u.champion_state
     state['violins'] += 1
     victims = [target]
-    if state['sequences'] >= 3:
+    threshold = SEQUENCES_TO_ASCEND[u.star - 1]
+    if state['sequences'] >= threshold:
         # The basic attack already hit the selected target. Continue through
-        # enemies behind it, losing 60% of the remaining damage per contact.
+        # enemies behind it with a floor on the remaining damage.
         line = ray_hits(sim, u, u.pos, target.pos, width=.20, attacks=True)
         origin = xy(u.pos)
         reach = math.dist(origin, xy(target.pos))
@@ -56,7 +60,7 @@ def on_attack(sim, u, target):
     fourth = u.attacks % 4 == 0
     violin = SOURCE_VARIABLES['ViolinDamageAD'][u.star] * ability_ad_multiplier(u)
     for i, victim in enumerate(victims):
-        factor = .4 ** i
+        factor = max(MIN_PIERCE_FACTOR, .4 ** i)
         if i:
             sim.damage(u, victim, u.stat('ad') * factor, 'physical', label='attack')
         for _ in range(state['violins']):
@@ -67,9 +71,9 @@ def on_attack(sim, u, target):
             projectile_damage(sim, u, victim, value(u, PLAN['passive']) * factor, 'physical', label='passive')
     if fourth:
         state['sequences'] += 1
-        if state['sequences'] <= 3:
+        if state['sequences'] <= threshold:
             state['violins'] = 0
-        if state['sequences'] == 3:
+        if state['sequences'] == threshold:
             sim.buff(u, 'range', 99)
 
 

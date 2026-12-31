@@ -48,6 +48,22 @@ class ItemPatchTests(unittest.TestCase):
                     unit = Combat([[tank], [spec()]], traits=False).units[0]
                     self.assertAlmostEqual(unit.hp, expected)
 
+    def test_running_wild_grants_full_item_health(self):
+        boards = [[spec('DA_Leona19')], [spec('DA_Ashe19')]]
+        sim = Combat(boards, seed=1, augments=[['Running Wild'], []])
+        leona = sim.units[0]
+        self.assertEqual(leona.items, ['DA_WarmogsArmor'])
+        self.assertAlmostEqual(leona.hp, 1300 * 1.18 + 550 + 30)
+        self.assertAlmostEqual(leona.hp, leona.stat('max_hp'))
+
+    def test_equipping_without_health_change_preserves_small_remainders(self):
+        unit = dict(spec('DA_Ashe19', pos=[3, 0]), state={'hp': 1e-14})
+        event = dict(t=.05, unit='0:0', before=[], after=['DA_InfinityEdge'])
+        sim = Combat([[unit], [spec('DA_Alistar19', pos=[3, 0])]], item_events=[event])
+        sim.step()
+        self.assertTrue(sim.units[0].alive)
+        self.assertEqual(sim.units[0].hp, 1e-14)
+
     def test_crownguard_legacy_and_patch_names(self):
         for name in ('Prismatic Crownguard', 'Radiant Crownguard'):
             self.assertEqual(items.resolve([name]), ['DA_CrownguardRadiant'])

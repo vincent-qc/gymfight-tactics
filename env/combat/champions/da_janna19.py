@@ -34,6 +34,9 @@ SOURCE_VARIABLES = {'NumCastsForStorm': [4, 4, 4, 1, 1],
  'MissileDamageAP': [155, 155, 250, 9999, 9999],
  'StormDamageAP': [1950, 1950, 3000, 9000, 9000]}
 
+STORM_SECONDS = 45
+STORM_TICK_SECONDS = .5
+
 def on_start(sim, u):
     if 'Caster' in u.definition['role_source']:
         sim.buff(u, 'mana_regen', 2)
@@ -45,11 +48,13 @@ def on_cast(sim, u, target):
     for v in sim.nearest(u)[:3]:_packet(sim,u,v,0)
     if u.casts>=SOURCE_VARIABLES['NumCastsForStorm'][u.star] and not u.champion_state.get('heavens_gale'):
         u.champion_state['heavens_gale']=True
-        for tick in range(1,46):
-            def gale():
-                if u.alive:
-                    for v in sim.enemies(u):_packet(sim,u,v,1,1/45)
-            sim.later(tick,gale)
+        ticks = round(STORM_SECONDS / STORM_TICK_SECONDS)
+        def gale():
+            if u.alive:
+                for v in sim.enemies(u):
+                    _packet(sim, u, v, 1, 1 / ticks)
+        for tick in range(1, ticks + 1):
+            sim.later(tick * STORM_TICK_SECONDS, gale)
 
 def on_tick(sim, u, dt):
     second = int(sim.t)
