@@ -1,4 +1,5 @@
 """Defensive artifact triggers using the pinned 19.2 CommunityDragon values."""
+from itertools import permutations
 import unittest
 
 from env.combat.engine import Combat
@@ -22,6 +23,48 @@ def advance(sim, seconds):
 
 
 class ArtifactDefenseTests(unittest.TestCase):
+    def test_stasis_uses_health_before_same_hit_heals_and_max_health_grants(self):
+        stasis = 'DA_Artifact_ZhonyasParadox'
+        for gear, fraction in (
+            (['DA_Artifact_MogulsMail', stasis], .601),
+            (['DA_Artifact_ForbiddenIdol', 'DA_Bloodthirster', stasis], .64),
+            (['DA_BrambleVest', 'DA_Artifact_WitsEnd', stasis], .64),
+        ):
+            for order in permutations(gear):
+                with self.subTest(order=order):
+                    sim = Combat([[spec('DA_Taric19', items=list(order))], [spec('DA_Taric19')]], traits=False)
+                    holder, attacker = sim.units
+                    sim.damage(attacker, holder, fraction * holder.hp, 'true', label='attack')
+                    self.assertGreater(holder.hp, .4 * holder.stat('max_hp'))
+                    self.assertEqual(holder.status.get('invulnerable'), 3)
+                    self.assertEqual(sim.damage(attacker, holder, 100, 'true'), 0)
+
+    def test_deferred_thresholds_share_the_same_health_before_edge_heals(self):
+        gear = ['DA_Artifact_DeathsDefiance', 'DA_EdgeOfNight', 'DA_Artifact_ZhonyasParadox']
+        for order in permutations(gear):
+            with self.subTest(order=order):
+                sim = Combat([[spec('DA_Taric19', items=list(order))], [spec()]], traits=False)
+                holder, attacker = sim.units
+                holder.next_action = attacker.next_action = 10
+                sim.damage(attacker, holder, .8 * holder.hp, 'true')
+                advance(sim, 2)
+                self.assertGreater(holder.hp, .4 * holder.stat('max_hp'))
+                self.assertEqual(holder.status.get('invulnerable'), 5)
+                hp = holder.hp
+                advance(sim, 2)
+                self.assertEqual(holder.hp, hp)
+
+    def test_moguls_mail_cannot_inflate_a_shield_triggered_by_the_same_hit(self):
+        for item, ratio in (('DA_SteraksGage', .4), ('DA_Bloodthirster', .25), ('DA_ProtectorsVow', .2)):
+            for gear in permutations([item, 'DA_Artifact_MogulsMail']):
+                with self.subTest(gear=gear):
+                    sim = Combat([[spec('DA_Taric19', items=list(gear))], [spec()]], traits=False)
+                    holder, attacker = sim.units
+                    start = holder.hp
+                    sim.damage(attacker, holder, .65 * start, 'true')
+                    self.assertGreater(holder.stat('max_hp'), start)
+                    self.assertAlmostEqual(sum(s[1] for s in holder.shields), ratio * start)
+
     def test_zhonya_blocks_only_deferred_ticks_during_invulnerability(self):
         gear = ['DA_Artifact_DeathsDefiance', 'DA_Artifact_ZhonyasParadox']
         for order in (gear, gear[::-1]):

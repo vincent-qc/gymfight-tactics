@@ -9,6 +9,36 @@ from training.matchups import board
 
 
 class HeroHistoryTests(unittest.TestCase):
+    def test_kennen_burn_kill_counts_once_even_after_death(self):
+        for posthumous in (False, True):
+            with self.subTest(posthumous=posthumous):
+                game = Match(7)
+                augment = 'DA_Kennen19_HeroAugment'
+                player = Player(0, augments=[augment], augment_state={augment: {}})
+                player.slots[2] = Piece('j', 'DA_Jax19')
+                player.slots[3] = Piece('k', 'DA_Kennen19', items=['DA_RedBuff'], kills=2)
+
+                def combat():
+                    enemy = {'champion': 'DA_Taric19', 'position': [0, 3]}
+                    return Combat([game.combat_board(player), [enemy]], traits=False,
+                                  augments=[game.combat_augments(player, 0), []])
+
+                sim = combat()
+                _, kennen, victim = sim.units
+                for unit in sim.units:
+                    unit.next_action = 10
+                victim.hp = 5
+                sim.damage(kennen, victim, 1, 'true')
+                if posthumous:
+                    sim.damage(victim, kennen, 5000, 'true')
+                replay = sim.run()
+                game.consume_combat(player, replay, 0)
+                self.assertEqual(player.slots[3].kills, 3)
+                end = replay['snapshots'][-1]['units'][1]['counters']['augment_hero']
+                self.assertEqual(end['kills'], 1)
+                self.assertEqual(end['permanent_true_damage'], 6)
+                self.assertEqual(combat().units[1].kernel_state['augment_hero']['permanent_true_damage'], 6)
+
     def test_transformation_and_cybernetics_follow_an_artifact_between_rounds(self):
         artifacts = {'Annie': 'Dawncore', 'Elise': 'LichBane', 'Kennen': 'Manazane',
                      'Lillia': 'BlightingJewel', 'Olaf': 'NavoriFlickerblade',

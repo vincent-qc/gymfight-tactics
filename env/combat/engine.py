@@ -220,6 +220,24 @@ class Combat:
         try:yield
         finally:self._actor=previous
 
+    _hit_health = None
+
+    def hit_health(self, unit):
+        if self._hit_health and self._hit_health[0] is unit:
+            return self._hit_health[1]
+        return unit.hp, unit.stat('max_hp')
+
+    @contextmanager
+    def hit_reactions(self, target, event):
+        # Retaliation can start another hit before the first hit's defenses run.
+        previous = self._hit_health
+        self._hit_health = target, (target.hp, target.stat('max_hp'))
+        try:
+            with self.rule(self._rule_id, event):
+                yield
+        finally:
+            self._hit_health = previous
+
     def invoke(self,u,hook,*args):
         with self.rule(f'champions.{u.cid}.{hook}'),self.actor(u):
             handled,result=augment_rules.hero_override(self,u,hook,*args)
@@ -463,7 +481,7 @@ class Combat:
         event = self.emit('damage',source,target,amount=lost,damage_type='true',label=label,post_mitigation=True,nonlethal=True)
         if lost:
             # Health thresholds respond immediately, without counting a second hit.
-            with self.rule(self._rule_id, event):
+            with self.hit_reactions(target, event):
                 augment_rules.damaged(self, target)
                 items.dispatch('on_deferred_damage', self, target, source, lost)
                 trait_rules.dispatch('on_deferred_damage', self, target, source, lost)
@@ -617,7 +635,7 @@ class Combat:
                 'incoming_rule_id':f'champions.{target.cid}.modify_incoming_damage',
                 'after_item_rules':before_shields,'shield_absorbed':absorbed,'hp_before':hp_before,'hp_after':target.hp,
                 'overkill':max(0,value-lost)})
-        with self.rule(self._rule_id,damage_event):
+        with self.hit_reactions(target, damage_event):
             if critical:
                 items.on_critical(self,source,target)
                 if hasattr(source.module,'on_critical'):self.invoke(source,'on_critical',target)

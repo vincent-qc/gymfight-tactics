@@ -665,7 +665,8 @@ def on_death(sim,victim,killer,credited):
                     with sim.rule(f'augments.{cid}.takedown'):
                         boost(sim, u, **{stat: p['gain'] * count})
                         sim.emit('augment_takedown', u, victim, augment=cid)
-        if u is killer:hero_kill(sim,u,victim)
+    if killer is not None and killer.team != victim.team:
+        hero_kill(sim, killer, victim)
     team = 1 - victim.team
     for cid, p, _ in selections(sim, team, 'deathbringer'):
         # One team credit per defeated enemy, including assists and Idol kills.
