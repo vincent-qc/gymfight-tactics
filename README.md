@@ -101,9 +101,9 @@ Set `domain_randomization=False` to hold those assumptions fixed while debugging
 
 ## Methodology
 
-![A gameplay clip and three simulated fights agree on the target and cast start. The simulated hits land too late, so we test a shorter delay on other fights.](assets/calibration.svg)
+![A late hit prompts a trial delay of 0.50 seconds. After review on held-out fights, the selected baseline determines the next uniform sampling interval.](assets/delay-calibration.svg)
 
-*Figure 1. A late first hit suggests a shorter spell delay. Both ranges follow the sampling rule below. The timings are illustrative.*
+*Figure 1. Fitting a first-hit delay. The labels in step 4 give the baseline delays, and the bars show the full sampling intervals. All times are illustrative.*
 
 ### Locating the first contradiction
 

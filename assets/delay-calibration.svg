@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
-     width="1000" height="502" viewBox="0 0 1000 502" role="img" aria-labelledby="title desc">
-  <title id="title">Fitting a spell's delay from gameplay footage</title>
-  <desc id="desc">In this example, damage appears between 0.4 and 0.5 seconds after the cast. Three replays show later hits. The target and cast start agree, so we test an earlier delay distribution on other fights.</desc>
+     width="1000" height="656" viewBox="0 0 1000 656" role="img" aria-labelledby="title desc">
+  <title id="title">Updating a spell's first-hit delay from a recorded fight</title>
+  <desc id="desc">A hit occurs 0.40 to 0.50 seconds after casting. Three replays agree on the target and cast start but hit late. We test a 0.50 second baseline against 0.625 seconds using the same seeds. After review on held-out fights, we adopt the candidate or keep the old baseline. The next draw is uniform within 20 percent of the selected baseline, with a minimum half-width of 0.05 seconds and a lower bound of zero.</desc>
   <defs>
     <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
       <path d="M0 0 7 3.5 0 7Z" fill="#424a51"/>
@@ -16,17 +16,21 @@
     <style>
       text { font-family: Arial, Helvetica, sans-serif; font-size: 16px; fill: #20262b }
       .head { font-size: 20px; font-weight: 700 }
-      .tick { font-size: 14px; fill: #495158 }
+      .tick { font-size: 15px; fill: #495158 }
+      .math { font-family: "Times New Roman", "Liberation Serif", serif; font-size: 24px }
+      .var { font-style: italic }
+      .index { font-size: 16px }
+      .value { font-weight: 600; text-anchor: middle }
       .axis { fill: none; stroke: #89919a; stroke-width: 1.2 }
       .arrow { fill: none; stroke: #424a51; stroke-width: 1.5; marker-end: url(#arrow) }
       .group { fill: #f7f8f8; stroke: #798189; stroke-width: 1.1 }
     </style>
   </defs>
-  <rect width="1000" height="502" fill="white"/>
+  <rect width="1000" height="656" fill="white"/>
 
   <!-- The clip is a schematic crop of the two teams at the start of a cast. -->
   <rect class="group" x="33" y="14" width="254" height="218" rx="13"/>
-  <text class="head" x="53" y="45">1  Choose a fight</text>
+  <text class="head" x="53" y="45">1  Select a video clip</text>
   <rect x="53" y="60" width="214" height="152" rx="5" fill="white" stroke="#a6acb0"/>
   <g fill="#f2f4f5" stroke="#c8cfd2" stroke-width="1">
     <use xlink:href="#row" x="75" y="85"/><use xlink:href="#row" x="88" y="108"/>
@@ -80,7 +84,7 @@
 
   <!-- Diagnose the cause before proposing a new range. -->
   <rect class="group" x="33" y="271" width="948" height="182" rx="13"/>
-  <text class="head" x="53" y="306">3  Trace the hit</text>
+  <text class="head" x="53" y="306">3  Trace the hit back to the cast</text>
   <g stroke-width="1.2">
     <rect x="53" y="329" width="111" height="42" rx="5" fill="#dcebe4" stroke="#54836c"/>
     <rect x="196" y="329" width="111" height="42" rx="5" fill="#dcebe4" stroke="#54836c"/>
@@ -92,19 +96,38 @@
     <text class="tick" x="109" y="395">Same unit</text><text class="tick" x="251" y="395">Same frame</text>
     <text class="tick" x="394" y="395">Too late</text>
   </g>
+  <text x="53" y="429">Vary only the delay and replay the same seeds.</text>
   <path class="arrow" d="M450 350H506"/>
-  <text class="head" x="523" y="306">4  Update the delay distribution</text>
-  <text x="523" y="348">Current</text><text x="523" y="386">Proposed</text>
+  <text class="head" x="523" y="306">4  Compare first-hit delays</text>
+  <text x="523" y="348">Current</text><text x="523" y="386">Candidate</text>
   <path d="M650 343H950M650 381H950" stroke="#c6cdd1"/>
-  <rect x="770" y="331" width="150" height="24" fill="#d5e5ef" stroke="#47738b" stroke-width="1.4"/>
-  <rect x="710" y="369" width="120" height="24" fill="#fbeaca" stroke="#a36729" stroke-width="1.4"/>
+  <rect x="770" y="329" width="150" height="28" fill="#d5e5ef" stroke="#47738b" stroke-width="1.4"/>
+  <rect x="710" y="367" width="120" height="28" fill="#fbeaca" stroke="#a36729" stroke-width="1.4"/>
+  <text class="value" x="845" y="348">0.625 s</text>
+  <text class="value" x="770" y="386">0.50 s</text>
   <path class="axis" d="M650 405H950M650 405v5M710 405v5M770 405v5M830 405v5M890 405v5M950 405v5"/>
   <g text-anchor="middle">
     <text class="tick" x="650" y="429">0.3 s</text><text class="tick" x="710" y="429">0.4 s</text>
     <text class="tick" x="770" y="429">0.5 s</text><text class="tick" x="830" y="429">0.6 s</text>
     <text class="tick" x="890" y="429">0.7 s</text><text class="tick" x="950" y="429">0.8 s</text>
   </g>
-  <path class="arrow" d="M800 453V472Q800 480 792 480H20Q11 480 11 471V134Q11 125 20 125H31"/>
-  <rect x="295" y="466" width="271" height="28" fill="white"/>
-  <text x="430" y="485" text-anchor="middle">Check the fit on other fights</text>
+  <path class="arrow" d="M770 453V462Q770 471 761 471H269Q260 471 260 480V491"/>
+
+  <!-- The review selects the baseline. The sampler derives both endpoints. -->
+  <text class="head" x="53" y="522">5  Review on held-out fights</text>
+  <text class="math" x="83" y="578"><tspan class="var">b</tspan><tspan class="index" dy="6">t+1</tspan><tspan dy="-6"> =</tspan></text>
+  <path d="M162 541Q151 541 151 552V561Q151 571 142 571Q151 571 151 581V590Q151 601 162 601"
+        stroke="#20262b" stroke-width="1.8" fill="none"/>
+  <text class="math" x="173" y="563">0.50 s</text>
+  <text class="math" x="173" y="596">0.625 s</text>
+  <text x="264" y="561">if accepted</text>
+  <text x="264" y="594">otherwise</text>
+  <path class="arrow" d="M402 571H478"/>
+  <text class="head" x="502" y="522">6  Update the delay distribution</text>
+  <text class="math" x="502" y="560"><tspan class="var">w</tspan> = max(0.05, 0.2<tspan class="var">b</tspan><tspan class="index" dy="6">t+1</tspan><tspan dy="-6">)</tspan></text>
+  <text class="math" x="502" y="597"><tspan class="var">D</tspan><tspan class="index" dy="6">t+1</tspan><tspan dy="-6"> ∼ Uniform(max(0, </tspan><tspan class="var">b</tspan><tspan class="index" dy="6">t+1</tspan><tspan dy="-6"> − </tspan><tspan class="var">w</tspan>), <tspan class="var">b</tspan><tspan class="index" dy="6">t+1</tspan><tspan dy="-6"> + </tspan><tspan class="var">w</tspan>)</text>
+
+  <path class="arrow" d="M770 613V625Q770 634 761 634H20Q11 634 11 625V134Q11 125 20 125H31"/>
+  <rect x="302" y="620" width="194" height="28" fill="white"/>
+  <text x="399" y="640" text-anchor="middle">Repeat with a new fight</text>
 </svg>
