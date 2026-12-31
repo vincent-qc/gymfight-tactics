@@ -6,6 +6,41 @@ from env.combat.items import CATALOG, base_stats, CONSUMABLE_IDS, GU_FENG_SCROLL
 def spec(cid='DA_Sett19',star=1,items=None,pos=None):return {'champion':cid,'star':star,'items':items or [],'position':pos or [0,3]}
 
 class CombatTests(unittest.TestCase):
+    def test_status_deadlines_match_simulation_precision(self):
+        sim = Combat([[spec()], [spec()]], dt=.08, traits=False)
+        target = sim.units[0]
+        sim.t = .56
+        sim.cc(target, 'weaken', 4)
+        sim.cc(target, 'wound', 5, magnitude=.25)
+        sim.cc(target, 'wound', 4, magnitude=.5)
+        self.assertAlmostEqual(sim.status_strength(target, 'weaken', .1, 4.48), .1)
+        self.assertAlmostEqual(sim.status_strength(target, 'wound', .33, 4.48), .5)
+        self.assertEqual(sim.status_strength(target, 'weaken', .1, 4.56), 0)
+        self.assertAlmostEqual(sim.status_strength(target, 'wound', .33, 4.56), .25)
+        self.assertEqual(sim.status_strength(target, 'wound', .33, 5.56), 0)
+
+    def test_delayed_ticks_lose_expired_damage_bonus_after_source_death(self):
+        for dt in (.05, .24):
+            with self.subTest(dt=dt):
+                boards = [[spec('DA_Teemo19', items=['DA_StrikersFlail']), spec(pos=[1, 2])],
+                          [spec('DA_Garen19', 3)]]
+                sim = Combat(boards, dt=dt, max_time=6.5, traits=False)
+                source, ally, target = sim.units
+                for unit in sim.units:
+                    unit.next_action = 10
+                source.stats['crit'] = 1
+                sim.damage(source, target, 10, label='attack')
+                sim.invoke(source, 'on_attack', target)
+                sim.later(1, lambda: sim.damage(target, source, 100000, 'true'))
+                ticks = [e for e in sim.run()['events'] if e['kind'] == 'damage' and e['label'] == 'dot']
+                self.assertFalse(source.alive)
+                self.assertTrue(ally.alive)
+                self.assertTrue(any(2 < e['t'] < 5 for e in ticks))
+                self.assertTrue(any(e['t'] >= 5 for e in ticks))
+                for tick in ticks:
+                    expected = 1.15 if tick['t'] < 5 else 1.10
+                    self.assertAlmostEqual(tick['calculation']['amplifier'], expected)
+
     def test_hex_geometry(self):
         for r in range(8):
             for c in range(7):

@@ -327,6 +327,21 @@ class HeroEdgeTests(unittest.TestCase):
         self.assertEqual(self.hits(), [(enemy.uid, 355), (behind.uid, 100)])
         self.assertEqual(front.hp, front.stat("max_hp"))
 
+    def test_sett_cascade_requires_a_final_death(self):
+        sim = Combat([[spec()], [spec('DA_Olaf19'), spec('DA_Ashe19', pos=[2, 3])]],
+                     augments=[[HEROES['DA_Sett19']], []], seed=0)
+        sett, olaf, ashe = sim.units
+        before = ashe.hp
+        olaf.hp = 300
+        sim.invoke(sett, 'on_cast', olaf)
+        self.assertTrue(olaf.alive)
+        self.assertEqual(olaf.hp, olaf.stat('max_hp'))
+        self.assertEqual(ashe.hp, before)
+        olaf.hp = 300
+        sim.invoke(sett, 'on_cast', olaf)
+        self.assertFalse(olaf.alive)
+        self.assertLess(ashe.hp, before)
+
     def test_sett_shield_keeps_target_above_execute_threshold(self):
         enemy, = self.board("Sett", (4, 4))
         enemy.stats.update(armor=0, max_hp=1000)

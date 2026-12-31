@@ -340,11 +340,11 @@ def modify_outgoing_damage(sim,u,target,value,kind,label):
     return max(0,value)
 
 
-def modify_incoming_damage(sim,u,source,value,kind,label):
+def modify_incoming_damage(sim,u,source,value,kind,label,*,hook='modify_incoming_damage'):
     for cid in list(u.items):
-        fn=getattr(MODULES[cid],'modify_incoming_damage',None)
+        fn=getattr(MODULES[cid],hook,None)
         if fn:
-            with sim.rule(f'items.{cid}.modify_incoming_damage'),sim.actor(u):value=fn(sim,u,cid,source,value,kind,label)
+            with sim.rule(f'items.{cid}.{hook}'),sim.actor(u):value=fn(sim,u,cid,source,value,kind,label)
     return max(0,value)
 
 

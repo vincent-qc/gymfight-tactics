@@ -332,13 +332,14 @@ class Combat:
         if key in overtime.CC_STATUSES:
             if self.cc_immune(u):return False
             duration*=overtime.state(self.t)['cc_duration_multiplier']
-        u.status[key]=max(u.status.get(key,0),self.t+duration)
+        until = round(self.t + duration, 8)
+        u.status[key]=max(u.status.get(key,0),until)
         if key in ('stun','disarm') and u.action_kind=='attack' and self.t<u.next_action:
             u.attack_generation+=1
         if magnitude is not None:
             records=u.kernel_state.setdefault('status_effects',{}).setdefault(key,[])
             records[:]=[r for r in records if r['until']>self.t]
-            records.append({'until':self.t+duration,'magnitude':max(0,min(1,magnitude))})
+            records.append({'until':until,'magnitude':max(0,min(1,magnitude))})
         self.emit('status',source,u,status=key,duration=duration,magnitude=magnitude)
         if key=='stun' and source:items.on_stun(self,source,u)
         return True
@@ -422,14 +423,18 @@ class Combat:
     def _damage(self,source,target,value,kind,proc,label,resist_ignore,armor_ignore,mr_ignore,can_crit):
         if target.status.get('invulnerable',0)>self.t:return 0.
         raw=value
-        if hasattr(source.module, 'outgoing_multiplier'):
-            value *= source.module.outgoing_multiplier(source, target)
-        value=items.modify_outgoing_damage(self,source,target,max(0,value),kind,label)
-        amplifier=1+source.stat('amp')-self.status_strength(source,'weaken_amp',.1)
-        ot_multiplier=overtime.state(self.t)['damage_multiplier']
-        value=max(0,value)*max(0,amplifier)*ot_multiplier
-        value*=1-self.status_strength(source,'weaken',.1)
-        value*=1-classical.reduction(self,source)
+        if label == 'augment_redirect':
+            # The original hit already includes all outgoing modifiers.
+            amplifier = ot_multiplier = 1.
+        else:
+            if hasattr(source.module, 'outgoing_multiplier'):
+                value *= source.module.outgoing_multiplier(source, target)
+            value=items.modify_outgoing_damage(self,source,target,max(0,value),kind,label)
+            amplifier=1+source.stat('amp')-self.status_strength(source,'weaken_amp',.1)
+            ot_multiplier=overtime.state(self.t)['damage_multiplier']
+            value=max(0,value)*max(0,amplifier)*ot_multiplier
+            value*=1-self.status_strength(source,'weaken',.1)
+            value*=1-classical.reduction(self,source)
         value*=1+self.status_strength(target,'vulnerable',.1)
         eligible=(label=='attack' or label in ('ability','passive') and (items.has(source,'infinityedge','jeweledgauntlet') or (source.traits_state.get('ability_crit') or source.kernel_state.get('augment_precision')))) if can_crit is None else can_crit
         critical=bool(eligible and self.rng.random()<max(0,min(1,source.stat('crit'))))
@@ -457,6 +462,9 @@ class Combat:
         after_champion_rule=value
         value=items.modify_incoming_damage(self,target,source,value,kind,label)
         value=augment_rules.incoming(self,target,source,value,label)
+        # Only the damage left on this target can become deferred damage.
+        if value > 0 and target.items:
+            value = items.modify_incoming_damage(self, target, source, value, kind, label, hook='defer_damage')
         before_shields=value
         for shield in sorted(target.shields):
             take=min(shield[1],value);shield[1]-=take;value-=take
@@ -649,14 +657,13 @@ class Combat:
         # Expiration is a clock boundary, independent of shuffled action order.
         # Queued hits and equipment changes must see the same stats as actors.
         for u in self.units:
-            if not u.alive:
-                continue
-            if u.shields:
+            if u.alive and u.shields:
                 u.shields = [s for s in u.shields if s[0] > self.t + 1e-8 and s[1] > 0]
+            # Delayed damage still reads its source's stats after death.
             if u.buffs:
                 count = len(u.buffs)
                 u.buffs = [b for b in u.buffs if b[0] > self.t + 1e-8]
-                if len(u.buffs) != count:
+                if u.alive and len(u.buffs) != count:
                     u.hp = min(u.hp, u.stat('max_hp'))
         self.sync_overtime()
         while self.item_events and self.item_events[0]['t'] <= self.t + 1e-8:

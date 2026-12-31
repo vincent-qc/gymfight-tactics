@@ -95,6 +95,22 @@ class AugmentTests(unittest.TestCase):
         self.assertEqual(dummy.snapshot()['position'],pos)
         before=b.hp;s.damage(a,b,100,'true',proc=False);self.assertLess(b.hp,before)
 
+    def test_redirect_scales_the_hit_once_before_dummy_durability(self):
+        for kind in ('physical', 'true'):
+            for time, amp, multiplier in ((0, .25, 1.25), (30, 0, 1.1), (34, .25, 1.25 * 1.1**5)):
+                with self.subTest(kind=kind, time=time, amp=amp):
+                    sim = self.duel([], ['Sacrificial Dummy'])
+                    source, ally, dummy = sim.units
+                    sim.t = time
+                    source.stats['amp'] = amp
+                    ally.stats['armor'] = 100
+                    before = ally.hp, dummy.hp
+                    sim.damage(source, ally, 100, kind, proc=False)
+                    expected = (50 if kind == 'physical' else 100) * multiplier * .4
+                    self.assertEqual(ally.hp, before[0])
+                    self.assertAlmostEqual(before[1] - dummy.hp, expected)
+                    self.assertAlmostEqual(source.damage, expected)
+
     def test_history_is_required_and_recorded_in_manifest(self):
         with self.assertRaisesRegex(ValueError,'rounds_fought'):self.duel(['Early Learnings'])
         selection={'id':'DA_EarlyLearnings','state':{'rounds_fought':2}}
