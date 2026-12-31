@@ -5,7 +5,7 @@
 <p align="center">An experimental Teamfight Tactics Set 19 environment for reinforcement learning.</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/TFT-19.1c-E8A33D" alt="TFT version 19.1c">
+  <img src="https://img.shields.io/badge/TFT-19.2-E8A33D" alt="TFT version 19.2">
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&amp;logoColor=white" alt="Python 3.10 or newer"></a>
   <a href="https://gymnasium.farama.org/"><img src="https://img.shields.io/badge/API-Gymnasium-0081A5" alt="Gymnasium API"></a>
   <a href="https://pettingzoo.farama.org/"><img src="https://img.shields.io/badge/API-PettingZoo%20AEC-9B59B6" alt="PettingZoo AEC API"></a>
