@@ -16,6 +16,27 @@ def fight(item):
 
 
 class ArtifactTargets(unittest.TestCase):
+    def test_queued_effects_use_current_gargoyle_resists_after_fishbones_switch(self):
+        for item, foe, deadline in [('LightshieldCrest', 'RenataGlasc', 6), ('AegisOfDusk', 'Jhin', 2.5)]:
+            with self.subTest(item=item):
+                gear = ['DA_GargoyleStoneplate', 'DA_Artifact_' + item]
+                sim = Combat([[spec('DA_Taric19', items=gear), spec('DA_Ashe19', pos=[1, 3])],
+                              [spec('DA_' + foe + '19', items=['Fishbones'], pos=[0, 2])]],
+                             seed=1, traits=False)
+                holder, ally, enemy = sim.units
+                while sim.t < deadline - sim.dt:
+                    sim.step()
+                self.assertEqual(enemy.current_target, ally.uid)
+                sim.step()
+                events = [e for e in sim.events if e['t'] == deadline]
+                if item == 'LightshieldCrest':
+                    shields = [e['amount'] for e in events if e['kind'] == 'shield' and e['source'] == ally.uid]
+                    self.assertEqual(shields, [.7 * (120 + 120)])
+                else:
+                    hits = [e['calculation']['raw'] for e in events
+                            if e.get('label') == 'item' and e['source'] == holder.uid]
+                    self.assertEqual(hits, [.18 * (135 + 3)])
+
     def test_gargoyle_counts_the_enemy_selected_by_fishbones(self):
         boards = [[spec('DA_Senna19', items=['Fishbones'])],
                   [spec('DA_Taric19', items=['DA_GargoyleStoneplate'], pos=[0, col])
