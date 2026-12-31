@@ -1,0 +1,125 @@
+"""Cross-trait bonuses on fieldable Set 19 boards."""
+import unittest
+
+from env.combat.engine import Combat
+from env.tests.test_combat import spec
+from env.tests.test_emblem_traits import fight
+from env.tests.test_mechanics import advance, fixture
+
+
+class TraitCombinations(unittest.TestCase):
+    def test_jazz_counts_swiftstriker_and_only_distinct_bodyguards(self):
+        # Bard and Jax activate Swiftstriker. A second Jax cannot add Bodyguard.
+        for fourth, bonus in [('Jax', .02), ('Kennen', .03)]:
+            with self.subTest(fourth=fourth):
+                names = ['Bard', 'Galio', 'Jax', fourth, 'Lux']
+                sim, _, _ = fixture(names, [(4, 2)], traits=True)
+                active = sim.active_traits[0]
+                self.assertEqual(active['DA_Jazz19']['tier'], 2)
+                self.assertEqual(active['DA_Swiftstriker19']['tier'], 2)
+                self.assertEqual('DA_Bodyguard19' in active, fourth == 'Kennen')
+                for unit in sim.living(0):
+                    self.assertAlmostEqual(unit.stat('amp'), bonus)
+                    self.assertAlmostEqual(unit.stat('max_hp'), unit.stats['max_hp'] * (1 + bonus))
+
+    def test_kda_shields_include_frontman_team_health(self):
+        def board(last):
+            roster = [('Leona', 2), ('Lillia', 2), ('Gragas', 1), ('Elise', 1), (last, 1)]
+            allies = [spec(f'DA_{name}19', star=star, pos=[0, i])
+                      for i, (name, star) in enumerate(roster)]
+            return Combat([allies, [spec()]])
+
+        control, combined = board('Bard'), board('Galio')
+        self.assertNotIn('DA_Frontman19', control.active_traits[0])
+        self.assertEqual(combined.active_traits[0]['DA_Frontman19']['tier'], 2)
+        for sim in (control, combined):
+            self.assertEqual(sim.active_traits[0]['DA_KDA19']['tier'], 5)
+            for unit in sim.living(0)[3:]:
+                self.assertFalse(unit.shields)
+        for before, after in zip(control.living(0)[:3], combined.living(0)[:3]):
+            self.assertAlmostEqual(after.stat('max_hp') - before.stat('max_hp'), 100)
+            for unit in (before, after):
+                self.assertAlmostEqual(sum(s[1] for s in unit.shields), .12 * unit.stat('max_hp'))
+
+    def test_mosher_emblem_and_juggernaut_scale_together_without_drift(self):
+        sim = fight([('Vi', ['DA_Mosher19_Emblem']), ('Braum', []), ('Yasuo', [])])
+        vi, braum, yasuo = sim.living(0)
+        for trait in ('DA_Mosher19', 'DA_Juggernaut19'):
+            self.assertEqual(sim.active_traits[0][trait]['tier'], 2)
+        for unit in sim.units:
+            unit.next_action = 100
+        for health, vamp, durability in [(1, .08, .18), (.5, .12, .215), (1, .08, .18)]:
+            with self.subTest(health=health):
+                for unit in sim.living(0):
+                    unit.hp = health * unit.stat('max_hp')
+                sim.step()
+                self.assertAlmostEqual(vi.stat('vamp'), vamp)
+                self.assertAlmostEqual(vi.stat('durability'), durability)
+                self.assertAlmostEqual(braum.stat('durability'), durability)
+                self.assertEqual(braum.stat('vamp'), 0)
+                self.assertAlmostEqual(yasuo.stat('vamp'), vamp)
+                self.assertEqual(yasuo.stat('durability'), 0)
+
+    def test_six_arcanists_stack_with_pentakill_on_equipped_karthus(self):
+        names = ['Olaf', 'Yorick', 'Annie', 'Swain', 'Vladimir', 'Mel', 'Zoe', 'Karthus']
+        team = [spec(f'DA_{name}19', pos=[0 if i < 4 else 3, (i % 4) * 2])
+                for i, name in enumerate(names)]
+        team[0]['items'] = ['DA_WarmogsArmor', 'DA_BrambleVest']
+        team[-1]['items'] = ['DA_BlueBuff', 'DA_JeweledGauntlet']
+        sim = Combat([team, [spec()]])
+        control = Combat([team, [spec()]], traits=False)
+        self.assertEqual(sim.active_traits[0]['DA_Arcanist19']['tier'], 6)
+        self.assertEqual(sim.active_traits[0]['DA_Pentakill19']['tier'], 3)
+        for unit, base in zip(sim.living(0), control.living(0), strict=True):
+            with self.subTest(champion=unit.cid):
+                arcanist = 35 if unit.cid in ('DA_Olaf19', 'DA_Yorick19') else 80
+                pentakill = 15 if unit.cid in ('DA_Olaf19', 'DA_Yorick19', 'DA_Karthus19') else 0
+                self.assertAlmostEqual(unit.stat('ap') - base.stat('ap'), arcanist + pentakill)
+
+    def test_swiftstriker_caps_while_ocean_song_keeps_healing(self):
+        names = ['Ashe', 'Bard', 'Taric', 'Zoe', 'Jax', 'Kayle']
+        sim, ashe, _ = fixture(names, [(4, 2)], traits=True, state={'ocean_song_empowered': True})
+        self.assertEqual(sim.active_traits[0]['DA_OceanSong19']['tier'], 3)
+        self.assertEqual(sim.active_traits[0]['DA_Swiftstriker19']['tier'], 4)
+        taric = sim.living(0)[2]
+        ashe.hp /= 2
+        taric.hp /= 2
+        for t, stacks, heals in [(2.1, 1, 0), (3.1, 1, 1), (10.1, 5, 3), (12.1, 5, 4)]:
+            with self.subTest(t=t):
+                advance(sim, t)
+                self.assertAlmostEqual(ashe.stat('as') / ashe.base_as, 1.10 + .25 + .15 * stacks)
+                self.assertAlmostEqual(ashe.hp / ashe.stat('max_hp'), .5 + .02 * heals)
+                self.assertAlmostEqual(taric.stat('as') / taric.base_as, 1.10)
+                self.assertAlmostEqual(taric.hp / taric.stat('max_hp'), .5)
+
+    def test_trickshot_bounce_can_trigger_pentakill_execute(self):
+        for last, execute in [('Lux', False), ('Olaf', True)]:
+            with self.subTest(last=last):
+                names = ['Gnar', 'Karthus', 'Vayne', last]
+                sim, gnar, enemies = fixture(names, [(4, 2), (4, 3), (6, 5)], traits=True)
+                primary, near, far = enemies
+                near.hp = far.hp = .1 * near.stat('max_hp') + 10
+                initial = near.hp
+                sim.damage(gnar, primary, 100, 'physical', label='attack')
+                self.assertEqual(far.hp, initial)
+                self.assertEqual(near.hp, 0 if execute else initial - 22)
+                ghouls = [u for u in sim.living(0) if u.cid == 'PentakillGhoul']
+                self.assertEqual(len(ghouls), int(execute))
+
+    def test_prodigy_heal_targets_lowest_fraction_and_updates_juggernaut(self):
+        names = ['Ekko', 'Janna', 'Lux', 'Alune', 'Neeko', 'Braum']
+        sim, ekko, enemies = fixture(names, [(4, 2)], traits=True)
+        self.assertEqual(sim.active_traits[0]['DA_Prodigy19']['tier'], 5)
+        neeko, braum = sim.living(0)[-2:]
+        neeko.hp = .5 * neeko.stat('max_hp')
+        braum.hp = .4 * braum.stat('max_hp')
+        self.assertLess(neeko.hp, braum.hp)
+        sim.step()
+        self.assertAlmostEqual(braum.stat('durability'), .18 + .07 * .6)
+        before = braum.hp
+        sim.damage(ekko, enemies[0], 100, 'magic', label='ability')
+        sim.step()
+        self.assertAlmostEqual(neeko.hp, .5 * neeko.stat('max_hp'))
+        self.assertAlmostEqual(braum.hp, before + 10)
+        missing = 1 - braum.hp / braum.stat('max_hp')
+        self.assertAlmostEqual(braum.stat('durability'), .18 + .07 * missing)

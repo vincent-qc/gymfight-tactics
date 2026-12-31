@@ -76,6 +76,14 @@ def generate():
         'in these tests. Item health gains cannot revive a holder at zero HP. Both assumptions need '
         'independent validation.',
         '',
+        '`test_lineup_settlement.py` plays 14 constructed matchups in both team orders and against '
+        'a ghost, checking trait counts, damage, deaths, survivors and round settlement. The 28 boards '
+        'include all champions and fieldable traits. Endgames assume the special units are unlocked. '
+        '`test_trait_combinations.py` checks specific interactions. `test_masterwork_fights.py` '
+        'checks each completed item across two fights with a radiant upgrade in between. '
+        '`test_artifact_dynamics.py` treats zero-HP units awaiting death resolution as ineligible '
+        'for a share of Void Gauntlet damage. The exact client ordering is unverified.',
+        '',
         'For the 22 consumable IDs, see `test_duplicators.py`, `test_item_chests.py`, '
         '`test_ionic_consumables.py` and `test_removers.py`. The two Tiny Duplicator IDs share a charge. '
         'The six Stats on Stats actions are separate and covered in `test_boosters.py`. '

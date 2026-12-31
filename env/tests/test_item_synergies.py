@@ -1,0 +1,117 @@
+"""Combined ordinary and radiant effects through combat's hit and timer paths."""
+import unittest
+
+from env.tests.test_item_effects import fight
+from env.tests.test_mechanics import advance
+
+
+def duel(*gear):
+    sim = fight(*gear)
+    for unit in sim.units:
+        unit.next_action = 100
+        unit.stats['crit'] = 0
+    return sim, *sim.units
+
+
+class ItemSynergyTests(unittest.TestCase):
+    def test_threshold_shields_decay_and_expire_independently(self):
+        for suffix, sterak, duration, blood, vow, vamp in [
+            ('', .4, 4, .25, .2, .15),
+            ('Radiant', .8, 6, .5, .5, .3),
+        ]:
+            with self.subTest(tier=suffix):
+                sim, u, enemy = duel('DA_SteraksGage'+suffix, 'DA_Bloodthirster'+suffix,
+                                     'DA_ProtectorsVow'+suffix)
+                hp, initial = u.hp, u.stat('vamp')
+
+                def shield_fraction():
+                    return sum(amount for _, amount in u.shields) / hp
+
+                sim.damage(enemy, u, .39*hp, 'true')
+                self.assertFalse(u.shields)
+                sim.damage(enemy, u, .22*hp, 'true')
+                self.assertAlmostEqual(shield_fraction(), sterak+blood+vow)
+                advance(sim, 1)
+                self.assertAlmostEqual(shield_fraction(), sterak*(1-1/duration)+blood+vow)
+                advance(sim, 6.1)
+                self.assertAlmostEqual(shield_fraction(), vow)
+                sim.damage(enemy, u, .1*hp, 'true')
+                self.assertAlmostEqual(u.hp, .39*hp)
+                self.assertAlmostEqual(shield_fraction(), vow-.1)
+                self.assertAlmostEqual(u.stat('vamp'), initial+vamp)
+
+    def test_crit_mana_is_per_hit_but_flail_amp_lasts_five_seconds(self):
+        for suffix, mana, amp in [('', 7, .05), ('Radiant', 14, .1)]:
+            with self.subTest(tier=suffix):
+                sim, u, enemy = duel('DA_NashorsTooth'+suffix, 'DA_SpearOfShojin'+suffix,
+                                     'DA_StrikersFlail'+suffix)
+                control, tank, target = duel()
+                initial = u.stat('amp')
+                for crit in (0, 1, 0):
+                    u.stats['crit'] = crit
+                    u.mana = tank.mana = 0
+                    sim.resolve_attack(u, enemy, u.attack_generation)
+                    control.resolve_attack(tank, target, tank.attack_generation)
+                    self.assertAlmostEqual(u.mana-tank.mana, mana+2*crit)
+                    self.assertAlmostEqual(u.stat('amp'), initial+(u.attacks >= 2)*amp)
+                advance(sim, 5.1)
+                self.assertAlmostEqual(u.stat('amp'), initial)
+
+    def test_kraken_caps_while_rageblade_and_archangel_keep_ticking(self):
+        for suffix, ad, speed, tick, ap in [
+            ('', .035, .15, .07, 20),
+            ('Radiant', .07, .3, .16, 40),
+        ]:
+            with self.subTest(tier=suffix):
+                kraken = 'DA_KrakensFury_Radiant' if suffix else 'DA_KrakensFury'
+                sim, u, enemy = duel(kraken, 'DA_GuinsoosRageblade'+suffix,
+                                     'DA_ArchangelsStaff'+suffix)
+                enemy.hp = enemy.stats['max_hp'] = 100000
+                base_speed = u.definition['base_stats']['attack_speed']
+                start_ad, start_speed, start_ap = u.stat('ad'), u.stat('as'), u.stat('ap')
+                for count in range(1, 17):
+                    sim.resolve_attack(u, enemy, u.attack_generation)
+                    self.assertAlmostEqual(u.stat('ad'), start_ad+min(15, count)*ad*u.base_ad)
+                    self.assertAlmostEqual(u.stat('as'), start_speed+(count >= 15)*speed*base_speed)
+                for second in (4, 5, 10):
+                    advance(sim, second)
+                    self.assertAlmostEqual(u.stat('as'), start_speed+(speed+second*tick)*base_speed)
+                    self.assertAlmostEqual(u.stat('ap'), start_ap+(second//5)*ap)
+
+    def test_bramble_retaliation_cooldown_and_steadfast_damage_reduction(self):
+        for suffix, attack, high, low, reflect in [
+            ('', .95, .85, .95, 100),
+            ('Radiant', .9, .7, .9, 200),
+        ]:
+            with self.subTest(tier=suffix):
+                sim, u, enemy = duel('DA_BrambleVest'+suffix, 'DA_SteadfastHeart'+suffix)
+                enemy.pos, u.pos = (3, 2), (3, 3)
+                enemy.stats['mr'] = 0
+                start = enemy.hp
+                self.assertAlmostEqual(sim.damage(enemy, u, 100, 'true'), 100*high)
+                self.assertEqual(enemy.hp, start)
+                for time, hits in [(0, 1), (1.9, 1), (2.1, 2)]:
+                    advance(sim, time)
+                    factor = high if time == 0 else low
+                    dealt = sim.damage(enemy, u, 100, 'true', label='attack')
+                    self.assertAlmostEqual(dealt, 100*factor*attack)
+                    self.assertAlmostEqual(start-enemy.hp, hits*reflect)
+                    u.hp = u.stat('max_hp')/2
+
+    def test_wound_expires_between_visage_and_dragons_claw_heals(self):
+        for visage, claw, missing, maximum in [
+            ('DA_SpiritVisage', 'DA_DragonsClaw', .02, .025),
+            ('DA_SpiritVisage_Radiant', 'DA_DragonsClawRadiant', .04, .05),
+        ]:
+            with self.subTest(item=visage):
+                sim, u, enemy = duel(visage, claw)
+                hp = u.stat('max_hp')
+                u.hp = hp/2
+                sim.cc(u, 'wound', 1.5)
+                advance(sim, 1)
+                first = .5 + .5*missing*.67
+                self.assertAlmostEqual(u.hp/hp, first)
+                # Claw's two-second heal was queued before Visage's second tick.
+                advance(sim, 2)
+                second = first + maximum
+                self.assertAlmostEqual(u.hp/hp, second+(1-second)*missing)

@@ -443,8 +443,13 @@ class Combat:
     def die(self,u,killer):
         if not u.alive:return
         if not u.kernel_state.get('summon') and self.invoke(u,'on_death'):return
-        if items.on_death(self,u):return
-        u.alive=False;u.hp=0;death_event=self.emit('death',killer,u)
+        # Death blasts can trigger another death before the first hook returns.
+        # Remove this unit from targeting and damage resolution during that chain.
+        u.alive=False
+        if items.on_death(self,u):
+            u.alive=True
+            return
+        u.hp=0;death_event=self.emit('death',killer,u)
         with self.rule('kernel.death',death_event):
             with self.rule('traits.DA_Virtuosos19.on_enemy_death', death_event):
                 classical.on_enemy_death(self, u)

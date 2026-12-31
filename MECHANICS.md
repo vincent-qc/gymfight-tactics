@@ -14,6 +14,8 @@ For executable coverage, run the loadout and team tests in `env/tests`. They che
 
 The artifact tests cover component bonuses, individual effects, selected artifact interactions, completed and radiant builds, and mid-fight equips with augments. `test_artifact_pairs.py` also checks starting stats and four seconds of combat for all distinct pairs in both slot orders. The 33 focused pairs have separate interaction checks. Same-hit ordering follows equipment slots in these tests. Item health gains cannot revive a holder at zero HP. Both assumptions need independent validation.
 
+`test_lineup_settlement.py` plays 14 constructed matchups in both team orders and against a ghost, checking trait counts, damage, deaths, survivors and round settlement. The 28 boards include all champions and fieldable traits. Endgames assume the special units are unlocked. `test_trait_combinations.py` checks specific interactions. `test_masterwork_fights.py` checks each completed item across two fights with a radiant upgrade in between. `test_artifact_dynamics.py` treats zero-HP units awaiting death resolution as ineligible for a share of Void Gauntlet damage. The exact client ordering is unverified.
+
 For the 22 consumable IDs, see `test_duplicators.py`, `test_item_chests.py`, `test_ionic_consumables.py` and `test_removers.py`. The two Tiny Duplicator IDs share a charge. The six Stats on Stats actions are separate and covered in `test_boosters.py`. Consumable tests exercise planning actions, including rejected targets, overflow and stacking.
 
 Historical flags come from `data/rules/item/audit.data.json`, `trait/audit.data.json` and `augments.data.json`. They are review prompts from 19.1 and may already be resolved by 19.2 changes. The active registries include patch overlays. This inventory cannot detect entities absent from every local catalog.
@@ -180,14 +182,14 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_Juggernaut19_Emblem` | Juggernaut Emblem | emblems / modify_outgoing_damage, on_attack_primary, on_cast_primary, on_damage_primary, on_kill_secondary, start_primary, tick_continuous / DA_Juggernaut19 | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
 | [ ] | `DA_KDA19_Emblem` | K/DA Emblem | stats_only / no local hook / DA_KDA19 | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
 | [ ] | `DA_KDA19_PrismaticQuestItem` | KDA Prismatic Quest | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
-| [ ] | `DA_KrakensFury` | Kraken's Fury | krakensfury / on_attack_primary | — | Check stats, stacking and acquisition. |
-| [ ] | `DA_KrakensFury_Radiant` | Radiant Kraken's Fury | krakensfury / on_attack_primary | — | Check stats, stacking and acquisition. |
+| [ ] | `DA_KrakensFury` | Kraken's Fury | krakensfury / on_attack_primary | yes | Check stats, stacking and acquisition. |
+| [ ] | `DA_KrakensFury_Radiant` | Radiant Kraken's Fury | krakensfury / on_attack_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_LastWhisper` | Last Whisper | lastwhisper / on_damage_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_LastWhisperRadiant` | Radiant Last Whisper | lastwhisper / on_damage_primary | — | Check stats, stacking and acquisition. |
 | [ ] | `DA_LuckyItemChest` | Lucky Item Chest | use_consumable / lucky_chest | yes | Armory uses three role-based recommendations. Check per-champion offers. |
 | [ ] | `DA_Manager19_Emblem` | Manager Emblem | emblems / modify_outgoing_damage, on_attack_primary, on_cast_primary, on_damage_primary, on_kill_secondary, start_primary, tick_continuous / DA_Manager19 | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
 | [ ] | `DA_MasterworkUpgrade` | Masterwork Upgrade | use_consumable / masterwork | yes | Verify targeting and grant timing. |
-| [ ] | `DA_Morellonomicon` | Morellonomicon | morellonomicon / on_damage_primary | — | Check stats, stacking and acquisition. |
+| [ ] | `DA_Morellonomicon` | Morellonomicon | morellonomicon / on_damage_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_MorellonomiconRadiant` | Radiant Morellonomicon | morellonomicon / on_damage_primary | — | Check stats, stacking and acquisition. |
 | [ ] | `DA_Mosher19_Emblem` | Slayer Emblem | emblems / modify_outgoing_damage, on_attack_primary, on_cast_primary, on_damage_primary, on_kill_secondary, start_primary, tick_continuous / DA_Mosher19 | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
 | [ ] | `DA_NashorsTooth` | Nashor's Tooth | nashorstooth / on_attack_primary | yes | Check stats, stacking and acquisition. |
@@ -212,12 +214,12 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_SpearOfShojin` | Spear of Shojin | spearofshojin / on_attack_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_SpearOfShojinRadiant` | Radiant Spear of Shojin | spearofshojin / on_attack_primary | — | Check stats, stacking and acquisition. |
 | [ ] | `DA_SpiritVisage` | Spirit Visage | spiritvisage / start_primary | yes | Check stats, stacking and acquisition. |
-| [ ] | `DA_SpiritVisage_Radiant` | Radiant Spirit Visage | spiritvisage / start_primary | — | Check stats, stacking and acquisition. |
+| [ ] | `DA_SpiritVisage_Radiant` | Radiant Spirit Visage | spiritvisage / start_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_SteadfastHeart` | Steadfast Heart | steadfastheart / modify_incoming_damage | yes | Durability added with existing durability before cap; exact cap remains kernel rule. |
 | [ ] | `DA_SteadfastHeartRadiant` | Radiant Steadfast Heart | steadfastheart / modify_incoming_damage | yes | Durability added with existing durability before cap; exact cap remains kernel rule. |
 | [ ] | `DA_SteraksGage` | Sterak's Gage | steraksgage / on_damaged_primary | yes | Rapid decay modeled linearly over sourced4/6s. Source does not specify exact decay curve. |
 | [ ] | `DA_SteraksGageRadiant` | Radiant Sterak's Gage | steraksgage / on_damaged_primary | yes | Rapid decay modeled linearly over sourced4/6s. Source does not specify exact decay curve. |
-| [ ] | `DA_StrikersFlail` | Striker's Flail | strikersflail / on_critical | — | Check stats, stacking and acquisition. |
+| [ ] | `DA_StrikersFlail` | Striker's Flail | strikersflail / on_critical | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_StrikersFlailRadiant` | Radiant Striker's Flail | strikersflail / on_critical | — | Check stats, stacking and acquisition. |
 | [ ] | `DA_SunfireCape` | Sunfire Cape | sunfirecape / start_primary | yes | Strongest global burn/nonstacking logic delegated kernel. Target tie selection not independently sourced. |
 | [ ] | `DA_SunfireCape_Radiant` | Radiant Sunfire Cape | sunfirecape / start_primary | — | Strongest global burn/nonstacking logic delegated kernel. Target tie selection not independently sourced. |
@@ -232,7 +234,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_TrueDamage19_Emblem` | True Damage Emblem | stats_only / no local hook / DA_TrueDamage19 | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
 | [ ] | `DA_TrueDamage19_PrismaticQuestItem` | True Damage Prismatic Quest | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
 | [ ] | `DA_Virtuosos19_Emblem` | Classical Emblem | emblems / modify_outgoing_damage, on_attack_primary, on_cast_primary, on_damage_primary, on_kill_secondary, start_primary, tick_continuous / DA_Virtuosos19 | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
-| [ ] | `DA_VoidStaff` | Void Staff | voidstaff / on_damage_primary | — | Check stats, stacking and acquisition. |
+| [ ] | `DA_VoidStaff` | Void Staff | voidstaff / on_damage_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_VoidStaffRadiant` | Radiant Void Staff | voidstaff / on_damage_primary | — | Check stats, stacking and acquisition. |
 | [ ] | `DA_WarmogsArmor` | Warmog's Armor | warmogsarmor / start_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_WarmogsArmorRadiant` | Radiant Warmog's Armor | warmogsarmor / start_primary | — | Check stats, stacking and acquisition. |
@@ -534,11 +536,11 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_ComponentBuffet` | Component Buffet | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_ComponentQuest` | Component Quest | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_ConstructACompanion` | Construct a Companion | game ID reference | yes | Check grants and later triggers. |
-| [ ] | `DA_CraftedCrafting` | Crafted Crafting | game ID reference | — | Check grants and later triggers. |
+| [ ] | `DA_CraftedCrafting` | Crafted Crafting | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_CursedCrown` | Cursed Crown | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_DuoQueue` | Duo Queue | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_DuplicatorDeal` | Duplicator Deal | game ID reference | yes | Check grants and later triggers. |
-| [ ] | `DA_EpicRolldown` | Epic Rolldown | game ID reference | — | Check grants and later triggers. |
+| [ ] | `DA_EpicRolldown` | Epic Rolldown | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_Epoch` | Epoch | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_EpochPlus` | Epoch+ | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_ExclusiveCustomization` | Exclusive Customization | game ID reference | — | Check grants and later triggers. |
@@ -619,7 +621,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_PrismaticDestiny` | Prismatic Destiny | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_PrismaticDestinyPlus` | Prismatic Destiny+ | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_PrismaticTicket` | Prismatic Ticket | game ID reference | — | Check grants and later triggers. |
-| [ ] | `DA_QuickStreaks` | Quick Streaks | game ID reference | — | Check grants and later triggers. |
+| [ ] | `DA_QuickStreaks` | Quick Streaks | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_RadiantRascal` | Radiant Rascal | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_RadiantRelic` | Radiant Relics | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_RanduinsOmenAugment` | Randuin's Omen | generic / inspect | — | Check grants and later triggers. |
@@ -663,9 +665,9 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_ThreeStepsAhead` | Three Steps Ahead | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_TimeSkip` | Time Skip | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_TradeSector` | Trade Sector | game ID reference | — | Check grants and later triggers. |
-| [ ] | `DA_TradeSectorPlus` | Trade Sector+ | game ID reference | — | Check grants and later triggers. |
+| [ ] | `DA_TradeSectorPlus` | Trade Sector+ | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_TraitLadder` | Trait Ladder | game ID reference | yes | Check grants and later triggers. |
-| [ ] | `DA_UpwardMobility` | Upward Mobility | game ID reference | — | Check grants and later triggers. |
+| [ ] | `DA_UpwardMobility` | Upward Mobility | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_UrfsGrabBag` | Urf's Grab Bag | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_Warpath` | Warpath | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_WorldTour` | World Tour | game ID reference | — | Check grants and later triggers. |
