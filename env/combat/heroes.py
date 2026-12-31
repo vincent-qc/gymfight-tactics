@@ -118,7 +118,8 @@ def bite(sim,u,target,multiplier=1):
 
 def dust(sim,u,target):
     a=u.kernel_state['augment_hero']['ability'];entries=target.kernel_state.setdefault('dream_dust',{}).setdefault(u.uid,[])
-    entries[:]=[t for t in entries if t>sim.t];entries.append(sim.t+a['dust_seconds'])
+    entries[:]=[t for t in entries if t>sim.t]
+    entries.append(round(sim.t+a['dust_seconds'],8))
     sim.dot(u,target,amount(u,'dust_damage'),a['dust_seconds'])
 
 

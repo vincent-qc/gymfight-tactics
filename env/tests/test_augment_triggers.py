@@ -15,6 +15,17 @@ KINDS = {
 
 
 class AugmentAreaTests(unittest.TestCase):
+    def test_electrocharge_cooldown_includes_exactly_one_second(self):
+        for pick in ("DA_ElectrochargeI", "DA_ElectrochargeII"):
+            with self.subTest(pick=pick):
+                sim = Combat([[spec("DA_Taric19", 3)], [spec("DA_Ashe19")]],
+                             traits=False, dt=.01, augments=[[pick], []])
+                holder, attacker = sim.units
+                for t in (.28, .53, .78, 1.03, 1.28, 1.53, 1.78, 2.03):
+                    sim.t = t
+                    sim.resolve_attack(attacker, holder, attacker.attack_generation)
+                self.assertEqual([e['t'] for e in sim.events if e.get('label') == 'augment'], [1.03, 2.03])
+
     def test_electrocharge_cannot_follow_a_takedown_dash(self):
         foes = [spec("DA_Ashe19"), spec("DA_Garen19", pos=[3, 0])]
         sim = Combat([[spec("DA_Taric19")], foes], traits=False,

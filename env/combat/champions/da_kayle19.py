@@ -46,7 +46,7 @@ def on_attack(sim, u, target):
     if sim.t<u.champion_state.get('sword_window_until',0):u.champion_state['swords']=u.champion_state.get('swords',0)+1
 
 def on_cast(sim, u, target):
-    u.champion_state['sword_window_until']=sim.t+4.5;u.champion_state['swords']=0
+    u.champion_state['sword_window_until']=round(sim.t+4.5,8);u.champion_state['swords']=0
     sim.buff(u,'as',u.base_as*.8,4.5);sim.buff(u,'range',99,4.5)
     def rain():
         if not u.alive:return

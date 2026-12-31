@@ -251,6 +251,17 @@ class HeroEdgeTests(unittest.TestCase):
         for unit in (left, right):
             self.assertEqual(unit.kernel_state["dream_dust"][self.hero.uid], [17])
 
+    def test_lillia_reconsiders_a_cluster_at_exact_dust_expiry(self):
+        from env.combat.heroes import dust
+
+        lone, left, right = self.board("Lillia", (4, 2), (4, 5), (4, 6))
+        self.sim.t = 2.24
+        for enemy in (left, right):
+            dust(self.sim, self.hero, enemy)
+        self.advance_to(18.24)
+        self.cast(lone)
+        self.assertCountEqual(self.hits(), [(left.uid, 20), (right.uid, 20)])
+
     def test_lillia_no_reachable_spin_leaves_position_and_enemy_unchanged(self):
         enemy, = self.board("Lillia", (0, 0))
         start = self.hero.pos
