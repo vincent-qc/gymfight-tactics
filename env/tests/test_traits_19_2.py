@@ -96,6 +96,14 @@ class TraitPatchTests(unittest.TestCase):
             if hits:
                 self.assertEqual(hits[0]['calculation']['raw'], .12 * sim.living(1)[0].stat('max_hp'))
 
+    def test_pentakill_pulses_follow_the_combat_clock(self):
+        tid = 'DA_Pentakill19'
+        sim = board(tid, 7, state={'trait_effect_indices': {tid: 3}})
+        sim.dt = .24
+        advance(sim, 5)
+        times = [e['t'] for e in sim.events if e.get('label') == 'mosh_pit' and e['target'] == '1:0']
+        self.assertEqual(times, [1.2, 2.16, 3.12, 4.08, 5.04])
+
     def test_fan_wave_ramps_and_ignores_half_mr(self):
         sim = board('DA_IonicSpark19', 10)
         for v in sim.living(1):

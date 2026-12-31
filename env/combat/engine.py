@@ -216,6 +216,20 @@ class Combat:
             with self.rule(rule_id,parent),self.actor(actor):fn()
         self.serial+=1;heapq.heappush(self.queue,(self.t+max(delay,self.dt),self.serial,execute))
         return self.serial
+
+    def repeat(self, period, fn, delay=None):
+        """Keep the original cadence across late steps. Return False from fn to stop."""
+        deadline = self.t + (period if delay is None else delay)
+
+        def tick():
+            nonlocal deadline
+            if fn() is False:
+                return
+            deadline += period
+            self.later(deadline - self.t, tick)
+
+        self.later(deadline - self.t, tick)
+
     def current_gold(self,team):return economy.current(self,team)
     def set_gold(self,team,gold):economy.set_bank(self,team,gold)
     def capture(self):self.snapshots.append({'t':round(self.t,5),'overtime':overtime.state(self.t),'units':[u.snapshot() for u in self.units]})

@@ -1,3 +1,4 @@
+import math
 import unittest
 from copy import deepcopy
 
@@ -16,6 +17,25 @@ def event(t, item, before=None, unit="0:0"):
 
 
 class TimedItemsTests(unittest.TestCase):
+    def test_periodic_items_fire_on_first_step_at_each_deadline(self):
+        for item, kind, period in (
+            (VISAGE, "heal", 1),
+            ("DA_GuinsoosRageblade", "buff", 1),
+            ("DA_DragonsClaw", "heal", 2),
+            ("DA_Artifact_LightshieldCrest", "shield", 3),
+        ):
+            for dt in (.05, .15, .24):
+                with self.subTest(item=item, dt=dt):
+                    boards = [[spec("DA_Taric19", items=[item])], [spec("DA_Garen19")]]
+                    sim = Combat(boards, traits=False, dt=dt, max_time=10.3)
+                    holder, enemy = sim.units
+                    holder.next_action = enemy.next_action = 20
+                    holder.hp *= .2
+                    times = [e["t"] for e in sim.run()["events"]
+                             if e["source"] == holder.uid and e["kind"] == kind and e["t"] > 0]
+                    expected = [round(math.ceil(t / dt) * dt, 2) for t in range(period, 11, period)]
+                    self.assertEqual(times, expected)
+
     def setUp(self):
         self.boards = [[spec("DA_Senna19")], [spec("DA_Jax19")]]
 

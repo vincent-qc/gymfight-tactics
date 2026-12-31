@@ -8,6 +8,21 @@ from env.tests.test_mechanics import advance, fixture
 
 
 class TraitCombinations(unittest.TestCase):
+    def test_swiftstriker_and_clockwork_keep_independent_deadlines(self):
+        team = [spec('DA_Bard19'), spec('DA_Jax19', pos=[0, 1])]
+        sim = Combat([team, [spec()]], dt=.24, augments=[['DA_ClockworkAccelerator'], []])
+        for unit in sim.units:
+            unit.next_action = 20
+        advance(sim, 10.2)
+        for rule, expected in (
+            ('traits.DA_Swiftstriker19.periodic', [2.16, 4.08, 6, 8.16, 10.08]),
+            ('augments.DA_ClockworkAccelerator.periodic', [3.12, 6, 9.12]),
+        ):
+            with self.subTest(rule=rule):
+                times = [e['t'] for e in sim.events if e['kind'] == 'buff'
+                         and e['source'] == '0:0' and e['rule_id'] == rule]
+                self.assertEqual(times, expected)
+
     def test_jazz_counts_swiftstriker_and_only_distinct_bodyguards(self):
         # Bard and Jax activate Swiftstriker. A second Jax cannot add Bodyguard.
         for fourth, bonus in [('Jax', .02), ('Kennen', .03)]:

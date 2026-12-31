@@ -35,7 +35,7 @@ def mosh_pit(sim, team, values):
     def pulse():
         members = [u for u in sim.living(team) if get(u, TRAIT_ID).get('member')]
         if not members or not sim.living(1-team):
-            return
+            return False
         # A living band member proxies the ghoul's damage attribution.
         with sim.rule('traits.DA_Pentakill19.mosh_pit'):
             for enemy in sim.living(1-team):
@@ -43,5 +43,4 @@ def mosh_pit(sim, team, values):
                            'physical', proc=False, label='mosh_pit')
             for ally in members:
                 sim.heal(ally, ally.stat('max_hp') * values['PrismaticMaxHealthHealPerSecond'], ally)
-            sim.later(1, pulse)
-    sim.later(1, pulse)
+    sim.repeat(1, pulse)

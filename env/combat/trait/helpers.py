@@ -19,10 +19,10 @@ def mana(sim,u,value):
     u.mana=min(u.stat('max_mana'),u.mana+value)
 def recur(sim,u,tid,period,fn):
     def execute():
-        if not u.alive:return
+        if not u.alive:return False
         with sim.rule(f'traits.{tid}.periodic'):
-            fn();sim.later(period,execute)
-    sim.later(period,execute)
+            fn()
+    sim.repeat(period, execute)
 def hp(sim,u,value):
     sim.buff(u,'max_hp',value);u.hp+=value
 

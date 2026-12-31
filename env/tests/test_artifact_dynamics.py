@@ -15,6 +15,22 @@ def duel(left, right):
 
 
 class ArtifactDynamics(unittest.TestCase):
+    def test_dusk_uses_one_resistance_total_for_the_whole_pulse(self):
+        for paired in (False, True):
+            for cols in ((3, 4), (4, 3)):
+                with self.subTest(paired=paired, columns=cols):
+                    gear = [IDS['AegisOfDusk']] + ([IDS['AegisOfDawn']] if paired else [])
+                    enemies = [spec(TANK, pos=[0, c]) for c in cols] + [spec(TANK, pos=[2, 3])]
+                    sim, holder, first, second, far = duel([spec(TANK, items=gear)], enemies)
+                    before = holder.stat('mr')
+                    second.stats['mr'] = 1
+                    advance(sim, 1.25 if paired else 2.5)
+                    self.assertEqual(holder.stat('mr'), before + 4)
+                    self.assertEqual(second.stat('mr'), 0)
+                    self.assertEqual(first.stat('mr'), far.stat('mr') - 3)
+                    self.assertCountEqual(hits(sim), [(v.uid, 'magic', (before + 4) * .18)
+                                                     for v in (first, second)])
+
     def test_wits_end_heals_a_living_holder_but_not_its_death_blast(self):
         sim, owner, enemy = duel([spec(TANK, 2, [IDS['VoidGauntlet'], IDS['WitsEnd']])],
                                  [spec(TANK, 2)])
