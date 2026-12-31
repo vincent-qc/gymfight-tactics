@@ -43,9 +43,9 @@ def on_cast(sim,u,target):
     last={'uid':None,'position':target.pos}
     for i in range(12):
         def bounce(i=i):
-            choices=sim.enemies(u)
+            choices=sim.nearest(u)
             if not choices:return
-            if i==0 and target.alive:v=target
+            if i==0 and target in choices:v=target
             else:
                 alternatives=[v for v in choices if v.uid!=last['uid']]
                 v=min(alternatives or choices,key=lambda v:(distance(v.pos,last['position']),v.uid))

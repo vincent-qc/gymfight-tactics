@@ -1,6 +1,7 @@
 """Teemo: source equations and explicit local combat behavior. See audit_second.data.json."""
-from env.combat.champions import modify_incoming_damage, on_death, on_kill
-from env.combat.engine import distance
+from env.combat.champions import modify_incoming_damage, on_death, on_kill, on_tick
+from env.combat import overtime
+from env.lib.hex import distance, neighbors
 CHAMPION_ID = 'DA_Teemo19'
 PLAN = {'cast': [],
  'passive': None,
@@ -9,8 +10,8 @@ PLAN = {'cast': [],
  'effect_seconds': 0.89,
  'source_lock_seconds': 2.004,
  'estimate': True,
- 'limitations': ['Zombie walking notimplemented; explosion occurs atcorpse afternexttick',
-                 'Repeatedinfection stacking/refresh sourceunspecified; currentstacksDOTs'],
+ 'limitations': ['Zombies use estimated normal movement speed and pass through occupied hexes.',
+                 'Repeated infections are assumed to stack independently.'],
  'mana_lock_seconds': 2.004,
  'source_cast_seconds': 2.004,
  'channel_seconds': 0,
@@ -31,6 +32,7 @@ def _area(sim,u,center,radius):
     return [v for v in sim.enemies(u) if distance(v.pos,center)<=radius]
 
 VIRAL_DURATION = 15
+PERSIST_ON_ENEMY_DEATH = True
 
 def _infect(sim, u, v):
     if not v.alive:
@@ -58,9 +60,24 @@ def on_cast(sim,u,target):
 def on_attack(sim,u,target):
     _infect(sim,u,target)
 
-def on_tick(sim,u,dt):
-    for v in list(sim.units):
-        key='viral:'+v.uid
-        if not v.alive and u.champion_state.pop(key,False):
-            for other in _area(sim,u,v.pos,1):
-                sim.damage(u,other,_ap(u,'ZombieExplosionDamage'),'magic');_infect(sim,u,other)
+def on_enemy_death(sim, u, victim):
+    if not u.champion_state.pop('viral:' + victim.uid, 0):
+        return
+
+    def seek(pos, deadline):
+        fresh = [v for v in sim.nearest(u) if not u.champion_state.get('viral:' + v.uid)]
+        target = min(fresh, key=lambda v: (distance(pos, v.pos), v.uid), default=None)
+        if target and distance(pos, target.pos) > 1:
+            step = min(neighbors(pos, u.team), key=lambda cell: distance(cell, target.pos))
+            arrival = deadline + .25 / overtime.state(deadline)['movement_multiplier']
+            if arrival <= sim.t + 1e-8:
+                seek(step, arrival)
+            else:
+                sim.later(arrival - sim.t, lambda: seek(step, arrival))
+            return
+        for other in _area(sim, u, pos, 1):
+            sim.damage(u, other, _ap(u, 'ZombieExplosionDamage'), 'magic')
+            _infect(sim, u, other)
+
+    start = sim.t + sim.dt
+    sim.later(sim.dt, lambda: seek(victim.pos, start))
