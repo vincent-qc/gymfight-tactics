@@ -359,6 +359,20 @@ class DirectionalFollowupTests(unittest.TestCase):
                 attack(s, u, v)
             self.assertAlmostEqual(u.stat("as"), speed)
 
+    def test_dash_landing_rotates_with_the_board_on_distance_ties(self):
+        from env.combat.projectiles import dash_to_target
+
+        teams = [[spec("DA_Locke19", pos=[0, 1])], [spec(pos=[2, 3])]]
+        landings = []
+        for side in (0, 1):
+            sim = Combat(teams if side == 0 else teams[::-1], seed=0, traits=False)
+            caster, target = sim.units[side], sim.units[1 - side]
+            dash_to_target(sim, caster, target, "locke_teleport")
+            landings.append(caster.pos)
+        row, col = landings[0]
+        self.assertIn((row, col), ((6, 2), (5, 3)))
+        self.assertEqual(landings[1], (7 - row, 6 - col))
+
     def test_locke_marks_line_teleports_and_amplifies_basic_once(self):
         s, u, (near, far, off) = fixture("Locke", [(3, 2), (3, 5), (4, 1)])
         s.invoke(u, "on_cast", near)
