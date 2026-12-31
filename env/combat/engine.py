@@ -657,6 +657,9 @@ class Combat:
                 if proc:trait_rules.on_damage(self,source,target,dealt,label)
                 items.on_damaged(self,target,source,dealt)
                 trait_rules.on_damaged(self,target,source,dealt)
+                # Retaliation uses the holder's updated health, defenses and omnivamp.
+                if label == 'attack' and target.items:
+                    items.dispatch('on_attacked', self, target)
                 if hasattr(target.module,'on_damaged'):self.invoke(target,'on_damaged',source,dealt,label)
             if lost and target.alive:
                 from env.combat.trait.da_pentakill19 import finish_hit

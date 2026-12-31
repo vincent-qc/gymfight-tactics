@@ -15,6 +15,16 @@ def duel(left, right):
 
 
 class ArtifactDynamics(unittest.TestCase):
+    def test_hatchet_uses_new_max_health_immediately_after_mail_stacks(self):
+        gear = [IDS['HellfireHatchet'], IDS['MogulsMail']]
+        for order in (gear, gear[::-1]):
+            with self.subTest(items=order):
+                sim, holder, enemy = duel([spec('DA_Taric19', items=order)], [spec()])
+                before = holder.stat('max_hp')
+                sim.damage(enemy, holder, 500, 'true')
+                self.assertEqual(holder.stat('max_hp'), before + 3)
+                self.assertAlmostEqual(holder.stat('as'), holder.base_as * (1 + 1.5 * 500 / (before + 3)))
+
     def test_dusk_uses_one_resistance_total_for_the_whole_pulse(self):
         for paired in (False, True):
             for cols in ((3, 4), (4, 3)):

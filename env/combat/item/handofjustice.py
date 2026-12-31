@@ -7,10 +7,10 @@ def update(sim,u,cid):
     dynamic(sim,u,cid,'ap',100*effect(cid,'APBase')*(2 if high else 1))
     dynamic(sim,u,cid,'vamp',effect(cid,'OmnivampBase')*(1 if high else 2))
 def start_primary(sim,u,cid,original_hp):update(sim,u,cid)
-def on_damaged_primary(sim,u,cid,source,amount):update(sim,u,cid)
+def on_damaged_secondary(sim,u,cid,source,amount):update(sim,u,cid)
 def tick_primary(sim,u,cid):update(sim,u,cid)
 
 def tick_continuous(sim,u,cid,dt):tick_primary(sim,u,cid)
 
-on_deferred_damage = on_damaged_primary
+on_deferred_damage = on_damaged_secondary
 on_heal = update

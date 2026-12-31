@@ -8,6 +8,16 @@ from env.tests.test_mechanics import advance, fixture
 
 
 class TraitCombinations(unittest.TestCase):
+    def test_bramble_uses_post_hit_missing_health_for_slayer_healing(self):
+        sim = fight([('Vi', ['DA_Mosher19_Emblem', 'DA_BrambleVest']), ('Braum', []), ('Yasuo', [])])
+        vi, _, _, enemy = sim.units
+        vi.pos, enemy.pos = (3, 3), (4, 3)
+        hp, vamp = vi.hp, vi.stat('vamp')
+        lost = sim.damage(enemy, vi, 300, 'true', label='attack')
+        retaliation = enemy.stat('max_hp') - enemy.hp
+        self.assertGreater(retaliation, 0)
+        self.assertAlmostEqual(vi.hp, hp - lost + retaliation * (vamp + .08 * lost / hp))
+
     def test_deferred_loss_triggers_synthwave_on_the_crossing_tick(self):
         holder = spec('DA_Garen19', items=['DA_Artifact_DeathsDefiance'])
         sim = Combat([[holder], [spec()]])
