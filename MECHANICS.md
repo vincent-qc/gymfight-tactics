@@ -560,7 +560,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_GoldenGamblePlusPlus` | Golden Gamble++ | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_GoodFOURtune` | Good FOURtune | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_GoodForSomethingI` | Good For Something | game ID reference | — | Check grants and later triggers. |
-| [ ] | `DA_HardBargain` | Hard Bargain | game ID reference | — | Check grants and later triggers. |
+| [ ] | `DA_HardBargain` | Hard Bargain | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_Heavenscale19_TheImmortalJourney` | The Immortal Journey | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_HedgeFund` | Hedge Fund | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_HeroicGrabBag` | Heroic Grab Bag | generic / inspect | — | Check grants and later triggers. |
