@@ -69,6 +69,7 @@ class Unit:
         self.mana_locked_until=0.;self.alive=True;self.shields=[];self.status={};self.buffs=[]
         self.attacks=0;self.casts=0;self.next_action=0.;self.action_kind=None;self.damage=0.;self.target=None
         self.attack_ready_at=0.;self.attack_generation=0
+        self.attack_cast_at = 0.
         self.attack_launch_id = None
         self.random_attack = None
         self.items=items.resolve(spec.get('items',[]));self.initial_items=list(self.items)
@@ -142,7 +143,7 @@ class Unit:
 
 
 class Combat:
-    def __init__(self,boards,seed=0,dt=.05,max_time=45,snapshot_interval=.25,traits=True,stage=2,augments=None,domain_randomization=False,item_events=None):
+    def __init__(self,boards,seed=0,dt=.05,max_time=45,snapshot_interval=.25,traits=True,stage=2,augments=None,domain_randomization=False,item_events=None,attack_cast_lock='normal'):
         if not isinstance(boards,list) or len(boards)!=2:raise ValueError('Provide exactly two boards')
         for x in (dt,max_time,snapshot_interval):
             if isinstance(x,bool) or not isinstance(x,(int,float)) or not math.isfinite(x) or x<=0:raise ValueError('timings must be finite positive numbers')
@@ -151,6 +152,9 @@ class Combat:
         if type(stage) is not int or not 1<=stage<=10:raise ValueError('stage must be an integer 1..10')
         if type(domain_randomization) is not bool:raise ValueError('domain_randomization must be a boolean')
         self.domain_randomization=domain_randomization
+        if attack_cast_lock not in ('normal', 'half_recovery', 'none'):
+            raise ValueError('attack_cast_lock must be normal, half_recovery or none')
+        self.attack_cast_lock = attack_cast_lock
         self.stage=stage
         self.augments=augment_rules.resolve(augments)
         self.input_boards=deepcopy(boards)
@@ -165,6 +169,8 @@ class Combat:
         self.t=0.;self.units=[];self.queue=[];self.serial=0;self.events=[];self.snapshots=[]
         self._rule_id=None;self._parent_event_id=None;self._actor=None;self._damage_depth=0
         self.model_config={'dt':dt,'max_time':self.max_time,'snapshot_interval':snapshot_interval,'traits':traits,'stage':stage,'domain_randomization':domain_randomization}
+        if attack_cast_lock != 'normal':
+            self.model_config['attack_cast_lock'] = attack_cast_lock
         if any(self.augments):self.model_config['augments']=deepcopy(self.augments)
         self.item_events = items.schedule(boards, item_events, self.max_time)
         if self.item_events:
@@ -344,6 +350,8 @@ class Combat:
                 scale = old_speed / self.attack_speed(u)
                 if u.action_kind == 'attack' and u.next_action > self.t:
                     u.next_action = self.t + (u.next_action - self.t) * scale
+                    if self.attack_cast_lock == 'half_recovery' and u.attack_cast_at > self.t:
+                        u.attack_cast_at = self.t + (u.attack_cast_at - self.t) * scale
                 if u.attack_ready_at > self.t:
                     u.attack_ready_at = self.t + (u.attack_ready_at - self.t) * scale
                 if u.attack_launch_id is not None:
@@ -778,7 +786,7 @@ class Combat:
         u.initial_items = []
         u.initial_state = {}
         u.target = u.action_kind = None
-        u.attack_ready_at = u.next_action = self.t
+        u.attack_cast_at = u.attack_ready_at = u.next_action = self.t
         u.attack_generation = 0
         u.attack_launch_id = None
         u.random_attack = None
@@ -860,7 +868,17 @@ class Combat:
             trait_rules.on_tick(self,u,self.dt)
             augment_rules.tick(self,u)
             if not u.alive:continue
-            if self.t + 1e-8 < u.next_action or u.status.get('stun',0)>self.t:continue
+            if u.status.get('stun',0)>self.t:continue
+            locked = self.t + 1e-8 < u.next_action
+            if locked and (u.action_kind != 'attack' or self.attack_cast_lock == 'normal'
+                           or self.t + 1e-8 < u.attack_cast_at):
+                continue
+            plan = augment_rules.cast_plan(u) or u.module.PLAN
+            can_cast = (self.t >= u.mana_locked_until and u.stat('max_mana') > 0
+                        and u.mana >= u.stat('max_mana') and not plan['passive_only']
+                        and not u.kernel_state.get('summon'))
+            if locked and not can_cast:
+                continue
             targets=self.nearest(u,role_priority=True)
             if not targets:continue
             target=next((v for v in targets if v.uid==u.target),targets[0])
@@ -871,8 +889,7 @@ class Combat:
             u.target=target.uid
             if u.items_state.get('pull_target_to_melee'):
                 self.pull_on_acquisition(u, target)
-            plan=augment_rules.cast_plan(u) or u.module.PLAN
-            if self.t>=u.mana_locked_until and u.stat('max_mana')>0 and u.mana>=u.stat('max_mana') and not plan['passive_only'] and not u.kernel_state.get('summon'):
+            if can_cast:
                 mana_spent=u.stat('max_mana');u.mana=0;u.casts+=1
                 cast_state=timing.begin_cast(self,u)
                 cast_event=self.emit('cast',u,target,ability=u.definition['ability']['name'],mana_spent=mana_spent)
