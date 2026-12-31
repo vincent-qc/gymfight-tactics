@@ -1,10 +1,13 @@
 """Additional combat effects of Set 19 emblems. Trait counting is separate."""
-from env.combat.item.helpers import dynamic, effect, mana, state
+from env.combat.item.helpers import effect, mana, state
 
 
 def start_primary(sim, u, cid, original_hp):
     if cid == 'DA_Juggernaut19_Emblem':
         sim.cc(u, 'immune', effect(cid, 'UnstoppableDuration'))
+        u.items_state['amp_per_1000_hp'] = effect(cid, 'DamageAmpPer1000Health')
+    elif cid == 'DA_Bodyguard19_Emblem':
+        u.items_state['resist_conversion'] = effect(cid, 'ResistConversionRatio')
     elif cid == 'DA_Choreographer19_Emblem':
         if u.pos[0] in (2, 3, 4, 5):
             key = 'heal_shield_received_multiplier'
@@ -14,16 +17,6 @@ def start_primary(sim, u, cid, original_hp):
             # Use the same movement conversion as Mittens.
             key = 'move_speed_multiplier'
             u.items_state[key] = u.items_state.get(key, 1) * (1 + effect(cid, 'BackMovementSpeedBonus') / 500)
-    tick_continuous(sim, u, cid, 0)
-
-
-def tick_continuous(sim, u, cid, dt):
-    if cid == 'DA_Bodyguard19_Emblem':
-        ratio = effect(cid, 'ResistConversionRatio')
-        dynamic(sim, u, cid, 'ad', u.base_ad * u.stat('armor') * ratio / 100)
-        dynamic(sim, u, cid, 'ap', u.stat('mr') * ratio)
-    elif cid == 'DA_Juggernaut19_Emblem':
-        dynamic(sim, u, cid, 'amp', u.stat('max_hp') / 1000 * effect(cid, 'DamageAmpPer1000Health'))
 
 
 def on_cast_primary(sim, u, cid, mana_spent):

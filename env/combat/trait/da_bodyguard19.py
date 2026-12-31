@@ -9,3 +9,10 @@ def update(sim,u):
     dynamic(sim,u,s,'armor',value);dynamic(sim,u,s,'mr',value)
 def apply(sim,u,member,v,counts):register(u,TRAIT_ID,member,v);update(sim,u)
 def on_tick(sim,u,dt):update(sim,u)
+
+
+def on_death(sim, u):
+    if get(u, TRAIT_ID).get('member'):
+        for ally in sim.living(u.team):
+            if get(ally, TRAIT_ID):
+                update(sim, ally)
