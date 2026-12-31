@@ -66,9 +66,9 @@
   <path d="M470 91V204" stroke="#8b9197"/>
   <path d="M470 108H690" stroke="#293b43" stroke-width="2"/>
   <path d="M690 101V115M690 108H745M745 101V115" fill="none" stroke="#955b20" stroke-width="2.5"/>
-  <path d="M470 140H816M470 164H865M470 188H903" fill="none" stroke="#47738b" stroke-width="2"/>
+  <path d="M470 140H816M470 164H850M470 188H877" fill="none" stroke="#47738b" stroke-width="2"/>
   <g fill="#47738b">
-    <circle cx="816" cy="140" r="5"/><circle cx="865" cy="164" r="5"/><circle cx="903" cy="188" r="5"/>
+    <circle cx="816" cy="140" r="5"/><circle cx="850" cy="164" r="5"/><circle cx="877" cy="188" r="5"/>
   </g>
   <path class="axis" d="M470 204H963M470 204v5M580 204v5M690 204v5M800 204v5M910 204v5"/>
   <g text-anchor="middle">
@@ -93,11 +93,11 @@
     <text class="tick" x="394" y="395">Too late</text>
   </g>
   <path class="arrow" d="M450 350H506"/>
-  <text class="head" x="523" y="306">4  Refit the delay distribution</text>
+  <text class="head" x="523" y="306">4  Update the delay distribution</text>
   <text x="523" y="348">Current</text><text x="523" y="386">Proposed</text>
   <path d="M650 343H950M650 381H950" stroke="#c6cdd1"/>
-  <rect x="830" y="331" width="120" height="24" fill="#d5e5ef" stroke="#47738b" stroke-width="1.4"/>
-  <rect x="710" y="369" width="60" height="24" fill="#fbeaca" stroke="#a36729" stroke-width="1.4"/>
+  <rect x="770" y="331" width="150" height="24" fill="#d5e5ef" stroke="#47738b" stroke-width="1.4"/>
+  <rect x="710" y="369" width="120" height="24" fill="#fbeaca" stroke="#a36729" stroke-width="1.4"/>
   <path class="axis" d="M650 405H950M650 405v5M710 405v5M770 405v5M830 405v5M890 405v5M950 405v5"/>
   <g text-anchor="middle">
     <text class="tick" x="650" y="429">0.3 s</text><text class="tick" x="710" y="429">0.4 s</text>

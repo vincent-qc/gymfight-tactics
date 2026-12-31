@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.png" alt="Gymfight Tactics" width="640">
+  <img src="assets/logo.svg" alt="Gymfight Tactics" width="640">
 </p>
 
 <p align="center">An experimental Teamfight Tactics Set 19 environment for reinforcement learning.</p>
@@ -95,7 +95,7 @@ Use `fight["events"]` to inspect individual actions and `fight["snapshots"]` to 
 
 We recommend leaving `domain_randomization=True` when comparing teams or positioning. A carry might survive just long enough to cast because of a small error in our estimate of when an enemy spell lands. Replaying the fight across several seeds with slightly different timings helps you see whether the placement still works when that estimate changes.
 
-At the start of each fight, the simulator samples uncertain spell timings and picks a random order for breaking targeting ties. Gymnasium and PettingZoo enable this by default. For a single fight, pass `domain_randomization=True` to `simulate()` to opt in.
+At combat start, the simulator samples uncertain timings once per champion. All copies of that champion share the draw for the entire fight. A separate random stream breaks targeting ties after distance and priority rules have been applied. Gymnasium and PettingZoo enable this by default. For a single fight, pass `domain_randomization=True` to `simulate()` and inspect the draws in `fight["domain_randomization"]["parameters"]`.
 
 Set `domain_randomization=False` to hold those assumptions fixed while debugging a mechanic. Ordinary game randomness, such as critical strikes, still varies with the seed.
 
@@ -103,15 +103,40 @@ Set `domain_randomization=False` to hold those assumptions fixed while debugging
 
 ![A gameplay clip and three simulated fights agree on the target and cast start. The simulated hits land too late, so we test a shorter delay on other fights.](assets/calibration.svg)
 
-*Figure 1. Fitting the delay between a spell cast and its first hit. The timings are illustrative.*
+*Figure 1. A late first hit suggests a shorter spell delay. Both ranges follow the sampling rule below. The timings are illustrative.*
 
-We start with a video where we can reconstruct both boards. We record each champion's position, star level and items, then replay the fight across several seeds. We compare only what we can see in the footage.
+### Locating the first contradiction
 
-We look for the **first contradiction**. A spell that lands late might give an enemy time to cast, changing every target and damage total that follows. In Figure 1, the target loses health 0.4 to 0.5 seconds after the cast begins. Even the earliest simulated hit lands after 0.6 seconds. We trace the hit back through the event log. The target and cast start both match the video, so we test a shorter delay.
+We reconstruct both boards from a recording and replay the fight across several random seeds. We compare only visible events, starting with the earliest disagreement. A late hit can give a unit time to cast, changing the targets and damage totals for the rest of the fight. Counting each later mismatch as a separate error would obscure the cause.
 
-At the start of each fight, we sample each uncertain timing uniformly from its current range. All copies of a champion share the same timing for the rest of combat. This [domain randomization](env/combat/domain.py) exposes the agent to several plausible timings during training while keeping known values fixed.
+In Figure 1, the target loses health between 0.40 and 0.50 seconds after the cast begins. All three simulated hits land after 0.60 seconds. We trace the damage event back to the cast and target selection. Both agree with the recording, so we test a shorter delay. If the caster had targeted a different unit, we would investigate targeting first.
 
-To fit the delay distribution, we replay the original and proposed settings with the same seeds. We then check the proposed range on other fights. If the shorter delay consistently explains the observed hits, we update the range. If the footage is inconclusive, we leave it unchanged. See the [calibration notes](training/README.md) for details.
+### Fitting the delay
+
+For a spell with an unknown first-hit time, let $b_t$ be the current baseline delay in seconds. The [local search](training/repair/local.py) tests nearby values, halving the step size after each pass. We evaluate each candidate $b$ on the same $N$ fights and $K$ seeds so that a lucky sequence of critical strikes is less likely to favor one candidate.
+
+$$
+\hat b = \underset{b \in \mathcal C_t}{\arg\min}\;
+\frac{1}{NK} \sum_{i=1}^{N} \sum_{k=1}^{K}
+\ell_{\mathrm{end}}\bigl(S(x_i,b,s_k), y_i\bigr)
+$$
+
+Here $\mathcal C_t$ includes the current baseline, $S(x_i,b,s_k)$ is the simulated final board for starting state $x_i$ and seed $s_k$, and $y_i$ is the observed final board. The [default loss](training/repair/scores.py) penalizes differences in survivor identities and positions. The first contradiction tells us **what to vary**. The score tells us **whether the change helps across fights**.
+
+### Updating the distribution
+
+We review the best candidate on held-out fights. If we adopt it, $b_{t+1}=\hat b$. Otherwise $b_{t+1}=b_t$. The [runtime sampler](env/combat/domain.py) then derives the new distribution for the first-hit delay $D$ from that baseline.
+
+$$
+\begin{aligned}
+w &= \max(0.05,\;0.2\,b_{t+1}),\\
+D_{t+1} &\sim \mathrm{Uniform}\!\left(
+\max(0,b_{t+1}-w),\;b_{t+1}+w
+\right).
+\end{aligned}
+$$
+
+For example, changing the baseline from 0.625 to 0.50 seconds moves the sampling interval from **[0.50, 0.75]** to **[0.40, 0.60]** seconds. The 20% margin and 50 ms minimum half-width are fixed engineering choices. We fit the baseline and review each update manually. The interval does not estimate statistical confidence.
 
 ---
 
