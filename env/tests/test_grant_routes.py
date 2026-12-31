@@ -1,11 +1,33 @@
 """Check actual reward deltas separately from catalog dispatch."""
 import unittest
+from env.combat.traits import CATALOG
 from env.game.engine import Match
-from env.game.state import EMBLEMS, COMPLETED, COMPONENTS
+from env.game.state import CHAMPIONS, EMBLEMS, COMPLETED, COMPONENTS
 from env.game.augments import SUPPORTED
 
 
 class GrantRoutes(unittest.TestCase):
+    def test_matching_emblem_packages_always_include_a_valid_pair(self):
+        for cid, cost, star, tank in [('DA_BacklineBlueprint', 3, 1, False),
+                                      ('DA_FrontlineFoundation', 1, 2, True),
+                                      ('DA_StarOfTheShow', 1, 2, False)]:
+            for seed in (23, 4, 7, 11, 19, 31, 44, 65):
+                with self.subTest(augment=cid, seed=seed):
+                    game = Match(seed)
+                    p = game.players[0]
+                    p.items.clear()
+                    p.augment_offers = [cid]
+                    game.select_augment(p, 0)
+                    (_, unit), = p.bench
+                    self.assertEqual((unit.cost, unit.star), (cost, star))
+                    self.assertEqual('Tank' in CHAMPIONS[unit.champion]['role_source'], tank)
+                    self.assertEqual(len(p.items), 1)
+                    trait, = game.emblem_traits[p.items[0]]
+                    self.assertIn(trait, CHAMPIONS[unit.champion]['traits'])
+                    if cid != 'DA_StarOfTheShow':
+                        self.assertEqual(CATALOG[trait]['category'], 'class')
+                    game.pool.audit(game)
+
     def choose(self, name):
         m = Match(7)
         p = m.players[0]

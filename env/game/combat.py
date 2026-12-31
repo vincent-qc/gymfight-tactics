@@ -49,6 +49,8 @@ class CombatAdapter:
                 state.setdefault('mechanics', {}).setdefault('items', {}).setdefault('rules', {}).update(hats)
             if u.champion == SERAPHINE:
                 state['three_star_count'] = len(self.three_star_champions(p))
+            if u.champion == 'DA_Malzahar19':
+                state['ensemble_members'] = p.progress.get('ensemble_members', 0)
             if 'DA_Heavenscale19' in CHAMPIONS[u.champion]['traits']:
                 state['player_level'] = p.level
             state['hype_level']=p.progress.get('hype_level',0)
@@ -131,6 +133,14 @@ class CombatAdapter:
         return replay
     def consume_combat(self,p,replay,side,pvp=True):
         actors={f'{side}:{i}':u for i,(_,u)in enumerate(p.board)}
+        composer = max((u for u in actors.values() if u.champion == 'DA_Malzahar19'),
+                       key=lambda u: (u.star, len(u.items)), default=None)
+        # The combat runtime already includes the previous fights' takedowns.
+        deathbringer = 'DA_DemonVision19_Deathbringer'
+        if deathbringer in p.augment_state and 'augment_state' in replay:
+            runtime = replay['augment_state'][side].get(deathbringer, {})
+            if 'takedowns' in runtime:
+                p.augment_state[deathbringer]['takedowns'] = runtime['takedowns']
         last=replay['snapshots'][-1]['units']
         for record in last:
             u=actors.get(record['id'])
@@ -159,9 +169,10 @@ class CombatAdapter:
                 n=event.get('amount',0)+event.get('shield_damage',0);p.add_progress('damage',n)
                 p.add_progress(event.get('damage_type','')+'_damage',n)
                 if has_xayah:p.add_progress('xayah_damage',n)
-                if CHAMPIONS[u.champion]['source_id']=='DA_Malzahar19':p.add_progress('malzahar_damage',n)
+                if u is composer:p.add_progress('malzahar_damage',n)
                 if event.get('label')=='pentakill_execute':p.add_progress('pentakill_executions',1)
-            elif event['kind']=='buff'and u and event.get('stat')=='max_hp'and event.get('rule_id','').startswith('augments.DA_HeartOfSteel.'):
+            elif (event['kind'] == 'buff' and u and event.get('stat') == 'max_hp'
+                  and event.get('rule_id') == 'augments.DA_HeartOfSteel.periodic'):
                 state=p.augment_state.get('DA_HeartOfSteel',{}).setdefault('permanent_health_by_unit',{});state[u.uid]=state.get(u.uid,0)+event.get('value',0)
             elif event['kind']=='buff'and u and event.get('stat')=='ad'and event.get('rule_id','').startswith('traits.DA_Manager19.'):
                 for cid in('DA_Augment19_Manager_ManagementTrack','DA_Augment19_Manager_ManagementTrackPlus'):

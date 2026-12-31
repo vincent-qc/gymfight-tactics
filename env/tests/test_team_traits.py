@@ -1,9 +1,10 @@
-"""Exercise natural trait activations in eight-unit fights."""
+"""Check fieldable trait activations across team positions, opponents and builds."""
 import unittest
 
 from env.combat import traits
 from env.combat.engine import Combat
 from env.game.engine import Match
+from training.matchups import board as opponent
 
 
 # Front line first, followed by flankers and ranged units.
@@ -19,7 +20,7 @@ TEAMS = (
 )
 POSITIONS = ((0, 1), (0, 3), (0, 5), (1, 2), (1, 4), (3, 0), (3, 3), (3, 6))
 
-# Unfieldable in the 19.2 export.
+# A shop collectible. Its description explicitly precludes combat.
 UNAVAILABLE = {'DA_MysticInstrument19'}
 
 
@@ -29,7 +30,7 @@ def board(names):
 
 
 class TeamTraitTests(unittest.TestCase):
-    def test_team_activations(self):
+    def lineups(self):
         teams = [board(names) for names in TEAMS]
         # Let the game adapter grant Collab only to the selected lobby roster.
         game = Match(7)
@@ -49,19 +50,54 @@ class TeamTraitTests(unittest.TestCase):
                 lineup[slot]['star'] = 3
             teams.append(lineup)
 
+        return teams
+
+    def check_traits(self, sim, side):
+        active = sim.active_traits[side]
+        members = {}
+        for u in sim.living(side):
+            for tid in traits.unit_traits(u):
+                by_name = members.setdefault(tid, {})
+                by_name[u.cid] = max(by_name.get(u.cid, 0), u.star if tid == 'DA_KDA19' else 1)
+        expected = {}
+        for tid, units in members.items():
+            count = sum(units.values())
+            tiers = [row['minUnits'] for row in traits.RESEARCH[tid]['effects'] if row['minUnits'] <= count]
+            if tiers:
+                expected[tid] = count, max(tiers)
+        self.assertEqual({k: (v['count'], v['tier']) for k, v in active.items()}, expected)
+        for tid in active:
+            for u in sim.living(side):
+                if tid in traits.unit_traits(u):
+                    self.assertTrue(u.traits_state[tid]['member'], tid)
+        return set(active)
+
+    def test_team_activations(self):
+        teams = self.lineups()
         covered = set()
         for i in range(0, len(teams), 2):
             sim = Combat(teams[i:i + 2], stage=5, seed=i)
-            for side, active in enumerate(sim.active_traits):
-                with self.subTest(team=i + side):
-                    allies = sim.living(side)
-                    for tid, effect in active.items():
-                        members = [u for u in allies if tid in traits.unit_traits(u)]
-                        count = sum(u.star if tid == 'DA_KDA19' else 1 for u in members)
-                        self.assertEqual(effect['count'], count, tid)
-                        self.assertGreaterEqual(count, effect['tier'], tid)
-                        for u in members:
-                            self.assertTrue(u.traits_state[tid]['member'], tid)
-                    covered.update(active)
+            for side in (0, 1):
+                covered.update(self.check_traits(sim, side))
             self.assertFalse(sim.run()['truncated'])
         self.assertEqual(set(traits.MODULES) - covered, UNAVAILABLE)
+
+    def test_equipped_teams_on_both_sides(self):
+        for side, enemy, size, gear in ((0, 'K/DA', 8, 'DA_BrambleVest'),
+                                        (1, 'Heartsteel', 9, 'DA_DragonsClaw')):
+            covered = set()
+            for i, team in enumerate(self.lineups()):
+                with self.subTest(side=side, lineup=i):
+                    for unit in team:
+                        unit['star'] = max(unit.get('star', 1), 2)
+                        if side:
+                            unit['position'][1] = 6 - unit['position'][1]
+                    team[0]['items'] = [gear, 'DA_WarmogsArmor']
+                    team[-1]['items'] = ['DA_SpearOfShojin', 'DA_GuinsoosRageblade']
+                    teams = [opponent(enemy, flip=bool(i % 2), size=size)]
+                    teams.insert(side, team)
+                    sim = Combat(teams, stage=size - 4, seed=100 * size + i, domain_randomization=True,
+                                 augments=[['DA_CyberneticImplants_Gold'], ['DA_CyberneticUplink_Gold']])
+                    covered.update(self.check_traits(sim, side))
+                    self.assertFalse(sim.run()['truncated'])
+            self.assertEqual(set(traits.MODULES) - covered, UNAVAILABLE)

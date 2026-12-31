@@ -27,6 +27,10 @@ class BaselinePolicy:
         for _ in range(12):
             legal=[i for i in range(5)if game.can_buy(p,i)and not game.shop_disabled(p)]
             if not legal:break
+            instrument = p.progress.get('instrument_offer')
+            if instrument and instrument['slot'] in legal:
+                game.apply(index, {'type': 'buy', 'index': instrument['slot']})
+                continue
             score=lambda i:(p.count(p.shop[i]),sum(bool(set(CHAMPIONS[u.champion]['traits'])&set(CHAMPIONS[p.shop[i]]['traits']))for u in p.units),CHAMPIONS[p.shop[i]]['cost'])
             choice=max(legal,key=score)
             reserve=0 if game.stage==1 or p.hp<35 else min(30,max(0,(game.stage-2)*10))

@@ -8,7 +8,7 @@ The active simulator lists 175 items including 33 artifacts, 50 traits and 384 a
 
 Each unchecked row needs independent validation against a same-patch client fight or game trace. A hook or rule identifies executable code. A game ID reference can be a condition or exclusion. A generic route may only parse grants. The test column counts literal ID presence in test source, so parameterized tests can be missed and a mention alone proves no behavior.
 
-For executable coverage, run the loadout and team tests in `env/tests`. They check board participation, equipment and trait activation. Active Solo Leveling uses a one-champion board. `test_offer_coverage.py` exercises selection, replacement, resource conservation and exclusions. For payout boundaries see `test_champion_grants.py`, `test_item_grants.py`, `test_delayed_rewards.py` and `test_augment_payouts.py`.
+For executable coverage, run the loadout and team tests in `env/tests`. They check board participation, equipment and trait activation. Each nonhero combat augment and artifact has three configurations. Each hero augment has five, including duplicate holders. Active Solo Leveling uses a one-champion board. The 49 fieldable traits are checked in three matchup settings. Mystical Instrument is a shop collectible covered by `test_composer.py`. These counts describe scenarios, not verified effect accuracy. `test_offer_coverage.py` exercises selection, replacement, resource conservation and exclusions. For payout boundaries see `test_champion_grants.py`, `test_item_grants.py`, `test_delayed_rewards.py` and `test_augment_payouts.py`.
 
 Historical flags come from `data/rules/item/audit.data.json`, `trait/audit.data.json` and `augments.data.json`. They are review prompts from 19.1 and may already be resolved by 19.2 changes. The active registries include patch overlays. This inventory cannot detect entities absent from every local catalog.
 
@@ -103,7 +103,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_BlueBuff` | Blue Buff | bluebuff / start_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_BlueBuffRadiant` | Radiant Blue Buff | bluebuff / start_primary | — | Check stats, stacking and acquisition. |
 | [ ] | `DA_Bodyguard19_Emblem` | Bodyguard Emblem | emblems / modify_outgoing_damage, on_attack_primary, on_cast_primary, on_damage_primary, on_kill_secondary, start_primary, tick_continuous / DA_Bodyguard19 | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
-| [ ] | `DA_BrambleVest` | Bramble Vest | bramblevest / modify_incoming_damage, on_damaged_primary, start_primary | — | Check stats, stacking and acquisition. |
+| [ ] | `DA_BrambleVest` | Bramble Vest | bramblevest / modify_incoming_damage, on_damaged_primary, start_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_BrambleVestRadiant` | Radiant Bramble Vest | bramblevest / modify_incoming_damage, on_damaged_primary, start_primary | — | Check stats, stacking and acquisition. |
 | [ ] | `DA_ChaliceOfPower` | Chalice of Power | chaliceofpower / start_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_Choreographer19_Emblem` | Choreographer Emblem | emblems / modify_outgoing_damage, on_attack_primary, on_cast_primary, on_damage_primary, on_kill_secondary, start_primary, tick_continuous / DA_Choreographer19 | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
@@ -139,7 +139,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_GiantSlayer` | Giant Slayer | giantslayer / modify_outgoing_damage | — | Pinned source base damage_amp0.15 conflicts with tooltip-only conditional bonus; shared stats retained unchanged as required. |
 | [ ] | `DA_GiantSlayer_Radiant` | Radiant Giant Slayer | giantslayer / modify_outgoing_damage | — | Pinned source base damage_amp0.15 conflicts with tooltip-only conditional bonus; shared stats retained unchanged as required. |
 | [ ] | `DA_GlitterBomb19_Emblem` | Hyperpop Emblem | stats_only / no local hook / DA_GlitterBomb19 | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
-| [ ] | `DA_GuinsoosRageblade` | Guinsoo's Rageblade | guinsoosrageblade / start_primary | — | Check stats, stacking and acquisition. |
+| [ ] | `DA_GuinsoosRageblade` | Guinsoo's Rageblade | guinsoosrageblade / start_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_GuinsoosRagebladeRadiant` | Radiant Guinsoo's Rageblade | guinsoosrageblade / start_primary | — | Check stats, stacking and acquisition. |
 | [ ] | `DA_HandOfJustice` | Hand Of Justice | handofjustice / on_damaged_primary, start_primary, tick_continuous, tick_primary, update | — | Healing across50% threshold currently refreshed on periodic tick; exact immediate update after heal pending. |
 | [ ] | `DA_HandOfJusticeRadiant` | Radiant Hand of Justice | handofjustice / on_damaged_primary, start_primary, tick_continuous, tick_primary, update | — | Healing across50% threshold currently refreshed on periodic tick; exact immediate update after heal pending. |
@@ -247,7 +247,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_Bodyguard19` | Bodyguard | apply, on_tick, update | — | Buff removed when last living Bodyguard dies; per-tick update and death timing require kernel dispatch. |
 | [ ] | `DA_Choreographer19` | Choreographer | apply | yes | Five-piece DashPercentHealthTriger source variable has no complete behavioral description. |
 | [ ] | `DA_Collab19` | Collab | apply, on_damage, on_damaged, trigger | yes | Combat AD/AP inspirations implemented; exact repeated-inspiration duration/stack interpretation and champion-copy rewards remain unverified/out of scope. |
-| [ ] | `DA_DemonVision19` | Rock | apply | — | Infernal Idol stats, star scaling, projectile geometry and repeat-damage definition absent. No fabricated summon. |
+| [ ] | `DA_DemonVision19` | Rock | apply | yes | Infernal Idol stats, star scaling, projectile geometry and repeat-damage definition absent. No fabricated summon. |
 | [ ] | `DA_DrMundo19_UniqueTrait` | Record Mogul | apply / review champion delegation | — | Champion-specific unique behavior delegated to champion module; implementation there must be separately verified. No blanket ability-variable stat grant. |
 | [ ] | `DA_EDM19` | EDM | apply | — | Upgrade gate is exposed as edm_upgraded; owning champion must implement sourced upgrade packet. |
 | [ ] | `DA_Encore19` | Encore | apply, on_cast, projectile_amounts, projectile_damage | — | Only projectile abilities qualify. Generic AD damage-on-cast removed; owning projectile implementation must apply extra projectile effectiveness. |
@@ -264,11 +264,11 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_Jazz19` | Jazz | apply | yes | Counts source-active nonunique traits. Start-phase ordering of proportionalHP relative to other team bonuses needs verification. |
 | [ ] | `DA_Juggernaut19` | Juggernaut | apply, on_damaged, on_tick, update | — | Linear missingHP interpolation between sourced min/max is explicit hypothesis; source does not supply nonlinear curve. |
 | [ ] | `DA_KDA19` | K/DA | apply | yes | Shared counter must use total KDA star levels. Four-star ascension unsupported. Global stun/burn songs trigger once per team via living leader. Exact song damage tick cadence and AS decay curve not source-certified. |
-| [ ] | `DA_Malzahar19_UniqueTrait` | Composer | apply / review champion delegation | — | Champion-specific unique behavior delegated to champion module; implementation there must be separately verified. No blanket ability-variable stat grant. |
+| [ ] | `DA_Malzahar19_UniqueTrait` | Composer | apply / review champion delegation | yes | Shop collection, team AP and Baron unlock. Check offer odds, price, eligibility and damage credit. |
 | [ ] | `DA_Manager19` | Manager | apply | — | Requires explicit manager_spotlight input; physical spotlight placement rules not simulated. |
 | [ ] | `DA_MissFortune19_UniqueTrait` | 8-Bit | apply / review champion delegation | — | Champion-specific unique behavior delegated to champion module; implementation there must be separately verified. No blanket ability-variable stat grant. |
 | [ ] | `DA_Mosher19` | Slayer | apply, on_damaged, on_tick, update | — | Linear missingHP scaling to sourced maximum; exact curve not independently specified. |
-| [ ] | `DA_MysticInstrument19` | Mystical Instrument | apply / review champion delegation | yes | No champion or emblem grants this trait in the pinned roster. |
+| [ ] | `DA_MysticInstrument19` | Mystical Instrument | apply / review champion delegation | yes | Shop collection, team AP and Baron unlock. Check offer odds, price, eligibility and damage credit. |
 | [ ] | `DA_Nidalee19_UniqueTrait` | Mariachi | apply / review champion delegation | — | Champion-specific unique behavior delegated to champion module; implementation there must be separately verified. No blanket ability-variable stat grant. |
 | [ ] | `DA_Nunu19_UniqueTrait` | Disco | apply, on_cast / review champion delegation | yes | Champion-specific unique behavior delegated to champion module; implementation there must be separately verified. No blanket ability-variable stat grant. |
 | [ ] | `DA_OceanSong19` | Beach Pop | apply | — | Requires explicit ocean_song_empowered input. Physical instrument placement and per-instrument special mechanics not implemented. |
@@ -287,7 +287,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_Trickshot19` | Trickshot | apply, on_attack, on_damage | — | Both attack/ability damage bounce; raw premitigation metadata preferred, postmitigation fallback remains a known formula gap. Projectile geometry/delays/cross-bounce crit rules not supplied. |
 | [ ] | `DA_TrueDamage19` | True Damage | apply, on_attack, on_damage | yes | Requires explicit true_damage_side=A; absent side gives no invented bonus. Source duplicate A/B tier rows conflict. Bonus-damage base and amplification order not client-certified. |
 | [ ] | `DA_TwistedFate19_UniqueTrait` | Tango | apply / review champion delegation | — | Champion-specific unique behavior delegated to champion module; implementation there must be separately verified. No blanket ability-variable stat grant. |
-| [ ] | `DA_Virtuosos19` | Classical | advance, apply, on_enemy_death, reduction | — | Base DamageAmp implemented. Champion-specific Captivate definitions/status assignment, accumulation, reduction and rose healing not implemented by generic trait module. |
+| [ ] | `DA_Virtuosos19` | Classical | advance, apply, on_enemy_death, reduction | yes | Base DamageAmp implemented. Champion-specific Captivate definitions/status assignment, accumulation, reduction and rose healing not implemented by generic trait module. |
 | [ ] | `DA_Zeri19_UniqueTrait` | Goth | apply / review champion delegation | — | Champion-specific unique behavior delegated to champion module; implementation there must be separately verified. No blanket ability-variable stat grant. |
 
 ## Hero augments (7)
@@ -312,7 +312,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_ArcaneViktory` | Arcane Viktor-y | viktor | — | Check combat triggers. |
 | [ ] | `DA_ArmedAndGenerous` | Armed and Generous | gunblade | — | Check combat triggers. |
 | [ ] | `DA_ArmorStand` | Armor Stand | dummy | yes | armor_stand_tank_pool |
-| [ ] | `DA_Ascension` | Ascension | ascension | — | Check combat triggers. |
+| [ ] | `DA_Ascension` | Ascension | ascension | yes | Check combat triggers. |
 | [ ] | `DA_Augment19_Heartsteel_BigSolo` | Big Solo | boost_trait | — | inputs — bias_uids |
 | [ ] | `DA_Augment19_Heartsteel_SmallSquad` | Small Squad | boost_trait | — | Check combat triggers. |
 | [ ] | `DA_Augment19_Manager_StakeholderMeeting` | Stakeholder Management | manager | — | inputs — manager_uids |
@@ -340,8 +340,8 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_CyberneticUplink_Gold` | Cybernetic Uplink | cybernetic | yes | Check combat triggers. |
 | [ ] | `DA_DeadlierBlades` | Deadlier Blades | deadlier_blade | — | permanent_stat_credit, inputs — takedowns_by_unit |
 | [ ] | `DA_DeadlierCaps` | Deadlier Caps | deadlier_cap | — | permanent_stat_credit, inputs — takedowns_by_unit |
-| [ ] | `DA_DemonVision19_Deathbringer` | Deathbringer | deathbringer | — | permanent_stat_credit, inputs — takedowns |
-| [ ] | `DA_DemonVision19_RockAllNite` | Rock All Nite | rock | — | Check combat triggers. |
+| [ ] | `DA_DemonVision19_Deathbringer` | Deathbringer | deathbringer | yes | permanent_stat_credit, Infernal Idol effects unavailable without the summon, inputs — takedowns |
+| [ ] | `DA_DemonVision19_RockAllNite` | Rock All Nite | rock | — | Infernal Idol effects unavailable without the summon |
 | [ ] | `DA_DoubleTrouble` | Double Trouble | double | — | Check combat triggers. |
 | [ ] | `DA_Dummify` | Dummify | dummy | — | dummify_creation, inputs — dummy_health |
 | [ ] | `DA_EarlyLearnings` | Early Learnings | early | yes | inputs — rounds_fought |
@@ -360,11 +360,11 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_GroupHugII` | Group Hug II | group_hug | — | Check combat triggers. |
 | [ ] | `DA_HealingOrbsI` | Healing Orbs | orbs | — | orb_selection |
 | [ ] | `DA_HealingOrbsII` | Healing Orbs II | orbs | — | orb_selection |
-| [ ] | `DA_HeartOfSteel` | Heart of Steel | heart | — | permanent_stat_credit, inputs — permanent_health_by_unit |
+| [ ] | `DA_HeartOfSteel` | Heart of Steel | heart | yes | permanent_stat_credit, inputs — permanent_health_by_unit |
 | [ ] | `DA_HoldTheLine` | Hold the Line | hold_line | — | Check combat triggers. |
 | [ ] | `DA_InfinityProtection` | Infinity Protection | infinity_shield | — | temporary_shield_lifetime |
-| [ ] | `DA_InvestmentStrategy` | Investment Strategy II | investment | — | inputs — interest_earned |
-| [ ] | `DA_InvestmentStrategyI` | Investment Strategy | investment | — | inputs — interest_earned |
+| [ ] | `DA_InvestmentStrategy` | Investment Strategy II | investment | yes | inputs — interest_earned |
+| [ ] | `DA_InvestmentStrategyI` | Investment Strategy | investment | yes | inputs — interest_earned |
 | [ ] | `DA_IonicSpark19_ForeverBurningBrighter` | Forever Burning Brighter | gifts | — | inputs — gifts |
 | [ ] | `DA_IonicSpark19_LightUpTheSky` | Light up the Sky | light_sky | — | Check combat triggers. |
 | [ ] | `DA_IonicSpark19_OurHeartsAligned` | Our Hearts Aligned | hearts | — | Check combat triggers. |
@@ -394,7 +394,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_SoloPlate` | Solo Plate | solo_plate | — | Check combat triggers. |
 | [ ] | `DA_SoulAwakening` | Soul Awakening | soul | — | soul_true_damage_basis |
 | [ ] | `DA_SpiritOfRedemption` | Spirit Of Redemption | spirit | — | Check combat triggers. |
-| [ ] | `DA_StandUnited` | Stand United | stand | — | Check combat triggers. |
+| [ ] | `DA_StandUnited` | Stand United | stand | yes | Check combat triggers. |
 | [ ] | `DA_StrangeDuet` | Strange Duet | duet | — | Check combat triggers. |
 | [ ] | `DA_StrangeDuetII` | Strange Duet II | duet | — | Check combat triggers. |
 | [ ] | `DA_StrangeDuetIII` | Strange Duet III | duet | — | Check combat triggers. |
@@ -472,7 +472,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_Augment19_Manager_ManagementTrack` | Management Track | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_Augment19_Manager_ManagementTrackPlus` | Management Track+ | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_AugmentedPower` | Augmented Power | game ID reference | — | Check grants and later triggers. |
-| [ ] | `DA_BacklineBlueprint` | Backline Blueprint | game ID reference | — | Check grants and later triggers. |
+| [ ] | `DA_BacklineBlueprint` | Backline Blueprint | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_BackupBows` | Backup Bows | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_BandOfThieves` | Band of Thieves | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_BandOfThievesII` | Band of Thieves II | game ID reference | — | Check grants and later triggers. |
@@ -503,8 +503,8 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_CalculatedLoss` | Calculated Loss | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_CallToChaos` | Call To Chaos | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_CalledShot` | Called Shot | game ID reference | — | Check grants and later triggers. |
-| [ ] | `DA_CapitalGainsI` | Capital Gains | game ID reference | — | Check grants and later triggers. |
-| [ ] | `DA_CapitalGainsII` | Capital Gains II | game ID reference | — | Check grants and later triggers. |
+| [ ] | `DA_CapitalGainsI` | Capital Gains | game ID reference | yes | Check grants and later triggers. |
+| [ ] | `DA_CapitalGainsII` | Capital Gains II | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_CaretakersAlly` | Caretaker's Ally | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_CaretakersFavor` | Caretaker's Favor | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_CarveAPath` | Carve a Path | game ID reference | — | Check grants and later triggers. |
@@ -548,7 +548,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_ForgeAFriend` | Forge A Friend | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_ForgedInStrength` | Forged In Strength | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_FourFourTime` | 4/4 Time | game ID reference | yes | Check grants and later triggers. |
-| [ ] | `DA_FrontlineFoundation` | Frontline Foundation | game ID reference | — | Check grants and later triggers. |
+| [ ] | `DA_FrontlineFoundation` | Frontline Foundation | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_FutureFocused` | Future Focused | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_GainGold` | Gain 21 Gold | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_GainGoldPlus` | Gain 28 Gold | generic / inspect | — | Check grants and later triggers. |
@@ -564,13 +564,13 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_GoodForSomethingI` | Good For Something | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_HardBargain` | Hard Bargain | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_Heavenscale19_TheImmortalJourney` | The Immortal Journey | generic / inspect | — | Check grants and later triggers. |
-| [ ] | `DA_HedgeFund` | Hedge Fund | game ID reference | — | Check grants and later triggers. |
+| [ ] | `DA_HedgeFund` | Hedge Fund | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_HeroicGrabBag` | Heroic Grab Bag | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_HeroicGrabBagPlus` | Heroic Grab Bag+ | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_HeroicGrabBagPlusPlus` | Heroic Grab Bag++ | generic / inspect | — | Check grants and later triggers. |
-| [ ] | `DA_Hustler` | Hustler | game ID reference | — | Check grants and later triggers. |
-| [ ] | `DA_InvestedPlus` | Invested+ | game ID reference | — | Check grants and later triggers. |
-| [ ] | `DA_InvestedPlusPlus` | Invested++ | game ID reference | — | Check grants and later triggers. |
+| [ ] | `DA_Hustler` | Hustler | game ID reference | yes | Check grants and later triggers. |
+| [ ] | `DA_InvestedPlus` | Invested+ | game ID reference | yes | Check grants and later triggers. |
+| [ ] | `DA_InvestedPlusPlus` | Invested++ | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_IronAssets` | Iron Assets | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_ItemGrabBag` | Item Grab Bag | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_KeepingTempo` | Keeping Tempo | game ID reference | — | Check grants and later triggers. |
@@ -642,7 +642,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_SpreadingRootsPlus` | Spreading Roots+ | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_StaffSmith1` | Staffsmith | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_Staffsmith` | Staffsmith II | generic / inspect | — | Check grants and later triggers. |
-| [ ] | `DA_StarOfTheShow` | Star of the Show | game ID reference | — | Check grants and later triggers. |
+| [ ] | `DA_StarOfTheShow` | Star of the Show | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_StatsOnStats` | Stats On Stats | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_StatsOnStatsII` | Stats On Stats II | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_Swiftstriker19_DeathByAThousandCuts` | Death by a Thousand Cuts | game ID reference | yes | Check grants and later triggers. |

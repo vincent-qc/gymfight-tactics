@@ -8,6 +8,20 @@ from env.game.state import ARTIFACTS, AUGMENTS, COMPLETED, COMPONENTS, EMBLEMS, 
 
 
 class ItemGrantTests(unittest.TestCase):
+    def test_emblem_anvils_and_reforges_distinguish_traits_not_aliases(self):
+        game = Match(45)
+        p = game.players[0]
+        game.offer_anvil(p, 'emblem')
+        self.assertEqual(len({ITEMS[i]['name'] for i in p.choices[0]['options']}), 4)
+        self.assertEqual(len({ITEMS[i]['name'] for i in EMBLEMS}), len(EMBLEMS))
+        game = Match(12)
+        p = game.players[0]
+        p.items = ['TFT_Emblem_CHANGEME']
+        p.consumables['reforger'] = 1
+        game.use_consumable(p, 'reforger', 0)
+        self.assertIn(p.items[0], EMBLEMS)
+        self.assertNotEqual(ITEMS[p.items[0]]['name'], 'Prodigy Emblem')
+
     def test_pandora_and_reforger_preserve_each_item_family(self):
         game, p = self.select('PandorasItemsI', 2)
         pools = (ARTIFACTS, EMBLEMS, TACTICIANS, RADIANT, COMPLETED, COMPONENTS)

@@ -19,6 +19,9 @@ class Inventory:
         return 1+extra
     def used_team_size(self,p):return sum(self.piece_size(p,u)for _,u in p.board)
     def can_buy(self,p,index):
+        offer = p.progress.get('instrument_offer')
+        if offer and offer['slot'] == index:
+            return p.gold >= offer['cost']
         if not 0<=index<5 or not p.shop[index]:return False
         cid=p.shop[index]
         if p.gold<CHAMPIONS[cid]['cost']:return False
@@ -112,6 +115,15 @@ class Inventory:
         return tracked
     def buy(self,p,index):
         if not self.can_buy(p,index):raise IllegalAction('Shop purchase cannot settle onto the bench')
+        offer = p.progress.get('instrument_offer')
+        if offer and offer['slot'] == index:
+            p.progress.pop('instrument_offer')
+            p.gold -= offer['cost']
+            collected = p.progress.setdefault('instrument_rarities', [])
+            collected.append(offer['cost'])
+            p.progress['ensemble_members'] = len(collected)
+            self.emit('buy_instrument', player=p.index, rarity=offer['cost'])
+            return
         cid=p.shop[index];p.gold-=CHAMPIONS[cid]['cost'];p.shop[index]=None;p.bought_this_round=True
         p.unlock_weights[cid]=1.;u=self.acquire(p,cid,reserved=1)
         self.on_buy(p,u);self.emit('buy',player=p.index,champion=cid,shop_slot=index)
@@ -189,7 +201,7 @@ class Inventory:
         elif kind=='reforger':
             if not 0<=slot<len(p.items)or p.consumables.get(kind,0)<=0:raise IllegalAction('Reforger needs an item')
             old=p.items[slot]
-            pool=[x for x in REROLL_POOLS.get(old, ()) if x!=old]
+            pool = [x for x in REROLL_POOLS.get(old, ()) if ITEMS[x]['name'] != ITEMS[old]['name']]
             if not pool:raise IllegalAction('No alternative in this item family')
             p.consumables[kind]-=1;p.items[slot]=self.rng.choice(pool)
         else:raise IllegalAction('Unknown consumable')

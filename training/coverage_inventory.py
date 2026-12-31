@@ -51,7 +51,10 @@ def generate():
         'so parameterized tests can be missed and a mention alone proves no behavior.',
         '',
         'For executable coverage, run the loadout and team tests in `env/tests`. They check board participation, '
-        'equipment and trait activation. Active Solo Leveling uses a one-champion board. '
+        'equipment and trait activation. Each nonhero combat augment and artifact has three configurations. '
+        'Each hero augment has five, including duplicate holders. Active Solo Leveling uses a one-champion board. '
+        'The 49 fieldable traits are checked in three matchup settings. Mystical Instrument is a shop collectible '
+        'covered by `test_composer.py`. These counts describe scenarios, not verified effect accuracy. '
         '`test_offer_coverage.py` exercises selection, replacement, resource conservation and exclusions. '
         'For payout boundaries see `test_champion_grants.py`, `test_item_grants.py`, '
         '`test_delayed_rewards.py` and `test_augment_payouts.py`.',
@@ -144,8 +147,8 @@ def generate():
         flag = ' '.join(ta.get(key, {}).get('unresolved', []))
         if key == 'DA_Heavenscale19':
             flag = 'Check timing of the one-time scroll choice and the level 11 finale.'
-        elif key == 'DA_MysticInstrument19':
-            flag = 'No champion or emblem grants this trait in the pinned roster.'
+        elif key in {'DA_MysticInstrument19', 'DA_Malzahar19_UniqueTrait'}:
+            flag = 'Shop collection, team AP and Baron unlock. Check offer odds, price, eligibility and damage credit.'
         elif key in {traits.INDIE, traits.RISING_STAR, traits.SUPERSTAR}:
             flag = 'Check follower draw weights, note targeting, timing and retained upgrades.'
         return row['name'], route, flag or 'Check tiers and event timing.'
@@ -158,6 +161,8 @@ def generate():
             route = ('Double Up' if key in MODE_EXCLUDED else 'received only' if key in RECEIVED_ONLY
                      else 'disabled 19.2' if key == 'DA_KDA19_StarPower' else 'unsupported')
         checks = list(row.get('verification', {}).get('unresolved', []))
+        if key in {'DA_DemonVision19_Deathbringer', 'DA_DemonVision19_RockAllNite'}:
+            checks.append('Infernal Idol effects unavailable without the summon')
         if key in hero_ids:
             mode = rule['params']['mode']
             route += ' / ' + mode

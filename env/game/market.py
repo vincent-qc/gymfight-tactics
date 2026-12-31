@@ -34,17 +34,38 @@ class SharedPool:
         cid=game.rng.choice(sorted(choices));self.take(cid);return cid
     def refresh(self,game,p,force=False):
         if p.locked and not force:return
+        p.progress.pop('instrument_offer', None)
         for cid in p.shop:
             if cid:self.put(cid)
         p.shop=[None]*5
         for cid in p.unlocked:
             if not p.has(cid):p.unlock_weights[cid]=max(.2,p.unlock_weights.get(cid,1)*.8)
         for i in range(5):p.shop[i]=self.draw(game,p)
+        if any(u.champion == 'DA_Malzahar19' for _, u in p.board):
+            self.offer_instrument(game, p)
         if p.unlock_queue:
             cid=p.unlock_queue.pop(0)
             if self.take(cid):
                 if p.shop[4]:self.put(p.shop[4])
                 p.shop[4]=cid
+
+    def offer_instrument(self, game, p):
+        # Estimate frequency from the two shop counters. Use a normal shop roll
+        # for rarity and price, leaving the rightmost unlock slot untouched.
+        from env.combat.traits import RESEARCH
+        values = RESEARCH['DA_Malzahar19_UniqueTrait']['effects'][0]['variables']
+        slot = 3
+        cid = p.shop[slot]
+        if not cid:
+            return
+        rarity = min(5, CHAMPIONS[cid]['cost'])
+        if rarity in p.progress.get('instrument_rarities', ()):
+            return
+        if game.rng.random() < values['UniqueTrait_GLP_NumInstruments'] / values['UniqueTrait_GLP_NumShops']:
+            self.put(cid)
+            p.shop[slot] = None
+            p.progress['instrument_offer'] = {'slot': slot, 'cost': rarity}
+
     def audit(self,game):
         held=Counter()
         for p in game.players:

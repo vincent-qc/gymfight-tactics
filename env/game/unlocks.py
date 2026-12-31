@@ -25,7 +25,7 @@ class Unlocks:
          'DA_Alune19':lambda:unique(['DA_Heartsteel19','DA_Prodigy19'])>=4,
          'DA_Aphelios19':lambda:any(k in sources and sources[k].star>=2 for k in('DA_Alune19','DA_Yone19')),
          'DA_Ashe19':lambda:equipped(['DA_OceanSong19'],2),
-         'DA_BaronNashor19':lambda:progress.get('ensemble_members',0)>=5 or progress.get('malzahar_damage',0)>=60000,
+         'DA_BaronNashor19':lambda:progress.get('ensemble_members',0)>=5 and progress.get('malzahar_damage',0)>=60000,
          'DA_Evelynn19':lambda:unique(['DA_KDA19','DA_Renegade19'])>=3,
          'DA_Gwen19':lambda:progress.get('fan_cheers',0)>=250,
          'DA_Janna19':lambda:progress.get('xayah_interest',0)>=25,

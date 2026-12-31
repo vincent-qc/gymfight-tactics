@@ -53,14 +53,23 @@ class SpecialAugments(ResearchRules):
         self.approximate_reward(p,cid,gold=total,components=int(total>=9),completed=int(total>=15));return rolls
     def blueprint(self,p,cid):
         from env.combat.traits import CATALOG
-        frontline=cid=='DA_FrontlineFoundation';star=2 if frontline or cid=='DA_StarOfTheShow'else 1;cost=1 if star==2 else 3
-        choices=[k for k,v in CHAMPIONS.items()if v['cost']==cost and('Tank'in v['role_source'])==frontline and k not in self.unlocks]
-        unit=self.acquire(p,self.rng.choice(choices),star,grant=True)
-        traits=self.unit_traits(unit)
-        if cid!='DA_StarOfTheShow':traits={tid for tid in traits if CATALOG[tid]['category']=='class'}
-        emblems=[item for item in EMBLEMS if set(self.emblem_traits.get(item,()))&traits]
-        if emblems:self.add_item(p,self.rng.choice(emblems))
-        if cid=='DA_StarOfTheShow':p.augment_state[cid]['champion']=unit.champion
+        frontline = cid == 'DA_FrontlineFoundation'
+        any_trait = cid == 'DA_StarOfTheShow'
+        cost, star = (1, 2) if frontline or any_trait else (3, 1)
+        # Draw a champion first so having two matching emblems does not double its odds.
+        choices = {}
+        for champion, row in CHAMPIONS.items():
+            if row['cost'] != cost or ('Tank' in row['role_source']) != frontline or champion in self.unlocks:
+                continue
+            traits = {t for t in row['traits'] if any_trait or CATALOG[t]['category'] == 'class'}
+            matches = [i for i in EMBLEMS if not traits.isdisjoint(self.emblem_traits[i])]
+            if matches:
+                choices[champion] = matches
+        champion = self.rng.choice(list(choices))
+        self.acquire(p, champion, star, grant=True)
+        self.add_item(p, self.rng.choice(choices[champion]))
+        if any_trait:
+            p.augment_state[cid]['champion'] = champion
     def special_select(self,p,cid):
         from env.game.augments import AUGMENTS
         s=p.augment_state[cid]

@@ -20,10 +20,12 @@ AUGMENT_IDS=sorted(AUGMENTS)
 RECIPES={tuple(sorted(v.get('components',[]))):k for k,v in ITEMS.items()if len(v.get('components',[]))==2 and all('Component' in x for x in v['components'])}
 COMPONENTS=[k for k in ITEMS if 'Component' in k and not any(x in k for x in('Duplicator','Remover'))]
 ARTIFACTS=[k for k,v in ITEMS.items()if 'Artifact' in k]
-EMBLEMS=[k for k,v in ITEMS.items()if 'Emblem'in k]
+# Crafting can return a legacy Prodigy ID. Draw its canonical item only once.
+EMBLEMS = [k for k, v in ITEMS.items() if v.get('category_source') == 'emblem' and v.get('source_id', k) == k]
 
 REROLL_POOLS = {cid: pool for pool in (COMPONENTS, COMPLETED, TACTICIANS, RADIANT, ARTIFACTS, EMBLEMS)
                 for cid in pool}
+REROLL_POOLS['TFT_Emblem_CHANGEME'] = EMBLEMS
 
 class IllegalAction(ValueError):pass
 
