@@ -247,6 +247,21 @@ class AugmentTriggers(unittest.TestCase):
         self.assertEqual(runtime["takedowns"], 2)
 
 
+class AugmentTimingTests(unittest.TestCase):
+    def test_seraphim_pays_regen_on_the_current_ap_threshold(self):
+        for staff, base in (("DA_ArchangelsStaff", 1), ("DA_ArchangelsStaffRadiant", 2)):
+            with self.subTest(item=staff):
+                sim = Combat([[spec("DA_Ashe19", items=[staff])], [spec()]], traits=False,
+                             dt=.1, augments=[["DA_SeraphimsStaff"], []])
+                holder, enemy = sim.units
+                holder.next_action = enemy.next_action = 10
+                for ap, bonus in ((130, 2), (109, 0), (110, 2), (110, 2), (109, 0)):
+                    holder.stats["ap"] = ap
+                    before = holder.mana
+                    sim.step()
+                    self.assertAlmostEqual(holder.mana - before, (base + bonus) * sim.dt)
+
+
 def trigger_test(cid, kind):
     def test(self):
         self.cid = cid

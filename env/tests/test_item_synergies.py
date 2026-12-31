@@ -122,6 +122,23 @@ class ItemSynergyTests(unittest.TestCase):
                         owners = [e['source'] for e in sim.events if e.get('label') == 'burn']
                         self.assertEqual(owners, [first.uid] * 5 + [second.uid] * count)
 
+    def test_refresh_just_before_expiry_shares_the_pending_burn_tick(self):
+        for dt in (.05, .15, .24):
+            with self.subTest(dt=dt):
+                sim = Combat([[spec('DA_Jax19'), spec('DA_Ashe19', pos=[2, 2])],
+                              [spec('DA_Taric19', 3)]], traits=False, dt=dt)
+                first, second, target = sim.units
+                for unit in sim.units:
+                    unit.next_action = 20
+                sim.apply_burn(first, target, .02, 5)
+                sim.later(4.99, lambda: sim.apply_burn(second, target, .01, 10))
+                advance(sim, 16)
+                hits = [e for e in sim.events if e.get('label') == 'burn']
+                self.assertEqual([e['source'] for e in hits], [first.uid] * 5 + [second.uid] * 10)
+                for deadline, hit in enumerate(hits, 1):
+                    self.assertLessEqual(deadline, hit['t'])
+                    self.assertLess(hit['t'], deadline + dt)
+
     def test_overlapping_burns_keep_tick_deadlines_and_source(self):
         for dt in (.05, .03, .15, .24):
             with self.subTest(dt=dt):

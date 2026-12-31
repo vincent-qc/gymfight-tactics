@@ -411,10 +411,13 @@ class Combat:
         self.cc(target,'wound',duration,source=source,magnitude=.33)
         # One tick stream per victim. A weaker refresh must never extend a
         # stronger burn or attribute its later damage to the wrong attacker.
-        burns = target.kernel_state.get('burn')
-        running = burns and any(b['until'] >= self.t for b in burns.values())
+        stream = target.kernel_state.get('burn')
+        # A late frame can process a refresh just before a still-owed tick.
+        running = stream and any(b['until'] + 1e-8 >= min(self.t, stream['next_tick'])
+                                 for b in stream['effects'].values())
         if not running:
-            burns = target.kernel_state['burn'] = {}
+            stream = target.kernel_state['burn'] = {'effects': {}}
+        burns = stream['effects']
         key = f'{source.uid}:{rate}'
         expiry = max(self.t + duration, burns.get(key, {}).get('until', 0))
         burns[key] = {'rate': rate, 'source': source.uid, 'until': expiry}
@@ -422,7 +425,7 @@ class Combat:
             return
 
         def tick(deadline):
-            if not target.alive or target.kernel_state.get('burn') is not burns:
+            if not target.alive or target.kernel_state.get('burn') is not stream:
                 return
             for key in list(burns):
                 if deadline > burns[key]['until'] + 1e-8:
@@ -437,6 +440,7 @@ class Combat:
 
         def schedule(deadline):
             # Pay the preceding interval before a same-time hit can replace its owner.
+            stream['next_tick'] = deadline
             self.later(deadline - self.t, lambda: tick(deadline), boundary=True)
         schedule(self.t + 1)
 
@@ -469,6 +473,8 @@ class Combat:
 
     def _damage(self,source,target,value,kind,proc,label,resist_ignore,armor_ignore,mr_ignore,can_crit):
         if target.status.get('invulnerable',0)>self.t:return 0.
+        if target.items:
+            items.dispatch('before_damage', self, target)
         if hasattr(target.module, 'before_damage') and not target.kernel_state.get('summon'):
             self.invoke(target, 'before_damage')
         raw=value
@@ -744,6 +750,7 @@ class Combat:
         order=[u for u in self.units if u.alive];self.rng.shuffle(order)
         for u in order:
             if not u.alive:continue
+            augment_rules.before_regeneration(self, u)
             self.gain_mana(u,u.stat('mana_regen')*self.dt,reason='regeneration')
             if not u.kernel_state.get('summon'):self.invoke(u,'on_tick',self.dt)
             if not u.alive:continue
