@@ -178,6 +178,9 @@ class TeamAugmentTests(unittest.TestCase):
                              set(runtime.values()))
         elif kind == "gunblade":
             self.assertTrue(any(e["kind"] == "heal" and e["source"] == units[0].uid
+                                and e["rule_id"] == f"augments.{cid}.heal" and e["amount"] > 0
+                                for e in sim.events))
+            self.assertTrue(any(e["kind"] == "heal" and e["source"] == units[0].uid
                                 and e["rule_id"] == "kernel.attack" and e["amount"] > 0 for e in sim.events))
         elif kind == "orbs":
             self.assertTrue(any(e["kind"] == "heal" and e["source"] == e["target"]

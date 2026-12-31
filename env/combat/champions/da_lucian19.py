@@ -54,11 +54,12 @@ def on_cast(sim, u, target):
     if not u.traits_state.get('encore'):
         return cast_plan(sim, u, target, PLAN)
     with sim.rule(f'champions.{u.cid}.cast.0'):
-        from env.combat.behavior import value
+        from env.combat.behavior import targets, value
         op = PLAN['cast'][0]
         raw = value(u, op)
-        for _ in range(op['hits']):
-            projectile_damage(sim, u, target, raw, op['kind'])
+        for victim in targets(sim, u, target, op):
+            for _ in range(op['hits']):
+                projectile_damage(sim, u, victim, raw, op['kind'])
 
 def on_tick(sim, u, dt):
     second = int(sim.t)
