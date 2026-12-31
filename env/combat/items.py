@@ -336,6 +336,16 @@ def on_kill(sim,u,target):
     dispatch('on_kill_secondary',sim,u,target)
 
 
+def damage_amp(sim, u, target):
+    bonus = 0.
+    for cid in u.items:
+        fn = getattr(MODULES[cid], 'damage_amp', None)
+        if fn:
+            with sim.rule(f'items.{cid}.damage_amp'), sim.actor(u):
+                bonus += fn(u, cid, target)
+    return bonus
+
+
 def modify_outgoing_damage(sim,u,target,value,kind,label):
     for cid in list(u.items):
         fn=getattr(MODULES[cid],'modify_outgoing_damage',None)

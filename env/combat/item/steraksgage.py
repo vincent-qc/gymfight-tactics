@@ -15,3 +15,5 @@ def on_damaged_primary(sim,u,cid,source,amount):
             if shield[1]>0:sim.later(sim.dt,decay)
         sim.later(sim.dt,decay)
     once_threshold(sim,u,cid,effect(cid,'MaxHealthProcThreshold'),trigger)
+
+on_deferred_damage = on_damaged_primary

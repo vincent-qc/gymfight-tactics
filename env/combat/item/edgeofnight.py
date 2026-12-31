@@ -22,3 +22,5 @@ def on_damaged_primary(sim, u, cid, source, amount):
         sim.heal(u, (u.stat('max_hp') - u.hp) * ratio)
 
     once_threshold(sim, u, cid, effect(cid, 'HPPercentageToProcAt'), trigger)
+
+on_deferred_damage = on_damaged_primary

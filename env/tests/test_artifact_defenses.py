@@ -22,6 +22,44 @@ def advance(sim, seconds):
 
 
 class ArtifactDefenseTests(unittest.TestCase):
+    def test_deferred_health_loss_triggers_defenses_without_extra_hits(self):
+        for item, fraction in (('DA_SteraksGage', .6), ('DA_Bloodthirster', .5),
+                               ('DA_EdgeOfNight', .4), ('DA_ProtectorsVow', .4),
+                               ('DA_Artifact_ZhonyasParadox', .4)):
+            for suffix in (('',) if 'Artifact' in item else ('', 'Radiant')):
+                with self.subTest(item=item + suffix):
+                    gear = ['DA_Artifact_DeathsDefiance', item + suffix, 'DA_TitansResolve']
+                    sim = Combat([[spec('DA_Jax19')], [spec('DA_Taric19', items=gear)]], traits=False)
+                    attacker, holder = sim.units
+                    attacker.next_action = holder.next_action = 10
+                    full = holder.hp
+                    sim.damage(attacker, holder, full * (1 - fraction + .05), 'true')
+                    rules = holder.items_state['rules']
+                    self.assertFalse(rules.get(item + suffix, {}).get('triggered'))
+                    advance(sim, 4)
+                    self.assertTrue(rules.get(item + suffix, {}).get('triggered'))
+                    self.assertEqual(rules['DA_TitansResolve']['stacks'], 1)
+                    if item in ('DA_Bloodthirster', 'DA_ProtectorsVow', 'DA_SteraksGage'):
+                        self.assertEqual(len(holder.shields), 1)
+                    else:
+                        self.assertGreater(holder.status['untargetable'], sim.t)
+
+    def test_deferred_health_loss_activates_plot_armor(self):
+        sim = Combat([[spec('DA_Jax19')], [spec('DA_Taric19', items=['DA_Artifact_DeathsDefiance'])]],
+                     traits=False, augments=[[], ['Plot Armor']])
+        attacker, holder = sim.units
+        attacker.next_action = holder.next_action = 10
+        armor = holder.stat('armor')
+        sim.damage(attacker, holder, holder.hp * .6, 'true')
+        self.assertEqual(holder.stat('armor'), armor)
+        # The eleventh deferred tick crosses half health before other queued hits.
+        observed = []
+        for time in (2.5, 2.75):
+            sim.later(time, lambda: observed.append(holder.stat('armor')))
+        advance(sim, 4)
+        self.assertEqual(observed, [armor, armor + 30])
+        self.assertEqual(holder.stat('armor'), armor + 30)
+
     def test_deaths_defiance_defers_only_damage_remaining_after_mitigation(self):
         items = ['DA_Artifact_DeathsDefiance', 'DA_SteadfastHeart']
         for order in (items, items[::-1]):

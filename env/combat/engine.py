@@ -156,6 +156,8 @@ class Combat:
                     self.buff(u,'as',u.base_as*{1:0.,2:.05,3:.1,4:.2}.get(stage,.3))
         augment_rules.start(self)
         for u in self.units:
+            if u.items:
+                items.dispatch('combat_start', self, u)
             initial=u.initial_state
             if 'hp' in initial:
                 hp=initial['hp']
@@ -351,7 +353,12 @@ class Combat:
     def nonlethal_damage(self,source,target,value,label='deferred_damage'):
         if not target.alive:return 0.
         lost=min(max(0,value),max(0,target.hp-1));target.hp-=lost;source.damage+=lost
-        self.emit('damage',source,target,amount=lost,damage_type='true',label=label,post_mitigation=True,nonlethal=True)
+        event = self.emit('damage',source,target,amount=lost,damage_type='true',label=label,post_mitigation=True,nonlethal=True)
+        if lost:
+            # Health thresholds respond immediately, without counting a second hit.
+            with self.rule(self._rule_id, event):
+                augment_rules.damaged(self, target)
+                items.dispatch('on_deferred_damage', self, target, source, lost)
         return lost
 
     def execute(self,source,target,label='execute'):
@@ -434,7 +441,8 @@ class Combat:
             if hasattr(source.module, 'outgoing_multiplier'):
                 value *= source.module.outgoing_multiplier(source, target)
             value=items.modify_outgoing_damage(self,source,target,max(0,value),kind,label)
-            amplifier=1+source.stat('amp')-self.status_strength(source,'weaken_amp',.1)
+            amplifier = 1 + source.stat('amp') + items.damage_amp(self, source, target)
+            amplifier -= self.status_strength(source, 'weaken_amp', .1)
             ot_multiplier=overtime.state(self.t)['damage_multiplier']
             value=max(0,value)*max(0,amplifier)*ot_multiplier
             value*=1-self.status_strength(source,'weaken',.1)
