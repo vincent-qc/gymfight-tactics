@@ -359,11 +359,11 @@ class Combat:
         if running:
             return
 
-        def tick():
+        def tick(deadline):
             if not target.alive or target.kernel_state.get('burn') is not burns:
                 return
             for key in list(burns):
-                if self.t > burns[key]['until'] + 1e-8:
+                if deadline > burns[key]['until'] + 1e-8:
                     del burns[key]
             if not burns:
                 target.kernel_state.pop('burn')
@@ -371,8 +371,12 @@ class Combat:
             active = max(burns.values(), key=lambda b: b['rate'])
             owner = next(u for u in self.units if u.uid == active['source'])
             self.damage(owner, target, target.stat('max_hp') * active['rate'], 'true', proc=False, label='burn')
-            self.later(1, tick)
-        self.later(1, tick)
+            schedule(deadline + 1)
+
+        def schedule(deadline):
+            # A late simulation step must not shift the next burn deadline.
+            self.later(deadline - self.t, lambda: tick(deadline))
+        schedule(self.t + 1)
 
     def dot(self, source, target, total, duration, kind='magic', *, interval=1.):
         ticks = max(1, math.ceil(duration / interval))

@@ -52,6 +52,30 @@ class AsheFlurryTests(unittest.TestCase):
                                  [10] * hits + [.03 * u.stat("max_hp") * .4] * hits)
             self.assertEqual(u.attacks, 1)
 
+    def test_graves_final_volley_extends_on_bullet_or_item_kill(self):
+        for lethal in ("ability", "item"):
+            with self.subTest(lethal=lethal):
+                sim, u, (v, w) = fixture("Graves", [(3, 2), (3, 0)])
+                u.items = ["DA_Artifact_HellfireHatchet"]
+                speed = u.stat("as")
+                sim.invoke(u, "on_cast", v)
+                attack(sim, u, v)
+                # Leave one HP after the same volley to isolate its first on-hit.
+                v.hp = 1 + (sum(damage(sim, v, "ability")) if lethal == "item" else 0)
+                attack(sim, u, v)
+                death, = [e for e in sim.events if e["kind"] == "death"]
+                self.assertEqual(sim.events[death["parent_event_id"]]["label"], lethal)
+                self.assertEqual(u.champion_state["empowered_attacks"], 1)
+                self.assertAlmostEqual(u.stat("as"), speed + 1.25 * u.base_as)
+                attack(sim, u, w)
+                self.assertTrue(damage(sim, w, "ability"))
+                self.assertFalse(damage(sim, w, "attack"))
+                self.assertAlmostEqual(u.stat("as"), speed)
+                w.hp = 1
+                attack(sim, u, w)
+                self.assertFalse(w.alive)
+                self.assertEqual(u.champion_state["empowered_attacks"], 0)
+
     def test_hellfire_uses_base_damage_outside_ashe_window(self):
         sim, u, (v,) = fixture("Ashe", [(3, 2)])
         u.items = ["DA_Artifact_HellfireHatchet"]

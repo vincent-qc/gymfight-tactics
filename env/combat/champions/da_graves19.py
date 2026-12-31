@@ -47,13 +47,17 @@ def on_attack(sim, u, target):
         sim.buff(u, 'as', -u.champion_state.pop('attack_window_as', 0))
 
 
-def on_cast(sim, u, target):
-    u.champion_state['empowered_attacks'] = 2
+def _empower(sim, u, count):
+    u.champion_state['empowered_attacks'] = count
     u.champion_state['replace_basic_attack'] = True
     if not u.champion_state.get('attack_window_as'):
         bonus = u.base_as * 1.25
         sim.buff(u, 'as', bonus)
         u.champion_state['attack_window_as'] = bonus
+
+
+def on_cast(sim, u, target):
+    _empower(sim, u, 2)
 
 
 def on_tick(sim, u, dt):
@@ -63,7 +67,11 @@ def on_tick(sim, u, dt):
     u.champion_state['last_second'] = second
 
 def on_kill(sim, u, target):
-    if u.champion_state.get('empowered_attacks',0)>0:u.champion_state['empowered_attacks']+=1
+    remaining = u.champion_state.get('empowered_attacks', 0)
+    # The last volley spends its charge before its on-hit damage resolves.
+    # The bullet list stays live through those hits and is cleared after them.
+    if remaining or getattr(u, '_item_hits', ()):
+        _empower(sim, u, remaining + 1)
 
 
 BASE_STATS_OVERRIDES = {}

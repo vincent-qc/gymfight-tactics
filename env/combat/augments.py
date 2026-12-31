@@ -230,7 +230,11 @@ def start(sim):
         for cid,p,ctx in selections(sim,team,'dummy'):
             with sim.rule(f'augments.{cid}.start'):spawn_dummy(sim,team,cid,p,ctx)
     for team in (0,1):
-        for selection in sim.augments[team]:
+        # Grant temporary items before evaluating equipment-dependent bonuses.
+        def start_priority(selection):
+            rule = CATALOG[selection['id']].get('rule')
+            return 0 if rule and rule['kind'] == 'running' else 1
+        for selection in sorted(sim.augments[team], key=start_priority):
             cid=selection['id'];rule=CATALOG[cid].get('rule')
             with sim.rule(f'augments.{cid}.start'):
                 sim.emit('augment',team=team,augment=cid,combat=bool(rule))
@@ -240,6 +244,38 @@ def start(sim):
 def apply_cybernetic(sim, u, params):
     boost(sim, u, max_hp=params['hp'], ad_pct=params.get('ad', 0),
           mana_regen=params.get('mana_regen', 0))
+
+
+def component_bonus(sim, u, params, count):
+    if count:
+        boost(sim, u, **{k: v * count for k, v in params.items() if k != 'item'})
+
+
+def on_equip(sim, u, before, after, item):
+    """Apply the net change in ongoing bonuses for one equip or recipe."""
+    if u.kernel_state.get('summon'):
+        return
+    added = sum(after.values()) - sum(before.values())
+    for cid, p, ctx in selections(sim, u.team):
+        kind = CATALOG[cid]['rule']['kind']
+        with sim.rule(f'augments.{cid}.equip'):
+            if kind == 'makeshift' and not before:
+                boost(sim, u, armor=-p['resists'], mr=-p['resists'])
+            elif kind == 'cybernetic' and not before:
+                apply_cybernetic(sim, u, p)
+            elif kind == 'component':
+                part = p['item']
+                component_bonus(sim, u, p, after[part] - before[part])
+            elif kind == 'retribution' and item == 'DA_HandOfJustice':
+                from env.combat.items import REGISTRY
+                if len(family_items(u, REGISTRY[item])) == 1:
+                    precision(sim, u, p['crit'])
+                else:
+                    boost(sim, u, crit=p['crit'])
+            elif added and (kind == 'sweet' or kind == 'fourcing' and u.uid == ctx['champion_uid']):
+                health = p['hp'] if kind == 'sweet' else p['hp_per_item']
+                for ally in units(sim, u.team):
+                    boost(sim, ally, max_hp=health * added)
 
 
 def start_rule(sim,team,cid,kind,p,ctx):
@@ -373,8 +409,7 @@ def start_rule(sim,team,cid,kind,p,ctx):
     elif kind=='baron':every(sim,team,cid,1,lambda:[boost(sim,u,ad_pct=p['gain'],ap=100*p['gain'])for u in units(sim,team)],p['delay']+1)
     elif kind=='component':
         for u in allies:
-            n=u.items.count(p['item'])
-            boost(sim,u,**{key:value*n for key,value in p.items()if key!='item'})
+            component_bonus(sim, u, p, u.items.count(p['item']))
     elif kind=='comeback':
         missing=max(0,100-context_number(ctx,'player_health'))
         for u in allies:boost(sim,u,max_hp=missing*p['hp'],as_pct=missing*p['as'])

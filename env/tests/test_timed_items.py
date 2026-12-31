@@ -51,6 +51,70 @@ class TimedItemsTests(unittest.TestCase):
                 self.assertEqual(unit.stat("max_hp"), hp + 100 + items.base_stats(BELT)["max_hp"])
                 self.assertAlmostEqual(unit.stat(stat), expected)
 
+    def test_overflow_tracks_equipped_components_through_crafting(self):
+        for bonus, part, finished, stat, extra in (
+            ("DA_BeltOverflow", BELT, "DA_WarmogsArmor", "max_hp", 85),
+            ("DA_SwordOverflow", "DA_Component_BFSword", "DA_Deathblade", "as", .04),
+            ("DA_WandOverflow", ROD, "DA_RabadonsDeathcap", "as", .05),
+        ):
+            for before, after in (([], part), ([part], finished)):
+                with self.subTest(bonus=bonus, after=after):
+                    boards = [[spec("DA_Senna19", items=before)], self.boards[1]]
+                    sim = Combat(boards, traits=False, augments=[[bonus], []],
+                                 item_events=[event(.05, after, before)])
+                    plain = Combat([[spec("DA_Senna19", items=[after])], self.boards[1]],
+                                   traits=False).units[0]
+                    unit = sim.units[0]
+                    unit.hp -= 75
+                    sim.step()
+                    gain = extra if stat == "max_hp" else plain.base_as * extra
+                    self.assertAlmostEqual(unit.stat(stat), plain.stat(stat) + (gain if after == part else 0))
+                    self.assertAlmostEqual(unit.hp, unit.stat("max_hp") - 75)
+
+    def test_crafted_hand_of_justice_grants_retribution(self):
+        gloves = ["DA_Component_SparringGloves"]
+        sim = Combat([[spec("DA_Senna19", items=gloves)], self.boards[1]], traits=False,
+                     augments=[["DA_Retribution"], []],
+                     item_events=[event(.05, "DA_HandOfJustice", gloves)])
+        sim.step()
+        unit = sim.units[0]
+        self.assertAlmostEqual(unit.stat("crit"), .60)
+        self.assertTrue(unit.kernel_state.get("augment_precision"))
+
+    def test_team_health_tracks_item_counts_on_eligible_holders(self):
+        boards = [[spec("DA_Jhin19", pos=[3, 0]), spec("DA_Alistar19")], [spec("DA_Garen19")]]
+        fourcing = dict(id="DA_18_FOURcing", state={"champion_uid": "0:0"})
+        for bonus, gain, ally_gain in (("DA_SweetTreats", 16, 16), (fourcing, 120, 0)):
+            with self.subTest(bonus=bonus):
+                events = [event(.05, BELT), event(.10, "DA_WarmogsArmor", [BELT]),
+                          event(.15, ROD, unit="0:1")]
+                sim = Combat(boards, traits=False, augments=[[bonus], []], item_events=events)
+                control = Combat(boards, traits=False, item_events=events)
+                for unit in sim.units[:2]:
+                    unit.hp -= 75
+                for expected in (gain, gain, gain + ally_gain):
+                    sim.step()
+                    control.step()
+                    for unit, plain in zip(sim.units[:2], control.units[:2]):
+                        self.assertAlmostEqual(unit.stat("max_hp"), plain.stat("max_hp") + expected)
+                        self.assertAlmostEqual(unit.hp, plain.hp + expected - 75)
+
+    def test_running_wild_item_counts_in_either_augment_order(self):
+        boards = [[spec("DA_Neeko19")], [spec("DA_Garen19")]]
+        wild = "DA_KDA19_RunningWild"
+        plain = Combat(boards, augments=[[wild], []], seed=0).units[0]
+        self.assertTrue(plain.items)
+        for bonus, hp, ad in (("DA_CyberneticImplants_Gold", 100, .15),
+                              ("DA_MakeshiftArmorI", 0, 0), ("DA_SweetTreats", 16, 0)):
+            for order in ([wild, bonus], [bonus, wild]):
+                with self.subTest(order=order):
+                    unit = Combat(boards, augments=[order, []], seed=0).units[0]
+                    self.assertEqual(unit.items, plain.items)
+                    self.assertEqual(unit.hp, plain.hp + hp)
+                    self.assertAlmostEqual(unit.stat("ad"), plain.stat("ad") + plain.base_ad * ad)
+                    for stat in ("armor", "mr"):
+                        self.assertEqual(unit.stat(stat), plain.stat(stat))
+
     def test_no_early_bonus_and_reproducible_event_time(self):
         events = [event(0.101, ROD, unit="1:0")]
         sim = Combat(self.boards, item_events=events, traits=False)

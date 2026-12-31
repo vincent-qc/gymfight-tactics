@@ -1,6 +1,8 @@
 """Combined ordinary and radiant effects through combat's hit and timer paths."""
 import unittest
 
+from env.combat.engine import Combat
+from env.tests.test_combat import spec
 from env.tests.test_item_effects import fight
 from env.tests.test_mechanics import advance
 
@@ -14,6 +16,26 @@ def duel(*gear):
 
 
 class ItemSynergyTests(unittest.TestCase):
+    def test_overlapping_burns_keep_tick_deadlines_and_source(self):
+        for dt in (.05, .03, .15, .24):
+            with self.subTest(dt=dt):
+                attackers = [spec('DA_Ashe19', items=['DA_RedBuffRadiant']),
+                             spec('DA_Ashe19', items=['DA_Morellonomicon'], pos=[1, 4])]
+                sim = Combat([attackers, [spec('DA_Garen19', 3)]], traits=False, dt=dt)
+                strong, weak, target = sim.units
+                for unit in sim.units:
+                    unit.next_action = 20
+                for source in (strong, weak):
+                    sim.damage(source, target, 1, 'true', label='attack')
+                advance(sim, 11.5)
+                hits = [e for e in sim.events if e['kind'] == 'damage' and e['label'] == 'burn']
+                self.assertEqual([e['source'] for e in hits], [strong.uid] * 5 + [weak.uid] * 5)
+                for second, hit in enumerate(hits, 1):
+                    self.assertGreaterEqual(hit['t'], second)
+                    self.assertLess(hit['t'], second + dt)
+                    rate = .02 if second <= 5 else .01
+                    self.assertAlmostEqual(hit['calculation']['raw'], target.base_hp * rate)
+
     def test_threshold_shields_decay_and_expire_independently(self):
         for suffix, sterak, duration, blood, vow, vamp in [
             ('', .4, 4, .25, .2, .15),
