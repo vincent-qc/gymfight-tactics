@@ -194,8 +194,10 @@ def grant_item(sim,u,item):
     from env.combat import items
     original=u.hp;u.items.append(item)
     for key,value in items.base_stats(item).items():boost(sim,u,**{key:value})
-    fn=getattr(items.MODULES[item],'start_primary',None)
-    if fn:fn(sim,u,item,original)
+    for phase in ('start_primary', 'start_secondary'):
+        fn = getattr(items.MODULES[item], phase, None)
+        if fn:
+            fn(sim, u, item, original)
     sim.emit('augment_item',u,item=item)
 
 
@@ -455,14 +457,12 @@ def start_rule(sim,team,cid,kind,p,ctx):
     elif kind=='manager':
         for u in allies:
             if u.uid in ctx['manager_uids'] and member(u,'DA_Manager19'):boost(sim,u,hp_pct=p['hp_pct'])
-    elif kind in ('vow','solo_plate','dragon','spatula','retribution','seraphim','deadlier_blade','deadlier_cap','infinity_shield'):
-        item={'vow':'DA_ProtectorsVow','solo_plate':'DA_GargoyleStoneplate','dragon':'DA_Artifact_MogulsMail','retribution':'DA_HandOfJustice','deadlier_blade':'DA_Deathblade','deadlier_cap':'DA_RabadonsDeathcap','infinity_shield':'DA_Artifact_InfinityForce'}.get(kind)
+    elif kind in ('solo_plate','dragon','spatula','retribution','seraphim','deadlier_blade','deadlier_cap','infinity_shield'):
+        item={'solo_plate':'DA_GargoyleStoneplate','dragon':'DA_Artifact_MogulsMail','retribution':'DA_HandOfJustice','deadlier_blade':'DA_Deathblade','deadlier_cap':'DA_RabadonsDeathcap','infinity_shield':'DA_Artifact_InfinityForce'}.get(kind)
         for u in allies:
             from env.combat.items import REGISTRY, SPATULA_ITEMS
             n=len(family_items(u,REGISTRY[item]))if item else sum(i in SPATULA_ITEMS for i in u.items)if kind=='spatula'else 0
-            if kind=='vow'and n:
-                boost(sim,u,max_hp=p['hp']*n);u.items_state['mana_gain_multiplier']=u.items_state.get('mana_gain_multiplier',1)+p['mana_gain']*n
-            elif kind=='solo_plate'and n and sum(v.pos[0]==u.pos[0]for v in allies)==1:boost(sim,u,hp_pct=p['hp_pct']*n)
+            if kind=='solo_plate'and n and sum(v.pos[0]==u.pos[0]for v in allies)==1:boost(sim,u,hp_pct=p['hp_pct']*n)
             elif kind=='dragon'and n:boost(sim,u,max_hp=p['hp']*n,durability=p['durability']*n)
             elif kind=='spatula'and n:boost(sim,u,as_pct=p['as']*n,mana_regen=p['mana_regen']*n)
             elif kind=='retribution'and n:precision(sim,u,p['crit']*n)
@@ -487,7 +487,7 @@ def start_rule(sim,team,cid,kind,p,ctx):
         if context_number(ctx,'combats_remaining')>0:
             if len(allies)!=1:raise ValueError('Active Solo Leveling requires exactly one fielded champion')
             boost(sim,allies[0],ap=p['ap'],ad_pct=p['ad'],as_pct=p['as'],crit=p['crit'],amp=p['amp'],durability=p['durability'],max_hp=p['max_hp'],vamp=p['vamp'])
-    elif kind not in ('orbs','electro','gunblade','hearts','statues','hero','fighter_flight','pit','lucky_gloves'):
+    elif kind not in ('orbs','electro','gunblade','hearts','statues','hero','fighter_flight','pit','lucky_gloves','vow'):
         raise ValueError('Missing augment rule: '+kind)
     # Event-only rules register through the explicit hook functions below.
 

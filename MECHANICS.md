@@ -131,8 +131,8 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_Bard19_UniqueItem` | Bard's Horn of the Traveler | bardshornofthetraveler / start_primary | yes | Check first acquisition, meep count and XP sale timing. The model sells after combat. |
 | [ ] | `DA_Bloodthirster` | Bloodthirster | bloodthirster / on_damaged_primary | yes | Threshold crossing against a single lethal packet requires client verification. |
 | [ ] | `DA_BloodthirsterRadiant` | Radiant Bloodthirster | bloodthirster / on_damaged_primary | yes | Threshold crossing against a single lethal packet requires client verification. |
-| [ ] | `DA_BlueBuff` | Blue Buff | bluebuff / start_primary | yes | Check stats, stacking and acquisition. |
-| [ ] | `DA_BlueBuffRadiant` | Radiant Blue Buff | bluebuff / start_primary | yes | Check stats, stacking and acquisition. |
+| [ ] | `DA_BlueBuff` | Blue Buff | bluebuff / start_secondary | yes | Check stats, stacking and acquisition. |
+| [ ] | `DA_BlueBuffRadiant` | Radiant Blue Buff | bluebuff / start_secondary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_Bodyguard19_Emblem` | Bodyguard Emblem | emblems / modify_outgoing_damage, on_attack_primary, on_cast_primary, on_damage_primary, on_kill_secondary, start_primary, tick_continuous / DA_Bodyguard19 | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
 | [ ] | `DA_BrambleVest` | Bramble Vest | bramblevest / modify_incoming_damage, on_damaged_primary, start_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_BrambleVestRadiant` | Radiant Bramble Vest | bramblevest / modify_incoming_damage, on_damaged_primary, start_primary | — | Check stats, stacking and acquisition. |
@@ -156,7 +156,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_Crownguard` | Crownguard | crownguard / on_equip, start_primary | yes | Shield creation order relative to later item/trait maxHP grants requires start-phase verification. |
 | [ ] | `DA_CrownguardRadiant` | Radiant Crownguard | crownguard / on_equip, start_primary | yes | Shield creation order relative to later item/trait maxHP grants requires start-phase verification. |
 | [ ] | `DA_Deathblade` | Deathblade | deathblade / on_kill_holder, start_primary | yes | Check stats, stacking and acquisition. |
-| [ ] | `DA_DeathbladeRadiant` | Radiant Deathblade | deathblade / on_kill_holder, start_primary | — | Check stats, stacking and acquisition. |
+| [ ] | `DA_DeathbladeRadiant` | Radiant Deathblade | deathblade / on_kill_holder, start_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_DemonVision19_Emblem` | Rock Emblem | stats_only / no local hook / DA_DemonVision19 | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
 | [ ] | `DA_DragonsClaw` | Dragon's Claw | dragonsclaw / start_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_DragonsClawRadiant` | Radiant Dragon's Claw | dragonsclaw / start_primary | yes | Check stats, stacking and acquisition. |
@@ -221,12 +221,12 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_Pentakill19_Emblem` | Pentakill Emblem | stats_only / no local hook / DA_Pentakill19 | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
 | [ ] | `DA_Pentakill19_PrismaticQuestItem` | Pentakill Prismatic Quest | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
 | [ ] | `DA_Prodigy19_Emblem` | Prodigy Emblem | prodigy_emblem / on_cast_primary / DA_Prodigy19 | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
-| [ ] | `DA_ProtectorsVow` | Protector's Vow | protectorsvow / on_damaged_primary, start_primary | yes | No shield duration in source; keeps until combat end as explicit unresolved assumption. |
-| [ ] | `DA_ProtectorsVowRadiant` | Radiant Protector's Vow | protectorsvow / on_damaged_primary, start_primary | — | No shield duration in source; keeps until combat end as explicit unresolved assumption. |
+| [ ] | `DA_ProtectorsVow` | Protector's Vow | protectorsvow / on_damaged_primary, start_primary, start_secondary | yes | No shield duration in source; keeps until combat end as explicit unresolved assumption. |
+| [ ] | `DA_ProtectorsVowRadiant` | Radiant Protector's Vow | protectorsvow / on_damaged_primary, start_primary, start_secondary | yes | No shield duration in source; keeps until combat end as explicit unresolved assumption. |
 | [ ] | `DA_Quicksilver` | Quicksilver | quicksilver / start_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_QuicksilverRadiant` | Radiant Quicksilver | quicksilver / start_primary | — | Check stats, stacking and acquisition. |
-| [ ] | `DA_RabadonsDeathcap` | Rabadon's Deathcap | rabadonsdeathcap / start_primary | — | Check stats, stacking and acquisition. |
-| [ ] | `DA_RabadonsDeathcap_Radiant` | Radiant Rabadon's Deathcap | rabadonsdeathcap / start_primary | — | Check stats, stacking and acquisition. |
+| [ ] | `DA_RabadonsDeathcap` | Rabadon's Deathcap | rabadonsdeathcap / start_primary | yes | Check stats, stacking and acquisition. |
+| [ ] | `DA_RabadonsDeathcap_Radiant` | Radiant Rabadon's Deathcap | rabadonsdeathcap / start_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_RadiantLuckyItemChest` | Radiant Lucky Item Chest | use_consumable / radiant_lucky_chest | yes | Armory uses three role-based recommendations. Check per-champion offers. |
 | [ ] | `DA_RanduinsOmen` | Randuin's Omen | randuinsomen / start_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_RedBuff` | Red Buff | redbuff / on_damage_primary | yes | Check stats, stacking and acquisition. |

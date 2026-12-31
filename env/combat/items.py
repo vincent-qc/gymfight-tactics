@@ -57,6 +57,10 @@ def _apply_patch_19_2():
         if 'Unique - only 1 per champion' in row.get('description', ''):
             row['unique'] = True
     patch('DA_Artifact_TheIndomitable', {'Armor': 20}, {'armor': 20})
+    # The old cross-check mapped EmblemManaRegen to flat starting mana.
+    manager = STATS['DA_Manager19_Emblem']['stats']
+    manager.pop('mana', None)
+    manager['mana_regen'] = CATALOG['DA_Manager19_Emblem']['effects']['EmblemManaRegen']
     # The support item is absent from the original base-stat table.
     patch('DA_RanduinsOmen', {'AllyResists': 40, 'AllyHexes': 1, 'Health': 150},
           replacement=('>33<', '>40<'))
@@ -207,7 +211,7 @@ def primary(sim, u, cid, original_hp):
 # Timed grants use normal item stats and ongoing effects. A passive explicitly
 # tied to combat start cannot fire retroactively. Quicksilver needs a separate
 # remaining-duration rule, so exclude it pending verification.
-_START_ONLY = {'DA_BlueBuff', 'DA_ProtectorsVow', 'DA_Crownguard', 'DA_Evenshroud'}
+_START_ONLY = {'DA_BlueBuff', 'DA_Crownguard', 'DA_Evenshroud'}
 
 
 def schedule(boards, events, limit):

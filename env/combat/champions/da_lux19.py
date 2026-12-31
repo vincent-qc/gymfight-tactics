@@ -41,7 +41,8 @@ def on_cast(sim, u, target):
     victims=[target]+[v for v in sim.nearest(u) if v is not target][:1]
     for i,v in enumerate(victims):
         alive=v.alive;_packet(sim,u,v,i)
-        if alive and not v.alive:u.mana=min(u.stat('max_mana'),u.mana+8)
+        if alive and not v.alive:
+            sim.gain_mana(u, 8, reason='lux_kill', ignore_lock=True)
 
 def on_tick(sim, u, dt):
     second = int(sim.t)

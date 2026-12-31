@@ -72,7 +72,11 @@ class Unit:
         total=value+sum(b[2] for b in self.buffs if b[1]==key)
         if key in ('ad','as') and hasattr(self.module, 'converted_stat'):
             total = self.module.converted_stat(self, key, total)
-        if key in ('ad','ap'):total*=self.items_state.get(key+'_multiplier',1.)
+        if key in ('ad', 'ap'):
+            # Deathblade and Deathcap amplify gains, including their own stats.
+            base = self.base_ad if key == 'ad' else 100.
+            extra = self.items_state.get(key + '_multiplier', 1.) - 1.
+            total += max(0., total - base) * extra
         if key == 'max_hp':
             total *= (self.items_state.get('hp_multiplier', 1.)
                       + self.traits_state.get('hp_multiplier', 1.) - 1

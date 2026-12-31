@@ -21,7 +21,7 @@ RECIPES = {
     'BlueBuff': (TEAR, TEAR, 'mana_regen', 6),
     'BrambleVest': (VEST, VEST, 'armor', 50),
     'Crownguard': (VEST, ROD, 'max_hp', 150),
-    'Deathblade': (SWORD, SWORD, 'ad', .84),  # 1.60 x 1.15
+    'Deathblade': (SWORD, SWORD, 'ad', .69),  # 0.60 x 1.15
     'DragonsClaw': (CLOAK, CLOAK, 'mr', 60),
     'EdgeOfNight': (SWORD, VEST, 'as', .15),
     'Evenshroud': (BELT, CLOAK, 'max_hp', 250),
@@ -38,7 +38,7 @@ RECIPES = {
     'Morellonomicon': (BELT, ROD, 'ap', 20),
     'NashorsTooth': (BELT, BOW, 'crit', .20),
     'ProtectorsVow': (VEST, TEAR, 'mr', 25),
-    'RabadonsDeathcap': (ROD, ROD, 'ap', 84),  # 160 x 1.15
+    'RabadonsDeathcap': (ROD, ROD, 'ap', 69),  # 60 x 1.15
     'RedBuff': (BOW, BOW, 'as', .45),
     'SpearOfShojin': (SWORD, TEAR, 'ad', .18),
     'SpiritVisage': (BELT, TEAR, 'durability', .10),
