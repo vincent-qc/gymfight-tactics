@@ -35,9 +35,10 @@ def on_start(sim, u):
     victims=sim.nearest(u)
     if victims:
         target=victims[0];occupied={v.pos for v in sim.units if v.alive}
-        spots=[p for p in neighbors(target.pos) if p not in occupied]
+        spots=[p for p in neighbors(target.pos, u.team) if p not in occupied]
         if spots:u.pos=max(spots,key=lambda p:((p[0] if u.team==0 else -p[0]),distance(p,u.pos)))
     u.champion_state['enshroud_until']=sim.t+15;sim.cc(u,'attack_untargetable',15)
+    before_damage(sim, u)
 
 def on_attack(sim, u, target):
     attack_plan(sim, u, target, PLAN)
@@ -48,10 +49,14 @@ def on_cast(sim, u, target):
     for v in sim.enemies(u):
         if v is not target and distance(v.pos,target.pos)<=1:sim.damage(u,v,value(u,PLAN['cast'][1]),'magic',resist_ignore=.35)
 
-def on_tick(sim, u, dt):
+def before_damage(sim, u):
+    # Multiple hits can resolve between ticks, including one that kills an ally.
     active=sim.t<u.champion_state.get('enshroud_until',0) and len(sim.allies(u))>=4
     previous=u.champion_state.get('enshroud_durability',False)
     if active!=previous:sim.buff(u,'durability',.5 if active else -.5);u.champion_state['enshroud_durability']=active
+
+def on_tick(sim, u, dt):
+    before_damage(sim, u)
 
 
 BASE_STATS_OVERRIDES = {}

@@ -79,7 +79,10 @@ def on_cast(sim, u, target):
             sim.cc(enemy, 'stun', 1.25)
     dash_to_target(sim, u, target, 'ksante_charge')
     stunned = sim.cc(target, 'stun', 1.25)
-    if stunned and distance(u.pos, target.pos) == 1 and u.status.get('root', 0) <= sim.t:
+    # Stun reactions may kill the target, cleanse the stun or grant immunity.
+    if (stunned and target.alive and not sim.cc_immune(target)
+            and target.status.get('stun', 0) > sim.t
+            and distance(u.pos, target.pos) == 1 and u.status.get('root', 0) <= sim.t):
         old = target.pos
         dest = from_cube([2*b-a for a,b in zip(cube(u.pos), cube(old))])
         blocker = next((v for v in sim.enemies(u) if v.pos == dest), None)
