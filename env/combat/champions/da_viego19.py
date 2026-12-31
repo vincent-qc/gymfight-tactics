@@ -1,5 +1,5 @@
 """Viego: source equations and explicit local combat behavior. See audit_second.data.json."""
-from env.combat.champions import on_start, on_attack, modify_incoming_damage, on_death
+from env.combat.champions import on_start, on_attack, on_tick, modify_incoming_damage, on_death
 from env.combat.behavior import ability_ad_multiplier
 CHAMPION_ID = 'DA_Viego19'
 PLAN = {'cast': [],
@@ -9,8 +9,7 @@ PLAN = {'cast': [],
  'effect_seconds': 1.058,
  'source_lock_seconds': 1.832,
  'estimate': True,
- 'limitations': ['Assists/takedownsnotallkills requireassisttracking; currenthookonlyownkills',
-                 'Swordarrivalcadenceinterpolated'],
+ 'limitations': ['Sword arrival cadence is interpolated.'],
  'mana_lock_seconds': 1.832,
  'source_cast_seconds': 1.832,
  'channel_seconds': 0,
@@ -44,10 +43,9 @@ def on_cast(sim,u,target):
     count=10+int(u.champion_state.get('permanent_swords',0))
     for i in range(count):_after(sim,u,i*_spacing(count),lambda:_hit(sim,u,target,_ad(u,'DamagePerSwordAD')+_ap(u,'DamagePerSwordAP'),'physical'))
 
-def on_tick(sim,u,dt):
-    for v in sim.units:
-        if v.team!=u.team and not v.alive and u.uid in v.kernel_state.get('damage_contributors',{}):
-            _takedown(u,v)
+def on_enemy_death(sim, u, victim):
+    if u.uid in victim.kernel_state.get('damage_contributors', {}):
+        _takedown(u, victim)
 
 def on_kill(sim,u,target):
     _takedown(u,target)

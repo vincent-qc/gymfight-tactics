@@ -319,12 +319,16 @@ class Combat:
     def received_heal_shield_multiplier(self,u):
         return u.items_state.get('heal_shield_received_multiplier',1.)*u.traits_state.get('heal_shield_received_multiplier',1.)
 
-    def shield(self,u,value,duration=4,*,decay=False):
+    def shield(self,u,value,duration=4,*,decay=False,spell=False):
         if u.alive:
             value=items.modify_shield(self,u,max(0,value),duration)*self.received_heal_shield_multiplier(u)*overtime.state(self.t)['healing_shield_multiplier']
             u.kernel_state['shielding_received']=u.kernel_state.get('shielding_received',0)+value
             shield = [self.t + duration, value]
             u.shields.append(shield)
+            if spell:
+                cast = u.kernel_state.get('cast_timing')
+                if cast and cast['pending_effect'] and cast['mode'] == 'shield':
+                    cast['shields'].append(shield)
             if decay and duration > 0:
                 self.decaying_shields.append((u, shield, value, duration))
             self.emit('shield',u,amount=value,duration=duration)

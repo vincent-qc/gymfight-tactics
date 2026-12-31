@@ -31,9 +31,7 @@ def resolve_cast(sim, unit, target, state):
     if not unit.alive:
         return
     sim.emit('cast_effect', unit, target)
-    before = {id(shield) for shield in unit.shields}
     sim.invoke(unit, 'on_cast', target)
-    state['shields'] = [shield for shield in unit.shields if id(shield) not in before]
     state['pending_effect'] = False
     refresh_mana_lock(sim, unit)
 

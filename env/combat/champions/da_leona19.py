@@ -61,5 +61,5 @@ def _packet(sim, u, target, index, multiplier=1):
     op = PLAN['cast'][index]
     n = value(u, op) * multiplier
     if op['kind'] == 'heal': return sim.heal(target, n, u)
-    if op['kind'] == 'shield': return sim.shield(target, n, op.get('duration', 4))
+    if op['kind'] == 'shield': return sim.shield(target, n, op.get('duration', 4), spell=target is u)
     return sim.damage(u, target, n, op['kind'])

@@ -52,7 +52,7 @@ def _upgrade(sim,u,name):
     return bool(u.champion_state.get(name+'_upgrade') or u.traits_state.get(name+'_upgrade') or u.cid in state.get('upgraded_champions',[]))
 
 def on_cast(sim,u,target):
-    sim.shield(u,_ap(u,'ShieldAmountAP'),2)
+    sim.shield(u, _ap(u, 'ShieldAmountAP'), 2, spell=True)
     for v in sorted([v for v in sim.allies(u) if v is not u],key=lambda v:distance(u.pos,v.pos))[:int(_n(u,'NumBonusAlliesForShield'))]:sim.shield(v,_ap(u,'AllyShieldPercentAP'),2)
     upgraded=_upgrade(sim,u,'edm');count=int(_n(u,'BoardSlamsTotal'))+int(upgraded)
     for i in range(count):

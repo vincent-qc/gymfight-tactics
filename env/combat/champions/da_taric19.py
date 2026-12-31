@@ -25,7 +25,7 @@ def _ap(u,key):
     return _n(u,key)*u.stat('ap')/100
 
 def on_cast(sim,u,target):
-    sim.shield(u,_ap(u,'ShieldAmountAP'),4)
+    sim.shield(u, _ap(u, 'ShieldAmountAP'), 4, spell=True)
     choices=[v for v in sim.allies(u) if v is not u and v.hp<v.stat('max_hp')]
     if choices:
         v=min(choices,key=lambda v:(distance(v.pos,u.pos),v.hp/max(1,v.stat('max_hp')),v.uid));sim.shield(v,_ap(u,'ShieldAmountAP'),4)
