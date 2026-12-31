@@ -205,15 +205,36 @@ class TimingTests(unittest.TestCase):
         self.advance(sim, 3.99)
         self.assertFalse(any(e['kind'] == 'attack_start' and e['source'] == actor.uid for e in sim.events))
 
+    def test_overheal_during_cast_does_not_extend_spell_shield_mana_lock(self):
+        for tier in ("I", "II", "III"):
+            with self.subTest(tier=tier):
+                sim = Combat([[spec('DA_Braum19')], [spec('DA_Garen19', 3)]], traits=False,
+                             augments=[['DA_CelestialBlessing' + tier], []])
+                actor, enemy = sim.units
+                enemy.next_action = 10
+                sim.gain_mana(actor, actor.stat('max_mana') - actor.mana + 5)
+                self.advance(sim, 1.5)
+                self.assertGreater(len(actor.shields), 1)
+                self.assertEqual(sim.gain_mana(actor, 5), 0)
+                amount = actor.shields[0][1]
+                sim.damage(enemy, actor, amount, 'true')
+                self.assertGreater(sum(s[1] for s in actor.shields), 0)
+                self.assertAlmostEqual(actor.mana, 5 + .04 * amount)
+                self.assertEqual(sim.gain_mana(actor, 5), 5)
+                self.assertEqual(sum(e['kind'] == 'mana_unlock' for e in sim.events), 1)
+
     def test_spell_shield_break_unlocks_while_foreign_shield_remains(self):
-        for champion in ('DA_Taric19', 'DA_Tibbers19'):
+        for champion, profile in PROFILES.items():
+            if profile['lock_mode'] != 'shield':
+                continue
             with self.subTest(champion=champion):
                 sim, actor, _ = self.fixture(champion)
                 actor.mana = actor.stat('max_mana')
                 sim.step()
                 self.assertEqual(sim.gain_mana(actor, 5), 0)
-                self.advance(sim, 1)
-                tracked = actor.kernel_state['cast_timing']['shields']
+                cast = actor.kernel_state['cast_timing']
+                self.advance(sim, max(1, cast['action_end']))
+                tracked = cast['shields']
                 self.assertTrue(tracked)
                 self.assertEqual(sim.gain_mana(actor, 5), 0)
                 sim.shield(actor, 100, 10)

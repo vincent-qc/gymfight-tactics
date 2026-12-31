@@ -32,6 +32,36 @@ def drain(sim):
 
 
 class ChampionScalingTests(unittest.TestCase):
+    def test_viego_final_assist_grants_sword_before_combat_ends(self):
+        for side in (0, 1):
+            for seed in (0, 1):
+                with self.subTest(side=side, seed=seed):
+                    team = [dict(spec("DA_Viego19"), state={"takedowns": 7}),
+                            spec("DA_Jhin19", 2, pos=[3, 3])]
+                    boards = [team, [spec("DA_Taric19")]]
+                    sim = Combat(boards if side == 0 else boards[::-1], seed=seed)
+                    viego, jhin = sim.living(side)
+                    result = sim.run()
+                    self.assertGreater(viego.damage, 0)
+                    self.assertEqual([e["source"] for e in result["events"] if e["kind"] == "death"],
+                                     [jhin.uid])
+                    final = next(u for u in result["survivors"] if u["id"] == viego.uid)
+                    state = final["mechanics"]["champion"]
+                    self.assertEqual(state["takedowns"], 8)
+                    self.assertEqual(state["permanent_swords"], 1)
+
+    def test_viego_one_credit_per_defeated_enemy_he_helped_kill(self):
+        enemies = [spec("DA_Taric19", pos=[0, i]) for i in range(3)]
+        sim = Combat([[spec("DA_Viego19"), spec("DA_Jhin19", pos=[3, 3])], enemies])
+        viego, jhin, first, second, third = sim.units
+        sim.damage(viego, first, 10000, "true")
+        sim.damage(jhin, second, 10000, "true")
+        self.assertEqual(viego.champion_state["takedowns"], 1)
+        sim.damage(viego, third, 1)
+        sim.damage(viego, third, 1)
+        sim.damage(jhin, third, 10000, "true")
+        self.assertEqual(viego.champion_state["takedowns"], 2)
+
     def test_health_grants_preserve_missing_hp_without_healing(self):
         for name, base in (("Swain", 220), ("Elise", 280), ("Renekton", 180),
                            ("Shyvana", 250), ("Tibbers", 300), ("Lulu", 175)):

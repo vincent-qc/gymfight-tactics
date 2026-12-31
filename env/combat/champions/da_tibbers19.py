@@ -45,7 +45,7 @@ def _enrage_speed(sim,u):
         _after(sim,u,second,decay)
 
 def on_cast(sim,u,target):
-    sim.shield(u,_ap(u,'ShieldAP'),4)
+    sim.shield(u, _ap(u, 'ShieldAP'), 4, spell=True)
     if u.champion_state.get('enraged'):_enrage_speed(sim,u)
 
 def on_tick(sim,u,dt):
