@@ -16,6 +16,42 @@ def duel(*gear):
 
 
 class ItemSynergyTests(unittest.TestCase):
+    def test_nashors_counts_critical_replacement_attacks_once(self):
+        for champion in ('DA_Ashe19', 'DA_Graves19'):
+            with self.subTest(champion=champion):
+                gear = ['DA_NashorsTooth', 'DA_InfinityEdge']
+                sim = Combat([[spec(champion, items=gear)], [spec('DA_Taric19', 3)]], traits=False)
+                u, target = sim.units
+                u.champion_state.update(empowered_attacks=2, replace_basic_attack=True,
+                                        lulu_onhit_until=5, lulu_onhit_value=20)
+                for crit in (1, 0):
+                    u.stats['crit'] = crit
+                    u.mana = 0
+                    sim.resolve_attack(u, target, u.attack_generation)
+                grants = [e['amount'] for e in sim.events
+                          if e['kind'] == 'mana' and 'Nashors' in e['rule_id']]
+                self.assertEqual(grants, [4, 2])
+
+    def test_nashors_uses_attack_crit_despite_additional_damage(self):
+        for suffix, base in [('', 2), ('Radiant', 4)]:
+            tooth = 'DA_NashorsTooth' + suffix
+            for extra in ('DA_Artifact_WitsEnd', 'DA_Artifact_TitanicHydra', None):
+                orders = ([extra, tooth], [tooth, extra]) if extra else ([tooth],)
+                for gear in orders:
+                    with self.subTest(gear=gear):
+                        sim = Combat([[spec('DA_Senna19', items=gear)], [spec('DA_Taric19', 3)]],
+                                     traits=False)
+                        u, target = sim.units
+                        if not extra:
+                            u.champion_state.update(lulu_onhit_until=5, lulu_onhit_value=20)
+                        for crit in (1, 0):
+                            u.stats['crit'] = crit
+                            u.mana = 0
+                            sim.resolve_attack(u, target, u.attack_generation)
+                        grants = [e['amount'] for e in sim.events
+                                  if e['kind'] == 'mana' and tooth in e['rule_id']]
+                        self.assertEqual(grants, [base + 2, base])
+
     def test_crownguard_shields_use_all_opening_health_and_receiving_bonuses(self):
         for extra in ('DA_WarmogsArmor', 'DA_BrambleVest', 'DA_Artifact_TheIndomitable',
                       'DA_DragonsClaw', 'DA_CrownguardRadiant'):

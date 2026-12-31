@@ -32,6 +32,30 @@ def drain(sim):
 
 
 class ChampionScalingTests(unittest.TestCase):
+    def test_whimsy_decays_at_elapsed_seconds_even_on_coarse_steps(self):
+        for dt in (.05, .08, .24):
+            with self.subTest(dt=dt):
+                sim = Combat([[spec("DA_Lulu19")], [spec()]], dt=dt, traits=False)
+                u, target = sim.units
+                u.next_action = target.next_action = 10
+                initial = u.stat("as")
+                u.casts = 1
+                sim.invoke(u, "on_cast", target)
+                while sim.t < 5.3:
+                    remaining = max(0, 5 - int(sim.t))
+                    self.assertAlmostEqual(u.stat("as") - initial, .8 * u.base_as * remaining / 5,
+                                           msg=f"time={sim.t}")
+                    sim.step()
+
+    def test_whimsy_onhit_expires_at_the_five_second_boundary(self):
+        sim, u, target = duel("Lulu")
+        sim.t = .56
+        u.casts = 1
+        sim.invoke(u, "on_cast", target)
+        for sim.t in (5.55, 5.56):
+            sim.resolve_attack(u, target, u.attack_generation)
+        self.assertEqual([e["t"] for e in sim.events if e.get("label") == "lulu_onhit"], [5.55])
+
     def test_garen_heal_scales_with_health_and_star_specific_ap(self):
         for star, heal_ap in enumerate((375, 435, 1500), 1):
             for ap in (100, 150):

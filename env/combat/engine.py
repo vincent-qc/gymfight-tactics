@@ -413,10 +413,10 @@ class Combat:
     def damage(self,source,target,value,kind='physical',proc=True,label='ability',resist_ignore=0.,armor_ignore=0.,mr_ignore=0.,can_crit=None):
         if not target.alive:return 0.
         owners={id(u):u for u in (source,target)}
-        keys=('last_damage_kind','last_damage_label','last_attack_critical','fatal_overkill')
+        keys=('last_damage_kind','last_damage_label','last_attack_critical','fatal_overkill','ricochet_base')
         saved={key:{k:u.kernel_state[k] for k in keys if k in u.kernel_state} for key,u in owners.items()}
         for u in owners.values():
-            u.kernel_state.update(last_damage_kind=kind,last_damage_label=label,last_attack_critical=False,fatal_overkill=0.)
+            u.kernel_state.update(last_damage_kind=kind,last_damage_label=label,fatal_overkill=0.)
         self._damage_depth+=1
         try:
             return self._damage(source,target,value,kind,proc,label,resist_ignore,armor_ignore,mr_ignore,can_crit)
@@ -453,8 +453,10 @@ class Combat:
         if critical:
             crit_multiplier += items.critical_bonus(self, source)
             value *= crit_multiplier
-        source.kernel_state['last_attack_critical']=critical
-        target.kernel_state['last_attack_critical']=critical
+        if label == 'attack' or (label in ('ability', 'passive') and source.kernel_state.get('replacement_attack')):
+            source.kernel_state['last_attack_critical'] = critical
+        # A bounce carries the original crit roll, then resolves modifiers against its own target.
+        source.kernel_state['ricochet_base'] = raw * crit_multiplier if critical else raw
         pre_mitigation=value
         resist=target.stat('armor' if kind=='physical' else 'mr');base_resist=resist
         resist*=1-self.status_strength(target,'sunder' if kind=='physical' else 'shred',.3)
@@ -761,6 +763,7 @@ class Combat:
         if u.status.get('stun',0)>self.t or u.status.get('disarm',0)>self.t:return
         if not target.alive or target.status.get('untargetable',0)>self.t or target.status.get('attack_untargetable',0)>self.t:return
         u.attacks+=1
+        u.kernel_state['last_attack_critical'] = False
         plan=u.module.PLAN
         attack_event=self.emit('attack',u,target)
         with self.rule('kernel.attack',attack_event):
@@ -772,7 +775,10 @@ class Combat:
             if not handled and not replacement:self.damage(u,target,u.stat('ad'),'physical',label='attack')
             role=u.definition['role_source']
             if 'Specialist' not in role:self.gain_mana(u,5 if 'Tank' in role else 7 if 'Caster' in role else 10,reason='attack')
+            if replacement and not handled:
+                u.kernel_state['replacement_attack'] = True
             if not u.kernel_state.get('summon'):self.invoke(u,'on_attack',target)
+            u.kernel_state.pop('replacement_attack', None)
             self.lulu_onhit(u, target)
             items.on_attack(self,u,target)
             trait_rules.on_attack(self,u,target)

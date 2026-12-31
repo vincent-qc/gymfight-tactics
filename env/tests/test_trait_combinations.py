@@ -107,6 +107,34 @@ class TraitCombinations(unittest.TestCase):
                 self.assertAlmostEqual(taric.stat('as') / taric.base_as, 1.10)
                 self.assertAlmostEqual(taric.hp / taric.stat('max_hp'), .5)
 
+    def test_trickshot_applies_amp_once_and_defenses_per_recipient(self):
+        for armor, amp, crit in [(100, 0, 0), (0, .5, 0), (100, .5, 1)]:
+            with self.subTest(armor=armor, amp=amp, crit=crit):
+                sim, u, enemies = fixture(['Gnar', 'Draven', 'Kaisa', 'TwistedFate'],
+                                          [(4, 2), (4, 3), (6, 5)], traits=True)
+                primary, near, far = enemies
+                primary.stats['armor'] = armor
+                near.stats['armor'] = 100
+                u.stats.update(amp=amp, crit=crit)
+                near_hp, far_hp = near.hp, far.hp
+                sim.damage(u, primary, 100, label='attack')
+                damage = 100 * (1 + amp) * (u.stat('crit_mult') if crit else 1)
+                self.assertAlmostEqual(near_hp - near.hp, damage * .30 / 2)
+                self.assertAlmostEqual(far_hp - far.hp, damage * .30 ** 2)
+
+    def test_trickshot_respects_targeting_for_each_bounce(self):
+        for status, label, skip in [('untargetable', 'attack', True),
+                                    ('untargetable', 'ability', True),
+                                    ('attack_untargetable', 'attack', True),
+                                    ('attack_untargetable', 'ability', False)]:
+            with self.subTest(status=status, label=label):
+                sim, u, enemies = fixture(['Gnar', 'Draven'], [(4, 2), (4, 3), (6, 5)], traits=True)
+                primary, near, far = enemies
+                sim.cc(near, status, 1)
+                sim.damage(u, primary, 100, label=label)
+                hits = [e['target'] for e in sim.events if e.get('label') == 'ricochet']
+                self.assertEqual(hits, [far.uid if skip else near.uid])
+
     def test_trickshot_bounce_can_trigger_pentakill_execute(self):
         for last, execute in [('Lux', False), ('Olaf', True)]:
             with self.subTest(last=last):
@@ -120,6 +148,22 @@ class TraitCombinations(unittest.TestCase):
                 self.assertEqual(near.hp, 0 if execute else initial - 22)
                 ghouls = [u for u in sim.living(0) if u.cid == 'PentakillGhoul']
                 self.assertEqual(len(ghouls), int(execute))
+
+    def test_trickshot_focus_fire_on_exposed_kennen_uses_each_attack_roll(self):
+        from env.tests.test_hero_matchups import STAGES, lineup
+
+        attackers, left = lineup('Sett', 6, 0)
+        defenders, right = lineup('Kennen', 6, 1)
+        sim = Combat([attackers, defenders], stage=STAGES[6], seed=196, augments=[left, right])
+        kennen = next(u for u in sim.living(1) if u.cid == 'DA_Kennen19')
+        events = sim.run()['events']
+        hits = [e for e in events if e.get('label') == 'ricochet' and e['target'] == kennen.uid]
+        self.assertEqual(len({e['source'] for e in hits}), 2)
+        for hit in hits:
+            original = events[hit['parent_event_id']]
+            self.assertEqual(original['source'], hit['source'])
+            roll = original['calculation']
+            self.assertAlmostEqual(hit['calculation']['raw'], .22 * roll['raw'] * roll['crit_multiplier'])
 
     def test_prodigy_heal_targets_lowest_fraction_and_updates_juggernaut(self):
         names = ['Ekko', 'Janna', 'Lux', 'Alune', 'Neeko', 'Braum']
