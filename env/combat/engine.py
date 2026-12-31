@@ -521,14 +521,24 @@ class Combat:
         if best is not None:
             old=u.pos;u.pos=best;self.emit('move',u,position=list(best),previous=list(old))
         u.next_action=self.t+.25/(overtime.state(self.t)['movement_multiplier']*u.items_state.get('move_speed_multiplier',1.));u.action_kind='move'
-    def summon(self,owner,name,hp=500,ad=40,*,position=None,identity=None):
+    def summon(self,owner,name,hp=500,ad=40,*,position=None,identity=None,team=None):
         if len(self.units)>=100:return
+        if owner is None and (team not in (0,1) or identity is None or position is None):
+            raise ValueError('Independent summons need a team, identity and position')
         occupied={u.pos for u in self.units if u.alive}
-        slots=sorted(((r,c) for r in range(8) for c in range(7) if (r,c) not in occupied),key=lambda p:(distance(owner.pos,p),p))
+        origin = owner.pos if owner is not None else position
+        slots=sorted(((r,c) for r in range(8) for c in range(7) if (r,c) not in occupied),key=lambda p:(distance(origin,p),p))
         if not slots:return
-        # Summons use their owner's stats/behavior interface with attacks only.
         import copy
-        u=copy.copy(owner);u.uid=f'summon:{len(self.units)}';u.pos=slots[0];u.stats=dict(owner.stats)
+        if owner is None:
+            # No champion template on an empty board. The independent actor
+            # initialization below supplies the definition, module and stats.
+            u = Unit.__new__(Unit)
+            u.team, u.stats = team, {'as': .7}
+        else:
+            u = copy.copy(owner)
+            u.stats = dict(owner.stats)
+        u.uid=f'summon:{len(self.units)}';u.pos=slots[0]
         u.stats.update(max_hp=hp,ad=ad,max_mana=0,range=1);u.base_ad=ad;u.base_hp=hp;u.base_as=u.stats['as'];u.mana_locked_until=0.;u.hp=hp;u.mana=0;u.items=[]
         u.mechanics,u.counters=make_state({'summon':name},{'summon':'kernel'})
         u.champion_state=u.mechanics['champion'];u.items_state=u.mechanics['items']

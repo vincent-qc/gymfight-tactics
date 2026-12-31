@@ -634,17 +634,25 @@ def on_death(sim,victim,killer,credited):
                 dummy.kernel_state['augment_statue']=True
 
 
-def make_dummy(sim,owner,cid,hp,position=None):
+def make_dummy(sim,owner,cid,hp,position=None,*,team=None):
     if hp<=0:raise ValueError('Augment dummy health must be positive')
-    before=len(sim.units);sim.summon(owner,'Training Dummy',hp=hp,ad=0)
+    if position is not None:
+        if len(position)!=2 or any(type(x)is not int for x in position)or not 0<=position[0]<8 or not 0<=position[1]<7:raise ValueError('Dummy position must be a global hex')
+        if any(v.alive and v.pos==tuple(position)for v in sim.units):raise ValueError('Augment dummy position is occupied')
+    before=len(sim.units)
+    if owner is None:
+        # Augment dummies still belong to the team after the last sale.
+        # Default to the front center when no hex was specified.
+        origin = tuple(position) if position is not None else (3 + team, 3)
+        sim.summon(None,'Training Dummy',hp=hp,ad=0,team=team,position=origin,identity=cid)
+    else:
+        sim.summon(owner,'Training Dummy',hp=hp,ad=0)
     if len(sim.units)==before:raise ValueError('No free hex for augment dummy')
-    u=sim.units[-1];u.definition=deepcopy(owner.definition);u.definition.update(name='Training Dummy',role_source='Magic Tank',traits=[])
-    u.cid='AUGMENT_TrainingDummy';u.uid=f'augment:{owner.team}:{cid}:{before}';u.stats.update({'armor':30,'mr':30,'durability':0,'as':.1,'range':1,'amp':0,'crit':0,'vamp':0})
+    u=sim.units[-1];u.definition=deepcopy(u.definition);u.definition.update(name='Training Dummy',role_source='Magic Tank',traits=[])
+    u.cid='AUGMENT_TrainingDummy';u.uid=f'augment:{u.team}:{cid}:{before}';u.stats.update({'armor':30,'mr':30,'durability':0,'as':.1,'range':1,'amp':0,'crit':0,'vamp':0})
     u.base_as=.1;u.next_action=1000;u.action_kind=None;u.attack_ready_at=1000;u.attack_generation=0
     u.status.update(root=1000,disarm=1000)
     if position is not None:
-        if len(position)!=2 or any(type(x)is not int for x in position)or not 0<=position[0]<8 or not 0<=position[1]<7:raise ValueError('Dummy position must be a global hex')
-        if any(v is not u and v.alive and v.pos==tuple(position)for v in sim.units):raise ValueError('Augment dummy position is occupied')
         u.pos=tuple(position)
     u.module=SimpleNamespace(PLAN={'passive_only':True,'cast_seconds':0},on_kill=lambda *args:None)
     u.initial_state={};u.initial_items=[]
@@ -654,10 +662,9 @@ def make_dummy(sim,owner,cid,hp,position=None):
 
 def spawn_dummy(sim,team,cid,p,ctx):
     owner=next(iter(units(sim,team)),None)
-    if owner is None:raise ValueError('Dummy augments require at least one fielded champion')
     hp=p.get('hp_by_stage',[None])[min(sim.stage-1,len(p.get('hp_by_stage',[None]))-1)]
     hp=context_number(ctx,'dummy_health',hp)
-    u=make_dummy(sim,owner,cid,hp,ctx.get('position'));u.kernel_state['augment_dummy']=p['mode']
+    u=make_dummy(sim,owner,cid,hp,ctx.get('position'),team=team);u.kernel_state['augment_dummy']=p['mode']
     if p['mode']=='sacrifice':boost(sim,u,durability=p['durability'])
     elif p['mode']=='tower':
         def zap():

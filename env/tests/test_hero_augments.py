@@ -95,6 +95,23 @@ class HeroAugmentTests(unittest.TestCase):
         hits=[e for e in s.events[start:]if e['kind']=='damage'and e['source']==u.uid and e['target']==enemy.uid and e.get('label')=='ability']
         self.assertEqual(len(hits),6)
 
+    def test_dummy_after_last_champion_sale(self):
+        from env.game.gym import DUMMY_AUGMENTS
+        for team in (0, 1):
+            for cid in DUMMY_AUGMENTS:
+                with self.subTest(team=team, augment=cid):
+                    boards, picks = [[], []], [[], []]
+                    boards[1-team] = [spec()]
+                    ctx = {'dummy_health': 500} if cid == 'DA_Dummify' else {}
+                    if team:
+                        ctx['position'] = [5, 1]
+                    picks[team] = [dict(id=cid, state=ctx)]
+                    sim = Combat(boards, augments=picks)
+                    dummy, = sim.living(team)
+                    self.assertEqual(dummy.pos, (5, 1) if team else (3, 3))
+                    self.assertEqual(dummy.cid, 'AUGMENT_TrainingDummy')
+                    self.assertFalse(sim.run()['truncated'])
+
     def test_source_backed_standard_dummy_stage_scaling(self):
         for stage,hp in [(2,650),(4,1170),(6,2106),(8,3042)]:
             s=Combat([[spec()],[spec('DA_Alistar19',3)]],traits=False,stage=stage,augments=[['Piñata'],[]])
