@@ -15,6 +15,18 @@ KINDS = {
 
 
 class AugmentAreaTests(unittest.TestCase):
+    def test_electrocharge_cannot_follow_a_takedown_dash(self):
+        foes = [spec("DA_Ashe19"), spec("DA_Garen19", pos=[3, 0])]
+        sim = Combat([[spec("DA_Taric19")], foes], traits=False,
+                     augments=[["DA_ElectrochargeII", "DA_ChallengersGrace"], []])
+        holder, attacker, backline = sim.units
+        attacker.hp = 1
+        for _ in range(4):
+            sim.resolve_attack(attacker, holder, attacker.attack_generation)
+        self.assertFalse(attacker.alive)
+        self.assertEqual(distance(holder.pos, backline.pos), 1)
+        self.assertEqual(backline.hp, backline.stat("max_hp"))
+
     def test_bramble_retaliation_stays_at_the_original_hex_after_a_dash(self):
         tank = spec("DA_Taric19", items=["DA_BrambleVest"])
         foes = [spec("DA_Ashe19"), spec("DA_Garen19", pos=[3, 0])]
@@ -263,8 +275,8 @@ class AugmentTriggers(unittest.TestCase):
         low.hp, middle.hp = 10, 100
         augments.after_damage(self.sim, holder, enemy, 100, "augment")
         self.assertEqual(middle.hp, 100)
-        augments.after_damage(self.sim, holder, enemy, 100, "ability")
-        self.assertEqual((low.hp, middle.hp), (10, 115))
+        self.sim.damage(holder, enemy, 100, "true", label="ability")
+        self.assertEqual((low.hp, middle.hp), (30, 115))
 
     def slay(self):
         second, first, eve, enemy = self.board(("Kaisa", "Kaisa", "Evelynn"), item="SteadfastHeart")

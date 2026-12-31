@@ -582,13 +582,11 @@ def after_heal(sim,u,excess):
     for cid,p,ctx in selections(sim,u.team,'celestial'):
         s=state(u,cid);shields=s.setdefault('shields',[])
         shields[:]=[x for x in shields if any(x is y for y in u.shields)and x[0]>sim.t and x[1]>0]
-        value=min(excess,max(0,p['cap']-sum(x[1]for x in shields)))
-        if value:
-            before={id(x)for x in u.shields};sim.shield(u,value,45)
+        remaining = p['cap'] - sum(x[1] for x in shields)
+        if remaining > 0:
+            before = {id(x) for x in u.shields}
+            sim.shield(u, min(excess, remaining), 45, cap=remaining)
             shields.extend(x for x in u.shields if id(x)not in before)
-            # Healing amplification must not push the augment's shield beyond its sourced cap.
-            total=sum(x[1]for x in shields)
-            if total>p['cap']:shields[-1][1]-=total-p['cap']
 
 
 def on_attack(sim,u,target):
@@ -603,8 +601,8 @@ def on_attack(sim,u,target):
         s=state(target,cid);s['attacks']=s.get('attacks',0)+1
         if s['attacks']%p['attacks']==0 and sim.t>=s.get('ready_at',0):
             s['ready_at']=sim.t+p['cooldown'];amount=p['damage_by_stage'][min(len(p['damage_by_stage'])-1,max(0,sim.stage-1))]
-            for v in list(sim.enemies(target)):
-                if distance(target.pos,v.pos)<=1:sim.damage(target,v,amount,'magic',proc=False,label='augment')
+            for v in sim.enemies_in_radius(target, 1):
+                sim.damage(target, v, amount, 'magic', proc=False, label='augment')
 
 
 def on_cast(sim,u,spent):
@@ -625,11 +623,6 @@ def after_damage(sim,u,target,amount,label):
                 sim.execute(u,target,label='slay')
     if u.kernel_state.get('augment_true_damage_bonus')and target.alive:
         sim.damage(u,target,amount*u.kernel_state['augment_true_damage_bonus'],'true',proc=False,label='augment')
-    if family_items(u,'hextechgunblade'):
-        from env.combat.items import CATALOG as ITEMS
-        for cid,p,ctx in selections(sim,u.team,'gunblade'):
-            allies=sorted(units(sim,u.team),key=lambda v:(v.hp/max(1,v.stat('max_hp')),v.uid))
-            if len(allies)>1:sim.heal(allies[1],amount*sum(ITEMS[i]['effects']['DamageToHealRatio']for i in family_items(u,'hextechgunblade'))*p['effectiveness'],u)
 
 
 def incoming(sim,target,source,amount,label):

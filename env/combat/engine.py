@@ -353,9 +353,11 @@ class Combat:
     def received_heal_shield_multiplier(self,u):
         return u.items_state.get('heal_shield_received_multiplier',1.)*u.traits_state.get('heal_shield_received_multiplier',1.)
 
-    def shield(self,u,value,duration=4,*,decay=False,spell=False):
+    def shield(self,u,value,duration=4,*,decay=False,spell=False,cap=None):
         if u.alive:
             value=items.modify_shield(self,u,max(0,value),duration)*self.received_heal_shield_multiplier(u)*overtime.state(self.t)['healing_shield_multiplier']
+            if cap is not None:
+                value = min(value, cap)
             u.kernel_state['shielding_received']=u.kernel_state.get('shielding_received',0)+value
             shield = [self.t + duration, value]
             u.shields.append(shield)

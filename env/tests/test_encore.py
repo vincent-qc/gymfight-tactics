@@ -4,6 +4,18 @@ from env.tests.test_mechanics import advance, attack, damage, fixture
 
 
 class EncoreTests(unittest.TestCase):
+    def test_lucian_retargets_both_shots_when_his_target_dies_during_windup(self):
+        for friend, packets in (('Jax', [98, 98]), ('Ezreal', [98, 24.5, 98, 24.5])):
+            with self.subTest(friend=friend):
+                sim, lucian, (first, second) = fixture(['Lucian', friend], [(3, 2), (3, 3)], traits=True)
+                lucian.mana = lucian.stat('max_mana')
+                lucian.next_action = 0
+                sim.step()
+                self.assertEqual([e['target'] for e in sim.events if e['kind'] == 'cast'], [first.uid])
+                sim.die(first, sim.units[1])
+                advance(sim, 1)
+                self.assertEqual(damage(sim, second, 'ability'), packets)
+
     def test_tiers_and_projectiles(self):
         for name, hits in [('Neeko', 3), ('Varus', 1), ('Lucian', 2), ('Taliyah', 3),
                            ('Ezreal', 1), ('Yuumi', 1)]:

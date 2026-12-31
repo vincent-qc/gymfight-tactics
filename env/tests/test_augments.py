@@ -62,6 +62,45 @@ class AugmentTests(unittest.TestCase):
         self.assertAlmostEqual(s.units[0].hp-base.units[0].hp,130) # Sett source max-HP multiplier is 1.3.
         self.assertAlmostEqual(s.units[0].stat('armor')-base.units[0].stat('armor'),65)
 
+    def test_celestial_only_credits_shield_actually_received_to_synthwave(self):
+        for tier, cap in (("I", 200), ("II", 400), ("III", 1000)):
+            with self.subTest(tier=tier):
+                garen = spec("DA_Garen19", items=["DA_Crownguard"])
+                sim = Combat([[garen], [spec()]], augments=[["DA_CelestialBlessing" + tier], []])
+                holder, enemy = sim.units
+                opening = sum(shield[1] for shield in holder.shields)
+                sim.heal(holder, 50)
+                sim.heal(holder, 2000)
+                received = opening + cap
+                self.assertAlmostEqual(sum(shield[1] for shield in holder.shields), received)
+                self.assertAlmostEqual(holder.kernel_state["shielding_received"], received)
+                self.assertAlmostEqual(sum(e["amount"] for e in sim.events if e["kind"] == "shield"), received)
+                sim.damage(enemy, holder, received + .8 * holder.hp, "true")
+                self.assertAlmostEqual(sum(s[1] for s in holder.shields), received * .4 * 1.2)
+
+    def test_gunblade_second_heal_uses_the_same_targets_as_the_item(self):
+        team = [spec("DA_Taric19", items=["DA_HextechGunblade"])] + [
+            spec("DA_Taric19", pos=[0, col]) for col in (1, 2)]
+        for pick in ("DA_ElectrochargeII", "DA_TheTower"):
+            with self.subTest(pick=pick):
+                sim = Combat([team, [spec("DA_Taric19")]], traits=False,
+                             augments=[["Armed and Generous", pick], []])
+                holder, low, other, attacker = sim.units[:4]
+                low.hp, other.hp = 100, 200
+                if pick == "DA_TheTower":
+                    tower = sim.units[-1]
+                    tower.hp = 1
+                    sim.damage(holder, attacker, 100, "true")
+                    self.assertEqual((tower.hp, low.hp, other.hp), (21, 115, 200))
+                else:
+                    before = attacker.hp
+                    for _ in range(4):
+                        sim.resolve_attack(attacker, holder, attacker.attack_generation)
+                    dealt = before - attacker.hp
+                    self.assertGreater(dealt, 0)
+                    self.assertAlmostEqual(low.hp, 100 + .2 * dealt)
+                    self.assertAlmostEqual(other.hp, 200 + .15 * dealt)
+
     def test_precision_and_celestial_overheal_cap(self):
         s=self.duel(['Jeweled Lotus','Celestial Blessing']);a,b=s.units
         self.assertAlmostEqual(a.stat('crit'),.4)
