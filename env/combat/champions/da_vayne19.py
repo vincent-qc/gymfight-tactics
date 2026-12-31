@@ -47,7 +47,7 @@ def _dash(sim,u,center):
 
 def _vayne_tumble(sim,u,target):
     if sim.t<u.champion_state.get('vayne_tumble_ready',0):return
-    u.champion_state['vayne_tumble_ready']=sim.t+4
+    u.champion_state['vayne_tumble_ready']=round(sim.t+4,8)
     sim.buff(u,'durability',.4*u.stat('ap')/100,2);_dash(sim,u,target.pos)
 
 def on_cast(sim,u,target):

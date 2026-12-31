@@ -600,7 +600,8 @@ def on_attack(sim,u,target):
     for cid,p,ctx in selections(sim,target.team,'electro'):
         s=state(target,cid);s['attacks']=s.get('attacks',0)+1
         if s['attacks']%p['attacks']==0 and sim.t>=s.get('ready_at',0):
-            s['ready_at']=sim.t+p['cooldown'];amount=p['damage_by_stage'][min(len(p['damage_by_stage'])-1,max(0,sim.stage-1))]
+            s['ready_at']=round(sim.t+p['cooldown'],8)
+            amount=p['damage_by_stage'][min(len(p['damage_by_stage'])-1,max(0,sim.stage-1))]
             for v in sim.enemies_in_radius(target, 1):
                 sim.damage(target, v, amount, 'magic', proc=False, label='augment')
 

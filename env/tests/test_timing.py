@@ -41,6 +41,28 @@ class EffectDeadlineTests(unittest.TestCase):
             unit.next_action = 20
         return sim
 
+    def test_vayne_can_tumble_on_first_hit_at_four_seconds(self):
+        sim = self.duel(spec('DA_Vayne19'), spec('DA_Garen19'), .02)
+        vayne, attacker = sim.units
+        for t in (.56, 4.54, 4.56):
+            while sim.t < t:
+                sim.step()
+            sim.damage(attacker, vayne, 10, 'true')
+        self.assertEqual([e['t'] for e in sim.events if e['kind'] == 'move'], [.56, 4.56])
+
+    def test_kayle_sword_count_closes_with_the_range_buff(self):
+        sim = self.duel(spec('DA_Kayle19'), spec('DA_Garen19', 3), .02)
+        kayle, target = sim.units
+        sim.t = .56
+        base_range = kayle.stat('range')
+        sim.invoke(kayle, 'on_cast', target)
+        for t in (5.04, 5.06):
+            while sim.t < t:
+                sim.step()
+            sim.resolve_attack(kayle, target, kayle.attack_generation)
+        self.assertEqual(kayle.stat('range'), base_range)
+        self.assertEqual(kayle.champion_state['swords'], 1)
+
     def test_jewel_cooldown_allows_each_half_second_poison_tick(self):
         teemo = spec('DA_Teemo19', items=['DA_Artifact_BlightingJewel'])
         sim = self.duel(teemo, spec('DA_Garen19', 3), .02)
