@@ -347,7 +347,7 @@ class Combat:
         return True
 
     def nonlethal_damage(self,source,target,value,label='deferred_damage'):
-        if not target.alive:return 0.
+        if not target.alive or target.status.get('invulnerable', 0) > self.t:return 0.
         lost=min(max(0,value),max(0,target.hp-1));target.hp-=lost;source.damage+=lost
         event = self.emit('damage',source,target,amount=lost,damage_type='true',label=label,post_mitigation=True,nonlethal=True)
         if lost:
@@ -429,6 +429,8 @@ class Combat:
 
     def _damage(self,source,target,value,kind,proc,label,resist_ignore,armor_ignore,mr_ignore,can_crit):
         if target.status.get('invulnerable',0)>self.t:return 0.
+        if hasattr(target.module, 'before_damage') and not target.kernel_state.get('summon'):
+            self.invoke(target, 'before_damage')
         raw=value
         if label == 'augment_redirect':
             # The original hit already includes all outgoing modifiers.

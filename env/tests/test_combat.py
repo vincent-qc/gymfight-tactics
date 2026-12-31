@@ -6,6 +6,33 @@ from env.combat.items import CATALOG, base_stats, CONSUMABLE_IDS, GU_FENG_SCROLL
 def spec(cid='DA_Sett19',star=1,items=None,pos=None):return {'champion':cid,'star':star,'items':items or [],'position':pos or [0,3]}
 
 class CombatTests(unittest.TestCase):
+    def test_evelynn_checks_living_allies_before_each_hit(self):
+        team = [spec('DA_Evelynn19')] + [spec('DA_Taric19', pos=[2, col]) for col in (0, 2, 4)]
+        sim = Combat([team, [spec('DA_Ashe19')]], traits=False)
+        eve, ally, _, _, attacker = sim.units
+        for unit in sim.units:
+            unit.next_action = 30
+        self.assertAlmostEqual(eve.stat('durability'), .5)
+        self.assertAlmostEqual(sim.damage(attacker, eve, 100, 'true'), 50)
+        sim.step()
+        sim.damage(attacker, ally, 10000, 'true')
+        self.assertFalse(ally.alive)
+        self.assertAlmostEqual(sim.damage(attacker, eve, 100, 'true'), 100)
+        self.assertNotIn(eve, sim.nearest(attacker, for_attack=True))
+
+    def test_evelynn_loses_durability_before_queued_hit_at_expiry(self):
+        team = [spec('DA_Evelynn19')] + [spec('DA_Taric19', pos=[2, col]) for col in (0, 2, 4)]
+        sim = Combat([team, [spec('DA_Ashe19')]], traits=False, max_time=15.1)
+        eve, attacker = sim.units[0], sim.units[-1]
+        for unit in sim.units:
+            unit.next_action = 30
+        hits = []
+        for deadline in (14.95, 15):
+            sim.later(deadline, lambda: hits.append(sim.damage(attacker, eve, 100, 'true')))
+        sim.run()
+        self.assertEqual(hits, [50, 100])
+        self.assertIn(eve, sim.nearest(attacker, for_attack=True))
+
     def test_status_deadlines_match_simulation_precision(self):
         sim = Combat([[spec()], [spec()]], dt=.08, traits=False)
         target = sim.units[0]

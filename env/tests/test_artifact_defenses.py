@@ -22,6 +22,25 @@ def advance(sim, seconds):
 
 
 class ArtifactDefenseTests(unittest.TestCase):
+    def test_zhonya_blocks_only_deferred_ticks_during_invulnerability(self):
+        gear = ['DA_Artifact_DeathsDefiance', 'DA_Artifact_ZhonyasParadox']
+        for order in (gear, gear[::-1]):
+            with self.subTest(order=order):
+                sim = Combat([[spec('DA_Jax19')], [spec('DA_Taric19', items=order)]], traits=False)
+                attacker, holder = sim.units
+                attacker.next_action = holder.next_action = 10
+                full = holder.hp
+                sim.damage(attacker, holder, full * 1.25, 'true')
+                self.assertEqual(holder.status['invulnerable'], 3)
+                after_hit = holder.hp
+                advance(sim, 2.95)
+                self.assertAlmostEqual(holder.hp, after_hit)
+                self.assertAlmostEqual(attacker.damage, full - after_hit)
+                advance(sim, 1.1)
+                ticks = [e for e in sim.events if e.get('label') == 'deferred']
+                self.assertEqual([e['t'] for e in ticks], [3, 3.25, 3.5, 3.75, 4])
+                self.assertAlmostEqual(holder.hp, after_hit - 5 * full * .625 / 16)
+
     def test_deferred_health_loss_triggers_defenses_without_extra_hits(self):
         for item, fraction in (('DA_SteraksGage', .6), ('DA_Bloodthirster', .5),
                                ('DA_EdgeOfNight', .4), ('DA_ProtectorsVow', .4),

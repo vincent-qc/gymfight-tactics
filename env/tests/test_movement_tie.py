@@ -5,6 +5,33 @@ from env.tests.test_combat import spec
 
 
 class PathTests(unittest.TestCase):
+    def test_evelynn_rotates_a_tied_back_row_landing(self):
+        boards = [[spec('DA_Evelynn19', pos=[0, 0])], [spec('DA_Ashe19', pos=[3, 5])]]
+        landings = []
+        for side in (0, 1):
+            sim = Combat(boards if side == 0 else boards[::-1], traits=False)
+            eve, enemy = sim.units[side], sim.units[1-side]
+            self.assertEqual(distance(eve.pos, enemy.pos), 1)
+            landings.append(to_local(side, eve.pos))
+        self.assertEqual(*landings)
+
+    def test_ksante_rechecks_immunity_after_stun_damage(self):
+        for gear in ([], ['DA_Artifact_ZhonyasParadox'], ['DA_EdgeOfNight']):
+            for side in (0, 1):
+                with self.subTest(gear=gear, side=side):
+                    boards = [[spec('DA_KSante19', items=['DA_Artifact_HorizonFocus'])],
+                              [spec('DA_Taric19', items=gear)]]
+                    sim = Combat(boards if side == 0 else boards[::-1], traits=False)
+                    caster, target = sim.units[side], sim.units[1-side]
+                    target.hp *= .55
+                    start = caster.pos, target.pos
+                    sim.invoke(caster, 'on_cast', target)
+                    self.assertTrue(any(e.get('label') == 'item' for e in sim.events))
+                    self.assertEqual(sim.cc_immune(target), 'DA_Artifact_ZhonyasParadox' in gear)
+                    self.assertEqual('stun' in target.status, 'DA_EdgeOfNight' not in gear)
+                    self.assertEqual(target.pos == start[1], bool(gear))
+                    self.assertEqual(caster.pos == start[0], bool(gear))
+
     def test_shortest_path_tie_and_blocker(self):
         def unit(row, col):
             return dict(champion='DA_Sett19', position=[row,col], star=1, items=[])
