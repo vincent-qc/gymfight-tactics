@@ -94,13 +94,15 @@ def bite(sim,u,target,multiplier=1):
     from env.combat.engine import distance
     if not u.alive or not target or not target.alive:return
     h=u.kernel_state['augment_hero'];a=h['ability'];h['biting']=True
+    # A death reaction cannot add a previously hidden unit to this bite's chain.
+    eligible = set(sim.nearest(u))
     sim.damage(u,target,amount(u,'damage')*multiplier*(1+a['tank_bonus']if 'Tank'in target.definition['role_source']else 1),'magic',label='ability')
     h['biting']=False
     if target.alive:return
-    candidates=[v for v in sim.nearest(u)if distance(u.pos,v.pos)<=a['recast_range']]
+    candidates = [v for v in sim.nearest(u) if v in eligible and distance(u.pos, v.pos) <= a['recast_range']]
     if not candidates:return
     v=min(candidates,key=lambda v:(v.hp,v.uid));delay=a['recast_seconds']
-    until = sim.t + delay
+    until = round(sim.t + delay, 8)
     u.status['untargetable'] = max(u.status.get('untargetable', 0), until)
     u.next_action = max(u.next_action, until)
     u.mana_locked_until = max(u.mana_locked_until, until)
@@ -108,7 +110,9 @@ def bite(sim,u,target,multiplier=1):
         if not u.alive:return
         if u.status.get('untargetable', 0) <= until:
             u.status.pop('untargetable', None)
-        if v.alive:relocate(sim,u,v);bite(sim,u,v,a['recast_multiplier'])
+        if v.alive and v.status.get('untargetable', 0) <= sim.t:
+            relocate(sim, u, v)
+            bite(sim, u, v, a['recast_multiplier'])
     sim.later(delay,recast)
 
 
@@ -177,6 +181,19 @@ def cast(sim,u,target):
             sim.later(i*a['hit_interval'],smack)
 
 
+def dismount(sim, rider):
+    old = rider.pos
+    rider.mount = None
+    rider.kernel_state['augment_hero'].pop('bear')
+    rider.status.pop('untargetable', None)
+    rider.status.pop('invulnerable', None)
+    occupied = {v.pos for v in sim.units if v.alive and v is not rider}
+    slots = [(r, c) for r in range(8) for c in range(7)
+             if (r, c) not in occupied and (r, c) != old]
+    rider.pos = min(slots, key=lambda pos: landing_key(rider.team, old, pos), default=old)
+    sim.emit('move', rider, position=list(rider.pos), previous=list(old), reason='hero_dismount')
+
+
 def hero_override(sim,u,hook,*args):
     from env.combat.engine import distance
     from env.combat.augments import units, boost
@@ -188,21 +205,21 @@ def hero_override(sim,u,hook,*args):
     if hook=='on_start':
         if mode=='annie':
             bear=max((v for v in units(sim,u.team)if v.cid=='DA_Tibbers19'),key=lambda v:(v.star,len(v.items),v.base_ad,v.uid),default=None)
-            if bear:h['bear']=bear.uid;u.pos=bear.pos;u.status.update(untargetable=1000,invulnerable=1000)
+            if bear:
+                h['bear'] = bear.uid
+                u.mount = bear
+                u.status.update(untargetable=1000, invulnerable=1000)
         elif mode=='lillia':boost(sim,u,vamp=a['vamp'])
         elif mode=='renekton':h['waiting']=True;u.status.update(untargetable=1000,disarm=1000,root=1000);u.next_action=1000
     elif hook=='on_tick':
-        if mode=='annie'and h.get('bear'):
-            bear=next((v for v in sim.living(u.team)if v.uid==h['bear']),None)
-            if bear:
-                u.pos=bear.pos;h['elapsed']=h.get('elapsed',0)+sim.dt
-                while h['elapsed']+1e-8>=1:h['elapsed']-=1;boost(sim,u,ap=a['ap_per_second'])
-            else:
-                h.pop('bear',None);u.status.pop('untargetable',None);u.status.pop('invulnerable',None)
-                occupied={v.pos for v in sim.units if v.alive and v is not u}
-                slots=[(r,c)for r in range(8)for c in range(7)if (r,c)not in occupied and (r,c)!=u.pos]
-                if slots:
-                    old=u.pos;u.pos=min(slots,key=lambda pos:landing_key(u.team,old,pos));sim.emit('move',u,position=list(u.pos),previous=list(old),reason='hero_dismount')
+        if mode == 'annie' and u.mount is not None:
+            if not u.mount.alive:
+                dismount(sim, u)
+                return True, None
+            h['elapsed'] = h.get('elapsed', 0) + sim.dt
+            while h['elapsed'] + 1e-8 >= 1:
+                h['elapsed'] -= 1
+                boost(sim, u, ap=a['ap_per_second'])
         elif mode=='renekton'and h.get('waiting'):
             h['elapsed']=h.get('elapsed',0)+sim.dt
             while h['elapsed']+1e-8>=1:h['elapsed']-=1;boost(sim,u,ad_pct=a['sunbath_ad_per_second'])

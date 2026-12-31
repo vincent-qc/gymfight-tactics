@@ -32,6 +32,16 @@ from env.combat.trait import da_virtuosos19 as classical
 
 
 class Unit:
+    mount = None
+
+    @property
+    def pos(self):
+        return self.mount.pos if self.mount is not None else self._pos
+
+    @pos.setter
+    def pos(self, value):
+        self._pos = value
+
     def __init__(self, spec, team, uid):
         cid=spec['champion']
         if cid not in CHAMPIONS:
@@ -673,7 +683,7 @@ class Combat:
                       reason='indomitable', pulled_by=u.uid)
 
     def move(self,u,target):
-        if u.status.get('root',0)>self.t:return
+        if u.mount is not None or u.status.get('root',0)>self.t:return
         occupied={v.pos for v in self.units if v.alive and v is not u}
         todo=deque([(u.pos,[])]);seen={u.pos};best=None
         while todo:
@@ -705,6 +715,7 @@ class Combat:
             u.team, u.stats = team, {'as': .7}
         else:
             u = copy.copy(owner)
+            u.mount = None
             u.stats = dict(owner.stats)
             u.stats.pop('health_drained', None)
         u.uid=f'summon:{len(self.units)}';u.pos=slots[0]
