@@ -8,6 +8,47 @@ from env.tests.test_mechanics import advance, fixture
 
 
 class TraitCombinations(unittest.TestCase):
+    def test_deferred_loss_triggers_synthwave_on_the_crossing_tick(self):
+        holder = spec('DA_Garen19', items=['DA_Artifact_DeathsDefiance'])
+        sim = Combat([[holder], [spec()]])
+        garen, enemy = sim.units
+        garen.next_action = enemy.next_action = 10
+        garen.hp -= 100
+        sim.heal(garen, 100)
+        sim.damage(enemy, garen, .8 * garen.hp, 'true')
+        advance(sim, 2.45)
+        self.assertFalse(garen.shields)
+        advance(sim, 2.5)
+        self.assertEqual(garen.shields, [[6.5, 40]])
+        advance(sim, 4)
+        self.assertEqual(garen.shields, [[6.5, 40]])
+
+    def test_missing_health_traits_refresh_before_another_hit_on_the_same_step(self):
+        sim = fight([('Vi', ['DA_Mosher19_Emblem', 'DA_Artifact_DeathsDefiance']),
+                     ('Braum', []), ('Yasuo', [])])
+        vi, _, _, enemy = sim.units
+        for unit in sim.units:
+            unit.next_action = 10
+        base_as, base_vamp = vi.stat('as'), vi.stat('vamp')
+        sim.damage(enemy, vi, 500, 'true')
+        observed = []
+
+        def capture():
+            observed.append((1 - vi.hp / vi.stat('max_hp'), vi.stat('durability'),
+                             vi.stat('as'), vi.stat('vamp')))
+
+        sim.later(.25, capture)
+        advance(sim, .25)
+        sim.heal(vi, vi.stat('max_hp'))
+        capture()
+        self.assertGreater(observed[0][0], 0)
+        self.assertEqual(observed[1][0], 0)
+        for missing, durability, speed, vamp in observed:
+            with self.subTest(missing=missing):
+                self.assertAlmostEqual(durability, .18 + .07 * missing)
+                self.assertAlmostEqual(speed, base_as + vi.base_as * .2 * missing)
+                self.assertAlmostEqual(vamp, base_vamp + .08 * missing)
+
     def test_last_bodyguard_death_removes_defense_before_kill_damage(self):
         for side in (0, 1):
             with self.subTest(side=side):

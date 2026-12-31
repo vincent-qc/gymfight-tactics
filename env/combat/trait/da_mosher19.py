@@ -11,3 +11,6 @@ def update(sim,u):
 def apply(sim,u,member,v,counts):register(u,TRAIT_ID,member,v);update(sim,u)
 def on_damaged(sim,u,source,amount):update(sim,u)
 def on_tick(sim,u,dt):update(sim,u)
+
+on_heal = update
+on_deferred_damage = on_damaged
