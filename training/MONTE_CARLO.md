@@ -25,3 +25,14 @@ Each case needs `boards` in the local combat format. Optional fields are `name`,
 ## Reproducing the input-order comparison
 
 Use the example above with 200 seeds starting at zero. Run it again with the two defenders listed in reverse order, preserving each unit’s position. Repeat both orderings with domain randomization enabled. For the asymmetric comparison, replace the Taric at [0, 3] with Braum and repeat all four conditions. Compare mean durations and track the defender at [0, 4] by position, since reversing the list also changes its actor ID. This is a sensitivity check, not an estimate of live-game accuracy.
+
+## Paired team checks
+
+`python -B -m training.matchups | python -B -m training.monte_carlo - --iterations 3`
+runs 28 pairings of synthetic level-eight teams with two placements and both
+side assignments (336 fights). Each team uses four frontline units, a two-item
+tank and a three-item backline carry. Stars are fixed at two to isolate team
+and placement changes. These boards do not model shop availability or observed
+play rates. Compare adjacent results by complementing the second half-draw
+score to keep the same team in view. Repeat large differences with more seeds
+before investigating turn order. Three seeds only screen for failures.
