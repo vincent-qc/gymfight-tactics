@@ -1,7 +1,13 @@
 """Atomic buy, merge, movement and item settlement; no animation intermediate states."""
+from env.combat.items import unique_conflict
 from env.game.state import Piece, IllegalAction, CHAMPIONS, ITEMS, RECIPES, COMPONENTS, COMPLETED, RADIANT, ARTIFACTS, EMBLEMS
 
 class Inventory:
+    @staticmethod
+    def free_board_slot(p, slots=range(28)):
+        dummies = p.progress.get('dummy_positions', {}).values()
+        return next((i for i in slots if p.slots[i] is None and i not in dummies), None)
+
     def team_cap(self,p):
         if 'DA_SoloLeveling'in p.augments and p.augment_state.get('DA_SoloLeveling',{}).get('combats_remaining',0)>0:return 1
         bonus=2 if 'DA_CursedCrown'in p.augments else 0
@@ -25,6 +31,7 @@ class Inventory:
         (p.items if len(p.items)<20 else p.overflow_items).append(item)
     def can_equip(self,u,item):
         if not u or ITEMS[item].get('category_source')=='consumable':return False
+        if unique_conflict(item, u.items):return False
         if any('ThiefsGloves'in x for x in u.items):return False
         if 'ThiefsGloves'in item:return not u.items
         if item in COMPONENTS and any(tuple(sorted((old,item)))in RECIPES for old in u.items if old in COMPONENTS):return True
@@ -35,7 +42,13 @@ class Inventory:
             for j,old in enumerate(u.items):
                 recipe=RECIPES.get(tuple(sorted((old,item))))if old in COMPONENTS else None
                 if recipe:
-                    u.items[j]=recipe;self.on_craft(p,recipe);return True
+                    if unique_conflict(recipe, u.items) or ('ThiefsGloves' in recipe and len(u.items) > 1):
+                        u.items.pop(j)
+                        self.add_item(p, recipe)
+                    else:
+                        u.items[j] = recipe
+                    self.on_craft(p, recipe)
+                    return True
         u.items.append(item);return True
     def acquire(self,p,cid,star=1,reserved=0,items=(),grant=False):
         if cid not in CHAMPIONS:raise ValueError('Unknown canonical champion '+cid)
@@ -96,7 +109,9 @@ class Inventory:
         if not 0<=source<37 or not 0<=target<37 or source==target or not p.slots[source]:return False
         if target<28 and target in p.progress.get('dummy_positions',{}).values():return False
         a,b=p.slots[source],p.slots[target]
-        if source<28<=target and 'DA_NoScoutNoPivot'in p.augments and a.rounds_fought:return False
+        if source<28<=target:
+            if 'DA_NoScoutNoPivot'in p.augments and a.rounds_fought:return False
+            if b and self.used_team_size(p)-self.piece_size(p,a)+self.piece_size(p,b)>self.team_cap(p):return False
         if target<28<=source and self.used_team_size(p)+self.piece_size(p,a)-(self.piece_size(p,b)if b else 0)>self.team_cap(p):return False
         if target<28<=source and b and 'DA_NoScoutNoPivot'in p.augments and b.rounds_fought:return False
         return True

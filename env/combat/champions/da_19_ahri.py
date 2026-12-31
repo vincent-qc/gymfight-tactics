@@ -31,6 +31,8 @@ PLAN = {'cast': [{'kind': 'magic',
 SOURCE_VARIABLES = {}
 PLAN['cast'][0]['hits_counter'] = 'foxfires'
 PLAN['cast'][0]['hits_default'] = 6
+FOX_FIRES_PER_CAST = (2, 2, 4)
+MAX_FOX_FIRES = 14
 
 def on_start(sim, u):
     if 'Caster' in u.definition['role_source']:
@@ -40,15 +42,15 @@ def on_attack(sim, u, target):
     attack_plan(sim, u, target, PLAN)
 
 def on_cast(sim, u, target):
-    n=u.champion_state.get('foxfires',6)
+    n=u.champion_state.get('foxfires', PLAN['cast'][0]['hits_default'])
     if u.champion_state.get('flow',False):
         _packet(sim,u,target,1)
-        others=[v for v in sim.enemies(u) if distance(v.pos,target.pos)<=2]
+        others=[v for v in sim.enemies(u) if distance(v.pos,target.pos)<=PLAN['cast'][1]['radius']]
         for v in others:_packet(sim,u,v,0,n/max(1,len(others)))
     else:
         for _ in range(n):_packet(sim,u,target,0)
-    u.champion_state['foxfires']=min(14,n+2)
-    if u.champion_state['foxfires']>=14:u.champion_state['flow']=True
+    u.champion_state['foxfires']=min(MAX_FOX_FIRES, n + FOX_FIRES_PER_CAST[u.star - 1])
+    if u.champion_state['foxfires']>=MAX_FOX_FIRES:u.champion_state['flow']=True
 
 def on_tick(sim, u, dt):
     second = int(sim.t)

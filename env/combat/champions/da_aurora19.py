@@ -1,7 +1,6 @@
 """Aurora: editable initial combat hypothesis, not client-certified."""
 from env.combat.behavior import cast_plan, attack_plan, distance
 from env.combat.projectiles import ray_hits, relocate
-from env.lib.hex import neighbors
 CHAMPION_ID = 'DA_Aurora19'
 PLAN = {'cast': [{'kind': 'magic',
            'values': [320.0, 480.0, 2000.0],
@@ -45,8 +44,9 @@ def on_cast(sim, u, target):
     start = u.pos
     occupied = {v.pos for v in sim.units if v.alive}
     # Try free backsteps and fire through the most enemies. Prefer the
-    # incumbent target on ties. Exact blink range and beam width are estimates.
-    origins = [p for p in neighbors(start) if p not in occupied
+    # incumbent target on ties. Riot caps the leap at four hexes. Beam width remains estimated.
+    origins = [p for p in ((r,c) for r in range(8) for c in range(7))
+               if p not in occupied and distance(start,p) <= 4
                and distance(p, target.pos) >= distance(start, target.pos)]
     if u.status.get('root', 0) > sim.t or not origins:
         origins = [start]

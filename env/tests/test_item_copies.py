@@ -1,0 +1,95 @@
+"""Independent equipment instances and inventory boundaries."""
+import unittest
+
+from env.combat import items
+from env.combat.engine import Combat
+from env.game.inventory import Inventory
+from env.game.state import Piece
+from env.tests.test_combat import spec
+from env.tests.test_mechanics import damage
+
+
+def duel(cid):
+    sim = Combat([[spec('DA_Taric19', items=[cid, cid])], [spec()]], traits=False)
+    return sim, *sim.units
+
+
+class ItemCopiesTests(unittest.TestCase):
+    def test_all_unique_artifacts_rejected_in_both_paths(self):
+        unique = [cid for cid, row in items.CATALOG.items()
+                  if 'Unique - only 1 per champion' in row.get('description', '')]
+        self.assertEqual(len(unique), 7)
+        for cid in unique:
+            with self.subTest(cid=cid):
+                with self.assertRaises(ValueError):
+                    items.resolve([cid, items.CATALOG[cid]['name']])
+                holder = Piece('tank', 'DA_Taric19', items=[cid])
+                self.assertFalse(Inventory().can_equip(holder, cid))
+
+    def test_bloodthirster_threshold_triggers_once_per_copy(self):
+        sim, u, enemy = duel('DA_Bloodthirster')
+        u.hp = u.stat('max_hp') / 2
+        before = u.stat('vamp')
+        for _ in range(3):
+            items.on_damaged(sim, u, enemy, 1)
+        self.assertEqual(len(u.shields), 2)
+        self.assertAlmostEqual(u.stat('vamp') - before, .30)
+
+    def test_titans_resolve_stacks_and_caps_per_copy(self):
+        sim, u, enemy = duel('DA_TitansResolve')
+        before = u.stat('ap')
+        for _ in range(13):
+            items.on_attack(sim, u, enemy)
+        self.assertAlmostEqual(u.stat('ap') - before, 52)
+        self.assertNotIn('immune', u.status)
+        for _ in range(13):
+            items.on_damaged(sim, u, enemy, 1)
+        self.assertAlmostEqual(u.stat('ap') - before, 100)
+        self.assertGreater(u.status['immune'], 0)
+
+    def test_gargoyles_update_independently_and_revert(self):
+        sim, u, enemy = duel('DA_GargoyleStoneplate')
+        before = u.stat('armor')
+        enemy.target = u.uid
+        items.tick(sim, u, .05)
+        self.assertEqual(u.stat('armor'), before + 20)
+        enemy.target = None
+        items.tick(sim, u, .05)
+        self.assertEqual(u.stat('armor'), before)
+
+    def test_lich_bane_charges_per_copy(self):
+        sim, u, enemy = duel('DA_Artifact_LichBane')
+        items.on_cast(sim, u)
+        for _ in range(2):
+            items.on_attack(sim, u, enemy)
+        self.assertEqual(damage(sim, enemy, 'item'), [175, 175])
+
+    def test_dawncore_never_increases_non_mana_resources(self):
+        for champ, cost in [('DA_Olaf19', 0), ('DA_Jhin19', 4), ('DA_Gnar19', 3)]:
+            with self.subTest(champ=champ):
+                sim = Combat([[spec(champ, items=['DA_Artifact_Dawncore'])], [spec()]], traits=False)
+                u = sim.units[0]
+                self.assertEqual(u.stat('max_mana'), cost)
+                items.on_cast(sim, u)
+                self.assertEqual(u.stat('max_mana'), cost)
+
+    def test_prodigy_uses_mana_spent_before_dawncore_discount(self):
+        pair = ['DA_Artifact_Dawncore', 'DA_Prodigy19_Emblem']
+        for order in (pair, pair[::-1]):
+            with self.subTest(items=order):
+                sim = Combat([[spec('DA_Taric19', items=order)], [spec()]], traits=False)
+                u = sim.units[0]
+                start = u.stat('max_hp')
+                self.assertEqual(u.stat('max_mana'), 80)
+                items.on_cast(sim, u)
+                self.assertAlmostEqual(u.stat('max_hp'), start * (1 + .01 * 80 / 15))
+                self.assertEqual(u.stat('max_mana'), 76)
+                for _ in range(40):
+                    items.on_cast(sim, u)
+                self.assertEqual(u.stat('max_mana'), 15)
+
+    def test_gloves_cannot_overfill_equipment(self):
+        for bad in (['DA_ThiefsGloves', 'DA_Bloodthirster'],
+                    ['DA_ThiefsGloves', 'DA_ThiefsGlovesRadiant', 'DA_Bloodthirster']):
+            with self.subTest(items=bad), self.assertRaises(ValueError):
+                items.resolve(bad)

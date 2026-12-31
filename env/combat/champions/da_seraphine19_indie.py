@@ -1,4 +1,5 @@
 """Seraphine: source equations and explicit local combat behavior. See audit_second.data.json."""
+from env.combat.patch19_2 import apply_spell
 from env.combat.engine import distance, neighbors
 CHAMPION_ID = 'DA_Seraphine19_Indie'
 PLAN = {'cast': [],
@@ -15,6 +16,7 @@ PLAN = {'cast': [],
  'channel_seconds': 0,
  'timing_status': 'accepted_tftraits_reference'}
 SOURCE_VARIABLES = {}
+apply_spell(CHAMPION_ID, SOURCE_VARIABLES, PLAN)
 BASE_STATS_OVERRIDES = {}
 SOURCE_DESCRIPTION = 'Indie:  Release a stream of notes at the target while posing for the fans, dealing   550/825/1160  magic damage over 2.5 seconds.   Rising Star: Release bonus notes at nearby enemies.    Superstar: Toss high notes at every enemy.'
 
@@ -76,7 +78,7 @@ def on_start(sim,u):
     sim.buff(u,'mana_regen',2)
 
 def on_cast(sim,u,target):
-    for i in range(5):_after(sim,u,(i+1)*.5,lambda: _hit(sim,u,target,[550,825,1160][u.star-1]*u.stat('ap')/100/5,'magic'))
+    for i in range(5):_after(sim,u,(i+1)*.5,lambda: _hit(sim,u,target,_ap(u,'DamageAP')/5,'magic'))
 
 def on_attack(sim,u,target):
     pass

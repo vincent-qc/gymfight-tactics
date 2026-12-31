@@ -52,7 +52,7 @@ class BaselinePolicy:
             if slot is None or slot<28:continue
             ranged=any(x in CHAMPIONS[unit.champion]['role_source']for x in('Caster','Marksman'))
             rows=(3,2,1,0)if ranged else(0,1,2,3)
-            target=next((r*7+c for r in rows for c in(3,2,4,1,5,0,6)if p.slots[r*7+c]is None),None)
+            target=game.free_board_slot(p, (r*7+c for r in rows for c in (3,2,4,1,5,0,6)))
             if target is not None and game.can_move(p,slot,target):game.apply(index,{'type':'move','source':slot,'target':target})
         for _ in range(20):
             choice=next(((j,i)for i,u in sorted(p.board,key=lambda pair:-score(pair[1]))for j,item in enumerate(p.items)if game.can_equip(u,item)),None)
@@ -60,6 +60,15 @@ class BaselinePolicy:
             item,slot=choice;game.apply(index,{'type':'equip','item':item,'slot':slot})
             if game.action_phase(p)!='planning':return
         if not p.progress.get('bias_uid'):
-            bias=next((u for _,u in p.board if 'DA_Heartsteel19'in CHAMPIONS[u.champion]['traits']),None)
+            bias=next((u for _,u in p.board if 'DA_Heartsteel19'in game.unit_traits(u)),None)
             if bias:p.progress['bias_uid']=bias.uid
+        # Grants and new team-size modifiers can leave a full bench and excess board.
+        while not game.can_end(p):
+            legal = [(slot, u) for slot, u in p.board
+                     if not ('DA_NoScoutNoPivot' in p.augments and u.rounds_fought)]
+            if not legal:
+                raise IllegalAction('All over-cap units are locked')
+            slot, _ = min(legal, key=lambda pair: score(pair[1]))
+            game.apply(index, {'type':'sell', 'slot':slot})
+            if game.action_phase(p) != 'planning':return
         game.apply(index,{'type':'end'})

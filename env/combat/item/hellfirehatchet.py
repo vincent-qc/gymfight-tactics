@@ -2,7 +2,9 @@
 from env.combat.item.helpers import *
 
 def on_attack_primary(sim,u,cid,target):
-    sim.damage(u,target,u.stat('max_hp')*effect(cid,'PercentHPDamage'),'physical',proc=False,label='item')
+    value = u.stat('max_hp') * effect(cid, 'PercentHPDamage')
+    for victim, scale in getattr(u, '_item_hits', ((target, 1),)):
+        sim.damage(u, victim, value * scale, 'physical', proc=False, label='item')
 def update(sim,u,cid):
     missing=max(0,1-u.hp/u.stat('max_hp'))
     dynamic(sim,u,cid,'as',u.definition['base_stats']['attack_speed']*missing/effect(cid,'MissingHealthInterval')*effect(cid,'AttackSpeedPerMissingHealthPercent'))

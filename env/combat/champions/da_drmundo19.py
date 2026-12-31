@@ -1,4 +1,5 @@
 """Dr. Mundo: editable initial combat hypothesis, not client-certified."""
+from env.combat.patch19_2 import apply_spell
 from env.combat.behavior import cast_plan, attack_plan, distance
 CHAMPION_ID = 'DA_DrMundo19'
 PLAN = {'cast': [{'kind': 'heal',
@@ -41,6 +42,7 @@ SOURCE_VARIABLES = {'PumpedUpPercentHealthGain': [25, 25, 25, 300, 300],
  'AOEDamageHealth': [1, 1, 1, 4, 4],
  'AOEDamageAP': [12, 12, 16, 50, 50],
  'AOEHexRadius': [2, 2, 2, 5, 5]}
+apply_spell(CHAMPION_ID, SOURCE_VARIABLES, PLAN)
 
 def _pumped_up(sim, u):
     # Buff the unmultiplied pool so item and trait HP multipliers apply once.
@@ -74,12 +76,13 @@ def on_cast(sim, u, target):
     from math import ceil
     duration = SOURCE_VARIABLES['Duration'][u.star]
     radius = SOURCE_VARIABLES['AOEHexRadius'][u.star]
+    _packet(sim, u, u, 0, .4)
     # Prorate the final partial second at three stars.
     for tick in range(ceil(duration)):
         def pulse(seconds=min(1, duration - tick)):
             if not u.alive:
                 return
-            _packet(sim, u, u, 0, seconds / duration)
+            _packet(sim, u, u, 0, .6 * seconds / duration)
             for v in sim.enemies(u):
                 if distance(u.pos, v.pos) <= radius:
                     _packet(sim, u, v, 1, seconds)

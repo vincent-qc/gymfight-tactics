@@ -28,3 +28,20 @@ def finish_hit(sim, source, victim):
             return
         name = 'IronMaiden' if tier['tier'] >= 7 and index == 0 else 'PentakillGhoul'
         sim.summon(source, name, position=victim.pos, identity=f'trait:{team}:{TRAIT_ID}:{index}')
+
+
+def mosh_pit(sim, team, values):
+    """One team-wide pulse per second, independent of regular ghoul summons."""
+    def pulse():
+        members = [u for u in sim.living(team) if get(u, TRAIT_ID).get('member')]
+        if not members or not sim.living(1-team):
+            return
+        # A living band member proxies the ghoul's damage attribution.
+        with sim.rule('traits.DA_Pentakill19.mosh_pit'):
+            for enemy in sim.living(1-team):
+                sim.damage(members[0], enemy, enemy.stat('max_hp') * values['PrismaticMaxHealthDamagePerSecond'],
+                           'physical', proc=False, label='mosh_pit')
+            for ally in members:
+                sim.heal(ally, ally.stat('max_hp') * values['PrismaticMaxHealthHealPerSecond'], ally)
+            sim.later(1, pulse)
+    sim.later(1, pulse)

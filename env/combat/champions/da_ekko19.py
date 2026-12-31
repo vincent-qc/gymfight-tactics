@@ -78,5 +78,5 @@ def _collect_rewind(sim,u):
     pending=u.champion_state.setdefault('rewind',[])
     for event in sim.events[start:]:
         if event['kind']=='damage' and event.get('target')==u.uid:
-            pending.append([event['t']+4,event['amount']*.3])
+            pending.append([event['t']+4,event['amount']*.35])
     u.champion_state['rewind_event_index']=len(sim.events)

@@ -60,7 +60,7 @@ class ChampionScalingTests(unittest.TestCase):
             drain(sim)
             self.assertEqual(len(hits(sim)), count)
             for raw in hits(sim):
-                self.assertAlmostEqual(raw, 43 * 1.25 + 6 * 1.5)
+                self.assertAlmostEqual(raw, 45 * 1.25 + 6 * 1.5)
 
     def test_ashe_and_lulu_speed_at_increased_ap(self):
         for champion, expected in (("Ashe", 0.60), ("Lulu", 0.35 + 0.65 * 1.5)):
@@ -180,6 +180,14 @@ class PublishedCalculationTests(unittest.TestCase):
             }
             for cid, info in CHAMPIONS.items()
         }
+
+        # Apply Riot 19.2 to the original fixed-health display fixtures.
+        cls.values["Aphelios"]["Bolt Damage"] = [56.25, 84.75, 8000 + 300]
+        cls.values["DrMundo"]["Heal"] = [450 + 1300*.12, 550 + 1300*.12, 4300]
+        cls.values["Gragas"]["Heal"] = [v + 950*.02 for v in (55,60,65)]
+        cls.values["Tristana"]["Final Damage"] = [2*(ad+ap) for ad,ap in ((140,15),(210,20),(315,30))]
+        cls.values["Yorick"]["Heal"][2] = 1500 + 104
+        cls.values["Zac"]["Heal"][2] = 1500 + 156
 
     def test_other_published_calculations(self):
         for name, labels in self.values.items():

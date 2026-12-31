@@ -1,4 +1,5 @@
 """Shyvana: source equations and explicit local combat behavior. See audit_second.data.json."""
+from env.combat.patch19_2 import apply_spell
 from env.combat.engine import distance, neighbors
 CHAMPION_ID = 'DA_Shyvana19'
 PLAN = {'cast': [],
@@ -18,6 +19,7 @@ SOURCE_VARIABLES = {'TransformHealthThreshold': [70, 70, 70, 95, 95],
  'DragonAttackSpeed': [150, 150, 150, 250, 250],
  'DamageAP': [100, 100, 150, 3000, 3000],
  'ShieldAP': [350, 350, 400, 1000, 1000]}
+apply_spell(CHAMPION_ID, SOURCE_VARIABLES, PLAN)
 BASE_STATS_OVERRIDES = {'health': 1000}
 SOURCE_DESCRIPTION = 'Passive: At <healing>@TransformHealthThreshold@%</healing> Health, transform into Dragon Form. While transformed, gain @DragonHealth@ max Health, @DragonAttackSpeed@% Attack Speed, and every 3rd attacks deals @DamageAP@&nbsp;(%i:scaleAP%) bonus magic damage in a 1 hex area.\n\nActive: Gain <healing>@ShieldAP@&nbsp;(%i:scaleAP%) + 10%&nbsp;(%i:scaleHealth%) max Health</healing> Shield for <healing>4</healing> seconds.'
 

@@ -1,0 +1,23 @@
+# Local matchup estimates
+
+From the repository root, run one local fight 200 times on seeds 0 through 199. No external service is involved.
+
+```sh
+python3 -B -m training.monte_carlo - --stage 2 --no-domain-randomization <<'JSON'
+{"boards":[[{"champion":"Olaf","position":[0,3]}],[{"champion":"Taric","position":[0,4]},{"champion":"Taric","position":[0,3]}]]}
+JSON
+```
+
+For a batch, put an array of case objects in a JSON file. Each case uses the same seed range. Output follows the input shape and order.
+
+```sh
+python3 -B -m training.monte_carlo cases.json --seed 50 --iterations 30 --domain-randomization --output results.data.json
+```
+
+Each case needs `boards` in the local combat format. Optional fields are `name`, `stage` (default 2), `domain_randomization` (default false), `dt` (0.05), `max_time` (45), `traits` (true), `augments` and `item_events`. Command-line stage and randomization flags override case values. Keep original unit order to reproduce actor IDs and deterministic ties.
+
+- Outcomes are from team zero's perspective. The raw win rate counts a draw as a non-win. The separate half-draw score awards half a point per draw.
+- The 95% Wilson interval describes uncertainty in the raw simulated win probability under independent samples. It does not measure simulator accuracy. Duration is in seconds with sample standard deviation.
+- Survivor sets count all surviving actor IDs. First attack targets count the first resolved basic attack per starting unit. An initial lock or canceled windup does not count. Units without an attack receive `no_attack`.
+- Truncated fights appear in counts only. All other estimates exclude them. Undefined estimates are null. The normal combat timeout counts as a completed outcome under the engine's rules.
+- The replay fingerprint covers the model, boards, settings and ordered seeded results including event logs and snapshots. A model change within a case aborts the run. Retain the input and simulator version for reproduction.

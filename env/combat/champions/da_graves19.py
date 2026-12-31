@@ -37,9 +37,10 @@ def on_attack(sim, u, target):
     bullets = [ray_hits(sim, u, u.pos, target.pos, angle=math.radians(angle),
                         width=.27, length=2.5, attacks=True)[:1]
                for angle in (-32, -16, 0, 16, 32)]
-    for hit in bullets:
-        if hit:
-            _packet(sim, u, hit[0], 0)
+    # 19.2 OnHitEffectivenessPerBullet. A ray that misses has no on-hit.
+    u._item_hits = tuple((hit[0], .40) for hit in bullets if hit)
+    for victim, _ in u._item_hits:
+        _packet(sim, u, victim, 0)
     u.champion_state['empowered_attacks'] -= 1
     if not u.champion_state['empowered_attacks']:
         u.champion_state['replace_basic_attack'] = False

@@ -1,0 +1,155 @@
+"""Generate a reproducible mechanics review queue from active simulator registries."""
+import inspect
+import json
+from pathlib import Path
+import re
+
+from env.combat import augments, heroes, items, traits
+from env.game.augments import MODE_EXCLUDED, RECEIVED_ONLY, SUPPORTED
+from env.game.state import ARTIFACTS
+
+ROOT = Path(__file__).resolve().parents[1]
+RULES = ROOT / 'data/rules'
+
+
+def load(name):
+    return json.loads((RULES / (name + '.data.json')).read_text())
+
+
+def hooks(module):
+    return sorted(name for name, fn in inspect.getmembers(module, inspect.isfunction)
+                  if fn.__module__ == module.__name__ and not name.startswith('_'))
+
+
+def generate():
+    tests = '\n'.join(p.read_text() for p in (ROOT/'env/tests').glob('test*.py'))
+    game = '\n'.join(p.read_text() for p in (ROOT/'env/game').glob('*.py'))
+    test_ids = set(re.findall(r'[A-Za-z_][A-Za-z_0-9]+', tests))
+    game_ids = set(re.findall(r'[A-Za-z_][A-Za-z_0-9]+', game))
+    ia = load('item/audit')['items']
+    ta = load('trait/audit')['traits']
+    ga = load('game/coverage')
+    combat = augments.COMBAT_IDS
+    hero_ids = {k for k in combat if augments.CATALOG[k]['rule']['kind'] == 'hero'}
+    artifact_ids = set(ARTIFACTS)
+    all_ids = set(augments.CATALOG)
+    lines = [
+        '# Set 19.2 mechanics review queue',
+        '',
+        'Regenerate with `python -m training.coverage_inventory`. See [champion coverage](CHAMPIONS.md) for base kits.',
+        '',
+        f'The active simulator lists {len(items.CATALOG)} items including {len(artifact_ids)} artifacts, '
+        f'{len(traits.CATALOG)} traits and {len(all_ids)} augments. '
+        f'{len(combat)} augments have combat rules including {len(hero_ids)} hero variants. '
+        f'{len(SUPPORTED)} augments are eligible for the solo offer pool before contextual filters.',
+        '',
+        '## Evidence and limits',
+        '',
+        'Each unchecked row needs independent validation against a same-patch client fight or game trace. '
+        'A hook or rule identifies executable code. A game ID reference can be a condition or exclusion. '
+        'A generic route may only parse grants. The test column counts literal ID presence in test source, '
+        'so parameterized tests can be missed and a mention alone proves no behavior.',
+        '',
+        'Historical flags come from `data/rules/item/audit.data.json`, `trait/audit.data.json` and '
+        '`augments.data.json`. They are review prompts from 19.1 and may already be resolved by 19.2 changes. '
+        'The active registries include patch overlays. This inventory cannot detect entities absent from every local catalog.',
+        '',
+        '## Independent catalog comparison',
+        '',
+        'One-time comparison with [CommunityDragon 19.2](https://static.communitydragon.org/tft/19.2/cdragon/tft/en_us.json), '
+        'using distinct IDs in the TFTSet19 record. All 172 item IDs, 50 trait IDs and seven hero augment IDs '
+        'were present locally. Of 348 distinct augment IDs, 337 matched directly. The other 11 have matching '
+        'display names under these local IDs. Display names alone do not establish equal variant behavior.',
+        '',
+        '- `DA_VIPAccess` family → `DA_BlindBox` family (five variants)',
+        '- `DA_DangerousDuet` family → `DA_StrangeDuet` family (three variants)',
+        '- `DA_Steamroll` → `DA_KeepingTempo`',
+        '- `DA_KnowledgeDownload` → `DA_KnowledgeDownloadI`',
+        '- `DA_BundleOShrooms` → `DA_BundleOShroomsSilver`',
+        '',
+        '47 local augment IDs were absent under their exact ID in that record, including alternate names and '
+        'non-solo entries. Recheck offer eligibility before treating the solo pool as a client distribution.',
+        '',
+        '## Priority checks',
+        '',
+        '- [ ] Replay targeting ties, path conflicts, move speed, projectile landing, crowd control, interrupted casts, '
+        'shield expiry, execute versus revive ordering, summons and simultaneous deaths.',
+        '- [ ] Compare duplicate-item state, aura overlap and generated-item pools. Check Fishbones target rerolls '
+        'and Indomitable pulls during blocked movement. Both flags now have engine consumers.',
+        '- [ ] Check all hero variants with duplicate holders, emblems, attack resets and mana locks. '
+        'Compare strongest-unit ties and event order for Slay at exactly 100% crit and 12% target health.',
+        '- [ ] Compare generic reward parsing with actual inventory deltas, including full benches and merges. '
+        'Aim High estimates item pools by role. Pandora’s Bench uses combination weights. Cloning retains an estimated fallback.',
+        '- [ ] Verify True Damage quest patterns, Ionic Spark signatures and reward delivery across rounds. '
+        'The True Damage pattern is a single example. Verify Cheat Code payouts independently at stages 5 and 6+.',
+        '',
+        '## Match scope',
+        '',
+        'Excluded in the base research mode — ' + ', '.join(ga['intentionally_excluded']) + '.',
+        '',
+        'Historical game approximation areas from `data/rules/game/coverage.data.json`',
+        '',
+    ]
+    lines.extend('- [ ] ' + row['area'] for row in ga['approximations'])
+
+    def table(name, ids, describe):
+        lines.extend(['', f'## {name} ({len(ids)})', '',
+                      '| Review | ID | Name | Route | Test ID | Check or historical flag |',
+                      '|---|---|---|---|---|---|'])
+        for key in sorted(ids):
+            label, route, check = describe(key)
+            values = ['[ ]', f'`{key}`', label, route, 'yes' if key in test_ids else '—', check]
+            lines.append('| ' + ' | '.join(str(v).replace('|', r'\|').replace('\n',' ') for v in values) + ' |')
+
+    def item(key):
+        row = items.CATALOG[key]
+        family = items.REGISTRY.get(key)
+        calls = hooks(items.MODULES[key]) if key in items.MODULES else []
+        route = f'{family} / ' + (', '.join(calls) or 'no local hook') if family else 'missing family'
+        if key in traits.EMBLEMS:
+            route += ' / ' + ', '.join(traits.EMBLEMS[key])
+        flag = ' '.join(ia.get(key, {}).get('unresolved', []))
+        if key in {'DA_Artifact_Fishbones','DA_Artifact_TheIndomitable'}:
+            flag = 'Check targeting cadence and range against footage.'
+        elif key in {'DA_Artifact_WitsEnd','DA_Artifact_LichBane','DA_Artifact_TitanicHydra','DA_Artifact_HellfireHatchet'}:
+            flag = 'Compare stage boundaries and on-hit order against client.'
+        return row['name'], route, flag or 'Check stats, stacking and acquisition.'
+
+    def trait(key):
+        row = traits.RESEARCH.get(key, traits.CATALOG[key])
+        module = traits.MODULES.get(key)
+        route = ', '.join(hooks(module)) if module else 'missing module'
+        if row.get('unique'):
+            route += ' / review champion delegation'
+        return row['name'], route, ' '.join(ta.get(key, {}).get('unresolved', [])) or 'Check tiers and event timing.'
+
+    def augment(key):
+        row = augments.CATALOG[key]
+        rule = row.get('rule') or {}
+        route = (rule.get('kind') or ('game ID reference' if key in game_ids else 'generic / inspect'))
+        if key not in SUPPORTED:
+            route = ('Double Up' if key in MODE_EXCLUDED else 'received only' if key in RECEIVED_ONLY
+                     else 'disabled 19.2' if key == 'DA_KDA19_StarPower' else 'unsupported')
+        checks = list(row.get('verification', {}).get('unresolved', []))
+        if key in hero_ids:
+            mode = rule['params']['mode']
+            route += ' / ' + mode
+            checks = list(heroes.PROFILES[mode]['assumptions'])
+        if rule.get('requires'):
+            checks.append('inputs — ' + ', '.join(rule['requires']))
+        if key not in SUPPORTED:
+            checks.append('Check eligibility or transfer only.')
+        return row['name'], route, ', '.join(checks) or ('Check combat triggers.' if rule else 'Check grants and later triggers.')
+
+    table('Artifacts', artifact_ids, item)
+    table('Other items, consumables and emblems', set(items.CATALOG)-artifact_ids, item)
+    table('Traits', set(traits.CATALOG) | set(traits.RESEARCH), trait)
+    table('Hero augments', hero_ids, augment)
+    table('Other solo combat augments', (combat & SUPPORTED)-hero_ids, augment)
+    table('Solo economy and board augments', SUPPORTED-combat, augment)
+    table('Outside the solo offer pool', all_ids-SUPPORTED, augment)
+    return '\n'.join(lines)+'\n'
+
+
+if __name__ == '__main__':
+    (ROOT/'MECHANICS.md').write_text(generate())

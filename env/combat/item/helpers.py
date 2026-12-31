@@ -8,7 +8,8 @@ def effect(cid,key,default=None):
     if default is None:return CATALOG[cid]['effects'][key]
     return CATALOG[cid].get('effects',{}).get(key,default)
 
-def state(u,cid):return u.items_state.setdefault('rules',{}).setdefault(cid,{})
+def state(u, cid):
+    return u.items_state.setdefault('rules', {}).setdefault(getattr(cid, 'state_key', cid), {})
 def mana(sim,u,value):
     if hasattr(sim,'gain_mana'):return sim.gain_mana(u,value)
     u.mana=min(u.stat('max_mana'),u.mana+value*u.items_state.get('mana_gain_multiplier',1))

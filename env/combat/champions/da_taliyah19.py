@@ -1,4 +1,5 @@
 """Taliyah: source equations and explicit local combat behavior. See audit_second.data.json."""
+from env.combat.trait.da_encore19 import projectile_damage
 from env.combat.engine import distance, neighbors
 CHAMPION_ID = 'DA_Taliyah19'
 PLAN = {'cast': [],
@@ -79,7 +80,7 @@ def on_start(sim,u):
 
 def on_cast(sim,u,target):
     if u.casts%int(_n(u,'WaveEveryNthCast')):
-        for i in range(3):_after(sim,u,i*_spacing(3),lambda:_hit(sim,u,target,_ap(u,'SmallSpellDamageAP'),'magic'))
+        for i in range(3):_after(sim,u,i*_spacing(3),lambda:projectile_damage(sim,u,target,_ap(u,'SmallSpellDamageAP'),'magic'))
     else:
         for v in _line(sim,u,target):
             sim.damage(u,v,_ap(u,'SpellDamageAP')+_ap(u,'PercentMaxHPDamageAP')/100*v.stat('max_hp'),'magic');sim.cc(v,'stun',.25)

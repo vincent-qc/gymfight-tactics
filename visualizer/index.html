@@ -1,14 +1,124 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TFT Combat Lab</title><link rel="stylesheet" href="/style.css"></head>
-<body><div class="app">
-<header><div class="brand"><span class="mark">✦</span><div><h1>Combat Lab <span>SET 19</span></h1><p>Build a matchup. Follow every move.</p></div></div><nav><button id="import">Import JSON</button><button id="export">Export</button><input id="file" type="file" accept=".data.json,application/json" hidden></nav></header>
-<div class="workspace-tabs" role="tablist"><button id="sim-tab" role="tab" aria-selected="true">⬡ Simulator</button><button id="train-tab" role="tab" aria-selected="false">↗ Training</button></div><main id="sim-workspace"><aside class="panel roster"><div class="panel-title"><h2>Champions</h2><span id="count" class="muted"></span></div><input id="search" type="search" placeholder="Search champions or traits…" aria-label="Search champions"><div id="costs" class="costs"></div><div id="roster" class="roster-grid"></div><p class="hint">Choose a champion, then click a hex. Click an occupied hex to edit it.</p></aside>
-<section class="stage"><div class="toolbar"><div class="tabs"><button id="build" class="active">Board builder</button><button id="replay" disabled>Combat replay</button></div><button id="clear" class="quiet">Clear boards</button></div>
-<div class="arena-wrap"><div class="team-label red"><span>● &nbsp; RED TEAM</span><b id="red-count">0 units</b></div><div id="arena" class="arena" aria-label="Combat board"></div><div class="team-label blue"><span>● &nbsp; BLUE TEAM</span><b id="blue-count">0 units</b></div><div id="placement-hint" class="placement-hint">Select a champion to place</div></div>
-<div class="runbar"><label>Random seed <input id="seed" type="number" value="0" min="-2147483648" max="2147483647"></label><span id="summary">Two boards. One outcome.</span><button id="run" class="primary">Run combat <span>→</span></button></div>
-<section id="playback" class="panel playback" hidden><div class="transport"><button id="first" aria-label="First frame">|‹</button><button id="previous" aria-label="Previous frame">‹</button><button id="play" aria-label="Play replay">▶</button><button id="next" aria-label="Next frame">›</button><button id="last" aria-label="Last frame">›|</button><strong id="clock">0.00s</strong><select id="speed" aria-label="Playback speed"><option value="1">1× speed</option><option value="2">2× speed</option><option value=".5">0.5× speed</option></select><span id="frame-label" class="muted"></span></div><input id="timeline" type="range" min="0" value="0" aria-label="Replay timeline"><div class="ticks"><span>Start</span><span>Use ← → to step through snapshots</span><span id="duration">End</span></div></section>
-<div id="notice" class="notice" role="status" aria-live="polite">Loading champion catalog…</div>
-</section>
-<aside class="right"><section class="panel inspector"><div class="panel-title"><h2 id="inspector-title">Unit details</h2><span id="team-tag" class="muted"></span></div><div id="inspector"><div class="empty"><span>⬡</span><p>Select a unit on the board<br>to edit its stars and items.</p></div></div></section><section class="panel events"><div class="panel-title"><h2>Combat events</h2><span id="event-count" class="muted"></span></div><div id="events"><p class="muted">Run a combat to inspect its timeline.</p></div></section></aside>
-</main><section id="training-workspace" hidden><div class="training-heading"><h2>Training</h2><button id="training-refresh" aria-label="Refresh training history" title="Refresh">↻</button></div><div id="training-stats" class="training-stats"></div><div class="training-columns"><section class="panel"><div class="panel-title"><h2>History</h2></div><div id="training-history"></div></section><section class="panel"><div class="panel-title"><h2>Samples</h2></div><div id="training-samples"></div></section></div><section class="panel training-log"><div class="panel-title"><h2>Log</h2></div><pre id="training-log"></pre></section></section><footer><span><i></i> Local simulator</span><span>Experimental combat model · results are estimates</span></footer>
-</div><script src="/app.js"></script><script src="/training.js"></script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#111418" />
+    <title>Gymfight Tactics</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="#home">
+        <svg viewBox="0 0 32 32" width="32" aria-hidden="true">
+          <path fill="currentColor" d="M16 1 30 9 16 17 2 9Z M2 14 16 22 30 14v6L16 28 2 20Z" /></svg
+        >Gymfight
+      </a>
+      <nav aria-label="Main">
+        <a href="#home">Overview</a><a href="#simulator">Simulator</a><a href="#research">Research</a>
+      </nav>
+      <span class="patch">19.2</span>
+    </header>
+    <main id="home">
+      <section class="hero">
+        <div class="intro">
+          <div class="eyebrow">Teamfight Tactics &nbsp; / &nbsp; Set 19</div>
+          <h1>Gymfight<br /><em>Tactics</em></h1>
+          <p>Build two teams, run a fight and replay every hit in a local combat simulator.</p>
+          <div class="actions">
+            <a class="primary" href="#simulator">Open simulator <span>↗</span></a
+            ><a href="#research">Methodology →</a>
+          </div>
+        </div>
+        <div id="illustration" aria-hidden="true"></div>
+      </section>
+      <footer><span>Independent research project</span><span>Patch 19.2 · Experimental model</span></footer>
+    </main>
+    <main id="simulator" hidden>
+      <div class="toolbar">
+        <div class="tabs">
+          <button id="build" class="active">Boards</button><button id="replay" disabled>Replay</button>
+        </div>
+        <div class="tools">
+          <button id="import">Import</button><button id="export">Export</button
+          ><button id="clear">Clear</button>
+        </div>
+        <input id="file" type="file" accept=".json,application/json" hidden />
+      </div>
+      <div class="workspace">
+        <aside class="panel roster">
+          <div class="panel-title">
+            <h2>Champions</h2>
+            <span id="count"></span>
+          </div>
+          <input
+            id="search"
+            type="search"
+            placeholder="Champion or trait"
+            aria-label="Search champions or traits"
+          />
+          <div id="costs" class="costs"></div>
+          <div id="roster"></div>
+        </aside>
+        <section class="stage">
+          <div class="team-label red"><span>Red</span><b id="red-count"></b></div>
+          <div id="arena" aria-label="Combat board"></div>
+          <div class="team-label blue"><span>Blue</span><b id="blue-count"></b></div>
+          <div class="runbar">
+            <label>Seed <input id="seed" type="number" value="0" min="-2147483648" max="2147483647" /></label>
+            <label
+              >Stage
+              <select id="stage" aria-label="Stage">
+                <option>2</option>
+                <option>3</option>
+                <option>4</option>
+                <option>5</option>
+                <option>6</option>
+                <option>7</option>
+              </select></label
+            >
+            <button id="run" class="primary">Run combat →</button>
+          </div>
+          <section id="playback" hidden>
+            <div class="transport">
+              <button id="first" aria-label="First frame">|‹</button
+              ><button id="previous" aria-label="Previous frame">‹</button>
+              <button id="play" aria-label="Play replay">▶</button>
+              <button id="next" aria-label="Next frame">›</button
+              ><button id="last" aria-label="Last frame">›|</button>
+              <strong id="clock"></strong>
+              <select id="speed" aria-label="Playback speed">
+                <option value="1">1×</option>
+                <option value="2">2×</option>
+                <option value=".5">0.5×</option>
+              </select>
+            </div>
+            <input id="timeline" type="range" min="0" value="0" aria-label="Replay timeline" />
+            <div class="ticks"><span id="summary"></span><span id="duration"></span></div>
+          </section>
+          <div id="notice" role="status" aria-live="polite">Loading catalog…</div>
+        </section>
+        <aside class="right">
+          <section class="panel inspector">
+            <div class="panel-title">
+              <h2>Unit</h2>
+              <span id="team-tag"></span>
+            </div>
+            <div id="inspector"></div>
+          </section>
+          <div id="placement-hint"></div>
+          <section id="log" class="panel" hidden>
+            <div class="panel-title">
+              <h2>Events</h2>
+              <span id="event-count"></span>
+            </div>
+            <div id="events"></div>
+          </section>
+        </aside>
+      </div>
+    </main>
+    <main id="research" hidden><article class="paper" id="paper"></article></main>
+    <script src="/portraits.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>

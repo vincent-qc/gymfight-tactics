@@ -7,7 +7,7 @@ from env.game.engine import Match
 from env.game.bots import BaselinePolicy
 from env.game.loot import BASIC_COMPONENTS
 from env.game.observations import player_view, encode, observation_spaces, DEFAULT_NODES, DEFAULT_TEXT
-from env.game.state import CHAMPION_IDS, ITEM_IDS, AUGMENT_IDS, RECIPES, IllegalAction, CHAMPIONS
+from env.game.state import CHAMPION_IDS, ITEM_IDS, AUGMENT_IDS, RECIPES, IllegalAction
 
 ACTIONS=[{'type':'end'},{'type':'reroll'},{'type':'buy_xp'},{'type':'lock'}]
 ACTIONS +=[{'type':'buy','index':i}for i in range(5)]
@@ -133,7 +133,7 @@ class TFTEnv(gym.Env):
                     else:valid=p.slots[slot]is not None and bool(p.slots[slot].items)and p.consumables.get(key,0)>0
                 elif kind=='bias':
                     variables=self.game.trait_variables(p,'DA_Heartsteel19');count=int(variables.get('NumBiases',0))if variables else 0
-                    valid=a['index']<count and p.slots[a['slot']]is not None and 'DA_Heartsteel19'in CHAMPIONS[p.slots[a['slot']].champion]['traits']
+                    valid=a['index']<count and p.slots[a['slot']]is not None and 'DA_Heartsteel19'in self.game.unit_traits(p.slots[a['slot']])
                 elif kind=='instrument':
                     count=self.game.active_traits(p).get('DA_OceanSong19',0);limit=2 if count>=5 else 1 if count>=3 else 0
                     valid=a['index']<limit and p.slots[a['slot']]is None and a['slot']not in p.progress.get('dummy_positions',{}).values()

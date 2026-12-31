@@ -1,4 +1,5 @@
 """Jhin: editable initial combat hypothesis, not client-certified."""
+from env.combat.trait.da_encore19 import projectile_damage
 from env.combat.behavior import cast_plan, attack_plan, distance, value
 import math
 from env.combat.projectiles import ray_hits
@@ -58,10 +59,11 @@ def on_attack(sim, u, target):
         if i:
             sim.damage(u, victim, u.stat('ad') * factor, 'physical', label='attack')
         for _ in range(state['violins']):
-            sim.damage(u, victim, violin * factor, 'physical', label='passive')
+            # Treat violin and bonus fourth-shot packets as ability projectiles.
+            projectile_damage(sim, u, victim, violin * factor, 'physical', label='passive')
         sim.cc(victim, 'captivated', 4)
         if fourth:
-            sim.damage(u, victim, value(u, PLAN['passive']) * factor, 'physical', label='passive')
+            projectile_damage(sim, u, victim, value(u, PLAN['passive']) * factor, 'physical', label='passive')
     if fourth:
         state['sequences'] += 1
         if state['sequences'] <= 3:

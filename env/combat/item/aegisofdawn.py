@@ -8,5 +8,7 @@ def start_primary(sim,u,cid,original_hp):
             if distance(u.pos,v.pos)<=1:
                 value=min(max(0,v.stat('armor')),effect(cid,'ArmorSteal'))
                 sim.buff(v,'armor',-value);sim.buff(u,'armor',value)
-        # Heal amount is '?' in source. Do not invent it.
+        # TFT Tools and Little Buddy Bot list 20% in Set 19. The per-stage
+        # curve is unpublished, so retain that base rate for every stage.
+        sim.heal(u, u.stat('armor') * effect(cid, 'StageScalingMultiplier'), u)
     recur(sim,u,cid,period,trigger)

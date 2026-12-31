@@ -1,4 +1,5 @@
 """Renata Glasc: source equations and explicit local combat behavior. See audit_second.data.json."""
+from env.combat.patch19_2 import apply_spell
 from env.combat.engine import distance, neighbors
 CHAMPION_ID = 'DA_RenataGlasc19'
 PLAN = {'cast': [],
@@ -15,6 +16,7 @@ PLAN = {'cast': [],
  'channel_seconds': 0,
  'timing_status': 'accepted_tftraits_reference'}
 SOURCE_VARIABLES = {'ToxinDamageAP': [160, 160, 240, 580, 580]}
+apply_spell(CHAMPION_ID, SOURCE_VARIABLES, PLAN)
 BASE_STATS_OVERRIDES = {}
 SOURCE_DESCRIPTION = "Fire a musical bar at the target, applying 2 stacks of Toxin. Toxin stacks deal <magicDamage>@ToxinDamageAP@&nbsp;(%i:scaleAP%)</magicDamage> magic damage over 15 seconds. Additionally, apply 1 stack of Toxin to 2 nearby enemies, prioritizing unpoisoned enemies.\n\nEnemies are Captivated for 3 seconds upon Toxin application, increased to 6 seconds if their star level is less than Renata's.\n\nCaptivated enemies grant bonuses to Classical champions."
 

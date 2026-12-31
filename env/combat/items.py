@@ -7,12 +7,81 @@ from env.lib.paths import ROOT
 CATALOG = json.loads((ROOT.parent / 'data/rules/items.data.json').read_text())
 STATS = json.loads((ROOT.parent / 'data/rules/item_stats_live_crosscheck.data.json').read_text())['entities']
 
+
+def _apply_patch_19_2():
+    """Apply Riot's 19.2 item changes in memory, keeping the 19.1 exports intact.
+
+    https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/
+    https://static.communitydragon.org/tft/19.2/cdragon/tft/en_us.json
+    """
+    def patch(cid, effects, stats=None, replacement=None):
+        row = CATALOG[cid]
+        row.setdefault('effects', {}).update(effects)
+        if stats:
+            STATS[cid]['stats'].update(stats)
+        if replacement:
+            row['description'] = row['description'].replace(*replacement)
+
+    patch('DA_AdaptiveHelm', {'ArmorForTanksAndFighters': 35, 'MRForTanksandFighters': 35},
+          replacement=('>30<', '>35<'))
+    patch('DA_AdaptiveHelm_Radiant', {'ArmorForTanksAndFighters': 85, 'MRForTanksAndFighters': 85},
+          replacement=('>80<', '>85<'))
+    # 19.2 stat lines omitted from the older local cross-check.
+    patch('DA_SteadfastHeartRadiant', {}, {'health': 500})
+    for cid in ('DA_ZekesHerald', 'DA_ChaliceOfPower', 'DA_ZZRotPortal'):
+        patch(cid, {'Health': 150})
+    patch('DA_Heavenscale19_DangerousItem',
+          {'BaseAD': .2, 'BaseAP': .2, 'BaseOmnivamp': .15, 'ManaRegen': 3})
+    # Only emblems with a unique flag in the Set 19.2 item export.
+    for trait in ('KDA', 'Heartsteel', 'Arcanist', 'Bodyguard', 'IllBeats',
+                  'IonicSpark', 'DemonVision', 'Oceansong', 'Pentakill',
+                  'Swiftstriker', 'Renegade', 'Virtuosos', 'Mosher', 'Hitmaker',
+                  'Frontman', 'Prodigy'):
+        CATALOG[f'DA_{trait}19_Emblem']['unique'] = True
+    CATALOG['TFT_Emblem_CHANGEME']['unique'] = True
+    patch('DA_DragonsClaw', {'MaxHealthMultiplier': 1.09, 'MaxHealthMultiplierMinusOne': .09},
+          replacement=('>6%<', '>9%<'))
+    patch('DA_NashorsTooth', {'AttackSpeedBase': 1.15, 'AS': 15}, {'attack_speed_pct': .15})
+    patch('DA_SteadfastHeart', {'Base_Health': 300}, {'health': 300})
+    patch('DA_Artifact_BlightingJewel', {'MagicResistShred': 2}, replacement=('>3<', '>2<'))
+    patch('DA_Artifact_ForbiddenIdol', {'ShieldConversionPercent': .5}, replacement=('>40%<', '>50%<'))
+    patch('DA_Artifact_LichBane', {'ProcDamage': 175}, replacement=('?', '175/275/375/475/575'))
+    # CDragon stores a multiplier. Unit.amp stores the additive bonus.
+    patch('DA_Artifact_RapidFireCannon', {'DamageAmp': 1.08, 'BonusDamage': 1.08}, {'damage_amp': .08})
+    patch('DA_Artifact_SeekersArmguard', {'Armor': 15, 'MagicResist': 15, 'Omnivamp': .25},
+          {'armor': 15, 'magic_resist': 15, 'omnivamp': .25})
+    indomitable = CATALOG['DA_Artifact_TheIndomitable']
+    indomitable['description'] += '<br><br><rules>Unique - only 1 per champion</rules>'
+    # The original catalog records these restrictions only in tooltip text.
+    for row in CATALOG.values():
+        if 'Unique - only 1 per champion' in row.get('description', ''):
+            row['unique'] = True
+    patch('DA_Artifact_TheIndomitable', {'Armor': 20}, {'armor': 20})
+    # The support item is absent from the original base-stat table.
+    patch('DA_RanduinsOmen', {'AllyResists': 40, 'AllyHexes': 1, 'Health': 150},
+          replacement=('>33<', '>40<'))
+    # CDragon and the live recipe use this placeholder ID for the Prodigy Emblem.
+    patch('TFT_Emblem_CHANGEME', CATALOG['DA_Prodigy19_Emblem']['effects'])
+    CATALOG['DA_CrownguardRadiant']['name'] = 'Radiant Crownguard'
+
+
+_apply_patch_19_2()
+
 def effect(u, name, default):
     for i in u.items:
         d = CATALOG[i].get('effects', {})
         if name in d:
             return d[name]
     return default
+
+_PRODIGY_IDS = {'DA_Prodigy19_Emblem', 'TFT_Emblem_CHANGEME'}
+
+
+def unique_conflict(cid, equipped):
+    if cid in _PRODIGY_IDS:
+        return not _PRODIGY_IDS.isdisjoint(equipped)
+    return bool(CATALOG[cid].get('unique') and cid in equipped)
+
 
 def resolve(values):
     if not isinstance(values, list) or len(values) > 3:
@@ -21,6 +90,10 @@ def resolve(values):
     for x in values:
         if x in CATALOG:
             cid = x
+        elif str(x).casefold() == 'prismatic crownguard':
+            cid = 'DA_CrownguardRadiant'
+        elif str(x).casefold() == 'prodigy emblem':
+            cid = 'DA_Prodigy19_Emblem'
         else:
             matches = [k for k, v in CATALOG.items() if v['name'].casefold() == str(x).casefold()]
             if len(matches) != 1:
@@ -29,7 +102,12 @@ def resolve(values):
         category = CATALOG[cid].get('rich_category', CATALOG[cid].get('category_source'))
         if category == 'consumable' or cid in CONSUMABLE_IDS:
             raise ValueError(f'{cid} is a consumable. Apply its effect to input state before combat.')
+        if unique_conflict(cid, result):
+            raise ValueError(f'{cid} can only be equipped once per champion')
         result.append(cid)
+    gloves = sum(cid in ('DA_ThiefsGloves', 'DA_ThiefsGlovesRadiant') for cid in result)
+    if gloves > 1 or (gloves and len(result) == 2):
+        raise ValueError("Thief's Gloves require all slots. Supply the gloves alone or both observed rolls.")
     return result
 
 def base_stats(cid):
@@ -39,7 +117,7 @@ def base_stats(cid):
         return {mapping[k]: v for k, v in source.items() if k in mapping}
     d = CATALOG[cid].get('effects', {})
     out = {}
-    for target, keys in {'max_hp': ['Health', 'BaseHealth', 'Base_Health'], 'armor': ['Armor', 'BaseArmor'], 'mr': ['MagicResist', 'MagicResistBase', 'BaseMR'], 'ad_pct': ['AD', 'AttackDamage', 'BaseAD'], 'as_pct': ['BaseAS', 'AttackSpeed'], 'ap': ['AP', 'AbilityPower', 'BaseAP'], 'crit': ['CritChance', 'CriticalStrikeChance'], 'mana': ['Mana', 'InitialMana'], 'mana_regen': ['ManaRegen'], 'vamp': ['Omnivamp', 'BaseOmnivamp'], 'amp': ['DamageAmp'], 'durability': ['Durability']}.items():
+    for target, keys in {'max_hp': ['Health', 'BaseHealth', 'Base_Health'], 'armor': ['Armor', 'BaseArmor'], 'mr': ['MagicResist', 'MagicResistBase', 'BaseMR'], 'ad_pct': ['AD', 'AttackDamage', 'BaseAD'], 'as_pct': ['BaseAS', 'AttackSpeed', 'EmblemAS'], 'ap': ['AP', 'AbilityPower', 'BaseAP'], 'crit': ['CritChance', 'CriticalStrikeChance'], 'mana': ['Mana', 'InitialMana'], 'mana_regen': ['ManaRegen'], 'vamp': ['Omnivamp', 'BaseOmnivamp'], 'amp': ['DamageAmp'], 'durability': ['Durability']}.items():
         for k in keys:
             if k in d:
                 n = d[k]
@@ -134,8 +212,25 @@ def has(u,*features):
     identities=set().union(*(set(FEATURES[f]) for f in features))
     return any(cid in identities for cid in u.items)
 
+class _Copy(str):
+    """Canonical ID for catalog lookups, distinct state for extra copies."""
+    def __new__(cls, cid, ordinal):
+        instance = super().__new__(cls, cid)
+        instance.state_key = f'{cid}#{ordinal}'
+        return instance
+
+
+def copies(u):
+    inventory = tuple(u.items)
+    for i, cid in enumerate(inventory):
+        if cid in inventory[:i]:
+            yield _Copy(cid, inventory[:i].count(cid) + 1)
+        else:
+            yield cid
+
+
 def dispatch(phase,sim,u,*args):
-    for cid in list(u.items):
+    for cid in copies(u):
         fn=getattr(MODULES[cid],phase,None)
         if fn is not None:
             with sim.rule(f'items.{cid}.{phase}'),sim.actor(u):
@@ -220,7 +315,7 @@ def equip(sim, u, event):
     if cid == 'DA_Crownguard':
         MODULES[cid].on_equip(sim, u, cid)
     elif cid not in _START_ONLY:
-        primary(sim, u, cid, old_max)
+        primary(sim, u, _Copy(cid, after[cid]) if after[cid] > 1 else cid, old_max)
     # Keep missing health constant, including the net change from a recipe.
     u.hp = min(u.stat('max_hp'), max(0., hp + u.stat('max_hp') - old_max))
     u.mana = min(u.stat('max_mana'), u.mana)
@@ -232,7 +327,7 @@ def start(sim,u):
     original_hp=u.stat('max_hp')
     # Preserve original order: stats + primary hook for each permanent item,
     # then secondary hooks (including generated children), then HP reset.
-    for cid in list(u.items):
+    for cid in copies(u):
         apply_stats(sim, u, cid)
         primary(sim, u, cid, original_hp)
     u.hp=u.stat('max_hp');u.mana=min(u.stat('max_mana'),u.mana)
@@ -240,8 +335,14 @@ def start(sim,u):
     u.hp=u.stat('max_hp')
 
 def on_attack(sim,u,target):
-    dispatch('on_attack_primary',sim,u,target)
-    dispatch('on_attack_secondary',sim,u,target)
+    # Only damage-on-hit hooks consume the arrow ratios. Attack counters,
+    # mana and other attack hooks still advance once per basic attack.
+    try:
+        dispatch('on_attack_primary',sim,u,target)
+        dispatch('on_attack_secondary',sim,u,target)
+    finally:
+        if hasattr(u, '_item_hits'):
+            del u._item_hits
 
 def on_damage(sim,u,target,amount,label):dispatch('on_damage_primary',sim,u,target,amount,label)
 def on_damaged(sim,u,source,amount):
@@ -258,7 +359,7 @@ def tick(sim,u,dt):
     dispatch('tick_primary',sim,u)
     dispatch('tick_secondary',sim,u)
 def on_death(sim,u):
-    for cid in list(u.items):
+    for cid in copies(u):
         fn=getattr(MODULES[cid],'on_death',None)
         if fn is not None:
             with sim.rule(f'items.{cid}.on_death'):
@@ -305,6 +406,15 @@ def filter_status(sim,u,key):
             with sim.rule(f'items.{cid}.filter_status'),sim.actor(u):
                 if not fn(sim,u,cid,key):return False
     return True
+
+
+def critical_bonus(sim, u):
+    cid = 'DA_Renegade19_Emblem'
+    if cid in u.items:
+        effects = CATALOG[cid]['effects']
+        if sim.rng.random() < effects['EmpoweredCritDamageChance']:
+            return effects['EmpoweredAdditionalCritDamage']
+    return 0.
 
 
 def on_critical(sim,u,target):dispatch('on_critical',sim,u,target)

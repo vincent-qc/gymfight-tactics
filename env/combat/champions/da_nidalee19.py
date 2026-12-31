@@ -1,4 +1,5 @@
 """Nidalee: source equations and explicit local combat behavior. See audit_second.data.json."""
+from env.combat.patch19_2 import apply_spell
 from env.combat.engine import distance, neighbors
 CHAMPION_ID = 'DA_Nidalee19'
 PLAN = {'cast': [],
@@ -21,6 +22,7 @@ SOURCE_VARIABLES = {'NumPounces': [4, 4, 4, 99, 99],
  'HealAP': [350, 350, 525, 2000, 2000],
  'SpearDamageAP': [360, 360, 540, 3000, 3000],
  'FlowerDamageAP': [80, 80, 120, 500, 500]}
+apply_spell(CHAMPION_ID, SOURCE_VARIABLES, PLAN)
 BASE_STATS_OVERRIDES = {}
 SOURCE_DESCRIPTION = 'Pounce Party: Pounce @NumPounces@ times on enemies, dealing <magicDamage>@PounceDamageAP@&nbsp;(%i:scaleAP%)</magicDamage> magic damage, increased by @ExtraDamagePercentPerPounce@% each pounce.\n\nDance of Life: Heal @HealAP@&nbsp;(%i:scaleAP%). Hurl a javelin at the target, dealing <magicDamage>@SpearDamageAP@&nbsp;(%i:scaleAP%)</magicDamage> magic damage and scattering 3 flowers around them. Flowers deal <magicDamage>@FlowerDamageAP@&nbsp;(%i:scaleAP%)</magicDamage> magic damage to enemies in a 1 Hex radius after a brief delay.\n\nCasts Pounce Party in Cougar Form and Dance of Life in Human form.'
 

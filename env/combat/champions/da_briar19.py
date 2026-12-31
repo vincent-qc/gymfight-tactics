@@ -1,4 +1,5 @@
 """Briar: editable initial combat hypothesis, not client-certified."""
+from env.combat.patch19_2 import apply_spell
 from env.combat.behavior import cast_plan, attack_plan, distance
 from env.combat.projectiles import dash_to_target
 CHAMPION_ID = 'DA_Briar19'
@@ -37,6 +38,7 @@ PLAN = {'cast': [{'kind': 'heal',
 SOURCE_VARIABLES = {'HealFrenzyAP': [80, 80, 120, 160, 160],
  'DamageAOEAD': [95, 95, 145, 230, 230],
  'DamageFrenzyAD': [80, 80, 120, 190, 190]}
+apply_spell(CHAMPION_ID, SOURCE_VARIABLES, PLAN)
 
 def on_start(sim, u):
     if 'Caster' in u.definition['role_source']:

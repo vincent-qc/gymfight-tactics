@@ -63,14 +63,14 @@ def on_cast(sim, u, target):
         if pos not in ground:ground.append(pos)
     for v in best:
         if v.uid not in paint:paint.append(v.uid)
-        _packet(sim,u,v,0);sim.cc(v,'vulnerable',10**6)
+        _packet(sim,u,v,0);sim.cc(v,'vulnerable',10**6,magnitude=.08)
     if u.casts%3==0:
         for v in enemies:
             if v.uid in paint or list(v.pos) in ground:_packet(sim,u,v,1)
 
 def on_tick(sim, u, dt):
     for v in sim.enemies(u):
-        if list(v.pos) in u.champion_state.get('painted_hexes',[]):sim.cc(v,'vulnerable',1)
+        if list(v.pos) in u.champion_state.get('painted_hexes',[]):sim.cc(v,'vulnerable',1,magnitude=.08)
 
 def modify_incoming_damage(sim, u, amount):
     return amount

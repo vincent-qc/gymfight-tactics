@@ -1,4 +1,5 @@
 """K'Sante: editable initial combat hypothesis, not client-certified."""
+from env.combat.patch19_2 import apply_spell
 from env.combat.behavior import cast_plan, attack_plan, distance
 from env.combat.projectiles import dash_to_target, relocate, segment_hits
 from env.lib.hex import cube, from_cube
@@ -48,6 +49,7 @@ PLAN = {'cast': [{'kind': 'shield',
 SOURCE_VARIABLES = {'APShield': [550, 550, 650, 800, 800],
  'ADDamage': [150, 150, 225, 360, 360],
  'HeartsteelStanArmorMRPercentDamageOnAttack': [50, 50, 75, 120, 120]}
+apply_spell(CHAMPION_ID, SOURCE_VARIABLES, PLAN)
 
 def on_start(sim, u):
     if 'Caster' in u.definition['role_source']:

@@ -1,4 +1,5 @@
 """Jinx: editable initial combat hypothesis, not client-certified."""
+from env.combat.patch19_2 import apply_spell
 from env.combat.behavior import cast_plan, attack_plan, distance
 CHAMPION_ID = 'DA_Jinx19'
 PLAN = {'cast': [{'kind': 'physical',
@@ -23,6 +24,7 @@ PLAN = {'cast': [{'kind': 'physical',
  'channel_seconds': 0,
  'timing_status': 'accepted_tftraits_reference'}
 SOURCE_VARIABLES = {'DamagePerMissileAD': [43, 43, 65, 350, 350], 'DamagePerMissileAP': [6, 6, 9, 30, 30]}
+apply_spell(CHAMPION_ID, SOURCE_VARIABLES, PLAN)
 
 def on_start(sim, u):
     if 'Caster' in u.definition['role_source']:

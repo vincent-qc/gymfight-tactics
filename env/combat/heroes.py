@@ -5,6 +5,9 @@ import json
 from pathlib import Path
 
 PROFILES=json.loads((ROOT.parent / 'data/rules/hero_augments.data.json').read_text())['profiles']
+# Patch 19.2 hero balance.
+PROFILES['olaf']['published']['damage']=[165,250,400,680]
+PROFILES['elise']['published']['tank_bonus']=.4
 
 
 def prepare_hero(sim,team,cid,p,ctx):
@@ -121,8 +124,8 @@ def cast(sim,u,target):
     if not target:return
     if mode=='sett':
         value=amount(u,'damage',target)
-        from env.combat.champions.da_sett19 import _upgrade
-        if 'Tank'in target.definition['role_source']and _upgrade(sim,u,'heartsteel'):
+        from env.combat.trait.da_heartsteel19 import upgraded
+        if 'Tank' in target.definition['role_source'] and upgraded(sim, u):
             # Conditional +45% AD affects the assumed AD part of the mixed formula.
             value+=a['damage'][u.star-1]*a['tank_ad_bonus']/2
         sett_hit(sim,u,target,value)

@@ -1,4 +1,5 @@
 """Lucian: editable initial combat hypothesis, not client-certified."""
+from env.combat.trait.da_encore19 import projectile_damage
 from env.combat.behavior import cast_plan, attack_plan, distance
 CHAMPION_ID = 'DA_Lucian19'
 PLAN = {'cast': [{'kind': 'physical',
@@ -48,7 +49,14 @@ def on_cast(sim, u, target):
             return depth,-abs(p[1]-previous[1]),distance(p,target.pos)
         u.pos=min(options,key=priority)
         sim.emit('move',u,position=list(u.pos),previous=list(previous),label='lucian_dash')
-    cast_plan(sim, u, target, PLAN)
+    if not u.traits_state.get('encore'):
+        return cast_plan(sim, u, target, PLAN)
+    with sim.rule(f'champions.{u.cid}.cast.0'):
+        from env.combat.behavior import value
+        op = PLAN['cast'][0]
+        raw = value(u, op)
+        for _ in range(op['hits']):
+            projectile_damage(sim, u, target, raw, op['kind'])
 
 def on_tick(sim, u, dt):
     second = int(sim.t)

@@ -54,12 +54,12 @@ class ResearchGameTests(unittest.TestCase):
         m,p=self.select('DA_CheatCodePrismatic');s=p.augment_state['DA_CheatCodePrismatic'];before=(p.gold,len(p.items))
         self.assertEqual(s['code'],['buy','buy_xp','reroll','sell'])
         for action in s['code']:m.sourced_cheat_action(p,{'type':action})
-        self.assertTrue(s['paid']);self.assertEqual((p.gold,len(p.items)),(before[0]+6,before[1]+1))
-        m.sourced_cheat_action(p,{'type':'sell'});self.assertEqual(p.gold,before[0]+6)
+        self.assertTrue(s['paid']);self.assertEqual((p.gold,len(p.items)),(before[0]+8,before[1]+1))
+        m.sourced_cheat_action(p,{'type':'sell'});self.assertEqual(p.gold,before[0]+8)
     def test_all_long_codes_fit_numeric_gym_observation(self):
         from env.game.gym import TFTEnv
         e=TFTEnv();e.reset(seed=8);p=e.game.players[0];p.augments=['DA_CheatCode'];p.augment_state={'DA_CheatCode':{}};e.game.stage=5;e.game.set_cheat_code(p,'DA_CheatCode')
-        obs=e.observe();self.assertTrue(e.observation_space.contains(obs));self.assertGreaterEqual(sum(obs['cheat_codes'][0]>0),10)
+        obs=e.observe();self.assertTrue(e.observation_space.contains(obs));self.assertEqual(sum(obs['cheat_codes'][0]>0),8)
     def test_shrooms_raise_max_health_and_cap_huge_results(self):
         m=Match(8);p=m.players[0];p.augments=['DA_BundleOShroomsGold'];p.augment_state['DA_BundleOShroomsGold']={}
         m.rng.random=lambda:0;m.rng.randrange=lambda n:2

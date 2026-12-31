@@ -1,4 +1,5 @@
 """Thresh: source equations and explicit local combat behavior. See audit_second.data.json."""
+from env.combat.patch19_2 import apply_spell
 from env.combat.engine import distance, neighbors
 CHAMPION_ID = 'DA_Thresh19'
 PLAN = {'cast': [],
@@ -14,6 +15,7 @@ PLAN = {'cast': [],
  'channel_seconds': 3,
  'timing_status': 'accepted_tftraits_reference'}
 SOURCE_VARIABLES = {'APHealBase': [320, 320, 440, 2000, 2000], 'APHealthToSteal': [50, 50, 75, 1000, 1000]}
+apply_spell(CHAMPION_ID, SOURCE_VARIABLES, PLAN)
 BASE_STATS_OVERRIDES = {}
 SOURCE_DESCRIPTION = 'Passive: Every 6 seconds, Captivate the farthest enemy who is not already Captivated for 12 seconds.\n\nActive: Heal @APHealBase@&nbsp;(%i:scaleAP%). Then drain @APHealthToSteal@&nbsp;(%i:scaleAP%) max Health from up to 3 nearby enemies over 3 seconds. While draining, gain 15% Durability.\n\nCaptivated enemies grant bonuses to Classical champions.'
 

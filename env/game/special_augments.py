@@ -81,7 +81,7 @@ class SpecialAugments(ResearchRules):
             if cid.endswith('+'):p.gold+=4
         elif cid in('DA_BacklineBlueprint','DA_FrontlineFoundation','DA_StarOfTheShow'):self.blueprint(p,cid)
         elif cid=='DA_CallToChaos':self.approximate_reward(p,cid,gold=20,components=2,completed=1)
-        elif cid=='DA_ExclusiveCustomization':self.offer_anvil(p)
+        elif cid=='DA_ExclusiveCustomization':p.consumables['lucky_chest']=p.consumables.get('lucky_chest',0)+1
         elif cid=='DA_Glitterbomb19_RerollExe':
             self.acquire(p,SOURCE_TO_ID['DA_Ziggs19'],2,grant=True);p.free_rerolls+=2+int(p.progress.get('hype',0)//250)
         elif cid=='DA_GoodFOURtune':
@@ -104,7 +104,11 @@ class SpecialAugments(ResearchRules):
         if 'DA_19_AimHigh'in p.augments and u.cost==5 and u.champion in self.unlocks:
             s=p.augment_state['DA_19_AimHigh'];seen=s.setdefault('seen',[])
             if len(seen)<2 and u.champion not in seen:
-                seen.append(u.champion);self.offer_anvil(p)
+                from types import SimpleNamespace
+                from env.combat.augments import recommended
+                seen.append(u.champion)
+                p.gold += 7
+                self.add_item(p, self.rng.choice(recommended(SimpleNamespace(definition=CHAMPIONS[u.champion]))))
     def special_merge(self,p,u):
         if u.star==2 and 'DA_KDA19_StarPower'in p.augments and 'DA_KDA19'in self.unit_traits(u):
             choices=[cid for cid,row in CHAMPIONS.items()if 'DA_KDA19'in row['traits']and cid not in self.unlocks]
@@ -114,6 +118,7 @@ class SpecialAugments(ResearchRules):
     def special_action(self,p,action):self.sourced_cheat_action(p,action)
     def special_round(self,p,cid,new_stage):
         s=p.augment_state[cid];age=self.combat_index-s['selected_combat_round']
+        if cid=='DA_TrueDamage19_PainIntoPassion':p.gold+=s.pop('pending_gold',0)
         if cid in('DA_StatsOnStats','DA_StatsOnStatsII')and age>0 and age%5==0:self.stat_boosters(p,3 if cid.endswith('II')else 2)
         elif cid=='DA_ChampionAirdrop':
             s.setdefault('next',s['selected_combat_round']+5);s.setdefault('quantity',3);s.setdefault('delay',5)
@@ -151,19 +156,25 @@ class SpecialAugments(ResearchRules):
     def special_after_fight(self,p,won,pvp,opponent):
         level=p.progress.get('pyramid_level',0)
         if pvp and opponent and level and not opponent.progress.get('pyramid_level',0):
-            amount=min(opponent.gold,3 if level==1 else 2 if level==2 else 1);opponent.gold-=amount;p.gold+=amount;opponent.progress['pyramid_level']=min(8,level+1)
+            amount=min(opponent.gold,1);opponent.gold-=amount;p.gold+=amount;opponent.progress['pyramid_level']=min(8,level+1)
         for cid in p.augments:
             s=p.augment_state[cid];age=p.rounds_fought-s['selected_fights']
             if cid=='DA_GoldenEgg':
                 s['remaining']-=1+int(pvp and won)
                 if s['remaining']<=0 and not s.get('paid'):s['paid']=True;self.weighted_reward(p,TABLES['golden_egg'],'DA_GoldenEgg')
             if not pvp:continue
+            if cid=='DA_TrueDamage19_PainIntoPassion' and not won and p.progress.get('true_damage_side')=='B':
+                s['pending_gold']=3
             if cid=='DA_Swiftstriker19_DeathByAThousandCuts':
                 attacks=p.progress.get('swift_attacks',0)-s.get('progress_start',{}).get('swift_attacks',0)
                 if attacks>=250 and not s.get('first_paid'):s['first_paid']=True;self.offer_anvil(p)
-                if attacks>=1000 and not s.get('second_paid'):s['second_paid']=True;p.gold+=12
+                if attacks>=1000 and not s.get('second_paid'):s['second_paid']=True;p.gold+=7
             if cid=='DA_Cloning'and p.board:
-                unit=self.rng.choice([u for _,u in p.board])
+                candidates=[u for _,u in p.board]
+                if self.rng.random()<.2:
+                    highest=max(u.cost for u in candidates)
+                    candidates=[u for u in candidates if u.cost==highest]
+                unit=self.rng.choice(candidates)
                 if len({u.champion for _,u in p.board})<3 and self.rng.random()<.5:p.gold+=unit.cost
                 else:self.acquire(p,unit.champion,grant=True)
             elif cid=='DA_Warpath'and p.progress.get('player_damage',0)-s.get('progress_start',{}).get('player_damage',0)>=80 and not s.get('paid'):

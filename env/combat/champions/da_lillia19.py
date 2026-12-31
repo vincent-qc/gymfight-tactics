@@ -1,4 +1,5 @@
 """Lillia: editable initial combat hypothesis, not client-certified."""
+from env.combat.patch19_2 import apply_spell
 from env.combat.behavior import cast_plan, attack_plan, distance
 CHAMPION_ID = 'DA_Lillia19'
 PLAN = {'cast': [{'kind': 'heal',
@@ -27,6 +28,7 @@ PLAN = {'cast': [{'kind': 'heal',
  'channel_seconds': 0,
  'timing_status': 'accepted_tftraits_reference'}
 SOURCE_VARIABLES = {'HealAmount': [305, 305, 375, 575, 575], 'Damage': [120, 120, 180, 270, 270]}
+apply_spell(CHAMPION_ID, SOURCE_VARIABLES, PLAN)
 
 def on_start(sim, u):
     if 'Caster' in u.definition['role_source']:

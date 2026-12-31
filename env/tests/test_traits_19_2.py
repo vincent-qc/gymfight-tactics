@@ -1,0 +1,106 @@
+"""Set 19.2 trait changes and normal versus quest breakpoints."""
+import unittest
+from unittest.mock import patch
+
+from env.combat.engine import CHAMPIONS, Combat
+from env.combat import traits
+from env.tests import test_game
+from env.tests.test_mechanics import advance, fixture
+
+
+def board(trait, count, *, extra=False, state=None):
+    champions = [cid for cid, c in CHAMPIONS.items() if trait in c['traits']][:count]
+    if extra:
+        champions.append('DA_Sett19')
+    allies = [dict(champion=c, position=list(divmod(i, 7))) for i, c in enumerate(champions)]
+    allies[0]['state'] = state or {}
+    sim = Combat([allies, [dict(champion='DA_Sett19', position=[0, i]) for i in range(2)]])
+    for u in sim.units:
+        u.next_action = 100
+    return sim
+
+
+class TraitPatchTests(unittest.TestCase):
+    setUp = test_game.GameTraitTests.setUp
+    field = test_game.GameTraitTests.field
+    clear_player = test_game.GameTraitTests.clear_player
+    replay = test_game.GameTraitTests.replay
+
+    def test_breakpoints(self):
+        for tid, index, field, value in (
+            ('Arcanist', 2, 'NonArcanistAP', .35), ('Arcanist', 2, 'ArcanistAP', .80),
+            ('Hitmaker', 1, 'BonusAD', .45), ('Virtuosos', 2, 'VirtuosoDA', .38),
+            ('Virtuosos', 1, 'VirtuosoHeal', .08), ('Collab', 1, 'CollabInspiredADAP', .25),
+            ('Heartsteel', 2, 'StanPercentIncrease', 0), ('Heartsteel', 3, 'StanPercentIncrease', 1.4),
+            ('Heartsteel', 4, 'StanPercentIncrease', 1.4),
+        ):
+            self.assertEqual(traits.RESEARCH['DA_' + tid + '19']['effects'][index]['variables'][field], value)
+
+    def test_jazz_only_four_buffs_members_extra(self):
+        tid = 'DA_Jazz19'
+        for n, factor in ((3, 1), (4, 1.5)):
+            sim, bard, _ = fixture(['Bard', 'Sett'], [(4, 2)])
+            v = traits.RESEARCH[tid]['effects'][n - 2]['variables']
+            for unit in sim.living(0):
+                initial_hp = unit.stat('max_hp')
+                traits.MODULES[tid].apply(sim, unit, unit is bard, v, {tid: n})
+                expected = .015 * (factor if unit is bard else 1)
+                self.assertAlmostEqual(unit.stat('amp'), expected)
+                self.assertAlmostEqual(unit.stat('max_hp') / initial_hp, 1 + expected)
+
+    def test_disco(self):
+        sim = board('DA_Nunu19_UniqueTrait', 1, extra=True)
+        nunu, ally = sim.living(0)
+        ally.hp -= 100
+        before = ally.hp
+        advance(sim, 1)
+        self.assertAlmostEqual(ally.hp - before, ally.stat('max_hp') * .008)
+        base = ally.stat('as')
+        for n in (4, 5, 6):
+            nunu.casts = n
+            traits.on_cast(sim, nunu)
+            self.assertAlmostEqual(ally.stat('as'), base + (1.25 * ally.base_as if n >= 5 else 0))
+
+    def test_true_damage_quest_protects_bling(self):
+        p = self.field(['DA_Kennen19', 'DA_Qiyana19', 'DA_Senna19', 'DA_Ekko19', 'DA_Yasuo19'])
+        p.progress.update(true_damage_side='B', bling=100)
+        self.game.trait_progression(p, self.replay(p), 0, True)
+        self.assertEqual(p.progress['bling'], 90)
+        p.progress['prismatic_completed'] = ['DA_TrueDamage19']
+        self.game.trait_progression(p, self.replay(p), 0, True)
+        self.assertEqual(p.progress['bling'], 90)
+
+    def test_illbeats_gold(self):
+        sim = board('DA_Illbeats19', 2, extra=True, state={'illbeats_mix': [0, 0, 0, 10]})
+        states = [u.traits_state for u in sim.living(0)]
+        self.assertEqual([s['DA_Illbeats19']['gold_chance'] for s in states], [.24, .24, .12])
+        p = self.field(['DA_Braum19', 'DA_Draven19', 'DA_Sett19'])
+        death = dict(kind='death', source='0:0', target='1:0')
+        for stage, gold in ((4, 1), (5, 2), (6, 2)):
+            self.game.stage = stage
+            before = p.gold
+            with patch.object(self.game.rng, 'random', return_value=.23):
+                self.game.trait_progression(p, self.replay(p, [death], states), 0, True)
+            self.assertEqual(p.gold - before, gold)
+
+    def test_pentakill_quest_only(self):
+        tid = 'DA_Pentakill19'
+        for index in (2, 3):
+            sim = board(tid, 7, state={'trait_effect_indices': {tid: index}})
+            advance(sim, 1)
+            hits = [e for e in sim.events if e.get('label') == 'mosh_pit']
+            self.assertEqual(len(hits), 2 if index == 3 else 0)
+            if hits:
+                self.assertEqual(hits[0]['calculation']['raw'], .12 * sim.living(1)[0].stat('max_hp'))
+
+    def test_fan_wave_ramps_and_ignores_half_mr(self):
+        sim = board('DA_IonicSpark19', 10)
+        for v in sim.living(1):
+            v.hp = v.stats['max_hp'] = 10000
+        advance(sim, 3.8)
+        hits = [e for e in sim.events if e.get('label') == 'fan_wave']
+        self.assertEqual(len(hits), 3)
+        self.assertNotEqual(hits[1]['target'], hits[2]['target'])
+        for hit in hits:
+            self.assertEqual(hit['calculation']['raw'], 700)
+            self.assertEqual(hit['calculation']['resistance_ignore'], .5)

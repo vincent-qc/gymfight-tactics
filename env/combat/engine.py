@@ -13,10 +13,13 @@ from env.combat.state import make_state
 from copy import deepcopy
 from contextlib import contextmanager
 from env.lib.version import model_manifest
+from env.combat.patch19_2 import PATCH, STATS
 
 _INHERIT = object()
 from env.lib.paths import ROOT
 CHAMPIONS = json.loads((ROOT.parent / 'data/rules/champions.data.json').read_text())
+for _cid, _stats in STATS.items():
+    CHAMPIONS[_cid]["base_stats"].update(_stats)
 OFFICIAL_RULES = json.loads((ROOT.parent / 'data/rules/official_rules.data.json').read_text())
 
 
@@ -305,6 +308,8 @@ class Combat:
         return lost
 
     def apply_burn(self,source,target,rate,duration):
+        if not items.filter_status(self, target, 'burn'):
+            return
         self.cc(target,'wound',duration,source=source,magnitude=.33)
         entry=target.kernel_state.get('burn')
         if entry and entry['until']>self.t:
@@ -314,7 +319,8 @@ class Combat:
         entry={'rate':rate,'source':source.uid,'until':self.t+duration}
         target.kernel_state['burn']=entry
         def tick():
-            if not target.alive or self.t>entry['until']+1e-8:return
+            if not target.alive or target.kernel_state.get('burn') is not entry or self.t > entry['until'] + 1e-8:
+                return
             owner=next((u for u in self.units if u.uid==entry['source']),source)
             self.damage(owner,target,target.stat('max_hp')*entry['rate'],'true',proc=False,label='burn')
             self.later(1,tick)
@@ -358,7 +364,9 @@ class Combat:
         critical=bool(eligible and self.rng.random()<max(0,min(1,source.stat('crit'))))
         # Official 13.23 reverted excess-crit conversion to one half.
         crit_multiplier=source.stat('crit_mult')+max(0,source.stat('crit')-1)*.5
-        if critical:value*=crit_multiplier
+        if critical:
+            crit_multiplier += items.critical_bonus(self, source)
+            value *= crit_multiplier
         source.kernel_state['last_attack_critical']=critical
         target.kernel_state['last_attack_critical']=critical
         pre_mitigation=value
@@ -456,6 +464,22 @@ class Combat:
             reach + self.targeting_radius(u) + self.targeting_radius(victim)
         )
 
+    def pull_on_acquisition(self, u, target):
+        # The tooltip does not specify cadence. Try once per new primary target.
+        if u.items_state.get('last_pull_target') == target.uid:
+            return
+        u.items_state['last_pull_target'] = target.uid
+        if (distance(u.pos, target.pos) <= 1 or target.status.get('immune', 0) > self.t
+                or overtime.state(self.t)['cc_immune']):
+            return
+        occupied = {v.pos for v in self.units if v.alive}
+        free = set(neighbors(u.pos)) - occupied
+        if free:
+            old = target.pos
+            target.pos = min(free, key=lambda cell: (distance(cell, old), cell))
+            self.emit('move', target, position=list(target.pos), previous=list(old),
+                      reason='indomitable', pulled_by=u.uid)
+
     def move(self,u,target):
         if u.status.get('root',0)>self.t:return
         occupied={v.pos for v in self.units if v.alive and v is not u}
@@ -531,6 +555,8 @@ class Combat:
                     self.emit('retarget',u,targets[0],previous_target=target.uid,reason='after_move')
                 target=targets[0]
             u.target=target.uid
+            if u.items_state.get('pull_target_to_melee'):
+                self.pull_on_acquisition(u, target)
             plan=augment_rules.cast_plan(u) or u.module.PLAN
             if self.t>=u.mana_locked_until and u.stat('max_mana')>0 and u.mana>=u.stat('max_mana') and not plan['passive_only'] and not u.kernel_state.get('summon'):
                 mana_spent=u.stat('max_mana');u.mana=0;u.casts+=1
@@ -560,7 +586,19 @@ class Combat:
                     self.move(u,target);continue
             if u.status.get('disarm',0)>self.t:continue
             if self.t<u.attack_ready_at:continue
+            if u.items_state.get('random_attack_targets'):
+                eligible = [v for v in self.nearest(u, for_attack=True) if self.attack_reaches(u, u.pos, v)]
+                if len(eligible) > 1:
+                    target = self.rng.choice(eligible)
             timing.begin_attack(self,u,target)
+
+    def lulu_onhit(self, u, target):
+        # Consume champion hit scaling before items.on_attack clears the hit list.
+        if u.champion_state.get('lulu_onhit_until', 0) > self.t:
+            for victim, scale in getattr(u, '_item_hits', ((target, 1),)):
+                if victim.alive:
+                    self.damage(u, victim, u.champion_state['lulu_onhit_value'] * scale,
+                                'magic', proc=False, label='lulu_onhit')
 
     def resolve_attack(self,u,target,generation):
         if not u.alive or generation!=u.attack_generation:return
@@ -576,11 +614,10 @@ class Combat:
             every=plan.get('basic_attack_replacement_every')
             replacement=u.champion_state.get('replace_basic_attack') or every and u.attacks%every==0
             if not handled and not replacement:self.damage(u,target,u.stat('ad'),'physical',label='attack')
-            if u.champion_state.get('lulu_onhit_until',0)>self.t and target.alive:
-                self.damage(u,target,u.champion_state['lulu_onhit_value'],'magic',proc=False,label='lulu_onhit')
             role=u.definition['role_source']
             if 'Specialist' not in role:self.gain_mana(u,5 if 'Tank' in role else 7 if 'Caster' in role else 10,reason='attack')
             if not u.kernel_state.get('summon'):self.invoke(u,'on_attack',target)
+            self.lulu_onhit(u, target)
             items.on_attack(self,u,target)
             trait_rules.on_attack(self,u,target)
             augment_rules.on_attack(self,u,target)
@@ -601,7 +638,7 @@ class Combat:
         fingerprint=hashlib.sha256()
         for path,sha in manifest['files'].items():
             if path.endswith('.py'):fingerprint.update((path+sha).encode())
-        return {'schema_version':1,'set':19,'patch':'19.1 source hypothesis','seed':self.seed,
+        return {'schema_version':1,'set':19,'patch':PATCH,'seed':self.seed,
           'winner':winner,'draw':winner is None and not truncated,'timed_out':all(alive),'truncated':truncated,
           'resolution':resolution,'team_outcomes':outcomes,'duration':round(self.t,5),
           'client_identical':False,'input':{'boards':deepcopy(self.input_boards)},'model_sha256':manifest['sha256'],'model_manifest':manifest,'code_sha256':fingerprint.hexdigest(),'assumptions':self.assumptions,

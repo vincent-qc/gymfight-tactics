@@ -15,13 +15,30 @@ class AugmentTests(unittest.TestCase):
         return Combat([[spec(champion)],[spec('DA_Alistar19',3)]],traits=False,dt=.01,max_time=20,augments=[list(left),list(right)])
 
     def test_catalog_classification_and_pinned_source(self):
-        self.assertEqual(len(augments.CATALOG),383)
-        self.assertEqual(len(augments.COMBAT_IDS),122)
+        self.assertEqual(len(augments.CATALOG),384)
+        self.assertEqual(len(augments.COMBAT_IDS),123)
         self.assertNotIn('DA_CheatCode',augments.COMBAT_IDS)
         folder=ROOT.parent / 'data/rules/sources/augments';manifest=json.loads((folder/'manifest.data.json').read_text())
         self.assertEqual(manifest['set'],19)
         for name,row in manifest['sources'].items():self.assertEqual(hashlib.sha256((folder/name).read_bytes()).hexdigest(),row['sha256'])
         self.assertEqual(augments.CATALOG['DA_FocusedFire']['rule']['params'],{'initial':.1,'gain':.04,'period':5})
+
+    def test_slay_only_strongest_pair_and_execute(self):
+        sim=Combat([[spec('DA_Kaisa19'),spec('DA_Kaisa19',2,pos=[0,4]),spec('DA_Evelynn19',pos=[0,5])],
+                    [spec()]],traits=False,augments=[['100% Chance of Slay'],[]])
+        weak,strong,eve,target=sim.units
+        augments.on_attack(sim,weak,target)
+        self.assertAlmostEqual(eve.stat('crit'),.25)
+        for _ in range(25):augments.on_attack(sim,strong,target)
+        self.assertAlmostEqual(weak.stat('crit'),.25)
+        self.assertAlmostEqual(strong.stat('crit'),1)
+        self.assertAlmostEqual(eve.stat('crit'),1)
+        target.hp=target.stat('max_hp')*.12
+        augments.after_damage(sim,eve,target,1,'attack')
+        self.assertTrue(target.alive)
+        target.hp-=1
+        augments.after_damage(sim,eve,target,1,'attack')
+        self.assertFalse(target.alive)
 
     def test_no_augment_and_empty_selection_are_identical(self):
         b=[[spec()],[spec('DA_Jax19')]]

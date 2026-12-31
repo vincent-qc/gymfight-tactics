@@ -1,4 +1,5 @@
 """Ziggs: source equations and explicit local combat behavior. See audit_second.data.json."""
+from env.combat.patch19_2 import apply_spell
 from env.combat.engine import distance, neighbors
 CHAMPION_ID = 'DA_Ziggs19'
 PLAN = {'cast': [],
@@ -16,6 +17,7 @@ PLAN = {'cast': [],
 SOURCE_VARIABLES = {'AADamageAP': [37, 37, 56, 84, 84],
  'InitialDamage': [155, 155, 235, 355, 355],
  'SecondaryDamageAP': [70, 70, 105, 160, 160]}
+apply_spell(CHAMPION_ID, SOURCE_VARIABLES, PLAN)
 BASE_STATS_OVERRIDES = {}
 SOURCE_DESCRIPTION = 'Passive: Attacks deal @AADamageAP@&nbsp;(%i:scaleAP%) bonus magic damage.\n\nActive: Throw a bomb at the target that deals <magicDamage>@InitialDamage@&nbsp;(%i:scaleAP%)</magicDamage> magic damage to them and <magicDamage>@SecondaryDamageAP@&nbsp;(%i:scaleAP%)</magicDamage> magic damage to adjacent enemies.'
 

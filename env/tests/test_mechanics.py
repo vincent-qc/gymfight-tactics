@@ -101,10 +101,10 @@ class ClassicalTests(unittest.TestCase):
             s.cc(victim, "captivated", 2, source=u)
         with patch.object(s.rng, "random", return_value=0.16):
             s.die(v, u)
-            self.assertAlmostEqual(u.hp, u.stat("max_hp") * 0.5)
+            self.assertAlmostEqual(u.hp, u.stat("max_hp") * 0.48)
             self.assertEqual(s.classical_misses, [1, 0])
             s.die(w, u)
-            self.assertAlmostEqual(u.hp, u.stat("max_hp") * 0.6)
+            self.assertAlmostEqual(u.hp, u.stat("max_hp") * 0.56)
             self.assertEqual(s.classical_misses, [0, 0])
         recruits = [e for e in s.events if e["kind"] == "classical_recruit"]
         self.assertEqual([e["champion"] for e in recruits], ["DA_Sett19"])
@@ -291,11 +291,11 @@ class AbilityMechanicsTests(unittest.TestCase):
         s, u, (v, w, x) = fixture("Yuumi", [(3, 2), (3, 3), (3, 4)])
         for _ in range(4):
             s.invoke(u, "on_cast", w)
-        self.assertEqual(damage(s, w), [195] * 4)
+        self.assertEqual(damage(s, w), [200] * 4)
         s.invoke(u, "on_cast", v)
         s.die(v, u)
-        self.assertEqual(damage(s, w)[-1], 390)
-        self.assertEqual(damage(s, x), [390])
+        self.assertEqual(damage(s, w)[-1], 450)
+        self.assertEqual(damage(s, x), [450])
         self.assertEqual(u.champion_state["discs:" + w.uid], [])
 
 

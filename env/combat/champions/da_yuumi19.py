@@ -1,4 +1,6 @@
 """Yuumi: source equations and explicit local combat behavior. See audit_second.data.json."""
+from env.combat.trait.da_encore19 import projectile_amounts
+from env.combat.patch19_2 import apply_spell
 from env.combat.engine import distance, neighbors
 CHAMPION_ID = 'DA_Yuumi19'
 PLAN = {'cast': [],
@@ -16,6 +18,7 @@ PLAN = {'cast': [],
  'channel_seconds': 0,
  'timing_status': 'accepted_tftraits_reference'}
 SOURCE_VARIABLES = {'DoTDamageAP': [195, 195, 295, 1500, 1500]}
+apply_spell(CHAMPION_ID, SOURCE_VARIABLES, PLAN)
 BASE_STATS_OVERRIDES = {}
 SOURCE_DESCRIPTION = "Throw a spinning disc that deals <magicDamage>@DoTDamageAP@&nbsp;(%i:scaleAP%)</magicDamage> magic damage and stacks on the target's head, reducing their Magic Resist by 1 every second.\n\nWhen they have 4 discs, the stack topples over, dealing 40% of the stacked discs' total damage to the target and another 40% split among 4 nearby enemies.\n\nIf an enemy dies with a disc, it passes to another enemy."
 
@@ -87,20 +90,20 @@ def _attach(sim, u, target, incoming):
     while target.alive and len(discs) >= TOPPLE_COUNT:
         total = sum(discs[:TOPPLE_COUNT])
         del discs[:TOPPLE_COUNT]
-        sim.damage(u, target, .4 * total, 'magic')
+        sim.damage(u, target, .45 * total, 'magic')
         choices = [v for v in sim.nearest(u) if v is not target]
         choices.sort(key=lambda v: distance(v.pos, target.pos))
         for v in choices[:4]:
-            sim.damage(u, v, .4 * total / min(4, len(choices)), 'magic')
+            sim.damage(u, v, .45 * total / min(4, len(choices)), 'magic')
 
 
 def on_cast(sim, u, target):
-    raw = _ap(u, 'DoTDamageAP')
-    sim.damage(u, target, raw, 'magic')
-    if not target.alive:
-        target = next(iter(sim.nearest(u)), None)
-    if target:
-        _attach(sim, u, target, [raw])
+    for raw in projectile_amounts(u, _ap(u, 'DoTDamageAP')):
+        if target.alive:
+            sim.damage(u, target, raw, 'magic')
+        recipient = target if target.alive else next(iter(sim.nearest(u)), None)
+        if recipient:
+            _attach(sim, u, recipient, [raw])
 
 
 def on_enemy_death(sim, u, victim):

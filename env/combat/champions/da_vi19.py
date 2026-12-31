@@ -1,4 +1,5 @@
 """Vi: source equations and explicit local combat behavior. See audit_second.data.json."""
+from env.combat.patch19_2 import apply_spell
 from env.combat.engine import distance, neighbors
 from env.combat.behavior import ability_ad_multiplier
 CHAMPION_ID = 'DA_Vi19'
@@ -20,6 +21,7 @@ SOURCE_VARIABLES = {'NumBonusAlliesForShield': [2, 2, 2, 10, 10],
  'AllyShieldPercentAP': [125, 125, 165, 215, 215],
  'ADDamageOnTarget': [130, 130, 200, 1500, 1500],
  'ADDamageOnOtherUnits': [35, 35, 55, 500, 500]}
+apply_spell(CHAMPION_ID, SOURCE_VARIABLES, PLAN)
 BASE_STATS_OVERRIDES = {}
 SOURCE_DESCRIPTION = 'Summon 2 giant hologram fists. Gain <healing>@ShieldAmountAP@&nbsp;(%i:scaleAP%)</healing> Shield for <healing>2</healing> seconds and grant <healing>@AllyShieldPercentAP@&nbsp;(%i:scaleAP%)</healing> Shield to @NumBonusAlliesForShield@ nearby allies. Slam the target @BoardSlamsTotal@ times, each dealing <physicalDamage>@ADDamageOnTarget@%&nbsp;(%i:scaleAD%)</physicalDamage> physical damage to them and @ADDamageOnOtherUnits@%&nbsp;(%i:scaleAD%) damage to all other enemies within 2 hexes.\n\nEDM Upgrade: Slam one more time and heal 15% of damage dealt by this ability.'
 

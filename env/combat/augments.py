@@ -8,6 +8,72 @@ from types import SimpleNamespace
 
 from env.lib.paths import ROOT
 CATALOG = json.loads((ROOT.parent / 'data/rules/augments.data.json').read_text())
+# Riot patch 19.2 and CommunityDragon 19.2. Keep the pinned 19.1 source intact.
+_PATCH_PARAMS = {
+    'DA_Dummify': dict(combined_health_fraction=.75),
+    'DA_18_FOURcing': dict(hp_per_item=120),
+    'DA_Augment19_Heartsteel_SmallSquad': dict(gain=1.4),
+    'DA_Jazz19_DigOnThis': dict(gain=2.2),
+    'DA_MakeshiftArmorII': dict(resists=55),
+    'DA_PromisedProtection': dict(mana_gain=.15),
+    'DA_SubmitToThePit': dict(gain=.025),
+    'DA_MadScience': {'ad':.16,'ap':16,'as':.16},
+}
+_PATCH_TEXT = {
+    'DA_Dummify': ('60%', '75%'),
+    'DA_18_FOURcing': ('100 health', '120 health'),
+    'DA_Augment19_Heartsteel_SmallSquad': ('125%', '140%'),
+    'DA_Jazz19_DigOnThis': ('150%', '220%'),
+    'DA_MakeshiftArmorI': ('Champions', 'Allies'),
+    'DA_MakeshiftArmorII': ('Champions without items equipped gain 50', 'Allies without items equipped gain 55'),
+    'DA_PromisedProtection': ('20%', '15%'),
+    'DA_SubmitToThePit': ('3%', '2.5%'),
+    'DA_MadScience': ('20%', '16%'),
+    'DA_CognitiveOverload': ('7 gold', '11 gold'),
+    'DA_19_AimHigh': ('a recommended item', '7 gold and a recommended item'),
+    'DA_Epoch': ('2 free rerolls','3 free rerolls'),
+    'DA_EpochPlus': ('2 free rerolls','3 free rerolls'),
+    'DA_LevelUp': ('10 immediately','8 immediately'),
+    'DA_19_PyramidScheme': ('steal 3 gold','steal 1 gold'),
+    'DA_19_PyramidScheme_Level2': ('steal 2 gold','steal 1 gold'),
+    'DA_Swiftstriker19_DeathByAThousandCuts': ('12 Gold','7 Gold'),
+    'DA_Augment19_Manager_ManagementTrackPlus': ('25 gold','20 gold'),
+    'DA_19_KDAPrismaticTourPlus': ('1 Tiny Duplicators, 1 Lesser Champion Duplicators, and 6 free rerolls','1 Lesser Champion Duplicator and 8 free rerolls'),
+    'DA_19_PentakillPrismaticTourPlus': ('10 gold','6 gold'),
+    'DA_RanduinsOmenAugment': ('33','40'),
+    'DA_19_ArcanistCirclet': ('a Swain.', 'a Swain and a Karthus.'),
+    'DA_19_ArcanistCrown': ('a Swain.', 'a Swain and a Ziggs.'),
+    'DA_19_OceanSongCirclet': ('a Syndra.', 'a Renekton.'),
+    'DA_19_OceanSongCrown': ('Blue Buff', 'Tear of the Goddess'),
+    'DA_19_HeartsteelCirclet': ("a K'Sante.", "a K'Sante and an Ezreal."),
+    'DA_19_HeartsteelCrown': ("a K'Sante.", "a K'Sante and a Kayn."),
+    'DA_19_HitmakerCirclet': ('a Senna.', 'a Senna and a Lucian.'),
+    'DA_19_HitmakerCrown': ('a Senna.', 'a Senna and a Lucian.'),
+    'DA_19_IllBeatsCrown': ('Spear of Shojin', 'B.F. Sword'),
+    'DA_19_IonicSparkCrown': ('an Elise.', 'an Elise and an Annie.'),
+    'DA_19_JazzCirclet': ('a Bard.', 'a Bard and a 2-star Lucian.'),
+    'DA_19_JazzCrown': ('a Galio.', 'a Galio and a Lucian.'),
+    'DA_19_KDACrown': ('a Neeko.', 'a Neeko and a Gragas.'),
+    'DA_19_PentakillCirclet': ('a Viego.', 'a Karthus.'),
+    'DA_19_RenegadeCrown': ('a Qiyana.', '2 Qiyana.'),
+    'DA_19_SwiftstrikerCirclet': ('a Bard.', 'a Bard and a 2-star Yunara.'),
+    'DA_19_SwiftstrikerCrown': ('a Bard.', 'a Bard and a Jax.'),
+    'DA_19_TrueDamageCirclet': ('an Ekko.', 'an Ekko and a Qiyana.'),
+}
+for _key, _params in _PATCH_PARAMS.items():
+    CATALOG[_key]['rule']['params'].update(_params)
+for _key, (_old, _new) in _PATCH_TEXT.items():
+    _row = CATALOG[_key]
+    _row['description'] = _row['description_plain'] = _row['description_plain'].replace(_old,_new)
+CATALOG['DA_PandorasBox']['name']='Supercombobulator'
+_SLAY = 'DA_19_HundredPercentChanceOfSlay'
+_SLAY_TEXT = ("Gain a Kai'Sa and an Evelynn. When your strongest Kai'Sa attacks, she and "
+              "your strongest Evelynn gain 3% Critical Strike Chance. At 100%, Evelynn "
+              "executes enemies below 12% Health.")
+CATALOG[_SLAY] = dict(key=_SLAY, name='100% Chance of Slay', tier='tier2', trait=None,
+    description=_SLAY_TEXT, description_plain=_SLAY_TEXT, icon=_SLAY, slug='100-chance-of-slay',
+    tags=['Augment.Variant.19HundredPercentChanceOfSlay'], classification='combat',
+    rule=dict(kind='slay', params=dict(crit=.03,execute=.12), requires=[]))
 COMBAT_IDS = {k for k,v in CATALOG.items() if v['classification']=='combat'}
 BANDS = {k for k,v in json.loads((ROOT.parent / 'data/rules/traits.data.json').read_text()).items() if v['category']=='origin' and not json.loads((ROOT.parent / 'data/rules/effective_traits.data.json').read_text())[k].get('unique')}
 
@@ -171,11 +237,16 @@ def start(sim):
 
 
 def start_rule(sim,team,cid,kind,p,ctx):
-    allies=sim.living(team)if kind in ('boxing','group_hug','hold_line')else units(sim,team);front=[u for u in allies if u.initial_state.get('augment_start_row',u.pos[0])==(3 if team==0 else 4)]
+    allies=sim.living(team)if kind in ('boxing','group_hug','hold_line','makeshift')else units(sim,team);front=[u for u in allies if u.initial_state.get('augment_start_row',u.pos[0])==(3 if team==0 else 4)]
     back=lambda u:u.pos[0]<2 if team==0 else u.pos[0]>5
     active=getattr(sim,'active_traits',[{},{}])[team]
     trait_count=len(nonunique_traits(sim,team))
-    if kind=='stats':
+    if kind=='slay':
+        for champion in ('DA_Kaisa19','DA_Evelynn19'):
+            winner=max((u for u in allies if u.cid==champion),
+                       key=lambda u:(u.star,len(u.items),u.base_ad,u.uid),default=None)
+            if winner:sim.augment_runtime[team][cid][champion]=winner.uid
+    elif kind=='stats':
         for u in allies:boost(sim,u,**p)
     elif kind=='boxing':
         for u in allies:boost(sim,u,max_hp=p['hp']*len(front))
@@ -466,6 +537,12 @@ def after_heal(sim,u,excess):
 
 
 def on_attack(sim,u,target):
+    if u.cid=='DA_Kaisa19':
+        for cid,p,ctx in selections(sim,u.team,'slay'):
+            pair=sim.augment_runtime[u.team][cid]
+            if pair.get(u.cid)==u.uid:
+                for ally in units(sim,u.team):
+                    if ally.uid in pair.values():boost(sim,ally,crit=p['crit'])
     if not target.alive:return
     for cid,p,ctx in selections(sim,target.team,'electro'):
         s=state(target,cid);s['attacks']=s.get('attacks',0)+1
@@ -487,6 +564,10 @@ def on_cast(sim,u,spent):
 
 def after_damage(sim,u,target,amount,label):
     if label=='augment':return
+    if u.cid=='DA_Evelynn19' and u.stat('crit')>=1 and target.alive and target.hp>0:
+        for cid,p,ctx in selections(sim,u.team,'slay'):
+            if sim.augment_runtime[u.team][cid].get(u.cid)==u.uid and target.hp<target.stat('max_hp')*p['execute']:
+                sim.execute(u,target,label='slay')
     if u.kernel_state.get('augment_true_damage_bonus')and target.alive:
         sim.damage(u,target,amount*u.kernel_state['augment_true_damage_bonus'],'true',proc=False,label='augment')
     if family_items(u,'hextechgunblade'):
@@ -540,7 +621,9 @@ def on_death(sim,victim,killer):
             runtime=sim.augment_runtime[victim.team][cid]
             if runtime.get('count',0)<p['count']:
                 runtime['count']=runtime.get('count',0)+1
-                dummy=make_dummy(sim,victim,cid,victim.stat('max_hp')*context_number(ctx,'statue_health_fraction'),position=victim.pos)
+                # summon() prefers the victim's hex, then the closest free one if a
+                # takedown dash already claimed it. Only initial dummies pin positions.
+                dummy=make_dummy(sim,victim,cid,victim.stat('max_hp')*context_number(ctx,'statue_health_fraction'))
                 dummy.kernel_state['augment_statue']=True
 
 

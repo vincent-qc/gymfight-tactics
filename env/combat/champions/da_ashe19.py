@@ -27,7 +27,11 @@ def on_start(sim, u):
 
 def on_attack(sim, u, target):
     if u.champion_state.get('empowered_attacks',0)>0:
-        for _ in range(3):_packet(sim,u,target,0)
+        # Riot 19.2 specifies 45% per arrow. The static export lists 40%.
+        arrows = 3
+        for _ in range(arrows):
+            _packet(sim, u, target, 0)
+        u._item_hits = ((target, .45),) * arrows
         u.champion_state['empowered_attacks']-=1
         if u.champion_state['empowered_attacks']==0:
             u.champion_state['replace_basic_attack']=False;sim.buff(u,'as',-u.champion_state.pop('attack_window_as',0))

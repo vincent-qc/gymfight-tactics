@@ -19,7 +19,7 @@ class FormulaTests(unittest.TestCase):
         self.assertAlmostEqual(unit.stat('ad'), 15 * 1.5 ** 2)
 
     def test_jax_ap_packets_and_damage_heal(self):
-        for star, coefficient in ((1, 200), (2, 300), (3, 480)):
+        for star, coefficient in ((1, 190), (2, 285), (3, 450)):
             with self.subTest(star=star):
                 sim, unit, target = self.duel('DA_Jax19', star)
                 unit.stats.update(ap=150, crit=0)

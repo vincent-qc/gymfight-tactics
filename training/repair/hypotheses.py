@@ -161,8 +161,8 @@ def options(champions, context=()):
         'distance(u.pos,v.pos)>=distance(u.pos,target.pos)', 'distance(u.pos,v.pos)>distance(u.pos,target.pos)')
     for multiplier in (1.15, 1.3):
         add('DA_19_Ahri', 'movement_order', 'flow_speed', multiplier,
-            "if u.champion_state['foxfires']>=14:u.champion_state['flow']=True",
-            "if u.champion_state['foxfires']>=14 and not u.champion_state.get('flow'):\n"
+            "if u.champion_state['foxfires']>=MAX_FOX_FIRES:u.champion_state['flow']=True",
+            "if u.champion_state['foxfires']>=MAX_FOX_FIRES and not u.champion_state.get('flow'):\n"
             "        u.champion_state['flow']=True\n"
             f"        u.items_state['move_speed_multiplier']=u.items_state.get('move_speed_multiplier',1.)*{multiplier}")
     add('DA_Nasus19', 'spell_geometry', 'field_center', 'stationary',
@@ -231,6 +231,7 @@ def options(champions, context=()):
     add('*', 'proc_stacking', 'shield_damage_order', 'application',
         'for shield in sorted(target.shields):', 'for shield in target.shields:', 'engine.py')
     a, b = "if not u.kernel_state.get('summon'):self.invoke(u,'on_attack',target)", 'items.on_attack(self,u,target)'
+    a += "\n            self.lulu_onhit(u, target)"
     add('*', 'proc_stacking', 'attack_proc_order', 'item_first', a+'\n            '+b, b+'\n            '+a, 'engine.py')
     local_hooks(add)
     contextual(add, context)

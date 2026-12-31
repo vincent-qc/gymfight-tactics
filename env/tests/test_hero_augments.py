@@ -36,7 +36,7 @@ class HeroAugmentTests(unittest.TestCase):
         for _ in range(3):self.assertTrue(augments.basic_attack(s,u,enemy))
         self.assertFalse(augments.basic_attack(s,u,enemy));self.assertEqual(u.mana_locked_until,s.t)
         s.invoke(u,'on_cast',enemy);self.assertEqual(u.kernel_state['augment_hero']['axes'],4)
-        self.assertAlmostEqual(amount(u,'damage'),170)
+        self.assertAlmostEqual(amount(u,'damage'),165)
         self.assertFalse(s.invoke(u,'on_death'))
 
     def test_lillia_spin_applies_independent_sixteen_second_dust_stacks(self):
@@ -59,7 +59,7 @@ class HeroAugmentTests(unittest.TestCase):
         self.advance(s,.9)
         self.assertLess(other.hp,before)
         raw=[e['calculation']['raw']for e in s.events if e['kind']=='damage'and e['source']==u.uid and e['target']==other.uid]
-        self.assertAlmostEqual(raw[0],250*1.3*.7)
+        self.assertAlmostEqual(raw[0],250*1.4*.7)
 
     def test_kennen_has_cast_storm_and_permanent_two_true_damage_per_kill(self):
         s,u=self.make('DA_Kennen19',"He's Electric",state={'kills_before':3});enemy=s.units[-1]

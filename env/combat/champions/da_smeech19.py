@@ -1,4 +1,5 @@
 """Smeech: source equations and explicit local combat behavior. See audit_second.data.json."""
+from env.combat.patch19_2 import apply_spell
 from env.combat.engine import distance, neighbors
 from env.combat.behavior import ability_ad_multiplier
 CHAMPION_ID = 'DA_Smeech19'
@@ -23,6 +24,7 @@ SOURCE_VARIABLES = {'BeatGainMin': [1, 1, 1, 4, 4],
  'AoEDamageAD': [225, 225, 350, 6600, 6600],
  'BaseDamagePerStrike': [200, 200, 300, 2600, 2600],
  'DamagePerBeat': [10, 10, 15, 350, 350]}
+apply_spell(CHAMPION_ID, SOURCE_VARIABLES, PLAN)
 BASE_STATS_OVERRIDES = {}
 SOURCE_DESCRIPTION = "Passive: Gain between @BeatGainMin@ and @BeatGainMax@ Beats per attack. Every 4 seconds, cast.\n\nActive: Gain <healing>@ShieldAP@&nbsp;(%i:scaleAP%)</healing> Shield for <healing>@ShieldDuration@</healing> seconds and deal <physicalDamage>@AoEDamageAD@%&nbsp;(%i:scaleAD%)</physicalDamage> physical damage to all enemies within 2 hexes. Then strike the current target 4 times, each dealing <physicalDamage>@BaseDamagePerStrike@%&nbsp;(%i:scaleAD%)</physicalDamage> physical damage + @DamagePerBeat@%&nbsp;(%i:scaleAD%) per Beat.\n\nAfter unleashing 15 Beats, gain an emblem of a trait you don't have active and increase the number of Beats required."
 

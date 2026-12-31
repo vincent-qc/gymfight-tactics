@@ -1,4 +1,5 @@
 """Vladimir: source equations and explicit local combat behavior. See audit_second.data.json."""
+from env.combat.patch19_2 import apply_spell
 from env.combat.engine import distance, neighbors
 CHAMPION_ID = 'DA_Vladimir19'
 PLAN = {'cast': [],
@@ -17,6 +18,7 @@ SOURCE_VARIABLES = {'PassiveOmnivamp': [30, 30, 30, 100, 100],
  'NumCastsForChandelier': [5, 5, 5, 1, 1],
  'APDamage': [110, 110, 165, 999, 999],
  'ChandelierDamage': [400, 400, 640, 9999, 9999]}
+apply_spell(CHAMPION_ID, SOURCE_VARIABLES, PLAN)
 BASE_STATS_OVERRIDES = {}
 SOURCE_DESCRIPTION = 'Passive: Gain @PassiveOmnivamp@% Omnivamp. Debuffed enemies are Captivated.\n\nActive: Deal <magicDamage>@APDamage@&nbsp;(%i:scaleAP%)</magicDamage> magic damage to the 3 nearest enemies and Captivate them for 3 seconds.\n\nEvery @NumCastsForChandelier@th cast, drop a chandelier on the board. It deals <magicDamage>@ChandelierDamage@&nbsp;(%i:scaleAP%)</magicDamage> magic damage to all enemies, reduced by 10% per hex they are away from the epicenter.\n\nDebuffs: Burn, Wound, Shred, Sunder, Mana Reave, Weaken, Slow, Vunerable'
 

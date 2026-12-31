@@ -1,0 +1,22 @@
+# Research baseline for 19.2
+
+Use [Riot’s December 18 update](https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/) for balance changes and [CommunityDragon 19.2](https://static.communitydragon.org/tft/19.2/cdragon/tft/en_us.json) for configuration.
+
+## Reproduction
+
+Keep the exported JSON at `data/sources/cdragon-19.2.data.json` or pass its location with `--source`. The export is outside version control. From the project root run
+
+```sh
+python -m training.champion_coverage --check
+python -m training.coverage_inventory
+python -m unittest env.tests.test_patch19_2 env.tests.test_traits_19_2 env.tests.test_items_19_2 env.tests.test_monte_carlo
+```
+
+Regenerate the champion report by omitting `--check`. The [champion inventory](../CHAMPIONS.md) checks 11 configuration fields per unit and 260 selected spell arrays. Four units lack source HP (Locke, Shyvana, Sona and Tibbers). Their local values remain provisional. Use purchase price for Baron Nashor, Rakan, Smeech and Sona, which have cost tier 5 and price 7. Timing profiles report cast and mana lock for all 94 units, first effects for 68 and attack fractions for 91. The accepted profiles predate this patch.
+
+## Interpret the runtime
+
+- [Champion overlay](../env/combat/patch19_2.py) updates source arrays, base stats and cast terms at import. For compound packets the terms drive combat. Historical aggregate literals may still show old estimates. Handwritten effects live in their champion modules. Riot overrides include Annie and Jax’s mid-patch changes, Ashe’s 45% on-hit scaling and Kayle’s 4.5 seconds.
+- [Trait overlay](../env/combat/trait/patch_19_2.py) and individual hooks apply breakpoint and quest changes. Ionic targeting, cadence and ramp, Pentakill attribution and Illbeats default split need footage. Encore assumes immediate same-target copies without duplicating CC or movement.
+- [Artifact and augment checklist](../MECHANICS.md) separates registration from validation. Fishbones rolls among reachable enemies when an attack starts. Indomitable attempts a pull once per acquired target. Verify cadence, blocked hexes and immunity in client fights. Aegis stage scaling, shop-card loot for Twisted Fate, Mel missile reassignment, and several augment rewards and offer weights remain open.
+- Combat-only scenarios cannot establish shop, inventory or multi-round reward behavior. Test those in the game environment. Original training snapshots and patch-specific fit scores are historical evidence.

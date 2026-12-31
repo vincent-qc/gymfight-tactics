@@ -1,4 +1,5 @@
 """Camille: editable initial combat hypothesis, not client-certified."""
+from env.combat.patch19_2 import apply_spell
 from env.combat.behavior import cast_plan, attack_plan, distance
 from env.combat.projectiles import dash_to_target
 from env.combat.behavior import ability_ad_multiplier
@@ -29,6 +30,7 @@ PLAN = {'cast': [{'kind': 'physical',
 SOURCE_VARIABLES = {'PassiveDamage': [90, 90, 135, 210, 210],
  'ADDamage': [180, 180, 270, 450, 450],
  'APDamage': [60, 60, 90, 135, 135]}
+apply_spell(CHAMPION_ID, SOURCE_VARIABLES, PLAN)
 
 def on_start(sim, u):
     if 'Caster' in u.definition['role_source']:

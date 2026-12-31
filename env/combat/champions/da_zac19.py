@@ -1,4 +1,5 @@
 """Zac: source equations and explicit local combat behavior. See audit_second.data.json."""
+from env.combat.patch19_2 import apply_spell
 from env.combat.engine import distance, neighbors
 CHAMPION_ID = 'DA_Zac19'
 PLAN = {'cast': [],
@@ -19,6 +20,7 @@ SOURCE_VARIABLES = {'ChargeDuration': [2, 2, 2, 1, 1],
  'Durability': [15, 15, 15, 50, 50],
  'HealAP': [475, 475, 525, 2500, 2500],
  'DamageAP': [250, 250, 375, 3500, 3500]}
+apply_spell(CHAMPION_ID, SOURCE_VARIABLES, PLAN)
 BASE_STATS_OVERRIDES = {}
 SOURCE_DESCRIPTION = 'Charge up for @ChargeDuration@ seconds, gaining @Durability@% Durability and healing for <healing>12%&nbsp;(%i:scaleHealth%) max Health + @HealAP@&nbsp;(%i:scaleAP%)</healing>. Then leap and crash on the target, dealing <magicDamage>@DamageAP@&nbsp;(%i:scaleAP%)</magicDamage> magic damage to adjacent enemies and briefly knocking them up.'
 

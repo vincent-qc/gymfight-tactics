@@ -1,4 +1,5 @@
 """Tristana: source equations and explicit local combat behavior. See audit_second.data.json."""
+from env.combat.patch19_2 import apply_spell
 from env.combat.engine import distance, neighbors
 from env.combat.behavior import ability_ad_multiplier
 CHAMPION_ID = 'DA_Tristana19'
@@ -16,6 +17,7 @@ PLAN = {'cast': [],
  'channel_seconds': 0,
  'timing_status': 'accepted_tftraits_reference'}
 SOURCE_VARIABLES = {'ADDamage': [135, 135, 205, 310, 310], 'APDamage': [15, 15, 20, 30, 30]}
+apply_spell(CHAMPION_ID, SOURCE_VARIABLES, PLAN)
 BASE_STATS_OVERRIDES = {}
 SOURCE_DESCRIPTION = 'Throw bombs at 3 nearby enemies and detonate them, each dealing <physicalDamage>@ADDamage@%&nbsp;(%i:scaleAD%) + @APDamage@&nbsp;(%i:scaleAP%)</physicalDamage> physical damage. The final blast deals 200% of @ADDamage@%&nbsp;(%i:scaleAD%) + @APDamage@&nbsp;(%i:scaleAP%) damage instead.'
 

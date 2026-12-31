@@ -1,0 +1,102 @@
+<h1>Diagnosing Rule Uncertainty in a<br>Stochastic Combat Simulator</h1>
+<p class="byline"><strong>Gymfight Tactics</strong><br>Technical report &nbsp;·&nbsp; Set 19.2</p>
+
+<section class="abstract">
+  <h2>Abstract</h2>
+  <p>A combat simulator can predict the correct winner while resolving individual actions incorrectly. We describe a procedure for identifying uncertain rules from partial observations of combat. We vary uncertain parameters across repeated fights, locate the first event inconsistent with the observed trajectory and test proposed changes on matched inputs. In 1,600 simulated fights, reversing the order in which two defenders were specified changed mean fight duration by 0.337 seconds in an asymmetric matchup. Under domain randomization this difference fell to 0.005 seconds. The winner never changed. This controlled experiment measures sensitivity to input order and illustrates why outcome agreement alone provides weak evidence for a targeting rule.</p>
+</section>
+
+<h2>1 &nbsp; Introduction</h2>
+<p>Consider two defenders at the same distance from an attacker. A simulator must select a target even when its known priority rules leave the choice unresolved. Choosing the first defender in the input list makes the calculation reproducible. It also makes list order an implicit game mechanic. If the defenders differ in durability, this choice can change the time of the next cast, alter who survives it and eventually affect the winner.</p>
+<p>Our question is whether a prediction depends on an arbitrary representation of the board. We distinguish <i>event uncertainty</i>, such as whether an attack critically strikes, from <i>rule uncertainty</i>, such as how equally ranked targets are ordered. The former persists under a fixed model. The latter describes alternative models compatible with current evidence.</p>
+
+<h2>2 &nbsp; Related work</h2>
+<p>Domain randomization exposes a model to a family of simulated environments. Tobin et al. [1] varied visual properties to improve transfer across environments. Chebotar et al. [2] used real trajectories to adapt the distribution of simulated dynamics. We use a related idea for diagnosis. By varying unresolved rules, we can ask whether an observed sequence requires a structural change or is already plausible under an existing alternative.</p>
+<p>Forecast evaluation also distinguishes an outcome from its predictive distribution. Proper scoring rules [3] allow an observed event to assess the probability assigned to it. We use this perspective to compare candidates over repeated fights, while retaining event traces to identify where a discrepancy began.</p>
+
+<h2>3 &nbsp; Methodology</h2>
+<p><strong>3.1 &nbsp; A distribution over rules.</strong> Let <var>B</var> be a starting board, including unit positions and equipment. The simulator <var>F</var> produces an ordered trajectory <var>τ</var> of state transitions. To separate the two sources of variation, we sample a rule configuration <var>θ</var> independently of the stream of chance events <var>ξ</var>:</p>
+<div class="equation"><math display="block"><semantics><mrow>
+  <mi>θ</mi><mo>∼</mo><mi>q</mi><mo>(</mo><mi>θ</mi><mo>)</mo>
+  <mo>,</mo><mspace width="1em"/><mi>τ</mi><mo>=</mo><mi>F</mi><mo>(</mo><mi>B</mi><mo>,</mo><mi>θ</mi><mo>,</mo><mi>ξ</mi><mo>)</mo>
+</mrow><annotation encoding="application/x-tex">\theta\sim q(\theta),\qquad \tau=F(B,\theta,\xi)</annotation></semantics></math><span>(1)</span></div>
+<p>The distribution <var>q</var> expresses the range of behaviors we are prepared to test. Established parameters have all their mass at a single value. Uncertain timings can vary within bounded intervals. For unresolved targeting ties, a sampled ordering can break the tie while preserving known priorities. Sampling once per fight keeps a rule consistent across repeated uses. These are working assumptions, not a posterior inferred from match outcomes.</p>
+
+<p><strong>3.2 &nbsp; Finding the first contradiction.</strong> We align gameplay observations and external trajectories with simulated events. Later discrepancies can be consequences of one early decision, so we examine events chronologically. Let <var>oₜ</var> denote the visible observation at time <var>t</var>. The projection <var>Hₜ</var> selects only the fields visible at that instant. For <var>N</var> simulated trajectories, we compute an empirical compatibility rate:</p>
+<div class="equation"><math display="block"><semantics><mrow>
+  <msub><mover><mi>c</mi><mo>^</mo></mover><mi>t</mi></msub><mo>=</mo>
+  <mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover>
+  <mn mathvariant="double-struck">1</mn><mo>[</mo><msub><mi>H</mi><mi>t</mi></msub><mo>(</mo>
+  <msubsup><mi>τ</mi><mi>t</mi><mrow><mo>(</mo><mi>i</mi><mo>)</mo></mrow></msubsup><mo>)</mo>
+  <mo>∈</mo><msub><mi mathvariant="script">A</mi><mi>t</mi></msub><mo>(</mo><msub><mi>o</mi><mi>t</mi></msub><mo>)</mo><mo>]</mo>
+</mrow><annotation encoding="application/x-tex">\hat c_t=\frac{1}{N}\sum_{i=1}^{N}\mathbf{1}[H_t(\tau_t^{(i)})\in\mathcal A_t(o_t)]</annotation></semantics></math><span>(2)</span></div>
+<p>The acceptance set <var>𝒜ₜ</var> represents what the observation permits. A known target may admit just one identity, while an imprecise health bar admits an interval. We flag the earliest reliable observation for which no sampled trajectory agrees. This is a diagnostic criterion. Zero matches in a finite sample can also mean a rare event, an incorrect starting state or a poorly aligned clock.</p>
+<figure>
+  <svg viewBox="0 0 660 302" width="100%" role="img" aria-labelledby="diagram-title diagram-desc" font-family="system-ui, sans-serif" font-size="15" fill="currentColor">
+    <title id="diagram-title">The model review cycle</title>
+    <desc id="diagram-desc">A distribution produces several simulated trajectories. At the first incompatible event, we propose a rule change and replay it against independent observations.</desc>
+    <defs>
+      <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path fill="#64696e" d="M0 0L6 3 0 6Z"/></marker>
+      <linearGradient id="density" x2="0" y2="1"><stop stop-color="#536b75" stop-opacity=".6"/><stop offset="1" stop-color="#536b75" stop-opacity=".05"/></linearGradient>
+    </defs>
+    <g text-anchor="middle" font-weight="600">
+      <text x="92" y="28">Parameter ranges</text><text x="343" y="28">Trajectories</text><text x="564" y="28">First conflict</text>
+    </g>
+    <g fill="none" stroke-width="2">
+      <path stroke="#898e90" d="M16 148H161M227 148H457"/>
+      <path fill="url(#density)" stroke="#536b75" d="M16 147C52 147 58 59 90 59S129 147 161 147"/>
+      <path stroke="#64696e" marker-end="url(#arrow)" d="M172 107H211"/>
+      <g stroke="#536b75" opacity=".75">
+        <path d="M229 130L271 111 312 118 357 97 406 108 455 114"/>
+        <path d="M229 130L271 124 312 112 357 103 406 128 455 126"/>
+        <path d="M229 130L271 117 312 117 357 89 406 93 455 101"/>
+      </g>
+      <path stroke="#171819" stroke-width="3" d="M229 130L271 117 312 115 357 65 406 71 455 46"/>
+      <path stroke="#936148" stroke-dasharray="4 4" d="M357 43V149"/>
+      <circle cx="357" cy="65" r="5" fill="#936148"/>
+      <path stroke="#64696e" marker-end="url(#arrow)" d="M468 107H500"/>
+      <rect x="511" y="79" width="132" height="57" rx="7" stroke="#936148"/>
+      <path stroke="#64696e" marker-end="url(#arrow)" d="M577 137V217H431"/>
+      <rect x="255" y="190" width="173" height="54" rx="7" stroke="#536b75"/>
+      <path stroke="#64696e" marker-end="url(#arrow)" d="M254 217H90V163"/>
+      <path stroke="#171819" d="M163 280H192"/><path stroke="#536b75" d="M340 280H369"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="577" y="113">Hypothesis</text><text x="342" y="222">Replay and verify</text>
+      <text x="250" y="285">Observed</text><text x="433" y="285">Simulated</text>
+    </g>
+  </svg>
+  <figcaption><strong>Figure 1.</strong> A schematic review cycle. The dashed line marks a candidate contradiction. A reviewer tests whether the discrepancy persists across plausible settings before proposing a change.</figcaption>
+</figure>
+<p><strong>3.3 &nbsp; Testing a revision.</strong> A reviewing agent isolates the earliest disagreement in a smaller scenario. For a targeting hypothesis, one control is to reverse the input list without moving either unit. We replay candidate and baseline rules with matched seeds. For a scalar measurement <var>g</var>, such as duration, the estimated effect of a change is the mean within-seed difference:</p>
+<div class="equation"><math display="block"><semantics><mrow>
+  <mover><mi>Δ</mi><mo>^</mo></mover><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac>
+  <munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover>
+  <mo>[</mo><mi>g</mi><mo>(</mo><msubsup><mi>τ</mi><mi>i</mi><mi>B</mi></msubsup><mo>)</mo>
+  <mo>−</mo><mi>g</mi><mo>(</mo><msubsup><mi>τ</mi><mi>i</mi><mi>A</mi></msubsup><mo>)</mo><mo>]</mo>
+</mrow><annotation encoding="application/x-tex">\widehat\Delta=\frac{1}{N}\sum_{i=1}^{N}[g(\tau_i^B)-g(\tau_i^A)]</annotation></semantics></math><span>(3)</span></div>
+<p>Here the superscripts identify two experimental conditions. Pairing reduces sampling noise when outcomes under the two conditions are positively correlated. It does not guarantee identical chance events after the trajectories diverge. An independent review checks other boards for regressions. We narrow a range when repeated observations rule out alternatives, revise a transition when its logic fails and retain uncertainty when the evidence cannot distinguish the two.</p>
+
+<h2>4 &nbsp; Results</h2>
+<p><strong>Design.</strong> A single one-star Olaf faced two one-star defenders without items at stage 2. The symmetric control used two Tarics. The asymmetric condition replaced the second Taric with Braum. The defenders occupied adjacent front-row hexes equidistant from Olaf. We kept positions fixed and reversed only their order in the input. We ran 200 paired seeds for each combination of matchup, ordering and randomization mode.</p>
+<table>
+<caption><strong>Table 1.</strong> Mean fight duration in seconds. A and B denote opposite input orders. The last column gives the absolute difference calculated before rounding.</caption>
+<thead><tr><th>Defenders</th><th>Rules</th><th>A</th><th>B</th><th>|Δ|</th></tr></thead>
+<tbody>
+<tr><td>Taric, Taric</td><td>Fixed</td><td>14.502</td><td>14.502</td><td>0.000</td></tr>
+<tr><td>Taric, Taric</td><td>Varied</td><td>14.502</td><td>14.502</td><td>0.000</td></tr>
+<tr><td>Taric, Braum</td><td>Fixed</td><td>16.795</td><td>16.459</td><td>0.337</td></tr>
+<tr><td>Taric, Braum</td><td>Varied</td><td>16.633</td><td>16.627</td><td>0.005</td></tr>
+</tbody>
+</table>
+<p><strong>Interpretation.</strong> With fixed rules, the attacker struck the first listed defender on every opening attack. In the asymmetric condition, randomization changed the number of first attacks on Taric from 200 and 0 to 101 and 99 across the two orderings. This near balance coincided with a smaller duration difference. Both defenders survived every fight. A winner-only comparison would have missed the change entirely.</p>
+
+<h2>5 &nbsp; Limitations</h2>
+<p>These are controlled simulations on two board layouts. They measure sensitivity to representation and do not estimate predictive accuracy in live play. Domain randomization can affect several parameters together, so the comparison does not uniquely identify a causal rule. Independent trajectories from unseen games are needed to establish whether the model assigns appropriate probabilities to the observed events.</p>
+
+<h2>References</h2>
+<ol>
+<li>Tobin, J. et al. (2017). Domain randomization for transferring deep neural networks from simulation to the real world. <i>IROS</i>.</li>
+<li>Chebotar, Y. et al. (2019). Closing the sim-to-real loop: Adapting simulation randomization with real world experience. <i>ICRA</i>.</li>
+<li>Gneiting, T. and Raftery, A. E. (2007). Strictly proper scoring rules, prediction, and estimation. <i>Journal of the American Statistical Association</i>, 102(477), 359–378.</li>
+</ol>

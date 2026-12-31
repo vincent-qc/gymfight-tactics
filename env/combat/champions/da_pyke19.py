@@ -1,4 +1,5 @@
 """Pyke: source equations and explicit local combat behavior. See audit_second.data.json."""
+from env.combat.patch19_2 import apply_spell
 from env.combat.engine import distance, neighbors
 from env.combat.behavior import ability_ad_multiplier
 from env.combat.projectiles import dash_to_target
@@ -21,6 +22,7 @@ PLAN = {'cast': [],
 SOURCE_VARIABLES = {'ExecuteAP': [2, 2, 2, 85, 85],
  'BigBoomADDamage': [300, 300, 470, 4000, 4000],
  'DashADDamage': [90, 90, 135, 800, 800]}
+apply_spell(CHAMPION_ID, SOURCE_VARIABLES, PLAN)
 BASE_STATS_OVERRIDES = {}
 SOURCE_DESCRIPTION = 'Passive: Whenever an enemy drops below 8% + @ExecuteAP@%&nbsp;(%i:scaleAP%) max Health, instantly cast on them, then dash back to the current target.\n\nActive: Deal <physicalDamage>@BigBoomADDamage@%&nbsp;(%i:scaleAD%)</physicalDamage> physical damage to the target and @DashADDamage@%&nbsp;(%i:scaleAD%) to all other enemies in an X shape. Execute any enemies below <healing>8% + @ExecuteAP@%&nbsp;(%i:scaleAP%)</healing> Health.'
 

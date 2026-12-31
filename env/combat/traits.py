@@ -3,9 +3,11 @@ import json
 from pathlib import Path
 from importlib import import_module
 from env.combat.trait import REGISTRY
+from env.combat.trait.patch_19_2 import apply_patch
 from env.lib.paths import ROOT
 CATALOG=json.loads((ROOT.parent / 'data/rules/traits.data.json').read_text())
 RESEARCH=json.loads((ROOT.parent / 'data/rules/effective_traits.data.json').read_text())
+apply_patch(RESEARCH)
 EMBLEMS=json.loads((ROOT.parent / 'data/rules/emblem_traits.data.json').read_text())
 MODULES={tid:import_module(f'{__package__}.trait.{module}') for tid,module in REGISTRY.items()}
 
@@ -37,6 +39,11 @@ def apply_traits(sim):
             sim.active_traits[team][tid]={'count':count,'tier':tier['minUnits'],'variables':v,'source_effect_index':index,'ambiguous_source_tier':len(tied)>1,'selection':'explicit_input' if choices else 'first_at_maximum_threshold'}
             for u in allies:
                 with sim.rule(f'traits.{tid}.apply'):MODULES[tid].apply(sim,u,tid in unit_traits(u),v,counts)
+            if tier.get('style') == 6:
+                if tid == 'DA_Pentakill19':
+                    MODULES[tid].mosh_pit(sim, team, v)
+                elif tid == 'DA_IonicSpark19':
+                    MODULES[tid].fan_waves(sim, team, v)
             with sim.rule(f'traits.{tid}.activate'):
                 sim.emit('trait',team=team,trait=tid,count=count,tier=tier['minUnits'])
 

@@ -38,16 +38,16 @@ def local_hooks(add):
     add('DA_Lillia19', 'proc_stacking', 'weaken_order', 'before_hit',
         "_packet(sim,u,v,1);sim.cc(v,'weaken_amp',5)", "sim.cc(v,'weaken_amp',5);_packet(sim,u,v,1)")
     add('DA_Varus19', 'proc_stacking', 'slow_order', 'before_hit',
-        "sim.damage(u,v,n if v is target else n*.5,'physical');sim.cc(v,'slow',4,source=u,magnitude=.2)",
-        "sim.cc(v,'slow',4,source=u,magnitude=.2);sim.damage(u,v,n if v is target else n*.5,'physical')")
+        "projectile_damage(sim,u,v,n if v is target else n*.5,'physical');sim.cc(v,'slow',4,source=u,magnitude=.2)",
+        "sim.cc(v,'slow',4,source=u,magnitude=.2);projectile_damage(sim,u,v,n if v is target else n*.5,'physical')")
     add('DA_Renekton19', 'proc_stacking', 'spin_hp', 'snapshot',
         "    for v in _area(sim,u,u.pos,1):sim.damage(u,v,.08*u.stat('max_hp')+_ad(u,'DamageAD'),'physical')",
         "    damage=.08*u.stat('max_hp')+_ad(u,'DamageAD')\n"
         "    for v in _area(sim,u,u.pos,1):sim.damage(u,v,damage,'physical')")
     for ticks in (3, 10):
         add('DA_Seraphine19_Indie', 'multihit_spacing', 'notes', ticks,
-            "for i in range(5):_after(sim,u,(i+1)*.5,lambda: _hit(sim,u,target,[550,825,1160][u.star-1]*u.stat('ap')/100/5,'magic'))",
-            f"for i in range({ticks}):_after(sim,u,(i+1)*2.5/{ticks},lambda: _hit(sim,u,target,[550,825,1160][u.star-1]*u.stat('ap')/100/{ticks},'magic'))")
+            "for i in range(5):_after(sim,u,(i+1)*.5,lambda: _hit(sim,u,target,_ap(u,'DamageAP')/5,'magic'))",
+            f"for i in range({ticks}):_after(sim,u,(i+1)*2.5/{ticks},lambda: _hit(sim,u,target,_ap(u,'DamageAP')/{ticks},'magic'))")
     for fraction in (.5, .75):
         add('DA_Sett19', 'multihit_spacing', 'punch_spacing', fraction,
             'i*_spacing(2)', f'i*_spacing(2)*{fraction}')

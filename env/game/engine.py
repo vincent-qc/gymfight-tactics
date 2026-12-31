@@ -52,7 +52,7 @@ class Match(Inventory,Unlocks,GameAugments,CombatAdapter,GameTraits,Loot,Carouse
             p.xp-=RULES['xp_to_next'][str(p.level)];p.level+=1;self.emit('level',player=p.index,level=p.level);self.on_level(p)
         if p.level==10:p.xp=0
     def xp_price(self,p):return 3 if 'DA_UpwardMobility'in p.augments else 4
-    def shop_disabled(self,p):return self.round_index<p.augment_state.get('DA_TimeSkip',{}).get('disabled_until',0)
+    def shop_disabled(self,p):return self.combat_index<p.augment_state.get('DA_TimeSkip',{}).get('disabled_until',0)
     def buy_xp(self,p):
         price=self.xp_price(p)
         if p.gold<price or p.level==10:raise IllegalAction('Cannot buy XP')
@@ -106,7 +106,7 @@ class Match(Inventory,Unlocks,GameAugments,CombatAdapter,GameTraits,Loot,Carouse
         elif kind=='lock':p.locked=not p.locked
         elif kind=='bias':
             u=p.slots[action['slot']]
-            if not u or 'DA_Heartsteel19'not in CHAMPIONS[u.champion]['traits']:raise IllegalAction('Bias must be a Heartsteel champion')
+            if not u or 'DA_Heartsteel19'not in self.unit_traits(u):raise IllegalAction('Bias must be a Heartsteel champion')
             v=self.trait_variables(p,'DA_Heartsteel19');count=int(v.get('NumBiases',0))if v else 0;index=action.get('index',0)
             if index>=count:raise IllegalAction('This Heartsteel breakpoint has no such Bias slot')
             biases=list(p.progress.get('bias_uids',[p.progress.get('bias_uid')]))
@@ -144,7 +144,9 @@ class Match(Inventory,Unlocks,GameAugments,CombatAdapter,GameTraits,Loot,Carouse
                 cap=10 if 'DA_HedgeFund'in p.augments else 7 if 'DA_InvestmentStrategy'in p.augments else 5
                 interest=0 if any(k in p.augments for k in('DA_GoingLong','DA_Hustler'))else min(cap,p.gold//10)
                 p.gold+=base+interest+self.streak_gold(p.streak)
-                if 'DA_Hustler'in p.augments:p.gold+=3
+                if self.stage > 1 and self.round != 7:
+                    if 'DA_Hustler' in p.augments:p.gold += 3
+                    if 'DA_LateGameScaling' in p.augments:self.gain_xp(p, 2)
                 if any(CHAMPIONS[u.champion]['source_id']=='DA_Xayah19'for _,u in p.board):p.add_progress('xayah_interest',interest)
                 p.add_progress('interest_earned',interest)
                 for capital in('DA_CapitalGainsI','DA_CapitalGainsII'):
@@ -161,7 +163,7 @@ class Match(Inventory,Unlocks,GameAugments,CombatAdapter,GameTraits,Loot,Carouse
         if [self.stage,self.round]in RULES['augment_rounds']:
             self.phase='augment';pick=RULES['augment_rounds'].index([self.stage,self.round])
             for p in self.living_players:
-                tier=int(self.augment_pattern[pick]);tier=int(self.augment_pattern[pick])
+                tier=int(self.augment_pattern[pick])
                 for modifier,delta in [('DA_AugmentedPower',1),('DA_AdvancedLoan',-1),('DA_AdvancedLoanPlus',-1)]:
                     if modifier in p.augments and not p.augment_state[modifier].get('next_applied'):
                         tier+=delta;p.augment_state[modifier]['next_applied']=True
@@ -173,21 +175,41 @@ class Match(Inventory,Unlocks,GameAugments,CombatAdapter,GameTraits,Loot,Carouse
     @staticmethod
     def streak_gold(streak):
         n=abs(streak);return 3 if n>=6 else 2 if n==5 else 1 if n>=2 else 0
+    def forced_bench(self, p):
+        """Use the same feasible removal plan for the action mask and settlement."""
+        excess = self.used_team_size(p) - self.team_cap(p)
+        if excess <= 0:
+            return []
+        candidates = [(i, u) for i, u in p.board
+                      if not ('DA_NoScoutNoPivot' in p.augments and u.rounds_fought)]
+        # Remove larger pieces first so one free bench slot can resolve two excess slots.
+        candidates.sort(key=lambda pair: (-self.piece_size(p, pair[1]), pair[1].cost * pair[1].star, pair[0]))
+        plan = []
+        free = (i for i in range(28, 37) if p.slots[i] is None)
+        for (slot, unit), target in zip(candidates, free):
+            plan.append((slot, target))
+            excess -= self.piece_size(p, unit)
+            if excess <= 0:
+                return plan
+        return None
+
     def can_end(self,p):
-        excess=max(0,self.used_team_size(p)-self.team_cap(p))
-        removable=sorted((self.piece_size(p,u)for _,u in p.board),reverse=True)[:sum(x is None for x in p.slots[28:])]
-        return sum(removable)>=excess
+        return self.forced_bench(p) is not None
+
     def prepare_board(self,p):
+        plan = self.forced_bench(p)
+        if plan is None:
+            raise IllegalAction('Over team cap and no legal bench move')
+        if plan:
+            for slot, target in plan:
+                p.slots[target], p.slots[slot] = p.slots[slot], None
+            return
         # Match the client's automatic fielding when fewer than the cap are deployed.
         for slot,u in list(p.bench):
             if self.used_team_size(p)+self.piece_size(p,u)>self.team_cap(p):continue
-            target=next(i for i in range(28)if p.slots[i]is None and i not in p.progress.get('dummy_positions',{}).values());p.slots[target],p.slots[slot]=u,None
-        if self.used_team_size(p)>self.team_cap(p):
-            for slot,u in sorted(p.board,key=lambda v:(v[1].cost*v[1].star,v[0])):
-                if self.used_team_size(p)<=self.team_cap(p):break
-                target=next((i for i in range(28,37)if p.slots[i]is None),None)
-                if target is None:raise IllegalAction('Over team cap and bench full; remove units before ending')
-                p.slots[target],p.slots[slot]=u,None
+            target=self.free_board_slot(p)
+            if target is None:break
+            p.slots[target],p.slots[slot]=u,None
     def setup_carousel(self):
         self.phase='carousel';self.carousel=[]
         order=self.living_players[:];self.rng.shuffle(order)
@@ -262,7 +284,7 @@ class Match(Inventory,Unlocks,GameAugments,CombatAdapter,GameTraits,Loot,Carouse
         p.last_opponents.append(opponent.index);p.history.append({'round':self.round_name,'opponent':opponent.index,'win':won,'damage_taken':damage,'hp':p.hp})
         self.trait_progression(p,replay,side,won)
         self.progress_rewards(p)
-        self.after_fight_augments(p,won,True,opponent)
+        self.after_fight_augments(p,won,True,opponent,starting_hp=before)
         self.check_unlocks(p,True);self.emit('combat_outcome',player=p.index,win=won,damage=damage,hp=p.hp)
     def eliminate(self,before):
         dead=[p for p in self.players if p.placement==0 and p.hp<=0];remaining=sum(p.placement==0 for p in self.players)

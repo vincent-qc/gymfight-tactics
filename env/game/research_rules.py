@@ -7,6 +7,13 @@ from env.game.state import CHAMPIONS, SOURCE_TO_ID
 from env.game.loot import TABLES, BASIC_COMPONENTS
 FACTS=json.loads((ASSETS / 'game/rule_facts.data.json').read_text())
 
+# 19.2, https://tftflow.com/tables/set19/cheat-code (live Stage Payouts).
+_LATE_CODES = {
+    5: ('buy_xp buy_xp reroll reroll buy sell buy sell', 'reroll reroll buy buy buy_xp buy_xp sell sell'),
+    6: ('reroll sell sell sell buy buy buy buy_xp', 'buy sell buy sell buy_xp buy_xp buy_xp reroll'),
+}
+_CHEAT_GOLD = {'Cheat Code':(0,4,5,12,10), 'Cheat Code II':(3,5,6,10,12), 'Cheat Code III':(8,9,4,12,14)}
+
 class ResearchRules:
     def sourced_stat_boosters(self,p,count):
         cid='DA_StatsOnStatsII'if 'DA_StatsOnStatsII'in p.augments else 'DA_StatsOnStats';s=p.augment_state[cid]
@@ -28,7 +35,12 @@ class ResearchRules:
                 pool.update(dict.fromkeys(keys,2));available=keys;self.emit('approximate_booster_refill',player=p.index)
             key=self.rng.choices(available,[pool[key]for key in available])[0];pool[key]-=1;p.consumables[key]=p.consumables.get(key,0)+1
     def set_cheat_code(self,p,cid):
-        s=p.augment_state[cid];stage=max(2,min(6,self.stage));s.update(code=list(self.rng.choice(FACTS['cheat_codes'][str(stage)])),position=0,paid=False,code_stage=stage)
+        s=p.augment_state[cid];stage=max(2,min(6,self.stage))
+        if stage>=5:
+            choices=[seq.split() for seq in _LATE_CODES[stage]]
+            code=next(x for x in choices if x!=s['code']) if self.stage>6 and s.get('code') in choices else self.rng.choice(choices)
+        else:code=list(self.rng.choice(FACTS['cheat_codes'][str(stage)]))
+        s.update(code=code,position=0,paid=False,code_stage=stage,code_history=[])
     def sourced_cheat_action(self,p,action):
         kind=action['type']
         if kind not in('buy','buy_xp','reroll','sell'):return
@@ -41,7 +53,9 @@ class ResearchRules:
             if position==len(code):
                 s['paid']=True;tier='Cheat Code III'if 'Prismatic'in cid else 'Cheat Code II'if 'Gold'in cid else 'Cheat Code'
                 label=TABLES['academy']['cheat-code'][tier][s['code_stage']-2]
-                for token in label.split(': ',1)[1].split(', '):self.reward_token(p,token)
+                p.gold+=_CHEAT_GOLD[tier][s['code_stage']-2]
+                for token in label.split(': ',1)[1].split(', '):
+                    if not token.endswith(' gold'):self.reward_token(p,token)
                 self.emit('sourced_cheat_reward',player=p.index,augment=cid,stage=s['code_stage'])
     def prismatic_initial(self,p,cid):
         s=p.augment_state[cid];name=cid.removeprefix('DA_19_').removesuffix('PrismaticTourPlus')if cid.endswith('Plus')else cid.removeprefix('DA_19_').removesuffix('PrismaticTour')
@@ -55,7 +69,7 @@ class ResearchRules:
          'IonicSpark':['7 gold','Lucky Item Chest'],
          'IonicSparkPlus':['10 gold','Needlessly Large Rod','Negatron Cloak'],
          'KDA':['10 gold','2x Tiny Champion Duplicator','Lesser Champion Duplicator'],
-         'KDAPlus':['Tiny Champion Duplicator','Lesser Champion Duplicator','6 free rerolls'],
+         'KDAPlus':['Lesser Champion Duplicator','8 free rerolls'],
          'Pentakill':['7 gold','Lucky Item Chest'],
          'PentakillPlus':['6 gold','B.F. Sword','Chain Vest'],
          'TrueDamage':['2 gold','B.F. Sword','Chain Vest','Sparring Gloves']}
@@ -110,7 +124,7 @@ class ResearchRules:
                     if chosen:s['lightbringer']=actors[chosen].uid;s['lightbringer_kills']=0
             elif 'IonicSpark'in cid and n>=7:
                 unit=p.slots[s['fansign_hex']]
-                if unit and trait in self.unit_traits(unit)and unit.champion not in s['signatures']:s['signatures'].append(unit.champion)
+                if unit and unit.star>=2 and trait in self.unit_traits(unit)and unit.champion not in s['signatures']:s['signatures'].append(unit.champion)
     def quest_complete(self,p,cid,won):
         s=p.augment_state[cid];trait=s['trait'];count=self.active_traits(p).get(trait,0)
         if 'KDA'in cid:return count>=21

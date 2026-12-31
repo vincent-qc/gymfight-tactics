@@ -127,8 +127,8 @@ class GameTraitTests(unittest.TestCase):
         self.assertEqual(p.progress['bling'],17)
         p.progress['true_damage_side']='B'
         m.trait_progression(p,self.replay(p),0,False);m.trait_progression(p,self.replay(p),0,False);m.trait_progression(p,self.replay(p),0,False)
-        self.assertEqual(p.progress['bling'],101);self.assertEqual(p.choices[0]['kind'],'cashout')
-        m.choose_item(p,1);self.assertEqual(p.progress['bling'],101)
+        self.assertEqual(p.progress['bling'],107);self.assertEqual(p.choices[0]['kind'],'cashout')
+        m.choose_item(p,1);self.assertEqual(p.progress['bling'],107)
         p.choices.append({'kind':'cashout','options':['cash_out','keep_rising']});m.choose_item(p,0)
         self.assertEqual(p.progress['bling'],0);self.assertTrue(m.pool.audit(m))
     def test_hype_rewards_and_persistent_level(self):

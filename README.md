@@ -5,7 +5,7 @@
 <p align="center">An experimental Teamfight Tactics Set 19 environment for reinforcement learning.</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/TFT-19.1c-E8A33D" alt="TFT version 19.1c">
+  <img src="https://img.shields.io/badge/TFT-19.2-E8A33D" alt="TFT version 19.2">
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&amp;logoColor=white" alt="Python 3.10 or newer"></a>
   <a href="https://gymnasium.farama.org/"><img src="https://img.shields.io/badge/API-Gymnasium-0081A5" alt="Gymnasium API"></a>
   <a href="https://pettingzoo.farama.org/"><img src="https://img.shields.io/badge/API-PettingZoo%20AEC-9B59B6" alt="PettingZoo AEC API"></a>
@@ -13,6 +13,19 @@
 </p>
 
 Gymfight Tactics combines a Python combat simulator with Gymnasium and PettingZoo interfaces. Train one seat against baseline opponents, control all eight seats, or replay a fight from two starting boards.
+
+## Combat viewer
+
+Run `python -B visualizer/server.py` from the project root and open [Gymfight](http://127.0.0.1:8765/). Choose **Simulator** to set up the opposing boards and run a replay. **Research** explains the uncertainty model and review process.
+
+## Research baseline
+
+Runtime balance targets [Riot 19.2 through December 18](https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/). The 19.1c source assets and the frozen training baseline remain historical inputs. The runtime overlays reviewed changes. Use a fresh model fingerprint for comparisons.
+
+- [Champion checks](CHAMPIONS.md) compare loaded stats, spell fields and timing references.
+- [Mechanics checklist](MECHANICS.md) tracks every local item, trait and augment, including variants and exclusions.
+- [Monte Carlo runner](training/MONTE_CARLO.md) estimates outcomes for one matchup or a batch.
+- [Patch notes and outstanding validation](training/PATCH_19_2.md) explain the source choices and remaining approximations.
 
 ## Features
 

@@ -1,4 +1,6 @@
 """Neeko: source equations and explicit local combat behavior. See audit_second.data.json."""
+from env.combat.trait.da_encore19 import projectile_damage
+from env.combat.patch19_2 import apply_spell
 from env.combat.engine import distance, neighbors
 CHAMPION_ID = 'DA_Neeko19'
 PLAN = {'cast': [],
@@ -15,6 +17,7 @@ PLAN = {'cast': [],
  'channel_seconds': 0,
  'timing_status': 'accepted_tftraits_reference'}
 SOURCE_VARIABLES = {'DamageAP': [70, 70, 105, 155, 155]}
+apply_spell(CHAMPION_ID, SOURCE_VARIABLES, PLAN)
 BASE_STATS_OVERRIDES = {}
 SOURCE_DESCRIPTION = 'Convene the K/DA fan club, throwing 3 confetti streams at the target that each deal <magicDamage>@DamageAP@&nbsp;(%i:scaleAP%)</magicDamage> magic damage. If they kill, permanently gain 1% Ability Power.'
 
@@ -44,7 +47,7 @@ def _dash(sim,u,center):
         old=u.pos;u.pos=min(choices,key=lambda p:(distance(u.pos,p),p));sim.emit('move',u,position=list(u.pos),previous=list(old))
 
 def _hit(sim,u,target,n,kind='magic',**kwargs):
-    if u.alive and target.alive:return sim.damage(u,target,n,kind,**kwargs)
+    if u.alive and target.alive:return projectile_damage(sim,u,target,n,kind,**kwargs)
     return 0
 
 def _after(sim,u,delay,fn):
@@ -81,7 +84,7 @@ def on_cast(sim,u,target):
         def confetti():
             if not target.alive:return
             alive=target.alive
-            sim.damage(u,target,_ap(u,'DamageAP'),'magic')
+            projectile_damage(sim,u,target,_ap(u,'DamageAP'),'magic')
             if alive and not target.alive:
                 u.champion_state['permanent_ap_percent']=u.champion_state.get('permanent_ap_percent',0)+.01
                 sim.buff(u,'ap',u.stat('ap')*.01)

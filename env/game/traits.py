@@ -90,6 +90,17 @@ class GameTraits:
             choices=[u.champion for u in members.values()if 'DA_Collab19'in self.unit_traits(u)]
             if choices:
                 for _ in range(count):self.acquire(p,self.rng.choice(choices),grant=True)
+        if 'DA_Illbeats19' in active:
+            # Award at settlement. Source is the killing unit, not each assist.
+            for event in replay.get('events', []):
+                if event['kind'] != 'death' or event.get('source') not in members:
+                    continue
+                if not (event.get('target') or '').startswith(f'{1-side}:'):
+                    continue
+                owner = byid.get(event['source'], {}).get('mechanics', {}).get('traits', {})
+                chance = owner.get('DA_Illbeats19', {}).get('gold_chance', 0)
+                if chance and self.rng.random() < chance:
+                    p.gold += 1 if self.stage <= 4 else 2
         if 'DA_GlitterBomb19'in active:
             v=self.trait_variables(p,'DA_GlitterBomb19');hypers={uid:u for uid,u in members.items()if 'DA_GlitterBomb19'in self.unit_traits(u)}
             takedowns=0;recent={}

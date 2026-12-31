@@ -8,16 +8,18 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = Path(__file__).resolve().parent
 PROJECT = ROOT.parent
+if __name__ == "__main__":
+    sys.path.insert(0, str(PROJECT))
 
 
 def catalog():
-    result = {}
-    for kind in ('champions', 'items'):
-        path = PROJECT / 'data/rules' / (kind + '.data.json')
-        if not path.exists():
-            raise ValueError(f'Simulator catalog is not available: {path.name}')
-        result[kind] = json.loads(path.read_text())
-    return result
+    # Load the same patch overlays as the simulation worker.
+    from env.combat.engine import CHAMPIONS
+    from env.combat.items import CATALOG
+    from env.combat.patch19_2 import PATCH
+    portraits = {p.stem: '/' + p.relative_to(ROOT).as_posix() for p in (ROOT / 'portraits').glob('*')
+                 if p.stem in CHAMPIONS and p.suffix in ('.webp', '.png') and p.is_file() and not p.is_symlink()}
+    return {'champions': CHAMPIONS, 'items': CATALOG, 'patch': PATCH, 'portraits': portraits}
 
 
 def run_combat(payload):
@@ -90,7 +92,9 @@ class Handler(SimpleHTTPRequestHandler):
                 self.respond(200, catalog())
             except (ValueError, OSError) as error:
                 self.respond(503, {'error': str(error)})
-        elif self.path in ('/', '/index.html', '/app.js', '/training.js', '/style.css'):
+        elif self.path in ('/', '/index.html', '/research.html', '/app.js', '/portraits.js', '/training.js', '/style.css'):
+            super().do_GET()
+        elif self.path.startswith('/portraits/') and self.path in catalog()['portraits'].values():
             super().do_GET()
         else:
             self.send_error(404)

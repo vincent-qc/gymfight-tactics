@@ -1,4 +1,5 @@
 """Yorick: source equations and explicit local combat behavior. See audit_second.data.json."""
+from env.combat.patch19_2 import apply_spell
 from env.combat.engine import distance, neighbors
 CHAMPION_ID = 'DA_Yorick19'
 PLAN = {'cast': [],
@@ -17,6 +18,7 @@ PLAN = {'cast': [],
 SOURCE_VARIABLES = {'APHeal': [475, 475, 565, 2000, 2000],
  'APDamagePerSecondInZone': [25, 25, 40, 1250, 1250],
  'DamageAmount': [100, 100, 150, 2400, 2400]}
+apply_spell(CHAMPION_ID, SOURCE_VARIABLES, PLAN)
 BASE_STATS_OVERRIDES = {}
 SOURCE_DESCRIPTION = 'Play an epic solo, restoring <healing>@APHeal@&nbsp;(%i:scaleAP%) + 8%&nbsp;(%i:scaleHealth%) max Health</healing> and creating a 2 Hex zone that deals <magicDamage>@APDamagePerSecondInZone@&nbsp;(%i:scaleAP%)</magicDamage> magic damage each second to enemies. The final note deals @DamageAmount@&nbsp;(%i:scaleAP%) damage to enemies within and 20% Slows them for 4 seconds.\n\nSlow: Reduce Attack Speed'
 

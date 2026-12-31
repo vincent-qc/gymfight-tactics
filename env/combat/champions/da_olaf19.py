@@ -8,7 +8,7 @@ PLAN = {'cast': [],
  'effect_seconds': 0.501,
  'source_lock_seconds': 1.501,
  'estimate': True,
- 'limitations': [],
+ 'limitations': ['Instant refill and continuous drain remain estimates. Exact refill duration and drain cadence are unresolved.'],
  'mana_lock_seconds': 1.501,
  'source_cast_seconds': 1.501,
  'channel_seconds': 0,
@@ -81,7 +81,8 @@ def on_attack(sim,u,target):
     sim.heal(u,_ap(u,'HealPerAutoAP')+.01*u.stat('max_hp'),u)
 
 def on_tick(sim,u,dt):
-    if u.champion_state.get('olaf_revived'):
+    # Queued lethal hits can resolve at this timestamp before the passive ticks.
+    if u.champion_state.get('olaf_revived') and sim.t > u.champion_state.get('olaf_revived_at', -1):
         u.hp=max(0,u.hp-.22*u.stat('max_hp')*dt)
         if u.hp==0:sim.die(u,None)
 
@@ -90,7 +91,9 @@ def modify_incoming_damage(sim,u,amount):
 
 def on_death(sim,u):
     if not u.champion_state.get('olaf_revived'):
-        u.champion_state['olaf_revived']=True;u.hp=u.stat('max_hp')
+        u.champion_state['olaf_revived']=True
+        u.champion_state['olaf_revived_at']=sim.t
+        u.hp=u.stat('max_hp')
         sim.buff(u,'as',_base_as(u));sim.emit('revive',u);return True
     return False
 

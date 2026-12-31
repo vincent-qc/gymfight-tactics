@@ -1,4 +1,5 @@
 """Leona: editable initial combat hypothesis, not client-certified."""
+from env.combat.patch19_2 import apply_spell
 from env.combat.behavior import cast_plan, attack_plan, distance
 CHAMPION_ID = 'DA_Leona19'
 PLAN = {'cast': [{'kind': 'shield',
@@ -29,6 +30,7 @@ PLAN = {'cast': [{'kind': 'shield',
 SOURCE_VARIABLES = {'NumLasers': [7, 7, 7, 25, 25],
  'ShieldAP': [625, 625, 775, 2000, 2000],
  'LaserDamageAP': [50, 50, 75, 1500, 1500]}
+apply_spell(CHAMPION_ID, SOURCE_VARIABLES, PLAN)
 
 def on_start(sim, u):
     if 'Caster' in u.definition['role_source']:

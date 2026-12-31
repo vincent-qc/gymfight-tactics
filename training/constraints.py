@@ -48,6 +48,9 @@ def validate_policy(base_env_root, candidate_env_root):
     base, candidate = Path(base_env_root), Path(candidate_env_root)
     violations = []
     try:
+        patch_file = Path('combat/patch19_2.py')
+        if (base / patch_file).exists() and (base / patch_file).read_bytes() != (candidate / patch_file).read_bytes():
+            violations.append('Reviewed patch constants cannot change during fitting')
         policy_path = Path('../data/rules/parameter_policy.data.json')
         policy = _read(base / policy_path)
         if _read(candidate / policy_path) != policy:

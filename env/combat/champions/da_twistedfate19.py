@@ -1,4 +1,5 @@
 """Twisted Fate: source equations and explicit local combat behavior. See audit_second.data.json."""
+from env.combat.patch19_2 import apply_spell
 from env.combat.engine import distance, neighbors
 CHAMPION_ID = 'DA_TwistedFate19'
 PLAN = {'cast': [],
@@ -17,6 +18,7 @@ PLAN = {'cast': [],
 SOURCE_VARIABLES = {'2MatchGold': [1, 1, 1, 100, 100],
  'PrimaryTargetDamage': [110, 110, 165, 2000, 2000],
  'APDamage': [30, 30, 45, 1000, 1000]}
+apply_spell(CHAMPION_ID, SOURCE_VARIABLES, PLAN)
 BASE_STATS_OVERRIDES = {}
 SOURCE_DESCRIPTION = 'Passive: At Combat Start, draw a card for each champion in the shop. If your shop has refreshed this round, gain loot based on the cards drawn!\n\n1 or 2 of a Kind: @2MatchGold@ Gold\n3 of a Kind: Random champion\n4 of a Kind: Mystery Box\n5 of a Kind: Royale Mystery Box!\n\nActive: The next 5 attacks gain 100% Attack Speed and are replaced with cards that deal <magicDamage>@PrimaryTargetDamage@&nbsp;(%i:scaleAP%)</magicDamage> magic damage to the target and <magicDamage>@APDamage@&nbsp;(%i:scaleAP%)</magicDamage> magic damage to 2 nearby enemies.'
 

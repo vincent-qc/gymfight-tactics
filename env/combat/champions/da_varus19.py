@@ -1,4 +1,5 @@
 """Varus: source equations and explicit local combat behavior. See audit_second.data.json."""
+from env.combat.trait.da_encore19 import projectile_damage
 from env.combat.engine import distance, neighbors
 from env.combat.behavior import ability_ad_multiplier
 CHAMPION_ID = 'DA_Varus19'
@@ -45,7 +46,7 @@ def _dash(sim,u,center):
         old=u.pos;u.pos=min(choices,key=lambda p:(distance(u.pos,p),p));sim.emit('move',u,position=list(u.pos),previous=list(old))
 
 def _hit(sim,u,target,n,kind='magic',**kwargs):
-    if u.alive and target.alive:return sim.damage(u,target,n,kind,**kwargs)
+    if u.alive and target.alive:return projectile_damage(sim,u,target,n,kind,**kwargs)
     return 0
 
 def _after(sim,u,delay,fn):
@@ -79,7 +80,7 @@ def on_start(sim,u):
 def on_cast(sim,u,target):
     n=_ad(u,'DamageAD')+_ap(u,'DamageAP')
     for v in _area(sim,u,target.pos,1):
-        sim.damage(u,v,n if v is target else n*.5,'physical');sim.cc(v,'slow',4,source=u,magnitude=.2)
+        projectile_damage(sim,u,v,n if v is target else n*.5,'physical');sim.cc(v,'slow',4,source=u,magnitude=.2)
 
 def on_attack(sim,u,target):
     pass

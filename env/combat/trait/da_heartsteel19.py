@@ -1,19 +1,45 @@
-"""Heartsteel: documented trait rules; unresolved parts are in audit.data.json."""
-from env.combat.trait.helpers import *
-TRAIT_ID = 'DA_Heartsteel19'
+"""Heartsteel team bonuses and the selected emblem holder's Bias effect."""
+from env.combat.trait.helpers import hp, register
 
-def apply(sim,u,member,v,counts):
-    register(u,TRAIT_ID,member,v)
-    ids={x.cid for x in sim.living(u.team)}
-    mult=1+(v['StanPercentIncrease'] if member else 0)
-    if 'DA_Sett19' in ids:hp(sim,u,v['SettHealth']*mult)
-    if 'DA_Kayn19' in ids:sim.buff(u,'ad',u.base_ad*v['KaynAD']*mult)
-    if 'DA_Ezreal19' in ids:sim.buff(u,'crit',v['EzrealCritChance']*mult)
-    if 'DA_KSante19' in ids:sim.buff(u,'armor',v['KSanteArmorMR']*mult);sim.buff(u,'mr',v['KSanteArmorMR']*mult)
-    if 'DA_Alune19' in ids:sim.buff(u,'ap',100*v['AluneAP']*mult)
-    if 'DA_Yone19' in ids:sim.buff(u,'vamp',v['YoneOmnivamp']*mult)
-    if 'DA_Aphelios19' in ids:sim.buff(u,'as',u.definition['base_stats']['attack_speed']*v['ApheliosAS']*mult)
-    if 'DA_Sona19' in ids:u.traits_state['heal_shield_received_multiplier']=u.traits_state.get('heal_shield_received_multiplier',1)+v['SonaHealShieldPower']*mult
+TRAIT_ID = 'DA_Heartsteel19'
+EMBLEM = 'DA_Heartsteel19_Emblem'
+
+
+def apply(sim, u, member, v, counts):
+    from env.combat.items import CATALOG
+
+    register(u, TRAIT_ID, member, v)
+    team = sim.living(u.team)
+    active = {x.cid for x in team}
+    if any(EMBLEM in x.items for x in team):
+        active.add(EMBLEM)
+    mult = 1 + (v['StanPercentIncrease'] if member else 0)
+    # Interpret "every Heartsteel bonus" as one separate grant of the
+    # complete base package, independent of which team bonuses are active.
+    bias = CATALOG[EMBLEM]['effects']['BiasStatPercentage'] if EMBLEM in u.items and upgraded(sim, u) else 0
+
+    def amount(source, key):
+        return v[key] * (bias + (mult if source in active else 0))
+
+    health = amount('DA_Sett19', 'SettHealth')
+    if health:
+        hp(sim, u, health)
+    resist = amount('DA_KSante19', 'KSanteArmorMR')
+    for stat, value in (
+        ('ad', u.base_ad * amount('DA_Kayn19', 'KaynAD')),
+        ('crit', amount('DA_Ezreal19', 'EzrealCritChance')),
+        ('armor', resist), ('mr', resist),
+        ('ap', 100 * amount('DA_Alune19', 'AluneAP')),
+        ('vamp', amount('DA_Yone19', 'YoneOmnivamp')),
+        ('as', u.base_as * amount('DA_Aphelios19', 'ApheliosAS')),
+        ('durability', amount(EMBLEM, 'EmblemDurability')),
+    ):
+        if value:
+            sim.buff(u, stat, value)
+    healing = amount('DA_Sona19', 'SonaHealShieldPower')
+    if healing:
+        key = 'heal_shield_received_multiplier'
+        u.traits_state[key] = u.traits_state.get(key, 1) + healing
 
 
 def upgraded(sim, u):

@@ -43,9 +43,9 @@ def on_attack(sim, u, target):
 
 def on_cast(sim, u, target):
     from env.combat.behavior import value
-    sim.damage(u,target,value(u,PLAN['cast'][0]),'magic',resist_ignore=.4)
+    sim.damage(u,target,value(u,PLAN['cast'][0]),'magic',resist_ignore=.35)
     for v in sim.enemies(u):
-        if v is not target and distance(v.pos,target.pos)<=1:sim.damage(u,v,value(u,PLAN['cast'][1]),'magic',resist_ignore=.4)
+        if v is not target and distance(v.pos,target.pos)<=1:sim.damage(u,v,value(u,PLAN['cast'][1]),'magic',resist_ignore=.35)
 
 def on_tick(sim, u, dt):
     active=sim.t<u.champion_state.get('enshroud_until',0) and len(sim.allies(u))>=4

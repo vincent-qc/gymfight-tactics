@@ -1,4 +1,5 @@
 """Aphelios: editable initial combat hypothesis, not client-certified."""
+from env.combat.patch19_2 import apply_spell
 from env.combat.behavior import cast_plan, attack_plan, distance
 import math
 from env.combat.projectiles import ray_hits
@@ -45,6 +46,7 @@ SOURCE_VARIABLES = {'MaxChakramsExtraAD': [30, 30, 30, 500, 500],
  'HeartsteelStanADDamage': [9, 9, 14, 200, 200],
  'ADDamage': [315, 315, 475, 3000, 3000],
  'APDamage': [60, 60, 90, 300, 300]}
+apply_spell(CHAMPION_ID, SOURCE_VARIABLES, PLAN)
 
 def on_start(sim, u):
     if 'Caster' in u.definition['role_source']:sim.buff(u,'mana_regen',2)

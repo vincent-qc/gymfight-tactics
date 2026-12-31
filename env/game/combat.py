@@ -75,7 +75,9 @@ class CombatAdapter:
                 slot=p.progress['dummy_positions'][cid];row,col=divmod(slot,7)
                 ctx['position']=[3-row,col]if side==0 else[4+row,6-col]
             if kind=='hero':
-                target=next((u for u in members if CHAMPIONS[u.champion]['source_id']==rule['params']['champion']),None)
+                # Match prepare_hero's ranking. Same champion and star imply equal base AD.
+                candidates=(u for u in members if CHAMPIONS[u.champion]['source_id']==rule['params']['champion'])
+                target=max(candidates,key=lambda u:(u.star,len(u.items),indexed[u.uid]),default=None)
                 if target:ctx['kills_before']=target.kills
             for required in rule.get('requires',[]):
                 if required in ctx:continue
@@ -146,7 +148,7 @@ class CombatAdapter:
                 for cid in('DA_Augment19_Manager_ManagementTrack','DA_Augment19_Manager_ManagementTrackPlus'):
                     if cid in p.augments and self.rng.random()<.5:
                         state=p.augment_state[cid];state['manager_gold']=state.get('manager_gold',0)+1;p.gold+=1
-                        if state['manager_gold']>=(25 if cid.endswith('Plus')else 35)and not state.get('paid'):
+                        if state['manager_gold']>=(20 if cid.endswith('Plus')else 35)and not state.get('paid'):
                             state['paid']=True;self.acquire(p,SOURCE_TO_ID['DA_DrMundo19'],grant=True);self.add_item(p,'DA_WarmogsArmor')
             elif event['kind']=='attack'and u:
                 p.add_progress('attacks',1)

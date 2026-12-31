@@ -9,4 +9,6 @@ def apply(sim,u,member,v,counts):
     for tid,count in counts.items():
         row=RESEARCH[tid]
         if not row.get('unique') and any(t['minUnits']<=count<=t.get('maxUnits',25000) for t in row['effects']):n+=1
-    percent_hp(sim,u,v['JazzHealthPercent']*n);sim.buff(u,'amp',v['JazzDamageAmp']*n)
+    multiplier = n * (1 + v.get('JazzChampionBonus', 0) if member else 1)
+    percent_hp(sim, u, v['JazzHealthPercent'] * multiplier)
+    sim.buff(u, 'amp', v['JazzDamageAmp'] * multiplier)

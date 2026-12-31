@@ -1,4 +1,5 @@
 """Game-level augment events. Supported offer pool is explicit and audited."""
+import math
 import re
 from env.game.state import AUGMENTS, CHAMPIONS, ITEMS, COMPONENTS, COMPLETED, ARTIFACTS, RADIANT, EMBLEMS, SOURCE_TO_ID, IllegalAction
 from env.combat.augments import COMBAT_IDS
@@ -9,7 +10,7 @@ from env.game.special_augments import SpecialAugments
 MODE_EXCLUDED={cid for cid,row in AUGMENTS.items()if any(token in row['description_plain'].lower()for token in('your partner','your teammate','teamwork cannon','timers for cannons'))}
 RECEIVED_ONLY={cid for cid in AUGMENTS if cid.startswith('DA_19_PyramidScheme_Level')}
 UNSUPPORTED={'DA_FamilyHeirlooms'} # Item-trade prerequisites could not be established for base Set19.
-SUPPORTED=set(AUGMENTS)-MODE_EXCLUDED-RECEIVED_ONLY-UNSUPPORTED
+SUPPORTED=set(AUGMENTS)-{'DA_KDA19_StarPower'}-MODE_EXCLUDED-RECEIVED_ONLY-UNSUPPORTED
 
 def norm(s):return re.sub('[^a-z0-9]','',s.lower().replace('Of','of'))
 NAME_ITEMS={norm(v['name']):k for k,v in ITEMS.items()}
@@ -23,6 +24,8 @@ class GameAugments(SpecialAugments):
         for cid in sorted(SUPPORTED):
             v=AUGMENTS[cid]
             if cid in p.augments or cid in exclude or v['tier']!='tier'+str(tier):continue
+            if cid=='DA_19_TrueDamagePrismaticTour' and p.hp<40:continue
+            if {cid,*p.augments}>={'DA_18_WeightTheWorth','DA_DoubleTrouble'}:continue
             tags=v.get('tags',[])
             if any(tag in variants for tag in tags):continue
             rounds=[tag.split('.')[-1]for tag in tags if tag.startswith('Augment.RoundVariant.')]
@@ -72,7 +75,32 @@ class GameAugments(SpecialAugments):
     def generic_grants(self,p,cid):
         if AUGMENTS[cid].get('rule',{}).get('kind')=='dummy':return
         text=AUGMENTS[cid]['description_plain']
-        if cid in('DA_BirthdayPresent','DA_HardBargain'):return
+        # Initial packages owned by selection, level or combat hooks must not
+        # also be inferred from later clauses of the displayed description.
+        if cid in ('DA_BirthdayPresent','DA_HardBargain','DA_CaretakersFavor',
+                   'DA_Hustler','DA_Epoch','DA_EpochPlus','DA_SoloLeveling',
+                   'DA_UpwardMobility','DA_LateGameScaling','DA_ComponentQuest',
+                   'DA_Glitterbomb19_RerollExe','DA_BacklineBlueprint',
+                   'DA_FrontlineFoundation','DA_StarOfTheShow'):return
+        if cid == 'DA_WeStickTogether':
+            self.offer_anvil(p,'completed')
+            return  # The stick handler picks and records the matching emblem.
+        if cid == 'DA_BaronsLair':
+            # Same estimated Tank pool as Armor Stand.
+            from types import SimpleNamespace
+            from env.combat.augments import recommended
+            self.add_item(p,self.rng.choice(recommended(SimpleNamespace(definition={'role_source':'Tank'}))))
+            return
+        if cid == 'DA_DuoQueue':
+            for _ in range(2):self.grant_random_champion(p,5)
+            return  # The selection hook supplies the matching pair of components.
+        if cid == 'DA_Annie19_HeroAugment':self.unlock(p,'DA_Tibbers19')
+        text = text.replace('Tactician’s Crown','Tacticians Crown').replace('BF Swords','B.F. Swords')
+        text = text.replace('Hands of Justice','Hand of Justices').replace('Gain Sparring Gloves','Gain a Sparring Gloves')
+        text = text.replace('Gain two 5-cost champions','Gain 2 5-cost champions')
+        if cid in ('DA_RadiantRascal','DA_LegionOfThrees'):text=text.split('. ',1)[0]
+        if cid in ('DA_ThreeFourTime','DA_FourFourTime','DA_SalvageBin','DA_SalvageBinPlus'):
+            text=text.split(' now,',1)[0]
         if 'PandorasItems'in cid and 'Gain 'in text:text=text[text.index('Gain '):]
         if not any(text.startswith(prefix)for prefix in('Gain ','Now','Thief','Your team')):
             if cid in('DA_AllThatShimmers','DA_AllThatShimmers+','DA_GoodFOURtune'):return
@@ -91,7 +119,7 @@ class GameAugments(SpecialAugments):
         # Explicit item/champion names, longest first. Generic component grants handled separately.
         for key,row in sorted(ITEMS.items(),key=lambda x:-len(x[1]['name'])):
             if row.get('category_source')=='consumable':continue
-            name=row['name'];m=re.search(r'(?<![\w])(?:(\d+) |an? )'+re.escape(name)+r'(?:s)?(?=[., !]|$)',initial,re.I)
+            name=row['name'];m=re.search(r'(?<![\w])(?:(\d+) |an? )'+re.escape(name)+r'(?:s)?(?=[.,!]|$| (?!Emblem\b))',initial,re.I)
             if m:self.add_item(p,key)
             if m and m.group(1):
                 for _ in range(int(m.group(1))-1):self.add_item(p,key)
@@ -99,8 +127,13 @@ class GameAugments(SpecialAugments):
             display=CHAMPIONS[candidate]['name'];pattern=r'Renata(?: Glasc)?'if display=='Renata Glasc'else re.escape(display);m=re.search(r'(?:(\d+) |an? )(?:([23])-star )?'+pattern+r'(?:s)?(?=[., !]|$)',initial,re.I)
             if m:
                 if candidate in self.unlocks:self.unlock(p,candidate)
-                for _ in range(int(m.group(1)or 1)):self.acquire(p,candidate,star=int(m.group(2)or 1),grant=True)
-        for m in re.finditer(r'(\d+|a|an) (?:random )?(?:item )?(components?|completed items?|Emblems?|Radiant items?)',initial,re.I):
+                for _ in range(int(m.group(1)or 1)):
+                    granted=self.acquire(p,candidate,star=int(m.group(2)or 1),grant=True)
+                    if cid.startswith('DA_19_') and cid.endswith(('Circlet','Crown')) and granted in p.overflow_units:
+                        slot=self.free_board_slot(p)
+                        if slot is not None:
+                            p.overflow_units.remove(granted);p.slots[slot]=granted;self.settle(p)
+        for m in re.finditer(r'\b(\d+|a|an) (?:random )?(?:item )?(components?|completed items?|Emblems?|Radiant items?)\b(?! anvils?\b)',initial,re.I):
             n=int(m.group(1))if m.group(1).isdigit()else 1
             kind=m.group(2).lower();pool=COMPONENTS if kind.startswith('component')else COMPLETED if kind.startswith('completed')else EMBLEMS if kind.startswith('emblem')else RADIANT
             if any(x in cid for x in('Smith','smith')):
@@ -135,14 +168,23 @@ class GameAugments(SpecialAugments):
         if kind=='manager':p.progress['manager_hexes']=sorted(set(p.progress.get('manager_hexes',[]))|{9,11})
         if kind=='stick':
             item=self.rng.choice(EMBLEMS);self.add_item(p,item);s['trait']=self.emblem_traits[item][0]
-        if cid=='DA_PortableForge':self.offer_anvil(p,'artifact',4)
+        if cid=='DA_ComponentQuest':
+            p.gold += 1
+            s['components'] = [self.rng.choice(BASIC_COMPONENTS)]
+            self.add_item(p, s['components'][0])
+        elif cid=='DA_Choreographer19_DanceParty':
+            pool = [key for key, row in CHAMPIONS.items()
+                    if 'DA_Choreographer19' in row['traits'] and (key not in self.unlocks or key in p.unlocked)]
+            for _ in range(2):
+                self.acquire(p, self.rng.choice(pool), grant=True)
+        elif cid=='DA_PortableForge':self.offer_anvil(p,'artifact',4)
         elif cid=='DA_FutureFocused':p.hp-=20
         elif cid=='DA_CalledShot':p.streak=4
         elif cid=='DA_Hustler':p.gold+=3
         elif cid=='DA_DuoQueue':
             component=self.rng.choice(COMPONENTS);self.add_item(p,component);self.add_item(p,component)
         elif cid=='DA_ForgedInStrength':self.add_item(p,self.rng.choice(ARTIFACTS))
-        elif cid=='DA_LevelUp':self.gain_xp(p,10)
+        elif cid=='DA_LevelUp':self.gain_xp(p,8)
         elif cid=='DA_CaretakersAlly':
             u=self.grant_random_champion(p,2);s['champion']=u.champion if u else None
         elif cid in('DA_WorththeWait','DA_WorththeWaitII'):
@@ -158,7 +200,7 @@ class GameAugments(SpecialAugments):
         elif cid in('DA_FeelingLucky','DA_FeelingLuckyPlus'):
             if self.rng.random()<.5:p.gold+=6 if cid.endswith('Plus')else 4
         elif cid.startswith('DA_GoldenGamble'):
-            if self.rng.random()<.5:self.offer_anvil(p,'radiant')
+            if self.rng.random()<.5:p.consumables['radiant_lucky_chest']=p.consumables.get('radiant_lucky_chest',0)+1
             else:self.offer_anvil(p);self.offer_anvil(p)
         elif cid=='DA_RadiantRascal':pass # Named item grant was already applied.
         elif cid=='DA_RadiantRelic':self.offer_anvil(p,'radiant',5)
@@ -168,15 +210,15 @@ class GameAugments(SpecialAugments):
             for u in list(p.units):
                 self.pool.put(u.champion,u.pool_copies)
                 for item in u.items:self.add_item(p,item)
-            p.slots=[None]*37;s['dummy_health']=max(1,.6*health)
+            p.slots=[None]*37;s['dummy_health']=max(1,.75*health)
             choices=[c for c,row in CHAMPIONS.items()if row['cost']==2 and 'Tank'not in row['role_source']and c not in self.unlocks]
             self.acquire(p,self.rng.choice(choices),2,grant=True)
         elif cid=='DA_Augment19_Manager_StakeholderMeeting':self.schedule(p,4,{'named_champion':'DA_Leona19','trait_champions':['DA_Prodigy19',2]})
-        elif cid=='DA_TimeSkip':s['disabled_until']=self.round_index+3
+        elif cid=='DA_TimeSkip':s['disabled_until']=self.combat_index+3
         elif cid in('DA_ExplosiveGrowth','DA_ExplosiveGrowthPlus'):
             amount=9 if cid.endswith('Plus')else 7;self.gain_xp(p,amount)
             for n in(1,2,3):self.schedule(p,n,{'xp':amount})
-        elif cid in('DA_Epoch','DA_EpochPlus'):self.gain_xp(p,8 if cid.endswith('Plus')else 4);p.free_rerolls+=2
+        elif cid in('DA_Epoch','DA_EpochPlus'):self.gain_xp(p,8 if cid.endswith('Plus')else 4);p.free_rerolls+=3
         elif 'Apprentice'in cid:pass # Player-combat counter handled after_fight.
         elif cid in('DA_ThreeFourTime','DA_FourFourTime'):self.schedule(p,4,{'champion_cost':3 if cid=='DA_ThreeFourTime'else 4})
         elif cid=='DA_SpreadingRoots':self.schedule(p,3,{'item':self.rng.choice(EMBLEMS)})
@@ -188,8 +230,7 @@ class GameAugments(SpecialAugments):
             cost=4 if cid.endswith('PlusPlus')else 3 if cid.endswith('Plus')else 2
             self.schedule(p,6,{'champion_cost':cost,'count':3})
         if kind=='dummy':
-            used=set(p.progress.get('dummy_positions',{}).values())
-            target=next((i for i in range(28)if p.slots[i]is None and i not in used),None)
+            target=self.free_board_slot(p)
             if target is not None:p.progress.setdefault('dummy_positions',{})[cid]=target
         self.settle(p);self.check_unlocks(p);self.emit('augment_selected',player=p.index,augment=cid)
     def reroll_augment(self,p,index):
@@ -260,15 +301,26 @@ class GameAugments(SpecialAugments):
                 for slot in range(34,37):
                     u=p.slots[slot]
                     if not u:continue
-                    cost=u.cost;star=u.star;items=list(u.items);self.pool.put(u.champion,u.pool_copies);p.slots[slot]=None
-                    replacement=self.grant_random_champion(p,cost,star)
-                    if replacement:
-                        for item in items:self.add_equipped(p,replacement,item)
-            elif cid=='DA_TimeSkip'and self.round_index==s['disabled_until']:self.gain_xp(p,32)
-            if new_stage and cid in('DA_Epoch','DA_EpochPlus'):self.gain_xp(p,8 if cid.endswith('Plus')else 4);p.free_rerolls+=2
+                    # Approximate the unpublished odds with combinations of remaining copies.
+                    self.pool.put(u.champion,u.pool_copies)
+                    copies=3**(u.star-1)
+                    choices=[champ for champ,row in CHAMPIONS.items() if row['cost']==u.cost
+                             and (champ not in self.unlocks or champ in p.unlocked)
+                             and self.pool.available[champ]>=copies]
+                    if not choices:
+                        self.pool.take(u.champion,u.pool_copies)
+                        continue
+                    weights=[math.comb(self.pool.available[champ],copies) for champ in choices]
+                    u.champion=self.rng.choices(choices,weights)[0]
+                    self.pool.take(u.champion,copies);u.pool_copies=copies
+                self.settle(p)
+            elif cid=='DA_TimeSkip' and self.combat_index >= s['disabled_until'] and not s.get('paid'):
+                s['paid'] = True
+                self.gain_xp(p, 32)
+            if new_stage and cid in('DA_Epoch','DA_EpochPlus'):self.gain_xp(p,8 if cid.endswith('Plus')else 4);p.free_rerolls+=3
             if new_stage and cid=='DA_Flexible':self.add_item(p,self.rng.choice(EMBLEMS))
             if new_stage and cid=='DA_Dummify':s['dummy_health']+=1150
-    def after_fight_augments(self,p,won,pvp=True,opponent=None):
+    def after_fight_augments(self,p,won,pvp=True,opponent=None,*,starting_hp=None):
         if 'DA_SoloLeveling'in p.augments:
             s=p.augment_state['DA_SoloLeveling'];before=s['combats_remaining'];s['combats_remaining']=max(0,before-1)
             if before==1:
@@ -293,12 +345,22 @@ class GameAugments(SpecialAugments):
             if cid=='DA_FutureFocused'and age==5:
                 for _ in range(3):self.grant_random_champion(p,4)
                 p.gold+=5
+            if (cid,age) in (('DA_SalvageBin',8),('DA_SalvageBinPlus',4)):
+                self.add_item(p,self.rng.choice(COMPONENTS))
+            if cid=='DA_LuckyGlovesPlus' and age==4:self.add_item(p,'DA_Component_SparringGloves')
             if cid=='DA_TeamBuilding'and age==5:p.consumables['lesser_duplicator']=p.consumables.get('lesser_duplicator',0)+1
-            if cid=='DA_ComponentQuest'and won and s.get('wins',0)<7:
-                s['wins']=s.get('wins',0)+1;seen=s.setdefault('components',[]);choices=[x for x in COMPONENTS if x not in seen]or COMPONENTS;item=self.rng.choice(choices);seen.append(item);self.add_item(p,item)
-                if s['wins']==7:p.gold+=1
+            if cid=='DA_ComponentQuest' and won and len(s['components']) < len(BASIC_COMPONENTS):
+                remaining = [item for item in BASIC_COMPONENTS if item not in s['components']]
+                item = self.rng.choice(remaining)
+                s['components'].append(item)
+                self.add_item(p, item)
+                if len(remaining) == 1:p.gold += 1
             if cid=='DA_PatientStudy':self.gain_xp(p,2 if won else 3)
-            if cid=='DA_Kingslayer'and won:p.gold+=6 if opponent and opponent.hp>p.hp else 1
+            if cid=='DA_Kingslayer' and won:
+                # The losing player's health may already have been reduced.
+                hp = starting_hp or {}
+                higher = opponent and hp.get(opponent.index, opponent.hp) > hp.get(p.index, p.hp)
+                p.gold += 6 if higher else 1
             if cid=='DA_GoodForSomethingI':pass # Requires death events; accounted in consume_combat.
             if cid=='DA_LivingForge'and age%10==0:self.offer_anvil(p,'artifact')
             if cid=='DA_LatentForge'and age==8:self.offer_anvil(p,'artifact')
