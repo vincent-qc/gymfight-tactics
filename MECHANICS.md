@@ -32,6 +32,12 @@ The artifact tests cover component bonuses, individual effects, selected artifac
 | `test_augment_transfer.py` | 116 | Nonhero combat picks after deployment and equipment changes, alongside a second augment. Double Up teammate context is supplied by the test. |
 | `test_cast_reactions.py` | 94 | Each champion between Eternal Pact and Ionic Spark. Covers actual mana spent, passive attacks, free casts and interruption by lethal damage. |
 | `test_replay_accounting.py` | 94 | Reconstruct team fights from serialized inputs for each champion as an artifact holder. Check events across sampling rates and reconcile attacks, casts and damage with every snapshot. |
+| `test_combined_augments.py` | 232 | Three combat picks interact across shared timers, per-unit history, formation bonuses, equipment and overheal caps. |
+| `test_artifact_procs.py` | 198 | Nine damaging artifacts each encounter 22 defenses, trigger restrictions and takedown scenarios. |
+| `test_trait_thresholds.py` | 180 | Check stat changes at and below 34 breakpoints across ten traits, including duplicates and one or two emblems. |
+| `test_inventory_rerolls.py` | 153 | Each equippable ID goes through Pandora’s Items, benching, removal and reforging. Check legal actions, observation values and draw pools. |
+| `test_hero_reflections.py` | 126 | All seven heroes at three star levels in six formations. Compare landing cells and damage recipients after rotating both teams. |
+| `test_support_overlap.py` | 111 | Twelve formations with ordered pairs of three support auras plus three triple-aura cases. Compare both teams with unequipped controls. |
 
 For the 22 consumable IDs, see `test_duplicators.py`, `test_item_chests.py`, `test_ionic_consumables.py` and `test_removers.py`. The two Tiny Duplicator IDs share a charge. The six Stats on Stats actions are separate and covered in `test_boosters.py`. Consumable tests exercise planning actions, including rejected targets, overflow and stacking.
 
@@ -626,7 +632,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_OneTwosThree` | One Twos Three | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_PandorasBench` | Pandora's Bench | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_PandorasBox` | Supercombobulator | game ID reference | — | Check grants and later triggers. |
-| [ ] | `DA_PandorasItemsI` | Pandora's Items | generic / inspect | — | Check grants and later triggers. |
+| [ ] | `DA_PandorasItemsI` | Pandora's Items | generic / inspect | yes | Check grants and later triggers. |
 | [ ] | `DA_PandorasItemsIII` | Pandora's Items III | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_PandorasItemsIIMinus` | Pandora's Items II | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_PandorasItemsIIPlus` | Pandora's Items II+ | generic / inspect | — | Check grants and later triggers. |

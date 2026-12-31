@@ -3,6 +3,7 @@ from env.lib.paths import ROOT
 from copy import deepcopy
 import json
 from pathlib import Path
+from env.lib.hex import landing_key
 
 PROFILES=json.loads((ROOT.parent / 'data/rules/hero_augments.data.json').read_text())['profiles']
 # Patch 19.2 hero balance.
@@ -57,7 +58,7 @@ def relocate(sim,u,target,max_distance=None):
     occupied={v.pos for v in sim.units if v.alive and v is not u}
     choices=[p for p in neighbors(target.pos)if p not in occupied and(max_distance is None or distance(u.pos,p)<=max_distance)]
     if not choices:return
-    old=u.pos;u.pos=min(choices,key=lambda p:(distance(u.pos,p),p))
+    old=u.pos;u.pos=min(choices,key=lambda p:landing_key(u.team,old,p))
     sim.emit('move',u,position=list(u.pos),previous=list(old),reason='hero_augment')
 
 
@@ -153,7 +154,7 @@ def cast(sim,u,target):
                 near=[v for v in sim.enemies(u)if distance(pos,v.pos)<=1]
                 if near:
                     stacks=sum(sum(t>sim.t for t in v.kernel_state.get('dream_dust',{}).get(u.uid,[]))for v in near)/len(near)
-                    options.append(((stacks,-len(near),distance(u.pos,pos),pos),pos))
+                    options.append(((stacks,-len(near),landing_key(u.team,u.pos,pos)),pos))
         if options:
             old=u.pos;u.pos=min(options)[1];sim.emit('move',u,position=list(u.pos),previous=list(old),reason='hero_augment')
         for v in list(sim.enemies(u)):
@@ -196,7 +197,7 @@ def hero_override(sim,u,hook,*args):
                 occupied={v.pos for v in sim.units if v.alive and v is not u}
                 slots=[(r,c)for r in range(8)for c in range(7)if (r,c)not in occupied and (r,c)!=u.pos]
                 if slots:
-                    old=u.pos;u.pos=min(slots,key=lambda pos:(distance(old,pos),pos));sim.emit('move',u,position=list(u.pos),previous=list(old),reason='hero_dismount')
+                    old=u.pos;u.pos=min(slots,key=lambda pos:landing_key(u.team,old,pos));sim.emit('move',u,position=list(u.pos),previous=list(old),reason='hero_dismount')
         elif mode=='renekton'and h.get('waiting'):
             h['elapsed']=h.get('elapsed',0)+sim.dt
             while h['elapsed']+1e-8>=1:h['elapsed']-=1;boost(sim,u,ad_pct=a['sunbath_ad_per_second'])

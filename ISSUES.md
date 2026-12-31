@@ -10,6 +10,17 @@ still requires approval under the combat-debug skill.
 The [gap registry](data/rules/agents/gaps.data.json) remains the machine-readable
 mechanic inventory; it does not establish causes for particular fights.
 
+## Hero landing positions
+
+**HERO-01 · Fixed side asymmetry, client tie order unverified.** In
+[`test_hero_reflections.py`](env/tests/test_hero_reflections.py), switching sides
+changed 54 of 126 landing positions and 21 sets of damage recipients. The old
+rule sorted equally good cells by global coordinates. The shared landing rule
+now breaks ties from the acting team’s perspective for Annie’s dismount,
+Elise’s follow-up bite, Kennen’s dash, Lillia’s dash and Renekton’s rescue.
+Reinstating global ordering in memory reproduces the differences. A same-patch
+fight with two equally distant free cells would help identify the client rule.
+
 ## Triggered casts
 
 **CAST-01 · Fixed in the simulator, client ordering unverified.** Pyke’s automatic

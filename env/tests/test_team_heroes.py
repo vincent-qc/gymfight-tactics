@@ -52,8 +52,9 @@ class TeamHeroes(unittest.TestCase):
         self.assertEqual(self.state["mode"], name.lower())
         self.ap = hero.stat("ap") / 100
         self.ad = hero.stat("ad") / hero.base_ad
-        self.units = {u.uid: u for u in sim.units}
         replay = sim.run()
+        # Hero abilities can hit summons that did not exist at combat start.
+        self.units = {u.uid: u for u in sim.units}
         self.assertFalse(replay["truncated"])
         self.events = replay["events"]
         self.own = [e for e in self.events if e["source"] == hero.uid]
