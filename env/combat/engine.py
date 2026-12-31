@@ -137,6 +137,7 @@ class Combat:
         self.captivate_seconds = [0., 0.]
         self.captivators = [[], []]
         self.painters = [[], []]
+        self.resist_auras = [{}, {}]
         self.decaying_shields = []
         self.classical_misses = [0, 0]
         self._overtime_stacks=0
@@ -257,6 +258,12 @@ class Combat:
     def set_gold(self,team,gold):economy.set_bank(self,team,gold)
     def unit_snapshot(self, u):
         snapshot = u.snapshot()
+        for key in self.resist_auras[u.team]:
+            until = self.debuff_until(u, key)
+            if until > self.t:
+                snapshot['status'][key] = until
+            else:
+                snapshot['status'].pop(key, None)
         if u.alive and self.paint_vulnerability(u):
             snapshot['status']['vulnerable'] = max(self.max_time, u.status.get('vulnerable', 0))
         until = classical.captivated_until(self, u)
@@ -367,9 +374,32 @@ class Combat:
                 return painter.module.PAINT_VULNERABILITY
         return 0.
 
+    def resist_aura(self, holder, key, radius):
+        sources = self.resist_auras[1 - holder.team].setdefault(key, {})
+        sources[holder] = max(radius, sources.get(holder, 0))
+        # Keep the periodic status events for replays. Actual coverage follows movement.
+        for target in self.enemies(holder):
+            if distance(holder.pos, target.pos) <= radius:
+                self.cc(target, key, 1.05, aura=True)
+
+    def in_resist_aura(self, unit, key):
+        sources = self.resist_auras[unit.team].get(key)
+        return bool(sources) and any(holder.alive and distance(unit.pos, holder.pos) <= radius
+                                     for holder, radius in sources.items())
+
+    def debuff_until(self, unit, key):
+        if key not in self.resist_auras[unit.team]:
+            return unit.status.get(key, 0)
+        records = unit.kernel_state.get('status_effects', {}).get(key, ())
+        timed = max((r['until'] for r in records), default=0)
+        return max(timed, round(self.t + 1.05, 8)) if self.in_resist_aura(unit, key) else timed
+
     def status_strength(self,u,key,default,t=None):
         t=self.t if t is None else t
         ground = self.paint_vulnerability(u) if key == 'vulnerable' else 0.
+        if key in self.resist_auras[u.team]:
+            ground = .3 if self.in_resist_aura(u, key) else 0.
+            default = 0.
         if u.status.get(key,0)<=t:return ground
         values=[r['magnitude'] for r in u.kernel_state.get('status_effects',{}).get(key,[]) if r['until']>t]
         return max(ground, max(values, default=default))
@@ -377,7 +407,7 @@ class Combat:
     def cc_immune(self, u):
         return u.status.get('immune', 0) > self.t or self.t >= overtime.CC_IMMUNITY
 
-    def cc(self,u,key,duration,source=None,magnitude=None):
+    def cc(self,u,key,duration,source=None,magnitude=None,*,aura=False):
         source=source or self._actor
         if not u.alive or duration<=0:return False
         if not items.filter_status(self,u,key):return False
@@ -388,6 +418,8 @@ class Combat:
         u.status[key]=max(u.status.get(key,0),until)
         if key in ('stun','disarm') and u.action_kind=='attack' and self.t + 1e-8 < u.next_action:
             u.attack_generation+=1
+        if not aura and key in ('shred', 'sunder') and magnitude is None:
+            magnitude = .3
         if magnitude is not None:
             records=u.kernel_state.setdefault('status_effects',{}).setdefault(key,[])
             records[:]=[r for r in records if r['until']>self.t]

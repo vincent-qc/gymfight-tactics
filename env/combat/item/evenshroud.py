@@ -6,5 +6,4 @@ def start_primary(sim,u,cid,original_hp):
     sim.buff(u,'armor',effect(cid,'ArmorOnBattleStart'),duration)
     sim.buff(u,'mr',effect(cid,'MagicResistOnBattleStart'),duration)
 def tick_aura(sim,u,cid):
-    for target in sim.enemies(u):
-        if distance(target.pos,u.pos)<=effect(cid,'HexRange'):sim.cc(target,'sunder',1.05)
+    sim.resist_aura(u, 'sunder', effect(cid, 'HexRange'))

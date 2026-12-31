@@ -248,6 +248,30 @@ class AugmentTriggers(unittest.TestCase):
 
 
 class AugmentTimingTests(unittest.TestCase):
+    def test_deathbringer_counts_a_rock_assist_once_on_the_final_kill(self):
+        cid = "DA_DemonVision19_Deathbringer"
+        for side in (0, 1):
+            for mode in ("direct", "delayed", "kill", "none"):
+                with self.subTest(side=side, mode=mode):
+                    team = [spec("DA_Camille19"), spec("DA_Ashe19", pos=[0, 2])]
+                    boards = [team, [spec("DA_Taric19")]]
+                    picks = [[dict(id=cid, state={"takedowns": 1})], []]
+                    sim = Combat(boards if side == 0 else boards[::-1],
+                                 augments=picks if side == 0 else picks[::-1])
+                    rock, ally = sim.living(side)
+                    victim, = sim.living(1 - side)
+                    for unit in sim.units:
+                        unit.next_action = 10
+                    if mode == "direct":
+                        sim.damage(rock, victim, 10, "true")
+                        sim.damage(rock, victim, 10, "true")
+                    if mode == "delayed":
+                        sim.dot(rock, victim, 10, 1, "true")
+                    killer = rock if mode == "kill" else ally
+                    sim.later(1.1, lambda: sim.damage(killer, victim, 5000, "true"))
+                    runtime = sim.run()["augment_state"][side][cid]
+                    self.assertEqual(runtime["takedowns"], 1 if mode == "none" else 2)
+
     def test_seraphim_pays_regen_on_the_current_ap_threshold(self):
         for staff, base in (("DA_ArchangelsStaff", 1), ("DA_ArchangelsStaffRadiant", 2)):
             with self.subTest(item=staff):
