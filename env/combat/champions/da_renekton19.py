@@ -32,5 +32,5 @@ def _area(sim,u,center,radius):
     return [v for v in sim.enemies(u) if distance(v.pos,center)<=radius]
 
 def on_cast(sim,u,target):
-    n=_ap(u,'MaxHealthAP');sim.buff(u,'max_hp',n);sim.heal(u,n,u)
+    sim.grant_max_health(u, _ap(u, 'MaxHealthAP'))
     for v in _area(sim,u,u.pos,1):sim.damage(u,v,.08*u.stat('max_hp')+_ad(u,'DamageAD'),'physical')

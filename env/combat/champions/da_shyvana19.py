@@ -46,5 +46,5 @@ def on_attack(sim,u,target):
 def on_tick(sim,u,dt):
     if not u.champion_state.get('transformed') and u.hp/u.stat('max_hp')<=_n(u,'TransformHealthThreshold')/100:
         u.champion_state['transformed']=True
-        n=_n(u,'DragonHealth');sim.buff(u,'max_hp',n);sim.heal(u,n,u)
+        sim.grant_max_health(u, _n(u, 'DragonHealth'))
         sim.buff(u,'as',_base_as(u)*_n(u,'DragonAttackSpeed')/100)

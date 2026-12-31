@@ -76,6 +76,11 @@ class Unit:
                 + self.traits_state.get('hp_multiplier', 1.) - 1
                 + self.kernel_state.get('augment_hp_multiplier', 0.))
 
+    def apply_health_gain(self, previous_max):
+        # Damage callbacks can grant health before a lethal hit resolves.
+        if self.hp > 0:
+            self.hp += max(0., self.stat('max_hp') - previous_max)
+
     def stat(self,key):
         value=self.stats.get(key,0.)
         total=value+sum(b[2] for b in self.buffs if b[1]==key)
@@ -281,6 +286,11 @@ class Combat:
         if duration is None:u.stats[key]=u.stats.get(key,0)+value
         else:u.buffs.append((self.t+duration,key,value))
         self.emit('buff',u,stat=key,value=value,duration=duration)
+    def grant_max_health(self, u, amount, duration=None):
+        before = u.stat('max_hp')
+        self.buff(u, 'max_hp', amount, duration)
+        u.apply_health_gain(before)
+
     def received_heal_shield_multiplier(self,u):
         return u.items_state.get('heal_shield_received_multiplier',1.)*u.traits_state.get('heal_shield_received_multiplier',1.)
 

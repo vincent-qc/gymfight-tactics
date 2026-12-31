@@ -51,7 +51,8 @@ def on_cast(sim, u, target):
         v.champion_state['lulu_onhit_until'] = round(sim.t + 5, 8)
         v.champion_state['lulu_onhit_value'] = SOURCE_VARIABLES['WhimsyMagicDamageBonus'][u.star] * u.stat('ap') / 100
     else:
-        gain=[175,260,395][u.star-1]*u.stat('ap')/100;sim.buff(v,'max_hp',gain,5);sim.heal(v,gain,u)
+        gain = SOURCE_VARIABLES['WildGrowthHealth'][u.star] * u.stat('ap') / 100
+        sim.grant_max_health(v, gain, 5)
         for tick in range(1,6):
             def pulse():
                 if v.alive:

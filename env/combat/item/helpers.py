@@ -20,26 +20,16 @@ def recur(sim,u,cid,period,fn,delay=None):
             fn()
     sim.repeat(period, execute, delay)
 
-def grant_health_gain(u, before):
-    # Damage callbacks run before death resolution. A max HP gain cannot revive a unit.
-    if u.hp > 0:
-        u.hp += max(0., u.stat('max_hp') - before)
-
-def flat_hp(sim, u, amount):
-    before = u.stat('max_hp')
-    sim.buff(u, 'max_hp', amount)
-    grant_health_gain(u, before)
-
 def base_percent_hp(u, fraction):
     """Static equipment bonuses use star-scaled base health, independent of flat grants."""
     before = u.stat('max_hp')
     u.items_state['base_hp_percent'] = u.items_state.get('base_hp_percent', 0.) + fraction
-    grant_health_gain(u, before)
+    u.apply_health_gain(before)
 
 def percent_hp(sim,u,fraction):
     before=u.stat('max_hp')
     u.items_state['hp_multiplier']=u.items_state.get('hp_multiplier',1)+fraction
-    grant_health_gain(u, before)
+    u.apply_health_gain(before)
 
 def once_threshold(sim,u,cid,threshold,fn):
     s=state(u,cid)
