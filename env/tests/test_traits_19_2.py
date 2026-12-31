@@ -27,6 +27,20 @@ class TraitPatchTests(unittest.TestCase):
     clear_player = test_game.GameTraitTests.clear_player
     replay = test_game.GameTraitTests.replay
 
+    def test_emo_checks_allied_neighbors_at_combat_start(self):
+        for star, bonus in enumerate((25, 40, 55), 1):
+            for adjacent in (True, False):
+                with self.subTest(star=star, adjacent=adjacent):
+                    team = [spec('DA_Amumu19', star, ['DA_Component_ChainVest']),
+                            spec('DA_Bard19', pos=[0, 2] if adjacent else [3, 0])]
+                    boards = [team, [spec('DA_Taric19')]]
+                    base = Combat(boards, traits=False)
+                    sim = Combat(boards)
+                    for unit, before in zip(sim.units, base.units):
+                        expected = bonus if unit.cid == 'DA_Amumu19' and not adjacent else 0
+                        for stat in ('armor', 'mr'):
+                            self.assertEqual(unit.stat(stat) - before.stat(stat), expected)
+
     def test_breakpoints(self):
         for tid, index, field, value in (
             ('Arcanist', 2, 'NonArcanistAP', .35), ('Arcanist', 2, 'ArcanistAP', .80),
