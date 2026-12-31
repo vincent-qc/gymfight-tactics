@@ -168,6 +168,35 @@ class ClassicalTests(unittest.TestCase):
 
 
 class AbilityMechanicsTests(unittest.TestCase):
+    def test_pinball_rechecks_targetability_between_bounces(self):
+        for item in ("DA_EdgeOfNight", "DA_Artifact_ZhonyasParadox"):
+            with self.subTest(item=item):
+                sim = Combat([[spec("DA_MissFortune19")],
+                              [spec("DA_Taric19", items=[item]), spec("DA_Sett19", 3, pos=[1, 4])]],
+                             traits=False, max_time=1)
+                caster, first, second = sim.units
+                for unit in sim.units:
+                    unit.next_action = 10
+                first.hp *= .41
+                sim.invoke(caster, "on_cast", first)
+                self.assertGreater(first.status["untargetable"], sim.t)
+                hits = [e["target"] for e in sim.run()["events"] if e.get("label") == "ability"]
+                self.assertEqual(hits, [first.uid] + [second.uid] * 11)
+
+    def test_pinball_resumes_bounces_when_target_becomes_available(self):
+        sim = Combat([[spec("DA_MissFortune19")],
+                      [spec("DA_Taric19", 3), spec("DA_Sett19", 3, pos=[1, 4])]],
+                     traits=False, max_time=1)
+        caster, first, second = sim.units
+        for unit in sim.units:
+            unit.next_action = 10
+        sim.cc(first, "untargetable", .3)
+        sim.invoke(caster, "on_cast", first)
+        hits = [e for e in sim.run()["events"] if e.get("label") == "ability"]
+        self.assertEqual(len(hits), 12)
+        self.assertTrue(all(e["target"] == second.uid for e in hits if e["t"] < .3))
+        self.assertTrue(any(e["target"] == first.uid for e in hits if e["t"] >= .3))
+
     def test_ksante_open_blocked_and_immune(self):
         for mode in ("free", "blocked", "immune", "edge"):
             s, u, (v, w) = fixture(
@@ -651,6 +680,61 @@ class RenataPulses(unittest.TestCase):
 
 
 class TeemoViralTests(unittest.TestCase):
+    def test_zombie_walk_rounds_only_the_final_arrival(self):
+        for dt in (.05, .08, .24, .25):
+            with self.subTest(dt=dt):
+                enemies = [spec("DA_Taric19", pos=[0, col]) for col in (0, 5)]
+                sim = Combat([[spec("DA_Teemo19")], enemies], traits=False, dt=dt)
+                teemo, victim, fresh = sim.units
+                for unit in sim.units:
+                    unit.next_action = 10
+                sim.invoke(teemo, "on_attack", victim)
+                sim.die(victim, teemo)
+                advance(sim, 3)
+                blast, = [e for e in sim.events if e.get("label") == "ability"]
+                self.assertEqual(blast["target"], fresh.uid)
+                # Seek starts next tick, then four walking steps to adjacency.
+                self.assertGreaterEqual(blast["t"], dt + 1)
+                self.assertLess(blast["t"], 2 * dt + 1)
+
+    def test_infection_survives_teemo_and_explodes_once_on_death(self):
+        sim = Combat([[spec("DA_Teemo19"), spec("DA_Ashe19", pos=[3, 5])],
+                      [spec("DA_Taric19"), spec("DA_Taric19", pos=[0, 4])]], traits=False)
+        teemo, ally, infected, neighbor = sim.units
+        for unit in sim.units:
+            unit.next_action = 10
+        sim.invoke(teemo, "on_attack", infected)
+        sim.die(teemo, infected)
+        infected.hp = 1
+        advance(sim, .7)
+        self.assertFalse(infected.alive)
+        self.assertTrue(ally.alive)
+        self.assertIn("viral:" + neighbor.uid, teemo.champion_state)
+        self.assertNotIn("viral:" + infected.uid, teemo.champion_state)
+        blasts = [e for e in sim.events if e.get("label") == "ability" and e["target"] == neighbor.uid]
+        self.assertEqual(len(blasts), 1)
+        self.assertEqual(blasts[0]["source"], teemo.uid)
+
+    def test_zombie_seeks_uninfected_enemy_before_exploding(self):
+        for side in (0, 1):
+            with self.subTest(side=side):
+                boards = [[spec("DA_Teemo19")],
+                          [spec("DA_Taric19", pos=[0, col]) for col in (0, 1, 5, 6)]]
+                sim = Combat(boards if not side else boards[::-1], traits=False)
+                teemo = sim.living(side)[0]
+                victim, infected, fresh, far = sim.living(1 - side)
+                for unit in sim.units:
+                    unit.next_action = 10
+                for unit in (victim, infected):
+                    sim.invoke(teemo, "on_attack", unit)
+                sim.die(victim, teemo)
+                advance(sim, 3)
+                blasts = [e["target"] for e in sim.events if e.get("label") == "ability"]
+                self.assertEqual(blasts, [fresh.uid])
+                self.assertIn("viral:" + fresh.uid, teemo.champion_state)
+                self.assertNotIn("viral:" + far.uid, teemo.champion_state)
+                self.assertTrue(self.dots(sim, fresh))
+
     def infect(self, star=1):
         enemies = [spec("DA_Garen19", 3, pos=[0, col]) for col in (3, 4)]
         sim = Combat([[spec("DA_Teemo19", star)], enemies], traits=False)

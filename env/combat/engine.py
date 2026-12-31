@@ -543,8 +543,11 @@ class Combat:
             if killer is not None:
                 items.on_kill(self,killer,u)
                 self.invoke(killer,'on_kill',u)
-            for enemy in list(self.enemies(u)):
-                if enemy.alive and hasattr(enemy.module, 'on_enemy_death'):
+            for enemy in list(self.units):
+                if enemy.team == u.team or enemy.kernel_state.get('summon'):
+                    continue
+                if hasattr(enemy.module, 'on_enemy_death') and (
+                        enemy.alive or getattr(enemy.module, 'PERSIST_ON_ENEMY_DEATH', False)):
                     self.invoke(enemy, 'on_enemy_death', u)
             for ally in list(self.living(u.team)):
                 items.on_ally_death(self,ally,u)

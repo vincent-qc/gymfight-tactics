@@ -19,6 +19,23 @@ def attack(sim):
 
 
 class ArtifactAttackTests(unittest.TestCase):
+    def test_ludens_skips_untargetable_enemies_but_can_hit_attack_immune_units(self):
+        for item in ('DA_EdgeOfNight', 'DA_Artifact_ZhonyasParadox', None):
+            with self.subTest(item=item):
+                enemies = [spec('DA_Taric19', pos=p, items=[item] if item and p == [0, 2] else [])
+                           for p in ([0, 3], [0, 2], [0, 4], [3, 1])]
+                sim = Combat([[spec('DA_Senna19', items=['DA_Artifact_LudensTempest'])], enemies],
+                             traits=False)
+                attacker, victim, near, other, far = sim.units
+                if item:
+                    sim.damage(attacker, near, near.hp * .7, 'true')
+                    self.assertGreater(near.status['untargetable'], sim.t)
+                else:
+                    sim.cc(near, 'attack_untargetable', 5)
+                sim.damage(attacker, victim, victim.hp + 50, 'true')
+                hits = [e['target'] for e in sim.events if e.get('label') == 'item']
+                self.assertCountEqual(hits, [other.uid, far.uid if item else near.uid])
+
     def test_takedowns_credit_contributors_but_range_requires_the_kill(self):
         gear = ['DA_Artifact_SeekersArmguard', 'DA_Artifact_CappaJuice', 'DA_Artifact_RapidFireCannon']
         team = [spec(pos=[0, col], items=gear) for col in (1, 3, 5)]
