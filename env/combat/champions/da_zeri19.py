@@ -3,6 +3,7 @@ from env.combat.champions import on_attack, on_tick, modify_incoming_damage, on_
 from env.combat.engine import distance, neighbors
 from env.combat.behavior import ability_ad_multiplier
 from env.combat.projectiles import ray_hits, relocate
+from env.lib.hex import landing_key
 CHAMPION_ID = 'DA_Zeri19'
 PLAN = {'cast': [],
  'passive': None,
@@ -56,7 +57,9 @@ def on_cast(sim, u, target):
             choices = [p for p in neighbors(u.pos) if p not in occupied and p not in visited
                        and distance(p, aim.pos) <= u.stat('range')]
             if choices:
-                pos = min(choices, key=lambda p: (abs(distance(p, aim.pos) - distance(u.pos, aim.pos)), p))
+                current = distance(u.pos, aim.pos)
+                pos = min(choices, key=lambda p: (abs(distance(p, aim.pos) - current),
+                                                  landing_key(u.team, u.pos, p)))
                 relocate(sim, u, pos, 'zeri_dash')
                 visited.add(pos)
         for v in ray_hits(sim, u, u.pos, aim.pos, width=.2):

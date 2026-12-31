@@ -59,6 +59,7 @@ class Unit:
         self.mana_locked_until=0.;self.alive=True;self.shields=[];self.status={};self.buffs=[]
         self.attacks=0;self.casts=0;self.next_action=0.;self.action_kind=None;self.damage=0.;self.target=None
         self.attack_ready_at=0.;self.attack_generation=0
+        self.attack_launch_id = None
         self.items=items.resolve(spec.get('items',[]));self.initial_items=list(self.items)
         self.initial_state=spec.get('state',{})
         if not isinstance(self.initial_state,dict):raise ValueError('state must be a mapping')
@@ -218,6 +219,7 @@ class Combat:
         def execute():
             with self.rule(rule_id,parent),self.actor(actor):fn()
         self.serial+=1;heapq.heappush(self.queue,(self.t+max(delay,self.dt),self.serial,execute))
+        return self.serial
     def current_gold(self,team):return economy.current(self,team)
     def set_gold(self,team,gold):economy.set_bank(self,team,gold)
     def capture(self):self.snapshots.append({'t':round(self.t,5),'overtime':overtime.state(self.t),'units':[u.snapshot() for u in self.units]})
@@ -232,19 +234,30 @@ class Combat:
         previous_time=self.t-self.dt
         old=overtime.state(previous_time)
         if self._overtime_stacks==0:self.emit('overtime_start')
+        launch_scales = {}
         for u in self.units:
             if not u.alive:continue
-            # Apply the new speed to the remaining attack progress, not casts.
-            if u.action_kind=='attack' and u.next_action>self.t:
-                u.next_action=self.t+(u.next_action-self.t)*self.attack_speed(u,previous_time)/self.attack_speed(u)
-            if u.attack_ready_at>self.t:
-                u.attack_ready_at=self.t+(u.attack_ready_at-self.t)*self.attack_speed(u,previous_time)/self.attack_speed(u)
+            # Launch, action unlock and cooldown share the same attack clock.
+            if u.action_kind == 'attack' or u.attack_ready_at > self.t:
+                scale = self.attack_speed(u, previous_time) / self.attack_speed(u)
+                if u.action_kind == 'attack' and u.next_action > self.t:
+                    u.next_action = self.t + (u.next_action - self.t) * scale
+                if u.attack_ready_at > self.t:
+                    u.attack_ready_at = self.t + (u.attack_ready_at - self.t) * scale
+                if u.attack_launch_id is not None:
+                    launch_scales[u.attack_launch_id] = scale
             if u.action_kind=='move' and u.next_action>self.t:
                 u.next_action=self.t+(u.next_action-self.t)*old['movement_multiplier']/state['movement_multiplier']
             if state['cc_immune']:
                 for key in overtime.CC_STATUSES:
                     if key in getattr(u.module,'INTRINSIC_STATUSES',()):continue
                     u.status.pop(key,None)
+        if launch_scales:
+            for i, (due, serial, fn) in enumerate(self.queue):
+                if serial in launch_scales and due > self.t:
+                    due = self.t + (due - self.t) * launch_scales[serial]
+                    self.queue[i] = (due, serial, fn)
+            heapq.heapify(self.queue)
         if state['cc_immune'] and not old['cc_immune']:self.emit('overtime_cc_immunity')
         self._overtime_stacks=state['stacks']
         self.emit('overtime_stack',**state)
@@ -299,12 +312,15 @@ class Combat:
         values=[r['magnitude'] for r in u.kernel_state.get('status_effects',{}).get(key,[]) if r['until']>t]
         return max(values) if values else default
 
+    def cc_immune(self, u):
+        return u.status.get('immune', 0) > self.t or self.t >= overtime.CC_IMMUNITY
+
     def cc(self,u,key,duration,source=None,magnitude=None):
         source=source or self._actor
         if not u.alive or duration<=0:return False
         if not items.filter_status(self,u,key):return False
         if key in overtime.CC_STATUSES:
-            if u.status.get('immune',0)>self.t or overtime.state(self.t)['cc_immune']:return False
+            if self.cc_immune(u):return False
             duration*=overtime.state(self.t)['cc_duration_multiplier']
         u.status[key]=max(u.status.get(key,0),self.t+duration)
         if key in ('stun','disarm') and u.action_kind=='attack' and self.t<u.next_action:
@@ -522,8 +538,7 @@ class Combat:
         if u.items_state.get('last_pull_target') == target.uid:
             return
         u.items_state['last_pull_target'] = target.uid
-        if (distance(u.pos, target.pos) <= 1 or target.status.get('immune', 0) > self.t
-                or overtime.state(self.t)['cc_immune']):
+        if distance(u.pos, target.pos) <= 1 or self.cc_immune(target):
             return
         occupied = {v.pos for v in self.units if v.alive}
         free = set(neighbors(u.pos)) - occupied
@@ -543,7 +558,7 @@ class Combat:
                 best=path[0];break
             # Among shortest paths prefer steps closer to the target in world space.
             goal=cube(target.pos)
-            for n in sorted(neighbors(pos),key=lambda cell:sum((a-b)**2 for a,b in zip(cube(cell),goal))):
+            for n in sorted(neighbors(pos, u.team),key=lambda cell:sum((a-b)**2 for a,b in zip(cube(cell),goal))):
                 if n not in seen and n not in occupied:seen.add(n);todo.append((n,path+[n]))
         if best is not None:
             old=u.pos;u.pos=best;self.emit('move',u,position=list(best),previous=list(old))
@@ -554,7 +569,9 @@ class Combat:
             raise ValueError('Independent summons need a team, identity and position')
         occupied={u.pos for u in self.units if u.alive}
         origin = owner.pos if owner is not None else position
-        slots=sorted(((r,c) for r in range(8) for c in range(7) if (r,c) not in occupied),key=lambda p:(distance(origin,p),p))
+        acting_team = owner.team if owner is not None else team
+        free = ((r, c) for r in range(8) for c in range(7) if (r, c) not in occupied)
+        slots = sorted(free, key=lambda p: landing_key(acting_team, origin, p))
         if not slots:return
         import copy
         if owner is None:
@@ -579,6 +596,7 @@ class Combat:
         u.target = u.action_kind = None
         u.attack_ready_at = u.next_action = self.t
         u.attack_generation = 0
+        u.attack_launch_id = None
         if identity is not None:
             # Independent trait summons use generic melee estimates, never owner bonuses.
             from types import SimpleNamespace
@@ -705,6 +723,7 @@ class Combat:
 
     def resolve_attack(self,u,target,generation):
         if not u.alive or generation!=u.attack_generation:return
+        u.attack_launch_id = None
         if u.status.get('stun',0)>self.t or u.status.get('disarm',0)>self.t:return
         if not target.alive or target.status.get('untargetable',0)>self.t or target.status.get('attack_untargetable',0)>self.t:return
         u.attacks+=1

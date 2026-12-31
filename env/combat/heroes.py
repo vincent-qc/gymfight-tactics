@@ -99,10 +99,14 @@ def bite(sim,u,target,multiplier=1):
     candidates=[v for v in sim.nearest(u)if distance(u.pos,v.pos)<=a['recast_range']]
     if not candidates:return
     v=min(candidates,key=lambda v:(v.hp,v.uid));delay=a['recast_seconds']
-    u.status['untargetable']=sim.t+delay;u.next_action=max(u.next_action,sim.t+delay);u.mana_locked_until=max(u.mana_locked_until,sim.t+delay)
+    until = sim.t + delay
+    u.status['untargetable'] = max(u.status.get('untargetable', 0), until)
+    u.next_action = max(u.next_action, until)
+    u.mana_locked_until = max(u.mana_locked_until, until)
     def recast():
         if not u.alive:return
-        u.status.pop('untargetable',None)
+        if u.status.get('untargetable', 0) <= until:
+            u.status.pop('untargetable', None)
         if v.alive:relocate(sim,u,v);bite(sim,u,v,a['recast_multiplier'])
     sim.later(delay,recast)
 

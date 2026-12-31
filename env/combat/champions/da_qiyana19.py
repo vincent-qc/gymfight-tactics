@@ -1,6 +1,7 @@
 """Qiyana: source equations and explicit local combat behavior. See audit_second.data.json."""
 from env.combat.champions import on_start, on_attack, on_tick, modify_incoming_damage, on_death, on_kill
-from env.combat.engine import distance, neighbors
+from env.combat.projectiles import dash_to_target
+from env.lib.hex import distance
 from env.combat.behavior import ability_ad_multiplier
 CHAMPION_ID = 'DA_Qiyana19'
 PLAN = {'cast': [],
@@ -34,11 +35,6 @@ def _line(sim,u,target):
     span=distance(u.pos,target.pos)
     return [v for v in sim.enemies(u) if distance(u.pos,v.pos)+distance(v.pos,target.pos)<=span+1]
 
-def _dash(sim,u,center):
-    occupied={v.pos for v in sim.units if v.alive and v is not u}
-    choices=[p for p in neighbors(center) if p not in occupied]
-    if choices:
-        old=u.pos;u.pos=min(choices,key=lambda p:(distance(u.pos,p),p));sim.emit('move',u,position=list(u.pos),previous=list(old))
 
 def _mana(sim,u,n,reason):
     sim.gain_mana(u,n,u,reason=reason,ignore_lock=(reason=='qiyana_blue'))
@@ -53,4 +49,4 @@ def on_cast(sim,u,target):
     for v in _line(sim,u,target):lost+=sim.damage(u,v,n if v is target else n*.5,'physical')
     if color=='green':sim.heal(u,.2*lost,u)
     if color=='blue':_mana(sim,u,10,'qiyana_blue')
-    _dash(sim,u,target.pos)
+    dash_to_target(sim, u, target, 'qiyana_dash')

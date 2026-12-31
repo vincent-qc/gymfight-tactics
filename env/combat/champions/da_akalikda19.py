@@ -1,6 +1,7 @@
 """Akali: editable initial combat hypothesis, not client-certified."""
 from env.combat.champions import modify_incoming_damage, on_death, on_kill
-from env.combat.behavior import attack_plan, distance
+from env.combat.behavior import attack_plan
+from env.lib.hex import hex_line
 CHAMPION_ID = 'DA_AkaliKDA19'
 PLAN = {'cast': [{'kind': 'physical',
            'values': [80.0, 120.0, 5999.0],
@@ -45,19 +46,13 @@ def on_attack(sim, u, target):
     attack_plan(sim, u, target, PLAN)
 
 def on_cast(sim, u, target):
-    from env.lib.hex import cube, from_cube
     paint=u.champion_state.setdefault('painted_units',[])
     ground=u.champion_state.setdefault('painted_hexes',[])
     enemies=sim.enemies(u)
     if not enemies:return
-    start=cube(u.pos)
     best=[];best_hexes=[]
     for endpoint in enemies:
-        end=cube(endpoint.pos);steps=max(1,distance(u.pos,endpoint.pos));hexes=[]
-        for i in range(steps+1):
-            f=i/steps;point=[start[k]+(end[k]-start[k])*f for k in range(3)];rounded=list(map(round,point))
-            k=max(range(3),key=lambda k:abs(rounded[k]-point[k]));rounded[k]=-sum(rounded[j] for j in range(3) if j!=k)
-            hexes.append(list(from_cube(rounded)))
+        hexes = [list(p) for p in hex_line(u.team, u.pos, endpoint.pos)]
         selected=[v for v in enemies if list(v.pos) in hexes]
         if sum(v.uid not in paint for v in selected)>sum(v.uid not in paint for v in best) or not best:best=selected;best_hexes=hexes
     for pos in best_hexes:

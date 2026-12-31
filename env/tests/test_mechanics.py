@@ -7,6 +7,7 @@ from env.combat.engine import Combat
 from env.game.combat import captivate_time
 from env.game.engine import Match
 from env.game.state import Piece
+from env.lib.hex import to_local
 from env.tests.test_combat import spec
 
 
@@ -319,6 +320,49 @@ class AbilityMechanicsTests(unittest.TestCase):
 
 
 class DirectionalFollowupTests(unittest.TestCase):
+    def test_akali_paints_both_targets_on_a_hex_boundary(self):
+        for side in (0, 1):
+            boards = [[spec("DA_AkaliKDA19")], [spec("DA_Ashe19", pos=[0, c]) for c in (5, 4)]]
+            sim = Combat(boards[::-1] if side else boards, traits=False, max_time=.5)
+            caster, = sim.living(side)
+            caster.mana = caster.stat("max_mana")
+            sim.run()
+            self.assertEqual([len(damage(sim, v)) for v in sim.enemies(caster)], [1, 1])
+            cells = caster.champion_state["painted_hexes"]
+            self.assertEqual([to_local(side, p) for p in cells], [(0, 3), (-1, 2), (-1, 1)])
+
+    def test_cast_landings_break_ties_in_caster_frame(self):
+        for name, expected in (
+            ("Zeri", [(0, 4), (-1, 4)]),
+            ("Akali_TrueDamage", [(-1, 4)]),
+            ("Lucian", [(3, 1)]),
+            ("Aurora", [(3, 0), (0, 3)]),
+        ):
+            for side in (0, 1):
+                with self.subTest(champion=name, side=side):
+                    boards = [[spec(f"DA_{name}19")], [spec("DA_Garen19", 3)]]
+                    sim = Combat(boards[::-1] if side else boards, traits=False)
+                    caster = sim.living(side)[0]
+                    caster.mana = caster.stat("max_mana")
+                    advance(sim, 1.1)
+                    moves = [to_local(side, e["position"]) for e in sim.events
+                             if e["kind"] == "move" and e["source"] == caster.uid]
+                    self.assertEqual(moves, expected)
+
+    def test_zeri_mirrored_dashes_keep_same_laser_targets(self):
+        for side in (0, 1):
+            with self.subTest(side=side):
+                enemies = [spec("DA_Garen19", 3, pos=[0, col]) for col in (3, 0)]
+                boards = [[spec("DA_Zeri19")], enemies]
+                sim = Combat(boards[::-1] if side else boards, traits=False)
+                caster = sim.living(side)[0]
+                center, outer = sim.enemies(caster)
+                caster.mana = caster.stat("max_mana")
+                caster.target = center.uid
+                advance(sim, 0.5)
+                self.assertEqual(damage(sim, center), [155] * 6)
+                self.assertEqual(damage(sim, outer), [])
+
     def test_annie_cone_uses_shared_burn_and_wound(self):
         s, u, (front, back) = fixture("Annie", [(3, 2), (3, 0)])
         s.invoke(u, "on_cast", front)

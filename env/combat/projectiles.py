@@ -10,6 +10,11 @@ import math
 from env.lib.hex import xy
 
 
+def _hit_order(distance, enemy):
+    # Tiny projection differences must not break geometric ties before the ID.
+    return round(distance, 10), enemy.uid, enemy
+
+
 def radius(unit):
     value = unit.kernel_state.get('targeting_radius_hex', .25 * (1 + .1 * (unit.star - 1)))
     if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
@@ -34,12 +39,13 @@ def segment_hits(sim, caster, destination, width):
         along = vx * dx + vy * dy
         perpendicular = abs(vx * dy - vy * dx)
         extent = radius(enemy) + width
-        if perpendicular > extent:
+        if perpendicular > extent + 1e-10:
             continue
-        reach = math.sqrt(max(0, extent * extent - perpendicular * perpendicular))
+        # At tangency, taking the square root amplifies floating-point noise.
+        reach = 0. if perpendicular >= extent - 1e-10 else math.sqrt(extent**2 - perpendicular**2)
         if along + reach < 0 or along - reach > length:
             continue
-        hits.append((max(0, along - reach), enemy.uid, enemy))
+        hits.append(_hit_order(max(0, along - reach), enemy))
     return [row[2] for row in sorted(hits)]
 
 
@@ -61,7 +67,7 @@ def ray_hits(sim, caster, origin, aim, *, angle=0., width=0., length=12., attack
         if along <= 1e-8 or along > length + 1e-8:
             continue
         if abs(vx * dy - vy * dx) <= radius(enemy) + width + 1e-8:
-            hits.append((along, enemy.uid, enemy))
+            hits.append(_hit_order(along, enemy))
     return [row[2] for row in sorted(hits)]
 
 
@@ -77,14 +83,19 @@ def relocate(sim, unit, pos, reason):
     return True
 
 
-def dash_to_target(sim, unit, target, reason):
+def move_adjacent(sim, unit, target, reason, *, acting_team):
+    """Resolve free neighbors in the caster's frame, including forced pulls."""
     from env.lib.hex import distance, landing_key, neighbors
-    if distance(unit.pos, target.pos) <= 1 or unit.status.get('root', 0) > sim.t:
+    if distance(unit.pos, target.pos) <= 1:
         return
-
-    for pos in sorted(neighbors(target.pos), key=lambda p: landing_key(unit.team, unit.pos, p)):
+    for pos in sorted(neighbors(target.pos), key=lambda p: landing_key(acting_team, unit.pos, p)):
         if relocate(sim, unit, pos, reason):
             return
+
+
+def dash_to_target(sim, unit, target, reason):
+    if unit.status.get('root', 0) <= sim.t:
+        move_adjacent(sim, unit, target, reason, acting_team=unit.team)
 
 
 def cone_hits(sim, caster, aim, reach, half_angle=60):

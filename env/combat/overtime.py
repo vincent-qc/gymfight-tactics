@@ -8,7 +8,7 @@ import math
 START = 30.0
 END = 45.0
 CC_IMMUNITY = 38.0
-CC_STATUSES = ('stun', 'root', 'disarm', 'slow')
+CC_STATUSES = ('stun', 'root', 'disarm', 'slow', 'taunted')
 
 
 def state(t):
