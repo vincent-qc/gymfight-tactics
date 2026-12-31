@@ -448,7 +448,7 @@ class Combat:
         return lost
 
     def execute(self,source,target,label='execute'):
-        if not target.alive:return 0.
+        if not target.alive or target.status.get('invulnerable', 0) > self.t:return 0.
         lost=target.hp;target.hp=0;source.damage+=lost
         self.emit('damage',source,target,amount=lost,damage_type='true',label=label,bypass_mitigation=True)
         self.die(target,source)

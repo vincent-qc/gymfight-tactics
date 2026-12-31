@@ -2,7 +2,10 @@
 from env.combat.item.helpers import *
 
 def on_attack_primary(sim,u,cid,target):
-    cap=effect(cid,'MaxStacks');count=min(u.attacks,cap)
+    s = state(u, cid)
+    cap = effect(cid, 'MaxStacks')
+    count = s['stacks'] = min(s.get('stacks', 0) + 1, cap)
     dynamic(sim,u,cid,'ad',u.base_ad*effect(cid,'ADCounter')/100*count)
-    if count==cap and not state(u,cid).get('cap'):
-        state(u,cid)['cap']=True;sim.buff(u,'as',u.definition['base_stats']['attack_speed']*effect(cid,'Bonus_AS'))
+    if count == cap and not s.get('cap'):
+        s['cap'] = True
+        sim.buff(u, 'as', u.definition['base_stats']['attack_speed'] * effect(cid, 'Bonus_AS'))

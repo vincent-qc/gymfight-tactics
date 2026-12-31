@@ -17,6 +17,29 @@ def event(t, item, before=None, unit="0:0"):
 
 
 class TimedItemsTests(unittest.TestCase):
+    def test_kraken_counts_attacks_since_each_copy_was_equipped(self):
+        normal = "DA_KrakensFury"
+        bow = "DA_Component_RecurveBow"
+        for before in ([], [bow], [normal], [normal + "_Radiant"]):
+            with self.subTest(before=before):
+                after = [i for i in before if i != bow] + [normal]
+                equip = dict(unit="0:0", t=.1, before=before, after=after)
+                sim = Combat([[spec("DA_Senna19", items=before)], [spec()]],
+                             traits=False, dt=.1, item_events=[equip])
+                holder, enemy = sim.units
+                holder.next_action = enemy.next_action = 1
+                enemy.hp = enemy.stats["max_hp"] = 100000
+                for _ in range(15):
+                    sim.resolve_attack(holder, enemy, holder.attack_generation)
+                sim.step()
+                ad, speed = holder.stat("ad"), holder.stat("as")
+                for count in range(1, 16):
+                    sim.resolve_attack(holder, enemy, holder.attack_generation)
+                    self.assertAlmostEqual(holder.stat("ad"), ad + count * .035 * holder.base_ad)
+                    if count < 15:
+                        self.assertAlmostEqual(holder.stat("as"), speed)
+                self.assertGreater(holder.stat("as"), speed)
+
     def test_urf_grants_speed_and_mana_on_each_new_component(self):
         for first, second in (("Spatula", "FryingPan"), ("FryingPan", "Spatula")):
             with self.subTest(first=first):

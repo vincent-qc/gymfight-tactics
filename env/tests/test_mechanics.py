@@ -565,6 +565,29 @@ class DirectionalFollowupTests(unittest.TestCase):
             {0.35},
         )
 
+    def test_pyke_cannot_acquire_or_execute_a_hidden_enemy(self):
+        s, u, (current, low) = fixture("Pyke", [(3, 2), (3, 6)])
+        low.hp = 1
+        s.cc(low, "untargetable", 1)
+        casts = u.casts
+        s.invoke(u, "on_tick", .05)
+        self.assertEqual(u.casts, casts)
+        s.invoke(u, "on_cast", current)
+        self.assertTrue(low.alive)
+        s.t = 1
+        s.invoke(u, "on_tick", .05)
+        self.assertFalse(low.alive)
+
+    def test_execute_respects_invulnerability_until_expiry(self):
+        s, u, (target,) = fixture("Pyke", [(3, 2)])
+        target.hp = 1
+        s.cc(target, "invulnerable", 1)
+        self.assertEqual(s.execute(u, target), 0)
+        self.assertEqual(target.hp, 1)
+        s.t = 1
+        self.assertEqual(s.execute(u, target), 1)
+        self.assertFalse(target.alive)
+
     def test_pyke_returns_to_original_target(self):
         s, u, (current, low) = fixture("Pyke", [(3, 2), (3, 6)])
         low.hp = 1
