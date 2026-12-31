@@ -77,6 +77,9 @@ class ActionHead(nn.Module):
         valid = valid[row, kind]
         state = state + self.kind_embedding(kind)
         banks = dict(banks, option=self.options.weight.expand(len(state), -1, -1))
+        # The sixth special-shop action is "skip", with no item or champion
+        # token. Give it a learned score using the existing option embedding.
+        banks['armory'] = torch.cat((banks['armory'], banks['option'][:, 5:6]), dim=1)
         # A reforger targets an inventory index, other consumables target units.
         keys = list(banks)
         tokens = torch.stack([F.pad(b, (0, 0, 0, WIDTH - b.size(1))) for b in banks.values()], 1)

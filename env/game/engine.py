@@ -170,13 +170,9 @@ class Match(Inventory,Unlocks,GameAugments,CombatAdapter,GameTraits,Loot,Carouse
         if [self.stage,self.round]in RULES['augment_rounds']:
             self.phase='augment';pick=RULES['augment_rounds'].index([self.stage,self.round])
             for p in self.living_players:
-                tier=int(self.augment_pattern[pick])
-                for modifier,delta in [('DA_AugmentedPower',1),('DA_AdvancedLoan',-1),('DA_AdvancedLoanPlus',-1)]:
-                    if modifier in p.augments and not p.augment_state[modifier].get('next_applied'):
-                        tier+=delta;p.augment_state[modifier]['next_applied']=True
-                tier=max(1,min(3,tier))
+                tier=self.begin_augment_pick(p,pick)
                 p.augment_offers=[]
-                for _ in range(3):p.augment_offers.append(self.offer_augment(p,max(1,tier),p.augment_offers))
+                for _ in range(3):p.augment_offers.append(self.offer_augment(p,tier,p.augment_offers))
         else:self.phase='planning'
         self.emit('round_start',phase=self.phase)
     @staticmethod

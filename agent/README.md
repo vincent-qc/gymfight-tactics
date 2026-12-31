@@ -104,6 +104,12 @@ has memory, reset it per game in the caller. Each beta is the probability of
 playing the teacher's action at each decision. The learner processes every
 observation and the supervised label is always the expert's choice.
 
+Pass `--explore 0.1` with `--expert` (or `explore=0.1` in Python) to explore
+on 10% of learner turns. Exploration samples a legal action type uniformly,
+then a legal ID of that type. This gives rare decisions a chance alongside
+the many movement targets. The default is zero. The CLI saves the probability
+with the run and uses the same exploration seed on restart.
+
 ```python
 from pathlib import Path
 from agent.dagger import dagger
@@ -122,6 +128,30 @@ original demonstrations and every episode collected so far. Use a fresh output
 folder for a new invocation and pass prior files in `initial` to retain them.
 No expert, demonstration corpus, RL objectives or simulator changes are included.
 
+## Full action and augment coverage
+
+Run the exhaustive check without writing demonstrations, or generate a new
+directory of one-decision exercises for the existing trainer.
+
+```sh
+python agent/data/gen/full_strategy.py --check --include-special
+python agent/data/gen/full_strategy.py --output agent/data/bc/full --include-special
+python -m agent agent/data/bc/full -o agent/checkpoints/full
+```
+
+Each example uses a pre-action Gym mask, executes the label in the match
+engine and checks shared-pool conservation. The top directory covers 3,143
+Gym IDs across 18 types and 363 solo picks. Use a different `--seed` and a new
+directory for another set of boards. These exercises deliberately oversample
+rare targets and moves. Mix them with strategic demonstrations for BC.
+
+The optional `special/` subdirectory contains the other 21 catalog IDs. These
+are injected choices for testing representation and selection, including
+partner, received-only and unavailable entries. They do not establish that
+their effects are supported. Solo matches retain their normal offer rules.
+To train on all 384 IDs, pass both `agent/data/bc/full` and
+`agent/data/bc/full/special` as input directories in the same command.
+
 ## Solo demonstration generators
 
 Run from the repository root. Start small to check the generated episodes.
@@ -135,7 +165,10 @@ python agent/data/gen/economy_strategy.py --boards 100
 python -m agent agent/data/bc/items agent/data/bc/positions agent/data/bc/augments agent/data/bc/carousel agent/data/bc/economy -o agent/checkpoints/bc --batch-size 32 --epochs 5
 ```
 
-The teachers use synthetic solo scenarios and heuristic choices. Economy
+The teachers use synthetic solo scenarios and heuristic choices. Prior picks
+use the match's eligibility and tier rules on the sampled lineup. Selection
+grants and pending choices are resolved, but earlier fights are not replayed.
+Regenerate data in fresh directories to use the wider distribution. Economy
 episodes include purchases, sales, XP, rerolls, unit moves and ending the turn.
 The [optional MLX evaluator](data/gen/general/README.md) generates additional
 simulator-verified tactical demonstrations. Add `agent/data/bc/general` as

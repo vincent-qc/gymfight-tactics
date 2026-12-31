@@ -18,7 +18,16 @@ NAME_ITEMS={norm(v['name']):k for k,v in ITEMS.items()}
 NAME_CHAMPS={norm(v['name']):k for k,v in CHAMPIONS.items()}
 
 class GameAugments(SpecialAugments):
-    def offer_augment(self,p,tier,exclude=()):
+    def begin_augment_pick(self, p, pick):
+        """Consume next-offer modifiers once, before drawing the three slots."""
+        tier = int(self.augment_pattern[pick])
+        for modifier, delta in [('DA_AugmentedPower', 1), ('DA_AdvancedLoan', -1), ('DA_AdvancedLoanPlus', -1)]:
+            if modifier in p.augments and not p.augment_state[modifier].get('next_applied'):
+                tier += delta
+                p.augment_state[modifier]['next_applied'] = True
+        return max(1, min(3, tier))
+
+    def eligible_augments(self,p,tier,exclude=()):
         variants={tag for cid in p.augments for tag in AUGMENTS[cid].get('tags',[])if tag.startswith('Augment.Variant.')}
         roundtag={2:'Early',3:'Mid',4:'Late'}.get(self.stage,'Late')
         options=[]
@@ -33,6 +42,10 @@ class GameAugments(SpecialAugments):
             if rounds and roundtag not in rounds:continue
             if v.get('trait')and not self.trait_units(p,v['trait']):continue
             options.append(cid)
+        return options
+
+    def offer_augment(self,p,tier,exclude=()):
+        options=self.eligible_augments(p,tier,exclude)
         if not options:raise RuntimeError('Supported augment pool exhausted')
         return self.rng.choice(options)
     def offer_anvil(self,p,kind='completed',count=None):

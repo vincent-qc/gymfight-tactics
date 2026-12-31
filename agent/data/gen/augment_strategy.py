@@ -9,8 +9,9 @@ import random
 import tempfile
 
 from tqdm import tqdm
-from item_strategy import (AUGMENTS, BOARDS, CHAMPIONS, FIELDS, PHASES, RULES,
-                           SUPPORTED, episode, save_episode, scenario, worker_env)
+from item_strategy import (BOARDS, CHAMPIONS, FIELDS, PHASES, RULES,
+                           episode, save_episode, scenario, worker_env)
+from env.game.state import AUGMENTS
 
 # Mobalytics Set 19 guide snapshot, Dec 2026. Nearest archetypes, not exact lineups.
 # https://mobalytics.gg/tft/comps-guide/<slug> (also used by carousel_strategy).
@@ -39,23 +40,15 @@ def board(seed, kind):
     env = worker_env()
     phase = rng.choice(tuple(PHASES)[:3 if kind == 'augments' else 4])
     pick = PHASES[phase][0]-2
-    prior = min(3, pick + int(kind == 'carousel'))
-    # Use only scenarios with enough prior solo picks. Do not inject arbitrary
-    # augments whose grant effects or automatic carousel picks were never applied.
+    choosing = kind == 'augments'
+    turn = RULES['augment_rounds'][pick][1] if choosing else 4
     for _ in range(32):
-        p = scenario(env, rng.getrandbits(62), rng.choice(tuple(BOARDS)), phase)
-        g = env.game
-        if len(p.augments) >= prior:
-            break
+        p = scenario(env, rng.getrandbits(62), rng.choice(tuple(BOARDS)), phase,
+                     turn=turn, before_pick=choosing)
+        if choosing or 'DA_HardBargain' not in p.augments:
+            break  # Hard Bargain would automatically resolve the learner's pick.
     else:
         raise RuntimeError(f'No compatible board for {kind} seed {seed}')
-    g.round = RULES['augment_rounds'][pick][1] if kind == 'augments' else 4
-    g.round_index = 3 + 7*pick + g.round-1
-    # scenario() sampled a different round. Remove current/future selections.
-    for other in g.living_players:
-        for a in other.augments[prior:]:
-            other.augment_state.pop(a, None)
-        del other.augments[prior:]
     # Infer the likely comp from visible units, avoiding access to future rolls.
     field = {u.champion for _, u in p.board}
     def overlap(name):
@@ -64,22 +57,6 @@ def board(seed, kind):
         return 2*len(field.intersection(current)) + len(field.intersection(late))
     comp = max(BOARDS, key=overlap)
     return env, p, comp, rng
-
-
-def eligible(g, p, tier):
-    """Mirror GameAugments.offer_augment for the replacement expectation."""
-    variants = {t for a in p.augments for t in AUGMENTS[a]['tags'] if t.startswith('Augment.Variant.')}
-    stage = ('Early', 'Mid', 'Late')[g.stage-2]
-    for a in sorted(SUPPORTED):
-        row = AUGMENTS[a]
-        tags = row.get('tags', [])
-        if a in p.augments or row['tier'] != f'tier{tier}' or variants.intersection(tags):
-            continue
-        rounds = [t.split('.')[-1] for t in tags if t.startswith('Augment.RoundVariant.')]
-        if rounds and stage not in rounds:
-            continue
-        if not row.get('trait') or g.trait_units(p, row['trait']):
-            yield a
 
 
 def scores(g, p, comp, pool):
@@ -119,8 +96,8 @@ def generate(seed):
     env, p, comp, rng = board(seed, 'augments')
     g = env.game
     g.phase = 'augment'
-    tier = int(g.augment_pattern[g.stage-2])
-    values = scores(g, p, comp, eligible(g, p, tier))
+    tier = g.begin_augment_pick(p, g.stage-2)
+    values = scores(g, p, comp, g.eligible_augments(p, tier))
     for _ in range(3):
         p.augment_offers.append(g.offer_augment(p, tier, p.augment_offers))
     states, labels = [], []
@@ -140,9 +117,10 @@ def generate(seed):
         obs = env.observe()
         states.append({k: obs[k] for k in FIELDS})
         labels.append(env.action_id(action))
-        if action['type'] == 'choose_augment':
-            return episode(states, labels)
         g.apply(p.index, action)
+        if action['type'] == 'choose_augment':
+            g.pool.audit(g)
+            return episode(states, labels)
         env.round_actions += 1
         env.steps += 1
 

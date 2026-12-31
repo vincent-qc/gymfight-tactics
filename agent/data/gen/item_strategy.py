@@ -19,12 +19,11 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from agent.data import FIELDS, episode, save_episode
-from env.game.augments import SUPPORTED
 from env.game.engine import Match
 from env.game.gym import TFTEnv
 from env.game.loot import BASIC_COMPONENTS
 from env.game.market import SharedPool
-from env.game.state import AUGMENTS, CHAMPIONS, RECIPES, RULES, Player, SOURCE_TO_ID
+from env.game.state import CHAMPIONS, RECIPES, RULES, Player, SOURCE_TO_ID
 
 
 def units(names):
@@ -81,7 +80,6 @@ ROLE_ITEMS = {
     'caster': 'SpearOfShojin BlueBuff AdaptiveHelm NashorsTooth',
     'marksman': 'GuinsoosRageblade KrakensFury RedBuff GiantSlayer NashorsTooth',
 }
-AUGMENT_KINDS = {'stats', 'celestial', 'electro', 'ascension', 'glass', 'group_hug'}
 PHASES = {'early': (2, (4, 5)), 'mid': (3, (5, 6, 7)), 'late': (4, (7, 8)), 'cap': (5, (8, 9))}
 BASIC_ITEMS = sorted({v for pair, v in RECIPES.items() if set(pair) <= set(BASIC_COMPONENTS)})
 
@@ -111,23 +109,6 @@ def populate(game, player, comp):
     player.gold = rng.randint(2, {2:32, 3:60, 4:55, 5:48}[stage])
     player.xp = rng.randrange(0, RULES['xp_to_next'][str(level)], 2)
     player.streak = rng.randint(-4, 4)
-    for i, (s, r) in enumerate(RULES['augment_rounds']):
-        if (s, r) <= (stage, game.round):
-            pool = [a for a, v in AUGMENTS.items() if a in SUPPORTED and v['tier'] == f'tier{game.augment_pattern[i]}'
-                    and (v.get('rule') or {}).get('kind') in AUGMENT_KINDS and a not in player.augments]
-            # A triple-prismatic lobby exhausts the two standard solo picks.
-            # Only expand on the third roll so existing seeded boards stay stable.
-            if not pool and i == 2 and game.augment_pattern[i] == 3:
-                pool = [a for a, v in AUGMENTS.items() if a in SUPPORTED and v['tier'] == 'tier3'
-                        and (v.get('rule') or {}).get('kind') == 'precision'
-                        and 'Augment.RoundVariant.Late' in v.get('tags', [])
-                        and a not in player.augments]
-            if not pool:
-                raise ValueError(f'No solo augment for pattern {game.augment_pattern}, pick {i+1}')
-            aug = rng.choice(pool)
-            player.augments.append(aug)
-            player.augment_state[aug] = {}
-
     core = early if stage == 2 else mid if stage == 3 else late
     max_cost = (2 if level == 4 else 3) if stage == 2 else (3 if level < 7 else 4) if stage == 3 else 5
     flex = [cid for cid, row in CHAMPIONS.items() if row['cost'] <= min(max_cost, 4)
@@ -179,11 +160,52 @@ def populate(game, player, comp):
             best.items.append(item)
 
 
-def scenario(env, seed, comp, phase):
+def prior_picks(env, prior):
+    """Apply real selection hooks to synthetic boards, without simulating past fights."""
+    game = env.game
+    current = game.stage, game.round, game.round_index
+    for pick, (stage, turn) in enumerate(RULES['augment_rounds'][:prior]):
+        game.stage, game.round = stage, turn
+        game.round_index = 3 + 7*(stage-2) + turn-1
+        for p in game.living_players:
+            tier = game.begin_augment_pick(p, pick)
+            p.augment_offers = [game.offer_augment(p, tier)]
+            game.select_augment(p, 0)
+            if not p.alive:
+                return False
+            while p.choices:
+                game.apply(p.index, env.baseline.choose(game, p.index))
+            if not game.can_end(p):
+                return False
+            # Dummify replaces the entire board with a benched grant.
+            if not p.board or game.used_team_size(p) > game.team_cap(p):
+                game.prepare_board(p)
+    game.stage, game.round, game.round_index = current
+    return True
+
+
+def scenario(env, seed, comp, phase, *, turn=None, before_pick=False):
+    # A health cost can kill an already low-HP player, or a cap change can
+    # require more bench space than a sampled board has. Resample the lobby.
+    rng = random.Random(seed)
+    for _ in range(32):
+        player = make_lobby(env, seed, comp, phase, turn)
+        game = env.game
+        date = (game.stage, game.round)
+        prior = sum((s, r) < date or ((s, r) == date and not before_pick)
+                    for s, r in RULES['augment_rounds'])
+        if prior_picks(env, prior):
+            game.pool.audit(game)
+            return player
+        seed = rng.getrandbits(62)
+    raise RuntimeError('Unable to sample a playable lobby')
+
+
+def make_lobby(env, seed, comp, phase, turn):
     stage, levels = PHASES[phase]
     game = Match(seed, domain_randomization=False)
     rng = game.rng
-    game.phase, game.stage, game.round = 'planning', stage, rng.choice((1, 2, 3, 5, 6))
+    game.phase, game.stage, game.round = 'planning', stage, turn or rng.choice((1, 2, 3, 5, 6))
     game.round_index = 3 + 7*(stage-2) + game.round-1
     game.players, game.pool = [Player(i) for i in range(8)], SharedPool()
     env.game, env.player = game, rng.randrange(8)
@@ -209,7 +231,6 @@ def scenario(env, seed, comp, phase):
     if rng.random() < .4:
         player.items[:2] = [rng.choice(BASIC_ITEMS)]
     rng.shuffle(player.items)
-    game.pool.audit(game)
     return player
 
 
@@ -238,7 +259,9 @@ def plan(game, player):
                     if score + future > best:
                         best, moves = score + future, [(indices, slot)] + tail
         return best, moves
-    return search(list(range(len(player.items))))[1]
+    # Extra loot from prior picks remains visible, but avoid factorial
+    # planning over an arbitrarily large inventory.
+    return search(list(range(min(4, len(player.items)))))[1]
 
 
 def generate(env, seed, comp, phase):

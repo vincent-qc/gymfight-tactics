@@ -81,6 +81,7 @@ During training type status, save or stop and press Enter. Ctrl-C also saves and
     group.add_argument('--expert', help='importable module:function accepting obs and returning a Gym ID')
     group.add_argument('--betas', nargs='+', type=float, help='teacher probabilities per round (default 0.5 0.25 0)')
     group.add_argument('--games', type=int, help='games per round (default 1)')
+    group.add_argument('--explore', type=float, help='probability of exploring a legal action on learner turns (default 0)')
     args = parser.parse_args()
     if args.resume and (args.init or args.episodes):
         parser.error('--resume reuses the saved episodes. Use --init for a new dataset.')
@@ -92,6 +93,8 @@ During training type status, save or stop and press Enter. Ctrl-C also saves and
         value = getattr(args, name)
         if value is not None and (value <= 0 or not math.isfinite(value)):
             parser.error(f'{name} must be positive')
+    if args.explore is not None and (not args.expert or not 0 <= args.explore <= 1):
+        parser.error('--explore requires --expert and a probability in [0,1]')
     if args.betas and any(not 0 <= b <= 1 for b in args.betas):
         parser.error('betas must be between 0 and 1')
     if args.device == 'auto':
@@ -136,7 +139,7 @@ def setup(args):
                 files[str(path.resolve())] = fingerprint(path)
         options = dict(batch_size=args.batch_size or 4, steps=args.steps or 16, seed=args.seed or 0,
                        lr=args.lr or 3e-4, expert=args.expert, games=args.games or 1,
-                       betas=args.betas or [.5, .25, 0.])
+                       betas=args.betas or [.5, .25, 0.], explore=args.explore or 0.)
         torch.manual_seed(options['seed'])
         model = restore(checkpoint(args.init), args.device)[0] if args.init else Policy().to(args.device)
         opt = torch.optim.AdamW(model.parameters(), lr=options['lr'])
@@ -229,7 +232,8 @@ def train(monitor):
                     seed = cfg['seed'] + r*cfg['games'] + run['game']
                     beta = cfg['betas'][r]
                     print(f"round {r+1}/{len(cfg['betas'])} | game {run['game']+1}/{cfg['games']} | beta {beta}", flush=True)
-                    data = rollout(env, model, expert, beta=beta, seed=seed, on_decision=monitor.decision)
+                    data = rollout(env, model, expert, beta=beta, seed=seed,
+                                   explore=cfg.get('explore', 0.), on_decision=monitor.decision)
                     if data is None:
                         return
                     folder = monitor.output.parent / (monitor.output.stem + '-episodes')

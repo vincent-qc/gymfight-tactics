@@ -2,6 +2,7 @@
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import torch
@@ -78,6 +79,23 @@ class AgentTests(unittest.TestCase):
             model, opt = restore(ckpt)
             self.assertTrue(opt.state)
             self.assertTrue(torch.equal(model.act(self.obs)[1], self.p.act(self.obs)[1]))
+
+    def test_exploration_is_seeded_masked_and_keeps_expert_labels(self):
+        env = TwoSteps(self.obs)
+        teacher = self.valid[0]
+        expert = lambda obs: teacher
+        args = dict(seed=31, beta=0, explore=1)
+        first = rollout(env, self.p, expert, **args)
+        second = rollout(env, self.p, expert, **args)
+        np.testing.assert_array_equal(first['executed'], second['executed'])
+        self.assertTrue((first['labels'] == teacher).all())
+        self.assertTrue(np.isin(first['executed'], self.valid).all())
+        self.assertTrue((first['executed'] != teacher).any())
+        with patch('agent.dagger.explore_action', side_effect=AssertionError):
+            rollout(env, self.p, expert, seed=31, beta=1, explore=1)
+            rollout(env, self.p, expert, seed=31, beta=0, explore=0)
+        with self.assertRaises(ValueError):
+            rollout(env, self.p, expert, seed=31, beta=0, explore=1.1)
 
     def test_dagger(self):
         env = TwoSteps(self.obs)

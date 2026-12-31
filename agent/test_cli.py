@@ -53,7 +53,7 @@ class CliTests(unittest.TestCase):
         with patch('env.game.gym.TFTEnv', return_value=env), redirect_stdout(StringIO()), \
                 patch.object(cli, 'import_module') as module:
             module.return_value.expert = expert
-            m = monitor_for('--expert', 'fake:expert', '--betas', '1', '0',
+            m = monitor_for('--expert', 'fake:expert', '--explore', '0.4', '--betas', '1', '0',
                             '--init', self.init, '-o', output)
             original = m.decision
 
@@ -66,6 +66,7 @@ class CliTests(unittest.TestCase):
             m.save('stopped')
             self.assertEqual(len(m.run['files']), 1)
             resumed = monitor_for('--resume', output)
+            self.assertEqual(resumed.run['options']['explore'], .4)
             cli.train(resumed)
             self.assertEqual(len(resumed.run['files']), 2)
             self.assertEqual(resumed.run['decisions'], 6)
