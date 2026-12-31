@@ -10,7 +10,7 @@ PLAN = {'cast': [],
  'effect_seconds': 1.0,
  'source_lock_seconds': 4,
  'estimate': True,
- 'limitations': ['Steal usesone-secondticks; exactfractionaldraincadenceunknown'],
+ 'limitations': ['First drain assumed one tick after the cast effect.'],
  'mana_lock_seconds': 4,
  'source_cast_seconds': 1,
  'channel_seconds': 3,
@@ -26,10 +26,7 @@ def _n(u,key):
 def _ap(u,key):
     return _n(u,key)*u.stat('ap')/100
 
-def _after(sim,u,delay,fn):
-    if delay<=0:
-        if u.alive:fn()
-    else:sim.later(delay,lambda:fn() if u.alive else None)
+DRAIN_TICK_SECONDS = 0.25
 
 def _period(u,key,period,dt):
     elapsed=u.champion_state.get(key,0)+dt
@@ -37,17 +34,29 @@ def _period(u,key,period,dt):
         u.champion_state[key]=elapsed-period;return True
     u.champion_state[key]=elapsed;return False
 
-def on_cast(sim,u,target):
-    sim.heal(u,_ap(u,'APHealBase'),u);sim.buff(u,'durability',.15,3)
-    choices=sim.nearest(u)[:3]
-    for i in range(3):
-        def drain():
-            for v in choices:
-                if not v.alive:continue
-                n=min(_ap(u,'APHealthToSteal')/3,max(0,v.stat('max_hp')-1))
-                sim.buff(v,'max_hp',-n);v.hp=min(v.hp,v.stat('max_hp'))
-                sim.buff(u,'max_hp',n);sim.heal(u,n,u)
-        _after(sim,u,i+1,drain)
+def on_cast(sim, u, target):
+    duration = PLAN['channel_seconds']
+    ticks = round(duration / DRAIN_TICK_SECONDS)
+    sim.heal(u, _ap(u, 'APHealBase'), u)
+    sim.buff(u, 'durability', .15, duration)
+    choices = sim.nearest(u)[:3]
+
+    def drain():
+        if not u.alive:
+            return
+        for v in choices:
+            if not v.alive:
+                continue
+            n = min(_ap(u, 'APHealthToSteal') / ticks, max(0, v.stat('max_hp') - 1))
+            if n <= 0:
+                continue
+            sim.buff(v, 'health_drained', n)
+            v.hp = min(v.hp, v.stat('max_hp'))
+            sim.buff(u, 'max_hp', n)
+            sim.heal(u, n, u)
+
+    for i in range(1, ticks + 1):
+        sim.later(i * DRAIN_TICK_SECONDS, drain)
 
 def on_tick(sim,u,dt):
     if _period(u,'thresh_captivate',6,dt):

@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 
 from env.combat.engine import CHAMPIONS, Combat
+from env.combat.patch19_2 import PATCH, SPELLS
 
 root = Path("data/rules/sources")
 raw = json.loads((root / "units.data.json").read_text())
@@ -91,6 +92,13 @@ def probe_physical(cid, star, ad, ap):
     ]
     return hits, u
 
+
+patched_dual_ad = {
+    "Aphelios": "ADDamage",
+    "Camille": "ADDamage",
+    "Jinx": "DamagePerMissileAD",
+    "Tristana": "ADDamage",
+}
 
 single = {
     "Ashe": "ArrowDamageAD",
@@ -203,7 +211,7 @@ def probe_nonphysical(row, m, name, var, b):
 
                 return observe
 
-            for k in ("damage", "heal", "shield", "buff", "dot"):
+            for k in ("damage", "heal", "shield", "buff"):
                 setattr(sim, k, wrap(k, getattr(sim, k)))
             if name in ("Nunu", "Kennen"):
                 # An elapsed argument alone does not advance the combat clock.
@@ -217,7 +225,8 @@ def probe_nonphysical(row, m, name, var, b):
                     m.on_attack(sim, u, v)
                 if name == "TwistedFate":
                     m.basic_attack(sim, u, v)
-            while sim.queue and sim.queue[0][0] <= 4:
+            until = 15 if name == "RenataGlasc" else 5
+            while sim.queue and sim.queue[0][0] <= until:
                 sim.t, _, callback = heapq.heappop(sim.queue)
                 callback()
             kind = (
@@ -227,8 +236,6 @@ def probe_nonphysical(row, m, name, var, b):
                 if name in ("Shyvana", "Rell", "Taric", "Tibbers")
                 else "buff"
                 if name in ("Lulu", "Swain")
-                else "dot"
-                if name == "RenataGlasc"
                 else "damage"
             )
             row["event"] = kind
@@ -265,15 +272,16 @@ def probe_nonphysical(row, m, name, var, b):
             if name == "RenataGlasc":
                 expect *= 2
             values = counts[kind]
-            actual = (
-                sum(values[::2])
-                if name == "Malzahar"
-                else sum(values)
-                if name == "SeraphineIndie"
-                else values[0]
-                if values
-                else None
-            )
+            actual = values[0] if values else None
+            if name == "Malzahar":
+                # The two beam pulses precede each splash packet.
+                actual = sum(values[::3]) + sum(values[1::3]) if len(values) == 12 else None
+            elif name == "RenataGlasc":
+                actual = sum(values) if len(values) == 60 else None
+            elif name == "Nasus":
+                actual = sum(values[:2])
+            elif name in ("SeraphineIndie", "Yorick"):
+                actual = sum(values)
             row["results"].append(
                 {
                     "star": star,
@@ -304,6 +312,10 @@ def audit():
         name = c[3:-2]
         t = src["ability"]
         var = {x["name"]: x["value"] for x in t["variables"]}
+        fields = SPELLS.get(c, {})
+        patched = dict(var)
+        for key, (values, *_) in fields.items():
+            patched[key] = [values[0], *values, values[-1]]
         b = {**CHAMPIONS[c]["base_stats"], **m.BASE_STATS_OVERRIDES}
         diff = {
             key: [b[key], src["stats"][x]]
@@ -331,12 +343,24 @@ def audit():
             )
             if b[key] != src["stats"][x]
         }
+        matches = m.SOURCE_VARIABLES == patched
+        for values, *paths in fields.values():
+            for idx, *term in paths:
+                packet = p["cast"][idx]
+                if term:
+                    packet = packet["terms"][term[0]]
+                matches &= packet["values"] == values
+        if c == "DA_19_Ahri":
+            matches = (list(m.FOX_FIRES_PER_CAST) == patched["FoxFiresPerCast"][1:4]
+                       and p["cast"][0]["values"] == patched["APDamageBase"][1:4]
+                       and p["cast"][1]["values"] == patched["APDamageSecondary"][1:4])
         row = {
             "id": c,
             "source_id": k,
             "module": m.__file__.split("/env/")[-1],
             "module_sha256": hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest(),
             "variables_match": m.SOURCE_VARIABLES == var,
+            "patched_variables_match": matches,
             "cast_lock_match": (
                 p.get("source_cast_seconds"),
                 p.get("mana_lock_seconds"),
@@ -356,7 +380,7 @@ def audit():
         )
         if not dual and name not in single:
             row["template"] = t["descriptionTemplate"]
-            probe_nonphysical(row, m, k[3:-2], var, b)
+            probe_nonphysical(row, m, k[3:-2], patched, b)
             continue
         if dual:
             aa, bb = [[float(x) for x in g.split("/")] for g in dual.groups()]
@@ -365,8 +389,12 @@ def audit():
                 for calc in raw[k]["ability"]["calculations"].values()
             ), c
             assert all(any(v[1:4] == a for v in var.values()) for a in [aa, bb]), c
+            if name in patched_dual_ad:
+                key = patched_dual_ad[name]
+                assert var[key][1:4] == aa, c
+                aa = patched[key][1:4]
         else:
-            aa = var[single[name]][1:4]
+            aa = patched[single[name]][1:4]
             bb = [0, 0, 0]
         index = {"Draven": 1, "Jhin": 1, "Yasuo": 1}.get(name, 0)
         row.update(
@@ -410,9 +438,13 @@ def audit():
             if all(x["actual"] is not None for x in row["results"])
             else "unresolved"
         )
+    for row in rows:
+        if not row["patched_variables_match"] and row["formula_status"] == "pass":
+            row["formula_status"] = "variable mismatch"
     data = {
+        "patch": PATCH,
         "sources": sources,
-        "method": "Normalized AD relative to unmodified star-specific attack damage. 94 active modules checked for declarations. Direct isolated champion hooks, one adjacent high-health enemy, traits disabled, seed 0, 4s scheduled effects. Physical cases use first raw physical hit except Draven vortex, Jhin fourth shot and Yasuo third-cast AoE. Tristana last bomb doubled. Yone uses higher stat. Renekton includes current max HP. Other cases compare the named hook input before mitigation or caps. Taliyah uses her wave at three stars, Nidalee uses cougar, Twisted Fate uses empowered basic attack. Only the selected component is scored. This is a source consistency test, not client certification.",
+        "method": "Normalized AD relative to unmodified star-specific attack damage. 94 active modules checked for declarations. Direct isolated champion hooks, one adjacent high-health enemy, traits disabled, seed 0, up to 5s of scheduled effects (15s for Renata). Physical cases use first raw physical hit except Draven vortex, Jhin fourth shot and Yasuo third-cast AoE. Tristana last bomb doubled. Yone uses higher stat. Renekton includes current max HP. Other cases compare the named hook input before mitigation or caps. Taliyah uses her wave at three stars, Nidalee uses cougar, Twisted Fate uses empowered basic attack. Only the selected component is scored. This is a source consistency test, not client certification.",
         "rows": rows,
     }
     return data

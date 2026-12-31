@@ -34,6 +34,8 @@ PLAN = {'cast': [{'kind': 'heal',
  'timing_status': 'accepted_tftraits_reference'}
 SOURCE_VARIABLES = {'HealAP': [60, 60, 66, 74, 74], 'DamageAP': [60, 60, 80, 100, 100]}
 apply_spell(CHAMPION_ID, SOURCE_VARIABLES, PLAN)
+BOISTEROUS_SECONDS = 5
+HEAL_TICK_SECONDS = 0.25
 
 def on_start(sim, u):
     if 'Caster' in u.definition['role_source']:
@@ -43,9 +45,17 @@ def on_attack(sim, u, target):
     if sim.t<u.champion_state.get('boisterous_until',0):_packet(sim,u,target,1,u.champion_state.get('boisterous_multiplier',1))
 
 def on_cast(sim, u, target):
-    count=sum(v.star==3 and 'DA_KDA19' in v.definition['traits'] for v in sim.allies(u))
-    u.champion_state['boisterous_until']=sim.t+5;u.champion_state['boisterous_multiplier']=1+.12*count
-    for tick in range(1,6):sim.later(tick,lambda:_packet(sim,u,u,0,u.champion_state.get('boisterous_multiplier',1)) if u.alive else None)
+    count = sum(v.star == 3 and 'DA_KDA19' in v.definition['traits'] for v in sim.allies(u))
+    multiplier = 1 + .12 * count
+    u.champion_state['boisterous_until'] = sim.t + BOISTEROUS_SECONDS
+    u.champion_state['boisterous_multiplier'] = multiplier
+
+    def heal_tick():
+        if u.alive:
+            _packet(sim, u, u, 0, multiplier * HEAL_TICK_SECONDS)
+
+    for tick in range(1, round(BOISTEROUS_SECONDS / HEAL_TICK_SECONDS) + 1):
+        sim.later(tick * HEAL_TICK_SECONDS, heal_tick)
 
 def on_tick(sim, u, dt):
     second = int(sim.t)

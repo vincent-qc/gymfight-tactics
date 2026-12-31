@@ -143,7 +143,8 @@ def boost(sim,u,**stats):
         elif key=='as_pct':sim.buff(u,'as',u.base_as*value)
         elif key=='mana':sim.gain_mana(u,value,reason='augment')
         else:sim.buff(u,key,value)
-    u.hp+=max(0,u.stat('max_hp')-before)
+    if u.hp > 0:
+        u.hp += max(0, u.stat('max_hp') - before)
 
 
 def precision(sim,u,crit=0,crit_mult=0):
@@ -603,7 +604,7 @@ def on_death(sim,victim,killer,credited):
         for v in sim.enemies(victim):
             if distance(victim.pos,v.pos)<=1:sim.cc(v,'captivated',4,source=victim);sim.cc(v,'stun',4,source=victim)
     for cid,p,ctx in selections(sim,1-victim.team,'orbs'):
-        all_allies=units(sim,1-victim.team)
+        all_allies = [u for u in units(sim, 1 - victim.team) if u.hp > 0]
         nearby=[u for u in all_allies if distance(u.pos,victim.pos)<=p['radius']]
         chosen=min(nearby,key=lambda u:(u.hp/max(1,u.stat('max_hp')),distance(u.pos,victim.pos),u.uid))if nearby else min(all_allies,key=lambda u:(distance(u.pos,victim.pos),u.uid),default=None)
         if chosen:sim.heal(chosen,p['heal'])

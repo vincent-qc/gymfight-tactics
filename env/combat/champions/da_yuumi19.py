@@ -11,9 +11,8 @@ PLAN = {'cast': [],
  'effect_seconds': 0.365,
  'source_lock_seconds': 1,
  'estimate': True,
- 'limitations': ['Transfer recipient estimated by caster proximity',
-                 'MRreductionperdisc interpretedstacking; exactdiscdamagewhileattached '
-                 'ambiguousvariableDoTnameversustext'],
+ 'limitations': ['Transfer recipient estimated by caster proximity.',
+                 'Each disc retains its own one-second MR reduction timer on transfer.'],
  'mana_lock_seconds': 1,
  'source_cast_seconds': 1,
  'channel_seconds': 0,
@@ -29,26 +28,21 @@ def _n(u,key):
 def _ap(u,key):
     return _n(u,key)*u.stat('ap')/100
 
-def _period(u,key,period,dt):
-    elapsed=u.champion_state.get(key,0)+dt
-    if elapsed+1e-8>=period:
-        u.champion_state[key]=elapsed-period;return True
-    u.champion_state[key]=elapsed;return False
-
 def on_start(sim,u):
     sim.buff(u,'mana_regen',2)
 
-# The pinned 19.1 units export and TFT Codex agree on five, while the
-# TFTraits description above says four. Keep timing and effect sources distinct.
 TOPPLE_COUNT = 5
 
 
-def _attach(sim, u, target, incoming):
+def _attach(sim, u, target, incoming, deadlines):
     discs = u.champion_state.setdefault('discs:' + target.uid, [])
+    timers = u.champion_state.setdefault('disc_mr:' + target.uid, [])
     discs.extend(incoming)
+    timers.extend(deadlines)
     while target.alive and len(discs) >= TOPPLE_COUNT:
         total = sum(discs[:TOPPLE_COUNT])
         del discs[:TOPPLE_COUNT]
+        del timers[:TOPPLE_COUNT]
         sim.damage(u, target, .45 * total, 'magic')
         choices = [v for v in sim.nearest(u) if v is not target]
         choices.sort(key=lambda v: distance(v.pos, target.pos))
@@ -62,21 +56,22 @@ def on_cast(sim, u, target):
             sim.damage(u, target, raw, 'magic')
         recipient = target if target.alive else next(iter(sim.nearest(u)), None)
         if recipient:
-            _attach(sim, u, recipient, [raw])
+            _attach(sim, u, recipient, [raw], [sim.t + 1])
 
 
 def on_enemy_death(sim, u, victim):
     discs = u.champion_state.pop('discs:' + victim.uid, [])
+    timers = u.champion_state.pop('disc_mr:' + victim.uid, [])
     if discs:
         choices = sim.nearest(u)
         if choices:
-            _attach(sim, u, choices[0], discs)
-
+            _attach(sim, u, choices[0], discs, timers)
 
 
 def on_tick(sim, u, dt):
-    if _period(u, 'disc_mr', 1, dt):
-        for v in sim.enemies(u):
-            count = len(u.champion_state.get('discs:' + v.uid, []))
-            if count:
-                sim.buff(v, 'mr', -count)
+    for victim in sim.enemies(u):
+        timers = u.champion_state.get('disc_mr:' + victim.uid, ())
+        for i, due in enumerate(timers):
+            if sim.t + 1e-8 >= due:
+                sim.buff(victim, 'mr', -1)
+                timers[i] += 1

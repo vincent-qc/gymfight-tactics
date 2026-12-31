@@ -9,8 +9,7 @@ PLAN = {'cast': [],
  'effect_seconds': 0.197,
  'source_lock_seconds': 0.933,
  'estimate': True,
- 'limitations': ['Toxin unpoisonedprioritymarker persists afterexpiration; stacking refresh rules '
-                 'not exported'],
+ 'limitations': ['Toxin applications expire independently; refresh rules not exported'],
  'mana_lock_seconds': 0.933,
  'source_cast_seconds': 0.933,
  'channel_seconds': 0,
@@ -29,10 +28,28 @@ def _ap(u,key):
 def on_start(sim,u):
     sim.buff(u,'mana_regen',2)
 
-def on_cast(sim,u,target):
-    choices=[v for v in sim.nearest(u) if v is not target]
-    choices.sort(key=lambda v:bool(u.champion_state.get('toxin:'+v.uid)))
-    for v,count in [(target,2)]+[(v,1) for v in choices[:2]]:
-        u.champion_state['toxin:'+v.uid]=u.champion_state.get('toxin:'+v.uid,0)+count
-        sim.dot(u,v,_ap(u,'ToxinDamageAP')*count,15,'magic')
-        sim.cc(v,'captivated',6 if v.star<u.star else 3)
+TOXIN_DURATION = 15
+TICK_RATE = .25
+
+
+def _apply_toxin(sim, u, victim, stacks):
+    key = 'toxin:' + victim.uid
+    u.champion_state[key] = u.champion_state.get(key, 0) + stacks
+    damage = _ap(u, 'ToxinDamageAP') * stacks
+
+    def expire():
+        u.champion_state[key] -= stacks
+        if not u.champion_state[key]:
+            del u.champion_state[key]
+
+    sim.dot(u, victim, damage, TOXIN_DURATION, interval=TICK_RATE)
+    sim.later(TOXIN_DURATION, expire)
+    sim.cc(victim, 'captivated', 6 if victim.star < u.star else 3)
+
+
+def on_cast(sim, u, target):
+    choices = [v for v in sim.nearest(u) if v is not target]
+    choices.sort(key=lambda v: bool(u.champion_state.get('toxin:' + v.uid)))
+    _apply_toxin(sim, u, target, 2)
+    for victim in choices[:2]:
+        _apply_toxin(sim, u, victim, 1)

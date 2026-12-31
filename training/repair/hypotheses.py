@@ -42,11 +42,6 @@ class Edit:
             if source.count(start) != 1:
                 raise ValueError('Recheck cast hook')
             source = source.replace(start, start + '\n    snapshot=' + self.before)
-        if self.axis == 'field_center':
-            for anchor in ('distance(ally.pos,u.pos)', '_area(sim,u,u.pos,2)'):
-                if source.count(anchor) != 1:
-                    raise ValueError('Recheck Nasus field')
-                source = source.replace(anchor, anchor.replace('u.pos', 'center'))
         return source
 
 
@@ -166,7 +161,7 @@ def options(champions, context=()):
             "        u.champion_state['flow']=True\n"
             f"        u.items_state['move_speed_multiplier']=u.items_state.get('move_speed_multiplier',1.)*{multiplier}")
     add('DA_Nasus19', 'spell_geometry', 'field_center', 'stationary',
-        '    for i in range(5):\n        def field():', '    center=u.pos\n    for i in range(5):\n        def field():')
+        '    def field():\n        center = u.pos', '    center = u.pos\n\n    def field():')
     # Preserve all coefficients while testing release-time vs per-hit AD/AP.
     for cid, ad, ap in [('DA_Samira19', 'DamageAD', 'DamageAP'),
                         ('DA_Viego19', 'DamagePerSwordAD', 'DamagePerSwordAP'),
@@ -182,12 +177,14 @@ def options(champions, context=()):
     for degree in (12, 20):
         add('DA_Graves19', 'spell_geometry', 'bullet_spread', degree, '(-32, -16, 0, 16, 32)',
             str(tuple(degree * i for i in range(-2, 3))))
-    for ticks in (1, 2, 4):
-        add('DA_Thresh19', 'multihit_spacing', 'drain_phase', ticks,
-            '_after(sim,u,i+1,drain)', f'_after(sim,u,i+{ticks}/5,drain)')
+    # Shift the first pulse within one interval, preserving cadence and totals.
+    for offset in (.05, .10, .15):
+        add('DA_Thresh19', 'multihit_spacing', 'drain_phase', offset,
+            'sim.later(i * DRAIN_TICK_SECONDS, drain)',
+            f'sim.later((i - 1) * DRAIN_TICK_SECONDS + {offset}, drain)')
     for duration in (2, 3, 4):
         add('DA_Yorick19', 'multihit_spacing', 'zone_duration', duration,
-            "duration=max(1,PLAN['cast_seconds']-PLAN['effect_seconds'])", f'duration={duration}')
+            "duration = max(1, PLAN['cast_seconds'] - PLAN['effect_seconds'])", f'duration={duration}')
     add('DA_Zoe19', 'proc_stacking', 'overkill_scaling', 'unspent_raw_fraction',
         "excess=packet.get('calculation',{}).get('overkill',0)",
         "excess=packet.get('calculation',{}).get('overkill',0)\n"
@@ -215,14 +212,13 @@ def options(champions, context=()):
     add('DA_Draven19', 'interruption', 'vortex_after_death', True,
         '            if not u.alive:return\n            victims=', '            victims=')
     add('DA_Swain19', 'multihit_spacing', 'initial_pulse', 'immediate',
-        "u.champion_state['swain_bonus_damage']=0", "u.champion_state['swain_bonus_damage']=0;u.champion_state['swain_pulse']=1")
-    for ticks in (2, 8):
-        add('DA_Zac19', 'multihit_spacing', 'heal_ticks', ticks,
-            'for i in range(4):\n        _after(sim,u,(i+1)*duration/4,lambda:sim.heal(u,total/4,u))',
-            f'for i in range({ticks}):\n        _after(sim,u,(i+1)*duration/{ticks},lambda:sim.heal(u,total/{ticks},u))')
+        "u.champion_state['swain_pulse'] = sim.t + PULSE_SECONDS", "u.champion_state['swain_pulse'] = sim.t")
+    for offset in (.05, .15):
+        add('DA_Zac19', 'multihit_spacing', 'heal_phase', offset,
+            '_after(sim, u, i * HEAL_TICK_SECONDS,',
+            f'_after(sim, u, (i - 1) * HEAL_TICK_SECONDS + {offset},')
     add('DA_Malzahar19', 'proc_stacking', 'shred_order', 'before_beam',
-        "sim.damage(u, target, _ap(u,'DamageAP')/4, 'magic')",
-        "sim.cc(target,'shred',4)\n                sim.damage(u, target, _ap(u,'DamageAP')/4, 'magic')")
+        'SHRED_BEFORE_BEAM = False', 'SHRED_BEFORE_BEAM = True')
     for model in [*Model().neighbors(0), *children(Model(), True)]:
         add('*', 'movement_order', 'movement', model, file='engine.py')
     add('*', 'movement_order', 'path_tie', 'reverse', 'sorted(neighbors(pos),key=', 'sorted(reversed(list(neighbors(pos))),key=', 'engine.py')

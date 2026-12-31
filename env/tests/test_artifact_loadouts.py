@@ -138,6 +138,19 @@ for artifact in sorted(ART):
 
 
 class ItemSurvivalTests(unittest.TestCase):
+    def test_sett_gains_amplified_health_without_erasing_damage(self):
+        for artifact, gain in [('MogulsMail', 3), ('ForbiddenIdol', 50)]:
+            with self.subTest(artifact=artifact):
+                sim = arena('Sett', ['DA_Artifact_' + artifact])
+                holder, _, enemy, _ = sim.units
+                before = holder.hp
+                sim.damage(enemy, holder, 100, 'true')
+                if artifact == 'ForbiddenIdol':
+                    sim.shield(holder, 100)
+                    self.assertAlmostEqual(sum(s[1] for s in holder.shields), 50)
+                self.assertAlmostEqual(holder.stat('max_hp'), before + gain * 1.3)
+                self.assertAlmostEqual(holder.hp, holder.stat('max_hp') - 100)
+
     def test_mail_does_not_prevent_crest_death_shield(self):
         for remaining in (1, 0, -10000):
             with self.subTest(remaining=remaining):
@@ -203,3 +216,21 @@ class ItemSurvivalTests(unittest.TestCase):
                         self.assertAlmostEqual(sum(s[1] for s in u.shields), initial * (1 - quarter / 4))
                     advance(sim, duration)
                     self.assertFalse(u.shields)
+
+
+class RetaliationTests(unittest.TestCase):
+    def test_retaliation_can_heal_a_survivor_but_cannot_undo_a_lethal_hit(self):
+        for health in (1, 400):
+            with self.subTest(health=health):
+                holder = spec('DA_Senna19', items=['DA_BrambleVest', 'DA_Bloodthirster'])
+                sim = Combat([[holder], [spec('DA_Camille19', 3)]], traits=False)
+                defender, attacker = sim.units
+                defender.hp = health
+                sim.damage(attacker, defender, 100, 'true', label='attack', can_crit=False)
+                self.assertLess(attacker.hp, attacker.stat('max_hp'))
+                if health == 1:
+                    self.assertFalse(defender.alive)
+                    self.assertEqual(defender.hp, 0)
+                else:
+                    hit = next(e for e in sim.events if e['kind'] == 'damage' and e['target'] == defender.uid)
+                    self.assertGreater(defender.hp, hit['calculation']['hp_after'])

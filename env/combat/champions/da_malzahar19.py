@@ -9,8 +9,7 @@ PLAN = {'cast': [],
  'effect_seconds': 0.352,
  'source_lock_seconds': 2.469,
  'estimate': True,
- 'limitations': ['First tick at first exported effect; pulse interpolation every0.5s; exact '
-                 'beam/projectile collision unverified'],
+ 'limitations': ['The first beam pulse is assumed to arrive after one interval.'],
  'mana_lock_seconds': 2.469,
  'source_cast_seconds': 2.469,
  'channel_seconds': 0,
@@ -28,20 +27,29 @@ def _ap(u,key):
 def _area(sim,u,center,radius):
     return [v for v in sim.enemies(u) if distance(v.pos,center)<=radius]
 
-def _after(sim,u,delay,fn):
-    if delay<=0:
-        if u.alive:fn()
-    else:sim.later(delay,lambda:fn() if u.alive else None)
+BEAM_INTERVAL = .25
+BEAM_SECONDS = 2
+SHRED_BEFORE_BEAM = False
 
-def on_start(sim,u):
-    sim.buff(u,'mana_regen',2)
 
-def on_cast(sim,u,target):
-    for i in range(4):
-        def pulse():
-            if target.alive:
-                sim.damage(u, target, _ap(u,'DamageAP')/4, 'magic')
-                for v in _area(sim,u,target.pos,1):
-                    sim.cc(v,'shred',4)
-                    sim.damage(u,v,_ap(u,'SecondaryDamageAP'),'magic')
-        _after(sim,u,(i+1)*.5,pulse)
+def on_start(sim, u):
+    sim.buff(u, 'mana_regen', 2)
+
+
+def on_cast(sim, u, target):
+    ticks = round(BEAM_SECONDS / BEAM_INTERVAL)
+
+    def pulse(explode):
+        if not u.alive or not target.alive:
+            return
+        if explode and SHRED_BEFORE_BEAM:
+            sim.cc(target, 'shred', 4)
+        sim.damage(u, target, _ap(u, 'DamageAP') / ticks, 'magic')
+        if explode:
+            for v in _area(sim, u, target.pos, 1):
+                if not SHRED_BEFORE_BEAM or v is not target:
+                    sim.cc(v, 'shred', 4)
+                sim.damage(u, v, _ap(u, 'SecondaryDamageAP'), 'magic')
+
+    for i in range(1, ticks + 1):
+        sim.later(i * BEAM_INTERVAL, lambda i=i: pulse(i % 2 == 0))

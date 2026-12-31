@@ -24,17 +24,14 @@ def local_hooks(add):
         'key=lambda x:(x.damage,x.uid)', 'key=lambda x:(x.damage,-distance(u.pos,x.pos),x.uid)')
     add('DA_Leona19', 'spell_geometry', 'beam_priority', 'nearest',
         'victims[beam%len(victims)]', 'victims[0]')
-    add('DA_RenataGlasc19', 'proc_stacking', 'toxin_priority', 'expire',
-        "sim.dot(u,v,_ap(u,'ToxinDamageAP')*count,15,'magic')",
-        "sim.dot(u,v,_ap(u,'ToxinDamageAP')*count,15,'magic')\n"
-        "        def expire(key='toxin:'+v.uid, n=count):\n"
-        "            u.champion_state[key]=max(0,u.champion_state.get(key,0)-n)\n"
-        "        sim.later(15,expire)")
+    add('DA_RenataGlasc19', 'proc_stacking', 'toxin_priority', 'fewest_stacks',
+        "bool(u.champion_state.get('toxin:' + v.uid))",
+        "u.champion_state.get('toxin:' + v.uid, 0)")
     add('DA_Alune19', 'proc_stacking', 'overkill_split', 'post_mitigation',
         '_packet(sim, u, other, index, share * excess / (dealt + excess) / len(recipients))',
         "sim.damage(u,other,excess/len(recipients),'magic')")
     add('DA_Ekko19', 'proc_stacking', 'rewind_tick', 'include_current_tick',
-        'dt/max(dt,record[0]-sim.t)', 'dt/max(dt,record[0]-sim.t+dt)')
+        "event['t'] + REWIND_INTERVAL", "event['t']")
     add('DA_Lillia19', 'proc_stacking', 'weaken_order', 'before_hit',
         "_packet(sim,u,v,1);sim.cc(v,'weaken_amp',5)", "sim.cc(v,'weaken_amp',5);_packet(sim,u,v,1)")
     add('DA_Varus19', 'proc_stacking', 'slow_order', 'before_hit',

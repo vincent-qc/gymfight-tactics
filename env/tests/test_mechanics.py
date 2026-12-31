@@ -250,12 +250,31 @@ class AbilityMechanicsTests(unittest.TestCase):
         self.assertGreaterEqual(u.stat("range"), 10)
         s.events.clear()
         attack(s, u, v)
-        for victim, factor in ((v, 1), (w, 0.4), (x, 0.16)):
+        for victim, factor in ((v, 1), (w, 0.4), (x, 0.4)):
             self.assertAlmostEqual(damage(s, victim, "attack")[0], u.base_ad * factor)
+            self.assertEqual(damage(s, victim, "passive"), [25 * factor])
         self.assertFalse(damage(s, y))
         for _ in range(3):
             attack(s, u, v)
         self.assertEqual(u.champion_state["violins"], 4)
+
+    def test_jhin_ascension_by_star(self):
+        for star, speed, shots in ((1, .84, 12), (2, .84, 12), (3, 1.04, 4)):
+            with self.subTest(star=star):
+                s = Combat([[spec("DA_Jhin19", star)], [spec("DA_Garen19", 3)]], traits=False)
+                u, target = s.units
+                self.assertAlmostEqual(s.attack_speed(u), speed)
+                s.buff(u, "as", .25 * speed)
+                self.assertAlmostEqual(s.attack_speed(u), speed)
+                self.assertAlmostEqual(u.stat("ad"), 1.2 * u.base_ad)
+                for _ in range(shots):
+                    self.assertEqual(u.stat("range"), 5)
+                    attack(s, u, target)
+                self.assertGreaterEqual(u.stat("range"), 10)
+                self.assertEqual(u.champion_state["violins"], 0)
+                for _ in range(4):
+                    attack(s, u, target)
+                self.assertEqual(u.champion_state["violins"], 4)
 
     def test_jhin_converts_temporary_attack_speed_once(self):
         s, u, _ = fixture("Jhin", [(3, 2)])
@@ -465,3 +484,281 @@ class HeartsteelMatchTests(unittest.TestCase):
                     sim.invoke(u, "on_cast", v)
                     hits = [e for e in sim.events if e["kind"] == "damage"]
                     self.assertEqual(hits[0]["calculation"]["resistance_ignore"], 0.3)
+
+
+class ThreshDrainTests(unittest.TestCase):
+    def test_summon_starts_with_its_own_undrained_health_pool(self):
+        sim = self.cast()
+        _, owner = sim.units
+        advance(sim, .25)
+        self.assertLess(owner.stat("max_hp"), owner.base_hp)
+        sim.summon(owner, "orchestra", hp=500)
+        summon = sim.units[-1]
+        self.assertEqual(summon.hp, 500)
+        self.assertEqual(summon.stat("max_hp"), 500)
+
+    def cast(self, star=1, targets=1):
+        enemies = [spec("DA_Garen19", 3, pos=[0, 3 + i]) for i in range(targets)]
+        sim = Combat([[spec("DA_Thresh19", star)], enemies], traits=False)
+        for unit in sim.units:
+            unit.next_action = 10
+        sim.invoke(sim.units[0], "on_cast", sim.units[1])
+        return sim
+
+    def test_pulse_times_and_total_by_star(self):
+        for star, total in enumerate((50, 75, 1000), 1):
+            with self.subTest(star=star):
+                sim = self.cast(star)
+                caster, target = sim.units
+                advance(sim, 3.25)
+                pulses = [e for e in sim.events if e["kind"] == "buff"
+                          and e["stat"] == "max_hp" and e["value"] > 0]
+                self.assertEqual([e["t"] for e in pulses], [i / 4 for i in range(1, 13)])
+                for pulse in pulses:
+                    self.assertAlmostEqual(pulse["value"], total / 12)
+                self.assertAlmostEqual(caster.stat("max_hp"), caster.base_hp + total)
+                self.assertAlmostEqual(target.stat("max_hp"), target.base_hp - total)
+
+    def test_dead_target_stops_contributing_and_caster_death_ends_drain(self):
+        sim = self.cast(star=2, targets=2)
+        caster, first, second = sim.units
+        advance(sim, 0.25)
+        sim.damage(caster, first, 1e6, "true")
+        advance(sim, 0.5)
+        sim.damage(second, caster, 1e6, "true")
+        advance(sim, 3.25)
+        self.assertAlmostEqual(first.stat("max_hp"), first.base_hp - 6.25)
+        self.assertAlmostEqual(second.stat("max_hp"), second.base_hp - 12.5)
+        self.assertAlmostEqual(caster.stat("max_hp"), caster.base_hp + 18.75)
+
+    def test_drain_is_flat_after_health_modifiers(self):
+        allies = [spec(), spec("DA_Elise19", pos=[1, 3])]
+        sim = Combat([[spec("DA_Thresh19", 3)], allies])
+        caster, sett, elise = sim.units
+        caster.stats["ap"] = 150
+        for unit in sim.units:
+            unit.next_action = 10
+        starting = sett.stat("max_hp")
+        other = elise.stat("max_hp")
+        self.assertGreater(starting, sett.base_hp)
+        sim.invoke(caster, "on_cast", sett)
+        advance(sim, .25)
+        self.assertAlmostEqual(sett.stat("max_hp"), starting - 1500 / 12)
+        advance(sim, 3)
+        self.assertAlmostEqual(sett.stat("max_hp"), 1)
+        self.assertAlmostEqual(sett.hp, 1)
+        self.assertAlmostEqual(caster.stat("max_hp") - caster.base_hp,
+                               starting - 1 + min(1500, other - 1))
+
+    def test_temporary_health_expiring_after_drain_cannot_kill(self):
+        sim = Combat([[spec("DA_Thresh19", 3)], [spec()]], traits=False)
+        caster, target = sim.units
+        caster.next_action = target.next_action = 10
+        sim.buff(target, "max_hp", 175, 5)
+        sim.invoke(caster, "on_cast", target)
+        advance(sim, 5)
+        self.assertTrue(target.alive)
+        self.assertEqual(target.stat("max_hp"), 1)
+        self.assertEqual(target.hp, 1)
+
+
+class RenataPulses(unittest.TestCase):
+    def fight(self, star=1):
+        enemies = [spec('DA_Alistar19', 3, pos=[0, col]) for col in (3, 2, 4, 1)]
+        sim = Combat([[spec('DA_RenataGlasc19', star)], enemies], traits=False)
+        for unit in sim.units:
+            unit.next_action = 100
+        return sim, sim.units[0], sim.nearest(sim.units[0])
+
+    def test_primary_and_secondary_toxin_damage(self):
+        for star, base in enumerate((175, 260, 600), 1):
+            with self.subTest(star=star):
+                sim, caster, enemies = self.fight(star)
+                sim.buff(caster, 'ap', 30)
+                sim.invoke(caster, 'on_cast', enemies[0])
+                advance(sim, 16)
+                for enemy, stacks in zip(enemies, (2, 1, 1, 0)):
+                    hits = [e for e in sim.events if e['kind'] == 'damage'
+                            and e['target'] == enemy.uid]
+                    self.assertEqual([e['t'] for e in hits],
+                                     [i / 4 for i in range(1, 61)] if stacks else [])
+                    for hit in hits:
+                        self.assertEqual((hit['label'], hit['damage_type']), ('dot', 'magic'))
+                        self.assertAlmostEqual(hit['calculation']['raw'], base * 1.3 * stacks / 60)
+
+    def test_expired_stacks_no_longer_affect_target_priority(self):
+        sim, caster, (primary, near, middle, far) = self.fight()
+        sim.invoke(caster, 'on_cast', far)
+        advance(sim, 5)
+        sim.invoke(caster, 'on_cast', primary)
+        # Middle was unpoisoned and takes priority on cast two. Far's
+        # first application expires while near and middle are still poisoned.
+        self.assertEqual(middle.status['captivated'], 8)
+        self.assertEqual(far.status['captivated'], 3)
+        advance(sim, 16)
+        sim.invoke(caster, 'on_cast', primary)
+        self.assertEqual(far.status['captivated'], 19)
+        self.assertEqual(near.status['captivated'], 19)
+        self.assertEqual(middle.status['captivated'], 8)
+        advance(sim, 16.25)
+        hits = [e for e in sim.events if e['kind'] == 'damage' and e['t'] == 16.25]
+        self.assertCountEqual([e['target'] for e in hits],
+                              [primary.uid, primary.uid, near.uid, near.uid, middle.uid, far.uid])
+
+
+class TeemoViralTests(unittest.TestCase):
+    def infect(self, star=1):
+        enemies = [spec("DA_Garen19", 3, pos=[0, col]) for col in (3, 4)]
+        sim = Combat([[spec("DA_Teemo19", star)], enemies], traits=False)
+        for unit in sim.units:
+            unit.next_action = 30
+        teemo, target, neighbor = sim.units
+        sim.invoke(teemo, "on_attack", target)
+        return sim, teemo, target, neighbor
+
+    def dots(self, sim, target):
+        return [e for e in sim.events if e.get("label") == "dot" and e["target"] == target.uid]
+
+    def test_half_second_ticks_keep_full_damage_at_each_star(self):
+        for star, total in enumerate((85, 130, 1337), 1):
+            with self.subTest(star=star):
+                sim, teemo, target, _ = self.infect(star)
+                advance(sim, 15.5)
+                dots = self.dots(sim, target)
+                self.assertEqual([e["t"] for e in dots], [i / 2 for i in range(1, 31)])
+                self.assertAlmostEqual(sum(e["calculation"]["raw"] for e in dots), total)
+                self.assertNotIn("viral:" + target.uid, teemo.champion_state)
+
+    def test_overlapping_damage_and_last_infection_expiry(self):
+        for death, explodes in ((15.5, True), (16.05, False)):
+            with self.subTest(death=death):
+                sim, teemo, target, neighbor = self.infect()
+                advance(sim, 1)
+                sim.invoke(teemo, "on_attack", target)
+                advance(sim, death)
+                sim.die(target, teemo)
+                advance(sim, death + 0.1)
+                self.assertEqual(neighbor.hp < neighbor.base_hp, explodes)
+                self.assertEqual("viral:" + neighbor.uid in teemo.champion_state, explodes)
+                self.assertEqual(len(self.dots(sim, target)), 59 if explodes else 60)
+
+    def test_last_tick_can_trigger_explosion_but_later_death_cannot(self):
+        for lethal_tick in (True, False):
+            with self.subTest(lethal_tick=lethal_tick):
+                sim, teemo, target, neighbor = self.infect()
+                advance(sim, 14.95)
+                if lethal_tick:
+                    target.hp = 1
+                advance(sim, 15.05)
+                if not lethal_tick:
+                    sim.die(target, teemo)
+                advance(sim, 15.2)
+                self.assertFalse(target.alive)
+                blasts = [e for e in sim.events if e["kind"] == "damage" and e["target"] == neighbor.uid]
+                self.assertEqual(len(blasts), int(lethal_tick))
+
+    def test_simultaneous_infections_second_final_hit_explodes_once(self):
+        sim, teemo, target, neighbor = self.infect()
+        sim.invoke(teemo, "on_attack", target)
+        advance(sim, 14.95)
+        target.hp = 2
+        advance(sim, 15.2)
+        self.assertFalse(target.alive)
+        self.assertEqual(len(self.dots(sim, target)), 60)
+        blasts = [e for e in sim.events if e["kind"] == "damage" and e["target"] == neighbor.uid]
+        self.assertEqual(len(blasts), 1)
+
+
+class FieldAndBeamTests(unittest.TestCase):
+    def test_nasus_field_tracks_range_and_heals_at_half_second_intervals(self):
+        sim, u, (victim, far) = fixture(["Nasus", "Ashe"], [(3, 2), (7, 6)])
+        ally = sim.units[1]
+        ally.pos = (3, 0)
+        u.hp = ally.hp = 1
+        victim.stats["max_hp"] = victim.hp = 600
+        sim.invoke(u, "on_cast", victim)
+        advance(sim, .5)
+        self.assertAlmostEqual(u.hp, 51)
+        self.assertAlmostEqual(ally.hp, 11)
+        self.assertEqual(damage(sim, victim), [15])
+        self.assertAlmostEqual(victim.status["captivated"], 1.05)
+        self.assertFalse(damage(sim, far))
+        ally.pos = (6, 0)
+        advance(sim, 5.25)
+        self.assertAlmostEqual(u.hp, 501)
+        self.assertAlmostEqual(ally.hp, 11)
+        self.assertEqual(damage(sim, victim), [15] * 10)
+        self.assertAlmostEqual(victim.status["captivated"], 5.55)
+
+    def test_malzahar_beam_and_explosions_have_distinct_cadences(self):
+        sim, u, (primary, neighbor, far) = fixture("Malzahar", [(3, 2), (3, 3), (3, 5)])
+        sim.invoke(u, "on_cast", primary)
+        advance(sim, .25)
+        self.assertEqual(damage(sim, primary), [275 / 8])
+        self.assertNotIn("shred", primary.status)
+        advance(sim, 2.25)
+        self.assertEqual(damage(sim, primary), [275 / 8, 275 / 8, 36] * 4)
+        self.assertEqual(damage(sim, neighbor), [36] * 4)
+        self.assertEqual(damage(sim, far), [])
+        self.assertEqual(neighbor.status["shred"], 6)
+        self.assertEqual(primary.status["shred"], 6)
+
+
+class DiscRewindTests(unittest.TestCase):
+    def test_transferred_disc_keeps_its_timer(self):
+        sim, yuumi, (first, second) = fixture('Yuumi', [(3, 2), (3, 3)])
+        advance(sim, .3)
+        sim.invoke(yuumi, 'on_cast', first)
+        advance(sim, .8)
+        sim.die(first, yuumi)
+        advance(sim, 1.25)
+        self.assertEqual(second.stat('mr'), 0)
+        advance(sim, 1.3)
+        self.assertEqual(second.stat('mr'), -1)
+        self.assertEqual(damage(sim, second), [])
+
+    def test_shred_tracks_each_disc_from_impact_and_stops_on_topple(self):
+        sim, yuumi, (target,) = fixture('Yuumi', [(3, 2)])
+        advance(sim, .8)
+        sim.invoke(yuumi, 'on_cast', target)
+        advance(sim, 1.1)
+        self.assertEqual(target.stat('mr'), 0)
+        sim.invoke(yuumi, 'on_cast', target)
+        advance(sim, 1.8)
+        self.assertEqual(target.stat('mr'), -1)
+        advance(sim, 2.1)
+        self.assertEqual(target.stat('mr'), -2)
+        for _ in range(3):
+            sim.invoke(yuumi, 'on_cast', target)
+        advance(sim, 4)
+        self.assertEqual(target.stat('mr'), -2)
+        self.assertEqual(damage(sim, target)[-1], 450)
+        self.assertEqual(len(damage(sim, target)), 6)
+
+    def test_rewind_starts_after_a_quarter_second_and_finishes_at_four(self):
+        for dt in (.01, .05, .25):
+            with self.subTest(dt=dt):
+                sim, ekko, (enemy,) = fixture('Ekko', [(3, 2)], dt=dt)
+                advance(sim, .5)
+                hp = ekko.hp
+                sim.damage(enemy, ekko, 320, 'true')
+                advance(sim, 4.5 - dt)
+                self.assertEqual(ekko.hp, hp - 320 + 15 * 7)
+                advance(sim, 5)
+                heals = [(e['t'], e['amount']) for e in sim.events if e['kind'] == 'heal']
+                self.assertEqual(heals, [(.5 + i / 4, 7) for i in range(1, 17)])
+
+    def test_cast_consumes_only_unpaid_rewind_from_overlapping_hits(self):
+        sim, ekko, (enemy,) = fixture('Ekko', [(3, 2)])
+        hp = ekko.hp
+        sim.shield(ekko, 50)
+        sim.damage(enemy, ekko, 370, 'true')
+        advance(sim, .1)
+        sim.damage(enemy, ekko, 160, 'true')
+        advance(sim, .3)
+        self.assertEqual(ekko.hp, hp - 480 + 7)
+        sim.invoke(ekko, 'on_cast', enemy)
+        self.assertEqual(ekko.hp, hp - 480 + 168 + 125)
+        self.assertEqual(damage(sim, enemy), [230])
+        advance(sim, 5)
+        self.assertEqual(ekko.hp, hp - 480 + 168 + 125)

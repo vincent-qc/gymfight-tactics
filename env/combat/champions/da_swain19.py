@@ -9,7 +9,7 @@ PLAN = {'cast': [],
  'effect_seconds': 0.618,
  'source_lock_seconds': 1.361,
  'estimate': True,
- 'limitations': ['Aura phase begins attransformation,sourcephaseunspecified'],
+ 'limitations': ['First pulse assumed one interval after transformation.'],
  'mana_lock_seconds': 1.361,
  'source_cast_seconds': 1.361,
  'channel_seconds': 0,
@@ -30,21 +30,24 @@ def _ap(u,key):
 def _area(sim,u,center,radius):
     return [v for v in sim.enemies(u) if distance(v.pos,center)<=radius]
 
-def _period(u,key,period,dt):
-    elapsed=u.champion_state.get(key,0)+dt
-    if elapsed+1e-8>=period:
-        u.champion_state[key]=elapsed-period;return True
-    u.champion_state[key]=elapsed;return False
+PULSE_SECONDS = .5
 
 def on_cast(sim,u,target):
     if not u.champion_state.get('swain_demon'):
         u.champion_state['swain_demon']=True;n=_ap(u,'MaxHealthGainAP')
         sim.buff(u,'max_hp',n);sim.heal(u,n,u)
         u.champion_state['swain_bonus_damage']=0
+        u.champion_state['swain_pulse'] = sim.t + PULSE_SECONDS
     else:
         sim.heal(u,_ap(u,'HealAPForSubsequentCasts'),u)
         u.champion_state['swain_bonus_damage']+=_ap(u,'DamageIncreaseForSubsequentCasts')
 
 def on_tick(sim,u,dt):
-    if u.champion_state.get('swain_demon') and _period(u,'swain_pulse',1,dt):
-        for v in _area(sim,u,u.pos,1):sim.damage(u,v,_ap(u,'DamagePassiveTransformed')+u.champion_state.get('swain_bonus_damage',0),'magic',label='passive')
+    if not u.champion_state.get('swain_demon'):
+        return
+    if sim.t + 1e-8 < u.champion_state['swain_pulse']:
+        return
+    u.champion_state['swain_pulse'] += PULSE_SECONDS
+    damage = _ap(u, 'DamagePassiveTransformed') + u.champion_state['swain_bonus_damage']
+    for v in _area(sim, u, u.pos, 1):
+        sim.damage(u, v, damage * PULSE_SECONDS, 'magic', label='passive')
