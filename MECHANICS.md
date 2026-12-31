@@ -16,6 +16,16 @@ The artifact tests cover component bonuses, individual effects, selected artifac
 
 `test_lineup_settlement.py` plays 14 constructed matchups in both team orders and against a ghost, checking trait counts, damage, deaths, survivors and round settlement. The 28 boards include all champions and fieldable traits. Endgames assume the special units are unlocked. `test_trait_combinations.py` checks specific interactions. `test_masterwork_fights.py` checks each completed item across two fights with a radiant upgrade in between. `test_artifact_dynamics.py` treats zero-HP units awaiting death resolution as ineligible for a share of Void Gauntlet damage. The exact client ordering is unverified.
 
+### Transition regressions
+
+| Suite | Cases | What can change during the test |
+|---|---:|---|
+| `test_champion_interrupts.py` | 188 | Each champion has an attack or passive timing check and a spell release or passive check. Casts are compared with a caster killed before release. |
+| `test_equipment_transitions.py` | 108 | Mid-fight equipment, component replacement and replay timing for 34 recipes. Quicksilver and Thief’s Gloves have separate timing restrictions. |
+| `test_emblem_transitions.py` | 96 | Bench swaps, duplicates, merges and sales for 23 emblem IDs and one dual-emblem build. |
+| `test_economy_pairs.py` | 91 | Thirteen early picks paired with seven later picks, using scripted results to check income, XP and rerolls through carousel. |
+| `test_artifact_ownership.py` | 66 | Each artifact goes through a duplicate merge and a salvage sale followed by crafting on a new holder. |
+
 For the 22 consumable IDs, see `test_duplicators.py`, `test_item_chests.py`, `test_ionic_consumables.py` and `test_removers.py`. The two Tiny Duplicator IDs share a charge. The six Stats on Stats actions are separate and covered in `test_boosters.py`. Consumable tests exercise planning actions, including rejected targets, overflow and stacking.
 
 Historical flags come from `data/rules/item/audit.data.json`, `trait/audit.data.json` and `augments.data.json`. They are review prompts from 19.1 and may already be resolved by 19.2 changes. The active registries include patch overlays. This inventory cannot detect entities absent from every local catalog.
@@ -158,7 +168,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_HextechGunblade` | Hextech Gunblade | hextechgunblade / on_damage_primary | yes | Tooltip contains unresolved placeholders; do not treat missing numbers as known zeros. |
 | [ ] | `DA_HextechGunbladeRadiant` | Radiant Hextech Gunblade | hextechgunblade / on_damage_primary | — | Tooltip contains unresolved placeholders; do not treat missing numbers as known zeros. |
 | [ ] | `DA_Hitmaker19_Emblem` | Hitmaker Emblem | stats_only / no local hook / DA_Hitmaker19 | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
-| [ ] | `DA_IllBeats19_Emblem` | IllBeats Emblem | stats_only / no local hook / DA_Illbeats19 | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
+| [ ] | `DA_IllBeats19_Emblem` | IllBeats Emblem | stats_only / no local hook / DA_Illbeats19 | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
 | [ ] | `DA_InfinityEdge` | Infinity Edge | infinityedge / start_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_InfinityEdgeRadiant` | Radiant Infinity Edge | infinityedge / start_primary | — | Check stats, stacking and acquisition. |
 | [ ] | `DA_IonicSpark` | Ionic Spark | ionicspark / on_enemy_cast, tick_primary | — | Check stats, stacking and acquisition. |
@@ -632,7 +642,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_ReunionShowII` | Reunion Show II | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_RollingForDays` | Rolling For Days | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_Royalties` | Royalties | game ID reference | — | Check grants and later triggers. |
-| [ ] | `DA_SalvageBin` | Salvage Bin | game ID reference | — | Check grants and later triggers. |
+| [ ] | `DA_SalvageBin` | Salvage Bin | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_SalvageBinPlus` | Salvage Bin+ | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_ShimmerscaleEssence` | Shimmerscale Essence | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_ShoppingSpree` | Shopping Spree | game ID reference | — | Check grants and later triggers. |

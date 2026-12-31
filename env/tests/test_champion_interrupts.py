@@ -1,0 +1,233 @@
+"""Attack cancellation, cast release and mana banking across the pinned roster."""
+import math
+import unittest
+
+from env.combat.engine import CHAMPIONS, Combat
+from env.combat.timing import PROFILES
+from env.tests.test_combat import spec
+
+
+BLADES = 'DA_Artifact_NavoriFlickerblade'
+PASSIVES = {'DA_Gnar19', 'DA_Jhin19', 'DA_Kennen19', 'DA_Olaf19', 'DA_Smeech19'}
+# First observable result of releasing a spell on this two-target board. Some
+# abilities only empower later attacks, so damage alone cannot verify release.
+ATTACK_SPEED = {'Ashe': .5, 'Graves': 1.25, 'Kaisa': .15, 'Kayle': .8, 'TwistedFate': 1}
+STATE = {'Nunu': ('disco_growth', 1), 'Swain': ('swain_demon', True),
+         'Vayne': ('vayne_shots', 3), 'Yunara': ('orb', True)}
+PHYSICAL = set('''AkaliKDA Aphelios BaronNashor Briar Camille Draven Ezreal Garen Jinx KSante
+                  Kayn LeeSin Lucian MissFortune Pyke Qiyana Renekton Samira Senna Sett Tristana
+                  Varus Vi Viego Wukong Xayah Yasuo Yone Zeri'''.split())
+
+
+def arena(cid, gear=()):
+    team = [spec(cid, 2, list(gear)), spec('DA_Ashe19', pos=[3, 1])]
+    sim = Combat([team, [spec('DA_Amumu19', 3), spec('DA_Taric19', 3, pos=[0, 4])]],
+                 dt=.025, traits=False, stage=4, seed=46)
+    for unit in sim.units[1:]:
+        unit.next_action = 99
+    actor, ally, first, other = sim.units
+    actor.target = first.uid
+    actor.mana = 0
+    return sim, actor, ally, first, other
+
+
+def advance(sim, until):
+    if until > sim.max_time:
+        raise ValueError('Test deadline exceeds the combat limit')
+    while sim.t < until:
+        sim.step()
+
+
+def own(sim, kind):
+    return [e for e in sim.events if e['kind'] == kind and e['source'] == '0:0']
+
+
+def blade_stacks(sim):
+    return [e['value'] for e in own(sim, 'buff')
+            if e['rule_id'] == f'items.{BLADES}.on_attack_primary' and e['stat'] == 'as']
+
+
+class ChampionInterrupts(unittest.TestCase):
+    def windup(self, cid):
+        # One target is lost during windup, or the attacker suffers a brief
+        # disarm that ends before launch. Neither should pay an on-hit bonus.
+        for removed in (True, False):
+            with self.subTest(target_removed=removed):
+                sim, actor, ally, first, other = arena(cid, [BLADES])
+                sim.step()
+                start, = own(sim, 'attack_start')
+                fraction = PROFILES[cid]['cast']['attackLaunchFraction']
+                self.assertAlmostEqual(start['launch_delay'], fraction / sim.attack_speed(actor))
+                self.assertGreater(start['launch_delay'], 0)
+                if removed:
+                    sim.execute(ally, first)
+                else:
+                    self.assertTrue(sim.cc(actor, 'disarm', start['launch_delay'] / 2, source=first))
+                advance(sim, start['t'] + start['launch_delay'])
+                self.assertFalse(own(sim, 'attack'))
+                self.assertFalse(blade_stacks(sim))
+                self.assertFalse([e for e in own(sim, 'mana') if e.get('reason') == 'attack'])
+                advance(sim, start['t'] + start['attack_period'] + sim.dt)
+                retry = own(sim, 'attack_start')[-1]
+                self.assertGreater(retry['id'], start['id'])
+                advance(sim, retry['t'] + retry['launch_delay'])
+                attack, = own(sim, 'attack')
+                self.assertEqual(attack['parent_event_id'], retry['id'])
+                self.assertEqual(attack['target'], (other if removed else first).uid)
+                self.assertEqual(blade_stacks(sim), [.04 * actor.base_as])
+
+    def test_attack_Jhin_instant_launch_survives_later_disarm(self):
+        sim, jhin, _, first, _ = arena('DA_Jhin19', [BLADES])
+        sim.step()
+        self.assertEqual(own(sim, 'attack_start')[0]['launch_delay'], 0)
+        self.assertEqual(own(sim, 'attack')[0]['target'], first.uid)
+        sim.cc(jhin, 'disarm', 3)
+        advance(sim, 2.9)
+        self.assertEqual(jhin.attacks, 1)
+        self.assertEqual(blade_stacks(sim), [.04 * jhin.base_as])
+        self.assertEqual(jhin.champion_state['violins'], 1)
+
+    def pulse(self, cid, t):
+        sim, actor, _, first, other = arena(cid, [BLADES])
+        advance(sim, t - sim.dt)
+        self.assertFalse(own(sim, 'damage'))
+        advance(sim, t)
+        self.assertFalse(own(sim, 'attack_start'))
+        self.assertFalse(blade_stacks(sim))
+        self.assertCountEqual([e['target'] for e in own(sim, 'damage') if e['label'] == 'passive'],
+                              [first.uid, other.uid])
+        return sim, actor
+
+    def test_attack_Nunu_roll_is_not_a_basic_attack(self):
+        _, nunu = self.pulse('DA_Nunu19', 1)
+        self.assertAlmostEqual(nunu.mana, 10)
+
+    def test_attack_Sona_pulse_is_not_a_basic_attack(self):
+        sim, sona = self.pulse('DA_Sona19', 3)
+        self.assertEqual(sona.mana, 30)
+        self.assertEqual(len(own(sim, 'shield')), 1)
+
+    def check_spell(self, sim, actor, cast, interrupted):
+        name = actor.definition['source_id'][3:-2]
+        events = [e for e in sim.events if e['parent_event_id'] == cast['id']]
+        if name in STATE:
+            key, expected = STATE[name]
+            self.assertEqual(actor.champion_state.get(key), None if interrupted else expected)
+        elif name in ATTACK_SPEED:
+            gains = [e['value'] for e in events if e.get('stat') == 'as' and e['source'] == actor.uid]
+            self.assertEqual(len(gains), int(not interrupted))
+            if gains:
+                self.assertAlmostEqual(gains[0], actor.base_as * ATTACK_SPEED[name])
+        elif name == 'Lulu':
+            self.assertEqual(any(e.get('stat') == 'as' and e['value'] > 0 for e in events), not interrupted)
+        elif name in ('Kobuko', 'Gragas', 'Thresh', 'Shyvana', 'Taric', 'Tibbers'):
+            kind = 'heal' if name in ('Kobuko', 'Gragas', 'Thresh') else 'shield'
+            self.assertEqual(any(e['kind'] == kind and e['amount'] > 0 for e in events), not interrupted)
+        else:
+            damage_type = 'physical' if name in PHYSICAL else 'magic'
+            packets = [e for e in events if e['kind'] == 'damage' and e['source'] == actor.uid
+                       and e['damage_type'] == damage_type and e['amount'] > 0]
+            self.assertEqual(bool(packets), not interrupted)
+
+    def release(self, cid):
+        for interrupted in (False, True):
+            with self.subTest(caster_dies=interrupted):
+                sim, actor, _, first, _ = arena(cid)
+                actor.hp *= .75  # Healing spells must have real missing health to restore.
+                cost = actor.stat('max_mana')
+                actor.mana = cost - 3
+                self.assertEqual(sim.gain_mana(actor, 8), 3)
+                sim.step()
+                cast, = own(sim, 'cast')
+                self.assertEqual(cast['mana_spent'], cost)
+                lock = PROFILES[cid]['cast']['lockSeconds']
+                self.assertAlmostEqual(actor.mana_locked_until, cast['t'] + lock)
+                if lock:
+                    self.assertEqual(sim.gain_mana(actor, 20), 0)
+                # Isolate the already queued spell from the next basic attack.
+                actor.next_action = 99
+                if interrupted:
+                    sim.execute(first, actor)
+                advance(sim, min(10, max(4, lock + .1)))
+                self.check_spell(sim, actor, cast, interrupted)
+                effects = own(sim, 'cast_effect')
+                restored = [e for e in own(sim, 'mana') if e.get('reason') == 'overflow_restore']
+                if interrupted:
+                    self.assertFalse(effects)
+                    self.assertFalse(restored)
+                    continue
+                effect, = effects
+                self.assertEqual(effect['parent_event_id'], cast['id'])
+                self.assertEqual(effect['target'], first.uid)
+                delay = PROFILES[cid]['cast']['hitSeconds']
+                if delay is not None:
+                    ticks = max(1, math.ceil(delay / sim.dt - 1e-8))
+                    self.assertAlmostEqual(effect['t'], cast['t'] + ticks * sim.dt)
+                if cid == 'DA_Mordekaiser19':  # 60s lock exceeds combat duration.
+                    self.assertFalse(restored)
+                else:
+                    refund, = restored
+                    self.assertEqual(refund['amount'], 5)
+                    self.assertGreaterEqual(refund['t'], actor.mana_locked_until - 1e-8)
+
+    def test_passive_Gnar_disarm_delays_third_stack(self):
+        sim, gnar, _, first, _ = arena('DA_Gnar19')
+        gnar.mana = gnar.stat('max_mana')
+        for _ in range(2):
+            sim.resolve_attack(gnar, first, gnar.attack_generation)
+        speed = gnar.stat('as')
+        sim.cc(gnar, 'disarm', .5)
+        advance(sim, .475)
+        self.assertEqual(gnar.stat('as'), speed)
+        advance(sim, 1.5)
+        self.assertEqual(gnar.casts, 0)
+        self.assertEqual(gnar.attacks, 3)
+        self.assertAlmostEqual(gnar.stat('as') - speed, .09 * gnar.base_as)
+
+    def test_passive_Jhin_fourth_hit_after_stun(self):
+        sim, jhin, _, first, _ = arena('DA_Jhin19')
+        jhin.mana = jhin.stat('max_mana')
+        for _ in range(3):
+            sim.resolve_attack(jhin, first, jhin.attack_generation)
+        sim.cc(jhin, 'stun', .5)
+        advance(sim, .475)
+        self.assertEqual(jhin.champion_state['violins'], 3)
+        advance(sim, .5)
+        self.assertEqual(jhin.casts, 0)
+        self.assertEqual(jhin.champion_state['sequences'], 1)
+        self.assertEqual(jhin.champion_state['violins'], 0)
+
+    def test_passive_Kennen_stun_does_not_stop_zaps(self):
+        sim, kennen, _, _, _ = arena('DA_Kennen19')
+        sim.cc(kennen, 'stun', 2.5)
+        advance(sim, 2.25)
+        self.assertEqual((kennen.attacks, kennen.casts), (0, 0))
+        self.assertEqual([e['t'] for e in own(sim, 'damage')], [1, 1, 2, 2])
+
+    def test_passive_Olaf_revives_once_while_stunned(self):
+        sim, olaf, _, first, _ = arena('DA_Olaf19')
+        sim.cc(olaf, 'stun', 2)
+        sim.execute(first, olaf)
+        advance(sim, 1)
+        self.assertAlmostEqual(olaf.hp, .78 * olaf.stat('max_hp'))
+        self.assertFalse(own(sim, 'attack'))
+        sim.execute(first, olaf)
+        self.assertFalse(olaf.alive)
+        self.assertEqual(len(own(sim, 'revive')), 1)
+
+    def test_passive_Smeech_beat_waits_for_stun_release(self):
+        sim, smeech, _, _, _ = arena('DA_Smeech19')
+        smeech.mana = smeech.stat('max_mana')
+        sim.cc(smeech, 'stun', 4.25)
+        advance(sim, 4.225)
+        self.assertEqual(smeech.casts, 0)
+        advance(sim, 4.5)
+        self.assertEqual([e['t'] for e in own(sim, 'cast')], [4.25])
+        self.assertTrue(smeech.shields)
+
+
+for champion in sorted(CHAMPIONS):
+    if champion not in {'DA_Sona19', 'DA_Nunu19', 'DA_Jhin19'}:
+        setattr(ChampionInterrupts, 'test_attack_' + champion, lambda self, cid=champion: self.windup(cid))
+    if champion not in PASSIVES:
+        setattr(ChampionInterrupts, 'test_release_' + champion, lambda self, cid=champion: self.release(cid))

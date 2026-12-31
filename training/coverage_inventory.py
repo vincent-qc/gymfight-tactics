@@ -84,6 +84,21 @@ def generate():
         '`test_artifact_dynamics.py` treats zero-HP units awaiting death resolution as ineligible '
         'for a share of Void Gauntlet damage. The exact client ordering is unverified.',
         '',
+        '### Transition regressions',
+        '',
+        '| Suite | Cases | What can change during the test |',
+        '|---|---:|---|',
+        '| `test_champion_interrupts.py` | 188 | Each champion has an attack or passive timing check '
+        'and a spell release or passive check. Casts are compared with a caster killed before release. |',
+        '| `test_equipment_transitions.py` | 108 | Mid-fight equipment, component replacement and '
+        'replay timing for 34 recipes. Quicksilver and Thief’s Gloves have separate timing restrictions. |',
+        '| `test_emblem_transitions.py` | 96 | Bench swaps, duplicates, merges and sales '
+        'for 23 emblem IDs and one dual-emblem build. |',
+        '| `test_economy_pairs.py` | 91 | Thirteen early picks paired with seven later picks, '
+        'using scripted results to check income, XP and rerolls through carousel. |',
+        '| `test_artifact_ownership.py` | 66 | Each artifact goes through a duplicate merge '
+        'and a salvage sale followed by crafting on a new holder. |',
+        '',
         'For the 22 consumable IDs, see `test_duplicators.py`, `test_item_chests.py`, '
         '`test_ionic_consumables.py` and `test_removers.py`. The two Tiny Duplicator IDs share a charge. '
         'The six Stats on Stats actions are separate and covered in `test_boosters.py`. '
