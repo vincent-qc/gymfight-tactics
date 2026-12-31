@@ -47,7 +47,7 @@ def on_attack(sim, u, target):
 def on_cast(sim, u, target):
     count = sum(v.star == 3 and 'DA_KDA19' in v.definition['traits'] for v in sim.allies(u))
     multiplier = 1 + .12 * count
-    u.champion_state['boisterous_until'] = sim.t + BOISTEROUS_SECONDS
+    u.champion_state['boisterous_until'] = round(sim.t + BOISTEROUS_SECONDS, 8)
     u.champion_state['boisterous_multiplier'] = multiplier
 
     def heal_tick():

@@ -6,6 +6,6 @@ def on_damage_primary(sim,u,cid,target,amount,label):
     s=state(u,cid);key='dot_'+target.uid
     if label in ('dot','burn'):
         if sim.t<s.get(key,0):return
-        s[key]=sim.t+effect(cid,'DOTCooldown')
+        s[key]=round(sim.t+effect(cid,'DOTCooldown'),8)
     if target.stat('mr')<=0:mana(sim,u,effect(cid,'ManaGain'))
     else:sim.buff(target,'mr',-min(target.stat('mr'),effect(cid,'MagicResistShred')))

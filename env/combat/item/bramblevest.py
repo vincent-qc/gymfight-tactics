@@ -9,6 +9,6 @@ def on_damaged_primary(sim,u,cid,source,amount):
     s=state(u,cid)
     if u.kernel_state.get('last_damage_label')!='attack':return
     if sim.t<s.get('ready',0):return
-    s['ready']=sim.t+effect(cid,'Cooldown')
+    s['ready']=round(sim.t+effect(cid,'Cooldown'),8)
     for target in sim.enemies_in_radius(u, effect(cid, 'HexRange')):
         sim.damage(u,target,effect(cid,'MagicDamageWhenHit'),'magic',proc=False,label='item')

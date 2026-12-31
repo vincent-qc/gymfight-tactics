@@ -2,7 +2,7 @@
 import unittest
 from env.combat.engine import Combat, simulate
 from env.tests.test_combat import spec
-from env.combat import overtime
+from env.combat import overtime, timing
 
 class OvertimeTests(unittest.TestCase):
     def setup_fight(self):
@@ -41,6 +41,23 @@ class OvertimeTests(unittest.TestCase):
         self.assertNotIn('stun',b.status)
         sim.cc(b,'stun',10);self.assertNotIn('stun',b.status)
         sim.cc(b,'wound',10);self.assertIn('wound',b.status)
+    def test_immunity_rescales_pending_attack_when_slow_is_removed(self):
+        sim = self.setup_fight()
+        unit, target = sim.units
+        sim.t = 37.95
+        sim.sync_overtime()
+        sim.cc(unit, 'slow', 4, magnitude=.2)
+        old_speed = sim.attack_speed(unit)
+        timing.begin_attack(sim, unit, target)
+        before = unit.next_action, unit.attack_ready_at, sim.queue[0][0]
+        sim.step()
+        self.assertNotIn('slow', unit.status)
+        after = unit.next_action, unit.attack_ready_at, sim.queue[0][0]
+        for old, new in zip(before, after):
+            self.assertAlmostEqual(new, 38 + (old - 38) * old_speed / sim.attack_speed(unit))
+        sim.step()
+        self.assertEqual(unit.attacks, 1)
+
     def test_movement_and_attack_timer_speedup_not_cast(self):
         sim=self.setup_fight();a,b=sim.units
         sim.t=30;a.next_action=31;a.action_kind='attack';b.next_action=31;b.action_kind='cast'

@@ -34,6 +34,44 @@ class TimelineParser(HTMLParser):
             self.swings[self.name] = json.loads(attrs['data-swings'])
 
 
+class EffectDeadlineTests(unittest.TestCase):
+    def duel(self, attacker, defender, dt):
+        sim = Combat([[attacker], [defender]], dt=dt, traits=False, max_time=16)
+        for unit in sim.units:
+            unit.next_action = 20
+        return sim
+
+    def test_jewel_cooldown_allows_each_half_second_poison_tick(self):
+        teemo = spec('DA_Teemo19', items=['DA_Artifact_BlightingJewel'])
+        sim = self.duel(teemo, spec('DA_Garen19', 3), .02)
+        unit, target = sim.units
+        sim.t = .14
+        sim.invoke(unit, 'on_attack', target)
+        events = sim.run()['events']
+        ticks = [e['t'] for e in events if e.get('label') == 'dot']
+        self.assertEqual(len(ticks), 30)
+        self.assertEqual([e['t'] for e in events if e.get('stat') == 'mr'], ticks)
+
+    def test_bramble_retaliates_at_cooldown_boundary(self):
+        garen = spec('DA_Garen19', 3, items=['DA_BrambleVest'])
+        sim = self.duel(spec('DA_Jax19'), garen, .02)
+        unit, target = sim.units
+        for sim.t in (.78, 2.76, 2.78):
+            sim.resolve_attack(unit, target, unit.attack_generation)
+        self.assertEqual([e['t'] for e in sim.events if e.get('label') == 'item'], [.78, 2.78])
+
+    def test_gragas_bonus_excludes_attack_at_expiry(self):
+        sim = self.duel(spec('DA_Gragas19'), spec('DA_Garen19', 3), .04)
+        unit, target = sim.units
+        sim.t = .56
+        sim.invoke(unit, 'on_cast', target)
+        for deadline in (5.52, 5.56):
+            while sim.t < deadline:
+                sim.step()
+            sim.resolve_attack(unit, target, unit.attack_generation)
+        self.assertEqual([e['t'] for e in sim.events if e.get('label') == 'ability'], [5.52])
+
+
 class TimingTests(unittest.TestCase):
     def test_cast_mana_lock_ends_on_exact_step_with_overflow(self):
         from env.combat.timing import begin_cast
