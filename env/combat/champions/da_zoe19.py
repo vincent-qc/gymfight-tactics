@@ -30,9 +30,8 @@ def on_start(sim,u):
     sim.buff(u,'mana_regen',2)
 
 def on_cast(sim,u,target):
-    choices=sorted(sim.enemies(u),key=lambda v:(-distance(u.pos,v.pos),v.uid))
-    if not choices:return
-    aimed=choices[0]
+    aimed = min(sim.nearest(u), key=lambda v: (-distance(u.pos, v.pos), v.uid), default=None)
+    if aimed is None:return
     from env.combat.projectiles import segment_hits
     hits=segment_hits(sim,u,aimed.pos,PLAN['projectile_radius_hex'])
     if not hits:return

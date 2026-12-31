@@ -32,6 +32,33 @@ def drain(sim):
 
 
 class ChampionScalingTests(unittest.TestCase):
+    def test_spell_aim_skips_hidden_enemies_but_allows_attack_only_protection(self):
+        for name in ("Zoe", "Elise", "Galio"):
+            for hidden in (True, False):
+                for side in (0, 1):
+                    with self.subTest(champion=name, hidden=hidden, side=side):
+                        caster = spec("DA_" + name + "19", pos=[3, 0])
+                        team = [spec("DA_Taric19", 3, pos=[0, 6]),
+                                spec("DA_Ashe19", items=["DA_EdgeOfNight"], pos=[3, 0])]
+                        sim = Combat([team, [caster]] if side else [[caster], team], traits=False)
+                        actor, = sim.living(side)
+                        tank, carry = sim.living(1 - side)
+                        sim.damage(carry, actor, 10, "true")
+                        if hidden:
+                            sim.damage(actor, carry, .7 * carry.hp, "true")
+                        else:
+                            sim.cc(carry, "attack_untargetable", 2)
+                        before = len(sim.events)
+                        sim.invoke(actor, "on_cast", tank)
+                        expected = tank if hidden else carry
+                        events = sim.events[before:]
+                        self.assertEqual([e["target"] for e in events if e["kind"] == "damage"], [expected.uid])
+                        if name != "Zoe":
+                            self.assertGreater(expected.status["stun"], sim.t)
+                        if name != "Galio":
+                            collision, = [e for e in events if e["kind"] == "projectile_collision"]
+                            self.assertEqual(collision["aimed_target"], expected.uid)
+
     def test_viego_final_assist_grants_sword_before_combat_ends(self):
         for side in (0, 1):
             for seed in (0, 1):
