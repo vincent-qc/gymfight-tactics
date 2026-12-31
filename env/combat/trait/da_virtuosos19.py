@@ -12,6 +12,8 @@ def captivated_until(sim, victim):
     providers = sim.captivators[1 - victim.team]
     if providers and any(u.alive for u in providers):
         until = max(until, max(victim.status.get(key, 0) for key in DEBUFFS))
+        if sim.paint_vulnerability(victim):
+            until = max(until, sim.max_time)
     return until
 
 

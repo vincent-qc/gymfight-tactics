@@ -1,5 +1,5 @@
 """Akali: editable initial combat hypothesis, not client-certified."""
-from env.combat.champions import modify_incoming_damage, on_death, on_kill
+from env.combat.champions import modify_incoming_damage, on_death, on_kill, on_tick
 from env.combat.behavior import attack_plan
 from env.lib.hex import hex_line
 CHAMPION_ID = 'DA_AkaliKDA19'
@@ -40,6 +40,7 @@ PLAN = {'cast': [{'kind': 'physical',
 SOURCE_VARIABLES = {'ADDamage': [70, 70, 105, 5000, 5000], 'APDamage': [10, 10, 15, 999, 999]}
 
 def on_start(sim, u):
+    sim.painters[u.team].append(u)
     if 'Caster' in u.definition['role_source']:
         sim.buff(u, 'mana_regen', 2)
 
@@ -56,19 +57,14 @@ def on_cast(sim, u, target):
         hexes = [list(p) for p in hex_line(u.team, u.pos, endpoint.pos)]
         selected=[v for v in enemies if list(v.pos) in hexes]
         if sum(v.uid not in paint for v in selected)>sum(v.uid not in paint for v in best) or not best:best=selected;best_hexes=hexes
-    for pos in best_hexes:
-        if pos not in ground:ground.append(pos)
     for v in best:
         if v.uid not in paint:paint.append(v.uid)
         _packet(sim,u,v,0);sim.cc(v,'vulnerable',10**6,magnitude=PAINT_VULNERABILITY)
+    for pos in best_hexes:
+        if pos not in ground:ground.append(pos)
     if u.casts%3==0:
         for v in enemies:
             if v.uid in paint or list(v.pos) in ground:_packet(sim,u,v,1)
-
-def on_tick(sim, u, dt):
-    for v in sim.enemies(u):
-        if list(v.pos) in u.champion_state.get('painted_hexes',[]):sim.cc(v,'vulnerable',1,magnitude=PAINT_VULNERABILITY)
-
 
 BASE_STATS_OVERRIDES = {}
 

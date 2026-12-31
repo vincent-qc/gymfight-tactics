@@ -126,6 +126,7 @@ class Combat:
         self.rng=random.Random(seed);self.seed=seed;self.dt=dt;self.max_time=min(max_time,overtime.END);self.interval=snapshot_interval
         self.captivate_seconds = [0., 0.]
         self.captivators = [[], []]
+        self.painters = [[], []]
         self.decaying_shields = []
         self.classical_misses = [0, 0]
         self._overtime_stacks=0
@@ -243,6 +244,8 @@ class Combat:
     def set_gold(self,team,gold):economy.set_bank(self,team,gold)
     def unit_snapshot(self, u):
         snapshot = u.snapshot()
+        if u.alive and self.paint_vulnerability(u):
+            snapshot['status']['vulnerable'] = max(self.max_time, u.status.get('vulnerable', 0))
         until = classical.captivated_until(self, u)
         if u.alive and until > self.t:
             snapshot['status']['captivated'] = until
@@ -341,11 +344,18 @@ class Combat:
         if applied:self.emit('mana',source or u,u,amount=applied,reason=reason)
         return applied
 
+    def paint_vulnerability(self, u):
+        for painter in self.painters[1 - u.team]:
+            if painter.alive and list(u.pos) in painter.champion_state.get('painted_hexes', ()):
+                return painter.module.PAINT_VULNERABILITY
+        return 0.
+
     def status_strength(self,u,key,default,t=None):
         t=self.t if t is None else t
-        if u.status.get(key,0)<=t:return 0.
+        ground = self.paint_vulnerability(u) if key == 'vulnerable' else 0.
+        if u.status.get(key,0)<=t:return ground
         values=[r['magnitude'] for r in u.kernel_state.get('status_effects',{}).get(key,[]) if r['until']>t]
-        return max(values) if values else default
+        return max(ground, max(values, default=default))
 
     def cc_immune(self, u):
         return u.status.get('immune', 0) > self.t or self.t >= overtime.CC_IMMUNITY
