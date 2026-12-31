@@ -537,6 +537,18 @@ class Combat:
         self.t=min(round(self.t+self.dt,8),self.max_time)
         classical.advance(self, previous)
         if self.t>=overtime.END:return
+        # Expiration is a clock boundary, independent of shuffled action order.
+        # Queued hits and equipment changes must see the same stats as actors.
+        for u in self.units:
+            if not u.alive:
+                continue
+            if u.shields:
+                u.shields = [s for s in u.shields if s[0] > self.t + 1e-8 and s[1] > 0]
+            if u.buffs:
+                count = len(u.buffs)
+                u.buffs = [b for b in u.buffs if b[0] > self.t + 1e-8]
+                if len(u.buffs) != count:
+                    u.hp = min(u.hp, u.stat('max_hp'))
         self.sync_overtime()
         while self.item_events and self.item_events[0]['t'] <= self.t + 1e-8:
             event = self.item_events.pop(0)
@@ -548,9 +560,6 @@ class Combat:
         order=[u for u in self.units if u.alive];self.rng.shuffle(order)
         for u in order:
             if not u.alive:continue
-            u.shields=[x for x in u.shields if x[0]>self.t and x[1]>0]
-            expired=[b for b in u.buffs if b[0]<=self.t];u.buffs=[b for b in u.buffs if b[0]>self.t]
-            if expired:u.hp=min(u.hp,u.stat('max_hp'))
             self.gain_mana(u,u.stat('mana_regen')*self.dt,reason='regeneration')
             if not u.kernel_state.get('summon'):self.invoke(u,'on_tick',self.dt)
             if not u.alive:continue

@@ -35,6 +35,30 @@ class TimelineParser(HTMLParser):
 
 
 class TimingTests(unittest.TestCase):
+    def test_scheduled_hit_sees_only_unexpired_shields_and_buffs(self):
+        for duration, expected_loss in ((.05, 100), (.10, 25)):
+            with self.subTest(duration=duration):
+                sim = Combat([[spec()], [spec()]], traits=False)
+                attacker, victim = sim.units
+                attacker.next_action = victim.next_action = 1
+                sim.shield(victim, 25, duration)
+                sim.buff(victim, 'durability', .5, duration)
+                initial = victim.hp
+                sim.later(.05, lambda: sim.damage(attacker, victim, 100, 'true'))
+                sim.step()
+                self.assertAlmostEqual(initial - victim.hp, expected_loss)
+
+    def test_expired_max_health_is_clamped_before_scheduled_damage(self):
+        sim = Combat([[spec()], [spec()]], traits=False)
+        attacker, victim = sim.units
+        attacker.next_action = victim.next_action = 1
+        initial = victim.hp
+        sim.buff(victim, 'max_hp', 150, .05)
+        victim.hp += 150
+        sim.later(.05, lambda: sim.damage(attacker, victim, 100, 'true'))
+        sim.step()
+        self.assertAlmostEqual(victim.hp, initial - 100)
+
     def fixture(self, champion='DA_Elise19', dt=.01):
         sim = Combat([[spec(champion)], [spec('DA_Alistar19', 3)]], traits=False,
                      dt=dt, snapshot_interval=.25, max_time=10)
