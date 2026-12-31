@@ -669,10 +669,14 @@ def on_death(sim,victim,killer,credited):
                         boost(sim, u, **{stat: p['gain'] * count})
                         sim.emit('augment_takedown', u, victim, augment=cid)
         if u is killer:hero_kill(sim,u,victim)
-    if killer is not None and killer.team!=victim.team:
-        for cid,p,ctx in selections(sim,killer.team,'deathbringer'):
-            if member(killer,'DA_DemonVision19')or 'Idol'in killer.definition['name']:
-                n=sim.augment_runtime[killer.team][cid].get('takedowns',0)+1;apply_deathbringer(sim,killer.team,cid,p,n)
+    team = 1 - victim.team
+    for cid, p, _ in selections(sim, team, 'deathbringer'):
+        # One team credit per defeated enemy, including assists and Idol kills.
+        rock_assist = any(member(u, 'DA_DemonVision19') for u in credited)
+        if rock_assist or (killer and killer.team == team and
+                           (member(killer, 'DA_DemonVision19') or 'Idol' in killer.definition['name'])):
+            total = sim.augment_runtime[team][cid].get('takedowns', 0) + 1
+            apply_deathbringer(sim, team, cid, p, total)
     if not victim.kernel_state.get('summon'):
         for cid,p,ctx in selections(sim,victim.team,'statues'):
             runtime=sim.augment_runtime[victim.team][cid]

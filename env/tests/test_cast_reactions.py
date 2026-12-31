@@ -4,6 +4,7 @@ import unittest
 from env.combat.engine import CHAMPIONS, Combat
 from env.tests.test_champion_interrupts import PASSIVES, advance
 from env.tests.test_combat import spec
+from env.lib.hex import distance
 
 
 PACT = 'DA_Artifact_EternalPact'
@@ -127,6 +128,74 @@ for champion in CHAMPIONS:
 
 
 class OpeningReactions(unittest.TestCase):
+    def test_aura_entry_applies_before_first_attack_in_either_orientation(self):
+        for side in (0, 1):
+            for item, key, kind in [('Evenshroud', 'sunder', 'physical'), ('IonicSpark', 'shred', 'magic')]:
+                with self.subTest(side=side, item=item):
+                    gear = ['DA_' + item, 'DA_Artifact_WitsEnd']
+                    boards = [[spec('DA_Taric19', pos=[2, 3], items=gear)], [spec('DA_Taric19')]]
+                    sim = Combat(boards if side == 0 else boards[::-1], seed=0)
+                    holder, = sim.living(side)
+                    enemy, = sim.living(1 - side)
+                    self.assertNotIn(key, sim.unit_snapshot(enemy)['status'])
+                    advance(sim, .75)
+                    hits = [e for e in sim.events if e['source'] == holder.uid and e['kind'] == 'damage'
+                            and e['damage_type'] == kind]
+                    self.assertTrue(hits)
+                    self.assertEqual(hits[0]['calculation']['effective_resistance'], 28)
+                    self.assertGreater(sim.unit_snapshot(enemy)['status'][key], sim.t)
+
+    def test_aura_exit_preserves_only_independent_timed_debuffs(self):
+        for gear, key in [('DA_EvenshroudRadiant', 'sunder'), ('DA_IonicSparkRadiant', 'shred')]:
+            with self.subTest(item=gear):
+                sim = Combat([[spec(items=[gear])], [spec()]], traits=False)
+                holder, target = sim.units
+                holder.next_action = target.next_action = 10
+                sim.step()
+                self.assertEqual(sim.status_strength(target, key, .3), .3)
+                sim.cc(target, key, .2, magnitude=.2)
+                self.assertEqual(sim.status_strength(target, key, .3), .3)
+                home = holder.pos
+                holder.pos = (0, 0)
+                sim.step()
+                self.assertEqual(sim.status_strength(target, key, .3), .2)
+                advance(sim, .3)
+                self.assertEqual(sim.status_strength(target, key, .3), 0)
+                holder.pos = home
+                sim.step()
+                self.assertEqual(sim.status_strength(target, key, .3), .3)
+                sim.die(holder, target)
+                self.assertEqual(sim.status_strength(target, key, .3), 0)
+
+    def test_losing_one_aura_keeps_other_holders_and_timed_shred(self):
+        team = [spec(items=['DA_IonicSpark']), spec(items=['DA_IonicSpark'], pos=[0, 2])]
+        sim = Combat([team, [spec()]], traits=False)
+        first, second, victim = sim.units
+        sim.step()
+        sim.die(first, victim)
+        self.assertEqual(sim.status_strength(victim, 'shred', .3), .3)
+        sim.cc(victim, 'shred', .5)
+        second.pos = (0, 0)
+        self.assertEqual(sim.unit_snapshot(victim)['status']['shred'], .55)
+        self.assertEqual(sim.status_strength(victim, 'shred', .3), .3)
+        second.next_action = victim.next_action = 2
+        advance(sim, .55)
+        self.assertNotIn('shred', sim.unit_snapshot(victim)['status'])
+        self.assertEqual(sim.status_strength(victim, 'shred', .3), 0)
+
+    def test_briar_dash_removes_both_auras_before_allied_hits(self):
+        team = [spec('DA_Briar19', 2, ['DA_IonicSpark', 'DA_Evenshroud']),
+                spec('DA_Jhin19', pos=[3, 3], items=['DA_Artifact_WitsEnd'])]
+        sim = Combat([team, [spec('DA_Taric19', 3), spec('DA_Senna19', 3, pos=[0, 6])]], seed=0)
+        briar, jhin, taric, _ = sim.units
+        advance(sim, 3.65)
+        self.assertGreater(distance(briar.pos, taric.pos), 2)
+        hits = [e for e in sim.events if e['kind'] == 'damage' and e['source'] == jhin.uid
+                and e['target'] == taric.uid and e['t'] == sim.t]
+        self.assertEqual({e['damage_type'] for e in hits}, {'physical', 'magic'})
+        for hit in hits:
+            self.assertEqual(hit['calculation']['effective_resistance'], 40)
+
     def test_timed_aura_applies_before_same_tick_damage(self):
         for gear, debuff in [('DA_IonicSpark', 'shred'), ('DA_Evenshroud', 'sunder')]:
             with self.subTest(gear=gear):
