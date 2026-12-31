@@ -220,12 +220,15 @@ class Combat:
             surface=max(0.,self.center_distance(u.pos,v.pos)-self.targeting_radius(v))
             return distance(u.pos,v.pos),priority,surface,domain.target_key(self,v)
         return sorted(candidates,key=key)
-    def later(self,delay,fn):
+    def later(self, delay, fn, *, boundary=False):
         rule_id,parent,actor=self._rule_id,self._parent_event_id,self._actor
         def execute():
             with self.rule(rule_id,parent),self.actor(actor):fn()
-        self.serial+=1;heapq.heappush(self.queue,(self.t+max(delay,self.dt),self.serial,execute))
-        return self.serial
+        self.serial += 1
+        order = (not boundary, self.serial)
+        due = round(self.t + max(delay, self.dt), 8)
+        heapq.heappush(self.queue, (due, order, execute))
+        return order
 
     def repeat(self, period, fn, delay=None):
         """Keep the original cadence across late steps. Return False from fn to stop."""
@@ -369,7 +372,7 @@ class Combat:
             duration*=overtime.state(self.t)['cc_duration_multiplier']
         until = round(self.t + duration, 8)
         u.status[key]=max(u.status.get(key,0),until)
-        if key in ('stun','disarm') and u.action_kind=='attack' and self.t<u.next_action:
+        if key in ('stun','disarm') and u.action_kind=='attack' and self.t + 1e-8 < u.next_action:
             u.attack_generation+=1
         if magnitude is not None:
             records=u.kernel_state.setdefault('status_effects',{}).setdefault(key,[])
@@ -429,8 +432,8 @@ class Combat:
             schedule(deadline + 1)
 
         def schedule(deadline):
-            # A late simulation step must not shift the next burn deadline.
-            self.later(deadline - self.t, lambda: tick(deadline))
+            # Pay the preceding interval before a same-time hit can replace its owner.
+            self.later(deadline - self.t, lambda: tick(deadline), boundary=True)
         schedule(self.t + 1)
 
     def dot(self, source, target, total, duration, kind='magic', *, interval=1.):
@@ -744,7 +747,7 @@ class Combat:
             trait_rules.on_tick(self,u,self.dt)
             augment_rules.tick(self,u)
             if not u.alive:continue
-            if self.t<u.next_action or u.status.get('stun',0)>self.t:continue
+            if self.t + 1e-8 < u.next_action or u.status.get('stun',0)>self.t:continue
             targets=self.nearest(u,role_priority=True)
             if not targets:continue
             target=next((v for v in targets if v.uid==u.target),targets[0])
@@ -784,7 +787,7 @@ class Combat:
                     if self.t<=.25 and u.stat("range")>1:continue
                     self.move(u,target);continue
             if u.status.get('disarm',0)>self.t:continue
-            if self.t<u.attack_ready_at:continue
+            if self.t + 1e-8 < u.attack_ready_at:continue
             if u.items_state.get('random_attack_targets'):
                 eligible = [v for v in self.nearest(u, for_attack=True) if self.attack_reaches(u, u.pos, v)]
                 if len(eligible) > 1:
