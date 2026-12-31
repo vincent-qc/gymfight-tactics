@@ -15,11 +15,10 @@ def mana(sim,u,value):
     u.mana=min(u.stat('max_mana'),u.mana+value*u.items_state.get('mana_gain_multiplier',1))
 def recur(sim,u,cid,period,fn,delay=None):
     def execute():
-        if not u.alive:return
+        if not u.alive:return False
         with sim.rule(f'items.{cid}.periodic'):
             fn()
-            sim.later(period,execute)
-    sim.later(period if delay is None else delay,execute)
+    sim.repeat(period, execute, delay)
 
 def grant_health_gain(u, before):
     # Damage callbacks run before death resolution. A max HP gain cannot revive a unit.

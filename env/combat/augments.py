@@ -156,12 +156,10 @@ def precision(sim,u,crit=0,crit_mult=0):
 
 def every(sim,team,cid,period,fn,delay=None):
     def tick():
-        if not sim.living(team):return
-        with sim.rule(f'augments.{cid}.periodic'):
-            fn()
-            sim.later(period,tick)
+        if not sim.living(team):return False
+        fn()
     with sim.rule(f'augments.{cid}.periodic'):
-        sim.later(period if delay is None else delay,tick)
+        sim.repeat(period, tick, delay)
 
 
 def once(sim,team,cid,delay,fn):
