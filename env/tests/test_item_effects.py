@@ -52,6 +52,22 @@ class ItemEffectsTests(unittest.TestCase):
             self.assertEqual(target.mana, 18 if marked else 0)
             self.assertEqual(enemy.mana, enemy.definition['base_stats']['starting_mana'])
 
+    def test_overlapping_burns_keep_independent_expiration_and_owner(self):
+        # Radiant Red Buff burns for 2% over 5s, Morellonomicon for 1% over 10s.
+        for reverse in (False, True):
+            sim = Combat([[spec(), spec(pos=[0, 4])], [spec()]], traits=False)
+            strong, weak, target = sim.units
+            effects = [(strong, .02, 5), (weak, .01, 10)]
+            for source, rate, duration in effects[::(-1 if reverse else 1)]:
+                sim.apply_burn(source, target, rate, duration)
+            for unit in sim.units:
+                unit.next_action = 20
+            while sim.t < 11:
+                sim.step()
+            hits = [e for e in sim.events if e['kind'] == 'damage' and e.get('label') == 'burn']
+            self.assertEqual([e['source'] for e in hits], [strong.uid] * 5 + [weak.uid] * 5)
+            self.assertAlmostEqual(target.hp, .85 * target.stat('max_hp'))
+
     def test_mittens_blocks_burn_and_wound(self):
         sim = fight('DA_Artifact_Mittens')
         u, enemy = sim.units

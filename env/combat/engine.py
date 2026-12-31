@@ -311,20 +311,32 @@ class Combat:
         if not items.filter_status(self, target, 'burn'):
             return
         self.cc(target,'wound',duration,source=source,magnitude=.33)
-        entry=target.kernel_state.get('burn')
-        if entry and entry['until']>self.t:
-            entry['until']=max(entry['until'],self.t+duration)
-            if rate>entry['rate']:entry.update(rate=rate,source=source.uid)
+        # One tick stream per victim. A weaker refresh must never extend a
+        # stronger burn or attribute its later damage to the wrong attacker.
+        burns = target.kernel_state.get('burn')
+        running = burns and any(b['until'] >= self.t for b in burns.values())
+        if not running:
+            burns = target.kernel_state['burn'] = {}
+        key = f'{source.uid}:{rate}'
+        expiry = max(self.t + duration, burns.get(key, {}).get('until', 0))
+        burns[key] = {'rate': rate, 'source': source.uid, 'until': expiry}
+        if running:
             return
-        entry={'rate':rate,'source':source.uid,'until':self.t+duration}
-        target.kernel_state['burn']=entry
+
         def tick():
-            if not target.alive or target.kernel_state.get('burn') is not entry or self.t > entry['until'] + 1e-8:
+            if not target.alive or target.kernel_state.get('burn') is not burns:
                 return
-            owner=next((u for u in self.units if u.uid==entry['source']),source)
-            self.damage(owner,target,target.stat('max_hp')*entry['rate'],'true',proc=False,label='burn')
-            self.later(1,tick)
-        self.later(1,tick)
+            for key in list(burns):
+                if self.t > burns[key]['until'] + 1e-8:
+                    del burns[key]
+            if not burns:
+                target.kernel_state.pop('burn')
+                return
+            active = max(burns.values(), key=lambda b: b['rate'])
+            owner = next(u for u in self.units if u.uid == active['source'])
+            self.damage(owner, target, target.stat('max_hp') * active['rate'], 'true', proc=False, label='burn')
+            self.later(1, tick)
+        self.later(1, tick)
 
     def dot(self,source,target,total,duration,kind='magic'):
 
