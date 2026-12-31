@@ -344,11 +344,11 @@ class ArtifactEdges(unittest.TestCase):
         items.on_attack(sim, u, a)
         self.assertCountEqual(hits(sim), [(v.uid, 'magic', 15 + .35 * u.stat('ap')) for v in (a, b)])
 
-    def test_TheIndomitable_flat_health_before_multiplier(self):
+    def test_TheIndomitable_percent_uses_base_health(self):
         sim = arena('TheIndomitable')
         u, _, v, _ = sim.units
         base = arena('TheIndomitable', False).units[0]
-        self.assertAlmostEqual(u.hp, (base.hp + 500) * 1.15)
+        self.assertAlmostEqual(u.hp, base.hp + 500 + .15 * base.base_hp)
         self.assertFalse(sim.cc(u, 'stun', 1, source=v))
 
     def test_TitanicHydra_splash_centered_on_victim(self):

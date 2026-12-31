@@ -226,7 +226,8 @@ class ArtifactPairs(unittest.TestCase):
     def test_HellfireHatchet_TheIndomitable(self):
         sim, u, _, v, _ = pair('HellfireHatchet', 'TheIndomitable', 'DA_Jax19')
         attack(sim, u, v)
-        self.assertAlmostEqual(u.hp, 1.15 * u.stats['max_hp'])
+        self.assertAlmostEqual(u.stats['max_hp'], u.base_hp + 400 + 500)
+        self.assertAlmostEqual(u.hp, u.stats['max_hp'] + .15 * u.base_hp)
         self.assertEqual(hits(sim), [(v.uid, 'physical', .03 * u.hp)])
 
     def test_TalismanOfAscension_TitanicHydra(self):

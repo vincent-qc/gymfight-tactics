@@ -45,10 +45,10 @@ RECIPES = {
     'SteadfastHeart': (VEST, GLOVE, 'max_hp', 300),
     'SteraksGage': (SWORD, BELT, 'ad', .45),
     'StrikersFlail': (BELT, GLOVE, 'amp', .10),
-    'SunfireCape': (VEST, BELT, 'max_hp', 214),  # (650 + 150) x 1.08
+    'SunfireCape': (VEST, BELT, 'max_hp', 202),  # 150 + 650 x .08
     'TitansResolve': (VEST, BOW, 'armor', 20),
     'VoidStaff': (BOW, TEAR, 'mana_regen', 1),
-    'WarmogsArmor': (BELT, BELT, 'max_hp', 766),  # (650 + 550) x 1.18
+    'WarmogsArmor': (BELT, BELT, 'max_hp', 667),  # 550 + 650 x 0.18
 }
 
 

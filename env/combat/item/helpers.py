@@ -26,6 +26,10 @@ def grant_current_hp(u,amount):
     if u.hp > 0:
         u.hp += amount
 
+def base_percent_hp(u, fraction):
+    """Static equipment bonuses use star-scaled base health, independent of flat grants."""
+    u.items_state['base_hp_percent'] = u.items_state.get('base_hp_percent', 0.) + fraction
+
 def percent_hp(sim,u,fraction):
     before=u.stat('max_hp')
     u.items_state['hp_multiplier']=u.items_state.get('hp_multiplier',1)+fraction

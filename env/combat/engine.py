@@ -73,7 +73,15 @@ class Unit:
         if key in ('ad','as') and hasattr(self.module, 'converted_stat'):
             total = self.module.converted_stat(self, key, total)
         if key in ('ad','ap'):total*=self.items_state.get(key+'_multiplier',1.)
-        if key=='max_hp':total*=(self.items_state.get('hp_multiplier',1.)+self.traits_state.get('hp_multiplier',1.)-1+self.kernel_state.get('augment_hp_multiplier',0.))*(1. if self.kernel_state.get('summon') else self.kernel_state.get('augment_champion_hp_multiplier',getattr(self.module,'MAX_HEALTH_MULTIPLIER',1.)))
+        if key == 'max_hp':
+            total *= (self.items_state.get('hp_multiplier', 1.)
+                      + self.traits_state.get('hp_multiplier', 1.) - 1
+                      + self.kernel_state.get('augment_hp_multiplier', 0.))
+            total += self.base_hp * self.items_state.get('base_hp_percent', 0.)
+            if not self.kernel_state.get('summon'):
+                multiplier = self.kernel_state.get(
+                    'augment_champion_hp_multiplier', getattr(self.module, 'BONUS_HEALTH_MULTIPLIER', 1.))
+                total += max(0., total - self.base_hp) * (multiplier - 1.)
         return total
 
     def snapshot(self):

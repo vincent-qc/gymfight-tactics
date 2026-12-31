@@ -39,14 +39,16 @@ class TraitPatchTests(unittest.TestCase):
     def test_jazz_only_four_buffs_members_extra(self):
         tid = 'DA_Jazz19'
         for n, factor in ((3, 1), (4, 1.5)):
-            sim, bard, _ = fixture(['Bard', 'Sett'], [(4, 2)])
+            sim, bard, _ = fixture(['Bard', 'Sett', 'Taric'], [(4, 2)])
             v = traits.RESEARCH[tid]['effects'][n - 2]['variables']
             for unit in sim.living(0):
                 initial_hp = unit.stat('max_hp')
                 traits.MODULES[tid].apply(sim, unit, unit is bard, v, {tid: n})
                 expected = .015 * (factor if unit is bard else 1)
                 self.assertAlmostEqual(unit.stat('amp'), expected)
-                self.assertAlmostEqual(unit.stat('max_hp') / initial_hp, 1 + expected)
+                health_gain = expected * (1.3 if unit.cid == 'DA_Sett19' else 1)
+                self.assertAlmostEqual(unit.stat('max_hp') / initial_hp, 1 + health_gain)
+                self.assertAlmostEqual(unit.hp, unit.stat('max_hp'))
 
     def test_disco(self):
         sim = board('DA_Nunu19_UniqueTrait', 1, extra=True)

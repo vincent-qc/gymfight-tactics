@@ -31,6 +31,17 @@ def drain(sim):
 
 
 class ChampionScalingTests(unittest.TestCase):
+    def test_garen_heal_scales_with_health_and_star_specific_ap(self):
+        for star, heal_ap in enumerate((375, 435, 1500), 1):
+            for ap in (100, 150):
+                with self.subTest(star=star, ap=ap):
+                    sim, u, v = duel("Garen", star)
+                    u.stats["ap"] = ap
+                    u.hp = 1
+                    sim.invoke(u, "on_cast", v)
+                    expected = 0.12 * u.stat("max_hp") + heal_ap * ap / 100
+                    self.assertAlmostEqual(u.hp - 1, expected)
+
     def test_percentages_apply_after_both_terms(self):
         for star in range(1, 4):
             for champion, factors in (("AkaliKDA", [3.25]), ("LeeSin", [1.35, 2.25])):
@@ -184,6 +195,7 @@ class PublishedCalculationTests(unittest.TestCase):
         # Apply Riot 19.2 to the original fixed-health display fixtures.
         cls.values["Aphelios"]["Bolt Damage"] = [56.25, 84.75, 8000 + 300]
         cls.values["DrMundo"]["Heal"] = [450 + 1300*.12, 550 + 1300*.12, 4300]
+        cls.values["Garen"]["Heal"][2] = 1500 + 1300*.12
         cls.values["Gragas"]["Heal"] = [v + 950*.02 for v in (55,60,65)]
         cls.values["Tristana"]["Final Damage"] = [2*(ad+ap) for ad,ap in ((140,15),(210,20),(315,30))]
         cls.values["Yorick"]["Heal"][2] = 1500 + 104

@@ -47,8 +47,8 @@ class ArtifactCasts(unittest.TestCase):
                 sim = fight(team)
                 allies = {u.cid: u for u in sim.living(0)}
                 holder, tank, other = (allies[row['champion']] for row in (ahri, taric, sett))
-                self.assertAlmostEqual(tank.stat('max_hp'), 1475)
-                self.assertEqual(other.stat('max_hp'), 910)
+                self.assertAlmostEqual(tank.stat('max_hp'), 1376)
+                self.assertEqual(other.stat('max_hp'), 700)
                 self.assertEqual(holder.items_state['rules'][pact]['bound'], tank.uid)
                 advance(sim, 6)
                 self.assertEqual(tank.shields, [[12, 270]])

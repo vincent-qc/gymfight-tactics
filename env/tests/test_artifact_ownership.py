@@ -43,8 +43,9 @@ class ArtifactOwnership(unittest.TestCase):
         if name == 'GamblersBlade':
             delta += .01 * min(self.p.gold, 30)
         if champion == TANK and stat == 'max_hp':
-            # Bramble Vest adds 6%, plus 28% when the radiant claw stayed equipped.
-            scale = 1.06 + (.28 if 'DA_DragonsClawRadiant' in u.items else 0)
+            # Bramble Vest and Radiant Dragon's Claw scale base HP only.
+            bonus = .06 + (.28 if 'DA_DragonsClawRadiant' in bare.items else 0)
+            self.assertAlmostEqual(bare.hp, bare.base_hp * (1 + bonus))
         self.assertAlmostEqual(u.stat(stat) - bare.stat(stat), count * delta * scale)
         self.assertEqual(u.star, 2)
         self.assertTrue(self.game.pool.audit(self.game))

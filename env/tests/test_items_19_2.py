@@ -15,6 +15,39 @@ def duel(item, stage=2, champion="DA_Taric19"):
 
 
 class ItemPatchTests(unittest.TestCase):
+    def test_static_health_bonuses_use_star_scaled_base(self):
+        for star in (1, 2, 3):
+            base = 700 * 1.8 ** (star - 1)
+            for name, flat, fraction in (("Warmog's Armor", 550, .18),
+                                         ("The Indomitable", 500, .15)):
+                with self.subTest(star=star, item=name):
+                    board = [spec("DA_Taric19", star, [name])]
+                    unit = Combat([board, [spec()]], traits=False).units[0]
+                    self.assertAlmostEqual(unit.hp, base + flat + base * fraction)
+
+    def test_sett_amplifies_gained_health_once(self):
+        for star in (1, 2, 3):
+            base = 700 * 1.8 ** (star - 1)
+            for traits in (False, True):
+                for gear in ([], ["Warmog's Armor"]):
+                    with self.subTest(star=star, traits=traits, gear=gear):
+                        sim = Combat([[spec(star=star, items=gear)], [spec()]], traits=traits)
+                        unit = sim.units[0]
+                        bonus = (75 if traits else 0) + (550 + .18 * base if gear else 0)
+                        expected = base + 1.3 * bonus
+                        self.assertAlmostEqual(unit.hp, expected)
+                        sim.buff(unit, 'max_hp', 100)
+                        self.assertAlmostEqual(unit.stat('max_hp'), expected + 130)
+
+    def test_health_percent_does_not_rescale_flat_item_grants(self):
+        for item, expected in (('Sunfire Cape', 1206), ('Bramble Vest', 1042),
+                               ("Dragon's Claw", 1063), ("Radiant Warmog's Armor", 2552)):
+            for order in ([item, 'Steadfast Heart'], ['Steadfast Heart', item]):
+                with self.subTest(items=order):
+                    tank = spec("DA_Taric19", items=order)
+                    unit = Combat([[tank], [spec()]], traits=False).units[0]
+                    self.assertAlmostEqual(unit.hp, expected)
+
     def test_crownguard_legacy_and_patch_names(self):
         for name in ('Prismatic Crownguard', 'Radiant Crownguard'):
             self.assertEqual(items.resolve([name]), ['DA_CrownguardRadiant'])

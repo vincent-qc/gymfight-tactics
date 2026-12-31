@@ -55,7 +55,8 @@ class ArtifactLoadouts(unittest.TestCase):
 
     def shield(self, name, sim, plain):
         u, _, enemy, _ = sim.units
-        total = (plain.base_hp + 1300 + HEALTH[name]) * (1.51 if name == 'TheIndomitable' else 1.36)
+        percent = .36 + (.15 if name == 'TheIndomitable' else 0)
+        total = plain.base_hp * (1 + percent) + 1300 + HEALTH[name]
         self.assertAlmostEqual(u.stat('max_hp'), total)
         self.assertAlmostEqual(u.hp, total)
         # Vow only fires below 40%. Idol converts half the shield to flat health.
@@ -68,8 +69,8 @@ class ArtifactLoadouts(unittest.TestCase):
             # Simulator assumption: same-hit effects dispatch in slot order.
             # Vow sees the second stack only when Mail fires first.
             current_hp_cap = u.stat('max_hp')
-            self.assertAlmostEqual(previous_hp_cap - total, 3 * 1.36)
-            self.assertAlmostEqual(current_hp_cap - previous_hp_cap, 3 * 1.36)
+            self.assertAlmostEqual(previous_hp_cap - total, 3)
+            self.assertAlmostEqual(current_hp_cap - previous_hp_cap, 3)
             total = current_hp_cap if u.items[0] == 'DA_Artifact_MogulsMail' else previous_hp_cap
         vow = total * (.1 if name == 'ForbiddenIdol' else .2)
         self.assertAlmostEqual(sum(s[1] for s in u.shields), vow)
@@ -78,7 +79,7 @@ class ArtifactLoadouts(unittest.TestCase):
             defenses = plain.stat('armor') + plain.stat('mr') + 110
             self.assertAlmostEqual(sum(s[1] for s in u.shields), vow + .7 * defenses)
         if name == 'ForbiddenIdol':
-            self.assertAlmostEqual(u.stat('max_hp'), total + .1 * total * 1.36)
+            self.assertAlmostEqual(u.stat('max_hp'), total + .1 * total)
 
     def spell(self, name, sim, plain):
         u, ally, target, _ = sim.units
@@ -119,7 +120,7 @@ class ArtifactLoadouts(unittest.TestCase):
 
     def cleave(self, name, sim, plain):
         u, _, target, _ = sim.units
-        hp = plain.stat('max_hp') + CLEAVE[name] * 1.36 * 1.3  # Sett
+        hp = plain.stat('max_hp') + CLEAVE[name] * 1.3  # Sett
         self.assertAlmostEqual(u.stat('max_hp'), hp)
         items.on_attack(sim, u, target)
         hits = [e['calculation']['raw'] for e in sim.events

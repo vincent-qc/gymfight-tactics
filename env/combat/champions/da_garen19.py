@@ -41,8 +41,7 @@ def on_attack(sim, u, target):
     attack_plan(sim, u, target, PLAN)
 
 def on_cast(sim, u, target):
-    from env.combat.behavior import value
-    sim.heal(u,.12*u.stat('max_hp')+[375,435,2400][u.star-1]*u.stat('ap')/100,u)
+    _packet(sim, u, u, 0)
     for v in sim.enemies(u):
         if distance(v.pos,target.pos)<=1:_packet(sim,u,v,1);sim.cc(v,'weaken',4)
 

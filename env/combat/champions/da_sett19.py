@@ -43,7 +43,7 @@ def _period(u,key,period,dt):
         u.champion_state[key]=elapsed-period;return True
     u.champion_state[key]=elapsed;return False
 
-MAX_HEALTH_MULTIPLIER = 1.3
+BONUS_HEALTH_MULTIPLIER = 1.3
 
 def on_cast(sim,u,target):
     sim.heal(u,_ap(u,'HealAmount')+.04*u.stat('max_hp'),u)

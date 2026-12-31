@@ -51,12 +51,15 @@ class ArtifactAttackTests(unittest.TestCase):
                 sim = fight('DA_Artifact_GoldCollector')
                 u, target = sim.units
                 target.kernel_state['summon'] = summon
+                # Keep the attack nonlethal so the item must execute the target.
+                u.stats['crit'] = 0
                 target.hp = target.stat('max_hp') * .12 + 1
                 with patch.object(sim.rng, 'random', return_value=roll):
                     sim.damage(u, target, 1, 'true', label='ability')
                     self.assertTrue(target.alive)
                     attack(sim)
                 self.assertFalse(target.alive)
+                self.assertEqual(sum(e.get('label') == 'execute' for e in sim.events), 1)
                 self.assertEqual(u.items_state.get('gold_estimate', 0), gold)
 
     def test_infinity_force_six_stats_once(self):
