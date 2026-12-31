@@ -1,7 +1,7 @@
 """Documented item rules from the pinned canonical catalog; see audit.data.json for limits."""
 from env.combat.item.helpers import *
 
-def modify_incoming_damage(sim,u,cid,source,value,kind,label):
+def defer_damage(sim,u,cid,source,value,kind,label):
     if label=='deferred':return value
     deferred=value*effect(cid,'DamageToDefer');duration=effect(cid,'DamageOverTimeDuration')
     for n in range(1,int(duration/.25)+1):

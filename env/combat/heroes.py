@@ -76,6 +76,7 @@ def sett_hit(sim,u,target,value,cascade=False):
     sim.damage(u,target,value,'physical',label='ability')
     if not target.alive or target.hp/target.stat('max_hp')>=a['execute_threshold']:return
     sim.execute(u,target,label='augment_execute')
+    if target.alive:return
     # Published line knockback and cascade; exact corpse speed/width is not published.
     direction=[x-y for x,y in zip(cube(impact),cube(origin))]
     if not any(direction):return

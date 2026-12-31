@@ -22,6 +22,36 @@ def advance(sim, seconds):
 
 
 class ArtifactDefenseTests(unittest.TestCase):
+    def test_deaths_defiance_defers_only_damage_remaining_after_mitigation(self):
+        items = ['DA_Artifact_DeathsDefiance', 'DA_SteadfastHeart']
+        for order in (items, items[::-1]):
+            with self.subTest(order=order):
+                sim = Combat([[spec('DA_Jax19')], [spec('DA_Taric19', items=order)]], traits=False)
+                attacker, holder = sim.units
+                attacker.next_action = holder.next_action = 10
+                start = holder.hp
+                sim.damage(attacker, holder, 200, 'true')
+                self.assertAlmostEqual(start - holder.hp, 85)
+                advance(sim, 4)
+                self.assertAlmostEqual(start - holder.hp, 170)
+
+    def test_deaths_defiance_does_not_defer_redirected_damage(self):
+        sim = Combat([[spec('DA_Jax19')], [spec('DA_Taric19', items=['DA_Artifact_DeathsDefiance'])]],
+                     augments=[[], ['Sacrificial Dummy']], traits=False)
+        attacker, holder, dummy = sim.units
+        for unit in sim.units:
+            unit.next_action = 10
+        start, dummy_start = holder.hp, dummy.hp
+        sim.damage(attacker, holder, 200, 'true')
+        self.assertAlmostEqual(dummy_start - dummy.hp, 80)
+        sim.damage(attacker, dummy, 100000, 'true')
+        advance(sim, 4)
+        self.assertEqual(holder.hp, start)
+        sim.damage(attacker, holder, 200, 'true')
+        self.assertAlmostEqual(start - holder.hp, 100)
+        advance(sim, 4)
+        self.assertAlmostEqual(start - holder.hp, 200)
+
     def test_deaths_defiance_defers_half_over_four_seconds_without_killing(self):
         sim = formation('DA_Artifact_DeathsDefiance')
         tank, _, _, enemy = sim.units
