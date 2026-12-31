@@ -57,8 +57,9 @@ def on_cast(sim, u, target):
     victims=list(sim.enemies(u))
     for v in victims:
         _packet(sim,u,v,0,1/max(1,len(victims)));_packet(sim,u,v,1,1/max(1,len(victims)));sim.cc(v,'stun',1)
+    attack = SOURCE_VARIABLES['ADDamagePerSummonAttack'][u.star] * u.stat('ad') / max(1, u.base_ad)
     for _ in range(9):
-        before=len(sim.units);sim.summon(u,'orchestra' if _<8 else 'riff_herald',ad=[35,55,250][u.star-1]*u.stat('ad')/max(1,u.base_ad))
+        before=len(sim.units);sim.summon(u,'orchestra' if _<8 else 'riff_herald',ad=attack)
         if len(sim.units)>before:sim.units[-1].kernel_state['attack_limit']=4
 
 def on_tick(sim, u, dt):

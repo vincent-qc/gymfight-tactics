@@ -51,6 +51,39 @@ class ArrangementTests(unittest.TestCase):
         child.items_state['stacks'] = 5
         self.assertNotIn('stacks', owner.items_state)
 
+    def test_orchestra_starts_with_independent_action_state(self):
+        baron = spec('DA_BaronNashor19', items=['DA_Component_BFSword'])
+        baron['state'] = {'private': 1}
+        sim = Combat([[baron], [spec('DA_Alistar19', 3)]], traits=False)
+        owner, target = sim.units
+        owner.mana = 5
+        owner.action_kind = 'cast'
+        owner.target = target.uid
+        owner.next_action = owner.attack_ready_at = 4
+        owner.attack_generation = 7
+        sim.invoke(owner, 'on_cast', target)
+        children = sim.units[2:]
+        self.assertEqual(len(children), 9)
+        for child in children:
+            self.assertEqual(child.mana, 0)
+            self.assertIsNone(child.target)
+            self.assertIsNone(child.action_kind)
+            self.assertEqual((child.next_action, child.attack_ready_at), (sim.t, sim.t))
+            self.assertEqual(child.attack_generation, 0)
+            self.assertEqual(child.initial_items, [])
+            self.assertEqual(child.initial_state, {})
+            self.assertEqual(child.kernel_state['attack_limit'], 4)
+        self.assertEqual(owner.attack_generation, 7)
+        self.assertEqual(owner.initial_items, baron['items'])
+        target.hp = target.stats['max_hp'] = 1e6
+        owner.next_action = target.next_action = 100
+        while sim.t < 25:
+            sim.step()
+        for child in children:
+            self.assertEqual(child.attacks, 4)
+            self.assertFalse(child.alive)
+            self.assertAlmostEqual(child.stat('ad'), 35 * owner.stat('ad') / owner.base_ad)
+
     def test_attack_and_delayed_cast_causal_links(self):
         sim = Combat([[spec('DA_Jax19')], [spec('DA_Alistar19', 3)]], traits=False, max_time=3)
         sim.units[0].mana = sim.units[0].stat('max_mana')

@@ -520,6 +520,13 @@ class Combat:
         u.champion_state=u.mechanics['champion'];u.items_state=u.mechanics['items']
         u.traits_state=u.mechanics['traits'];u.kernel_state=u.mechanics['kernel']
         u.shields=[];u.status={};u.buffs=[];u.alive=True;u.damage=0;u.attacks=0;u.casts=0
+        # A new actor has no pending action or inventory, even when its owner
+        # is mid-cast. The summon can acquire its own target on the next step.
+        u.initial_items = []
+        u.initial_state = {}
+        u.target = u.action_kind = None
+        u.attack_ready_at = u.next_action = self.t
+        u.attack_generation = 0
         if identity is not None:
             # Independent trait summons use generic melee estimates, never owner bonuses.
             from types import SimpleNamespace
@@ -529,8 +536,7 @@ class Combat:
             u.module=SimpleNamespace(PLAN={'passive_only':True},on_kill=lambda *_:None)
             u.stats.update({'as':.7,'armor':20,'mr':20,'ap':100.,'mana_regen':0.,
                             'crit':.25,'crit_mult':1.4,'amp':0.,'durability':0.,'vamp':0.})
-            u.base_as=.7;u.initial_items=[];u.initial_state={}
-            u.target=u.action_kind=None;u.attack_ready_at=u.next_action=self.t;u.attack_generation=0
+            u.base_as=.7
         self.units.append(u);self.emit('summon',owner,u,name=name)
     def step(self):
         previous = self.t
