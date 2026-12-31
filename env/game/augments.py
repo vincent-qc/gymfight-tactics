@@ -321,7 +321,7 @@ class GameAugments(SpecialAugments):
                     weights=[math.comb(self.pool.available[champ],copies) for champ in choices]
                     u.champion=self.rng.choices(choices,weights)[0]
                     self.pool.take(u.champion,copies);u.pool_copies=copies
-                    self.return_invalid_scrolls(p, u)
+                    self.return_restricted_items(p, u)
                 self.settle(p)
             elif cid=='DA_TimeSkip' and self.combat_index >= s['disabled_until'] and not s.get('paid'):
                 s['paid'] = True
@@ -341,7 +341,9 @@ class GameAugments(SpecialAugments):
         if not won and 'DA_CalculatedLoss'in p.augments:p.gold+=2;p.free_rerolls+=1
         if 'DA_ClearMind'in p.augments and not p.bench:self.gain_xp(p,3)
         if 'DA_ClutteredMind'in p.augments and len(p.bench)==9:self.gain_xp(p,3)
-        if any(x in p.augments for x in('DA_Slammin','DA_SlamminPlus'))and not p.items:self.gain_xp(p,2)
+        if any(x in p.augments for x in ('DA_Slammin', 'DA_SlamminPlus')) and all(
+                'Item.Equippable.SlamminExclude' in ITEMS[i].get('tags', ()) for i in p.items):
+            self.gain_xp(p, 2)
         if 'DA_GoingLong'in p.augments:self.gain_xp(p,4)
         for cid in p.augments:
             s=p.augment_state[cid];age=n-s['selected_fights']

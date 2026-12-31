@@ -43,7 +43,7 @@ class SpecialAugments(ResearchRules):
             if not choices:continue
             self.pool.put(u.champion,u.pool_copies);cid=self.rng.choice(choices);physical=min(u.copies,self.pool.available[cid]);self.pool.take(cid,physical)
             u.champion=cid;u.pool_copies=physical;u.state={};u.kills=0
-            self.return_invalid_scrolls(p, u)
+            self.return_restricted_items(p, u)
         self.settle(p)
     def stat_boosters(self,p,count):self.sourced_stat_boosters(p,count)
     def dice_reward(self,p,cid,dice=3):

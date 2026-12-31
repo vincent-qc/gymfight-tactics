@@ -1,5 +1,5 @@
 """Atomic buy, merge, movement and item settlement; no animation intermediate states."""
-from env.combat.items import GU_FENG_SCROLLS, TACTICIANS, is_consumable, unique_conflict
+from env.combat.items import BARD_HORN, GU_FENG_SCROLLS, TACTICIANS, is_consumable, unique_conflict
 from env.game.state import Piece, IllegalAction, CHAMPIONS, ITEMS, RECIPES, COMPONENTS, COMPLETED, REROLL_POOLS
 
 class Inventory:
@@ -33,16 +33,17 @@ class Inventory:
             self.offer_anvil(p,'component',4);return
         (p.items if len(p.items)<20 else p.overflow_items).append(item)
 
-    def return_invalid_scrolls(self, p, unit):
-        if 'DA_Heavenscale19' in CHAMPIONS[unit.champion]['traits']:
-            return
+    def return_restricted_items(self, p, unit, *, benched=False):
         for item in tuple(unit.items):
-            if item in GU_FENG_SCROLLS:
+            if ((item == BARD_HORN and (benched or unit.champion != 'DA_Bard19'))
+                    or (benched and 'Item.Equippable.RemovedOnBench' in ITEMS[item].get('tags', ()))
+                    or (item in GU_FENG_SCROLLS and 'DA_Heavenscale19' not in CHAMPIONS[unit.champion]['traits'])):
                 unit.items.remove(item)
                 self.add_item(p, item)
 
     def can_equip(self,u,item):
         if not u or is_consumable(item):return False
+        if item == BARD_HORN and u.champion != 'DA_Bard19':return False
         if item in GU_FENG_SCROLLS and 'DA_Heavenscale19' not in CHAMPIONS[u.champion]['traits']:return False
         if unique_conflict(item, u.items):return False
         if any('ThiefsGloves'in x for x in u.items):return False
@@ -75,6 +76,23 @@ class Inventory:
             else:p.overflow_units.append(unit);return unit
         else:p.slots[free]=unit
         return self.settle(p, unit)
+
+    @staticmethod
+    def merge_progress(p, base, consumed):
+        # Round and interest histories can overlap. Keep the furthest progress,
+        # as for rounds_fought. Each spent stat booster is a separate grant.
+        for key, value in consumed.state.get('permanent_bonuses', {}).items():
+            bonuses = base.state.setdefault('permanent_bonuses', {})
+            bonuses[key] = bonuses.get(key, 0) + value
+        for state in p.augment_state.values():
+            for key in ('champion_uid', 'lightbringer'):
+                if state.get(key) == consumed.uid:
+                    state[key] = base.uid
+            for key in ('unit_combats', 'interest_by_unit', 'permanent_health_by_unit', 'takedowns_by_unit'):
+                counts = state.get(key)
+                if counts and consumed.uid in counts:
+                    counts[base.uid] = max(counts.get(base.uid, 0), counts.pop(consumed.uid))
+
     def settle(self,p,tracked=None):
         """Follow an acquired copy through merges, including overflow settlement."""
         changed=True
@@ -90,13 +108,11 @@ class Inventory:
                     base.pool_copies=sum(p.slots[i].pool_copies for i in matches);base.star+=1;base.items=[]
                     base.rounds_fought=max(p.slots[i].rounds_fought for i in matches);base.kills=sum(p.slots[i].kills for i in matches)
                     base.permanent_health=max(p.slots[i].permanent_health for i in matches)
-                    fource = p.augment_state.get('DA_18_FOURcing')
                     for i in matches[1:]:
                         consumed = p.slots[i]
                         if tracked is consumed:
                             tracked = base
-                        if fource and fource.get('champion_uid') == consumed.uid:
-                            fource['champion_uid'] = base.uid
+                        self.merge_progress(p, base, consumed)
                         p.slots[i] = None
                     for it in all_items:self.add_equipped(p,base,it)
                     self.emit('merge',player=p.index,unit=base.uid,champion=cid,star=base.star)
@@ -151,6 +167,10 @@ class Inventory:
     def move_piece(self,p,source,target):
         if not self.can_move(p,source,target):raise IllegalAction('Illegal board/bench movement')
         p.slots[source],p.slots[target]=p.slots[target],p.slots[source]
+        if min(source, target) < 28 <= max(source, target):
+            benched = p.slots[max(source, target)]
+            if benched:
+                self.return_restricted_items(p, benched, benched=True)
         self.settle(p);self.emit('move',player=p.index,source=source,target=target)
     def equip(self,p,item_index,slot):
         if not 0<=item_index<len(p.items)or not self.can_equip(p.slots[slot],p.items[item_index]):raise IllegalAction('Illegal equip')

@@ -51,7 +51,8 @@ def generate():
         'so parameterized tests can be missed and a mention alone proves no behavior.',
         '',
         'For executable coverage, run the loadout and team tests in `env/tests`. They check board participation, '
-        'equipment and trait activation. Each nonhero combat augment and artifact has three configurations. '
+        'equipment and trait activation. Every champion, nonhero combat augment and equippable item has at least '
+        'three configurations, including quest markers in `test_quest_items.py`. '
         'Each hero augment has five, including duplicate holders. Active Solo Leveling uses a one-champion board. '
         'The 49 fieldable traits are checked in three matchup settings. Mystical Instrument is a shop collectible '
         'covered by `test_composer.py`. These counts describe scenarios, not verified effect accuracy. '
@@ -134,6 +135,8 @@ def generate():
             flag = 'Check XP rounding and level 11 shop odds. The special finale is unmodeled.'
         elif key in items.TACTICIANS:
             flag = 'Verify payout eligibility for dead or benched holders and temporary copies.'
+        elif key == items.BARD_HORN:
+            flag = 'Check first acquisition, meep count and XP sale timing. The model sells after combat.'
         elif key in {'DA_Artifact_WitsEnd','DA_Artifact_LichBane','DA_Artifact_TitanicHydra','DA_Artifact_HellfireHatchet'}:
             flag = 'Compare stage boundaries and on-hit order against client.'
         return row['name'], route, flag or 'Check stats, stacking and acquisition.'

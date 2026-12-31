@@ -16,6 +16,7 @@ STATS = {
 # Tuples after the star values identify (cast index, optional term index).
 # Abilities with handwritten handlers read SOURCE_VARIABLES directly.
 SPELLS = {
+    'DA_Bard19': {'ManaPerAttack': ([2,7,20],), 'MeepXP': ([1,1,1],)},
     'DA_Lillia19': {'HealAmount': ([330,400,600], (0,))},
     'DA_Neeko19': {'DamageAP': ([74,110,165],)},
     'DA_Ziggs19': {'AADamageAP': ([33,50,75],)},

@@ -1,6 +1,8 @@
 """Bard: editable initial combat hypothesis, not client-certified."""
 from env.combat.champions import on_start, modify_incoming_damage, on_death, on_kill
 from env.combat.behavior import attack_plan
+from env.combat import overtime
+from env.combat.patch19_2 import apply_spell
 CHAMPION_ID = 'DA_Bard19'
 PLAN = {'cast': [{'kind': 'magic',
            'values': [265.0, 400.0, 690.0],
@@ -21,18 +23,19 @@ PLAN = {'cast': [{'kind': 'magic',
  'channel_seconds': 0,
  'timing_status': 'accepted_tftraits_reference'}
 SOURCE_VARIABLES = {'MeepsDamage': [265, 265, 400, 690, 690]}
+apply_spell(CHAMPION_ID, SOURCE_VARIABLES, PLAN)
 
 def on_attack(sim, u, target):
     attack_plan(sim, u, target, PLAN)
     if u.items_state.get('bard_horn'):
-        bonus=u.initial_state.get('bard_horn_bonus_mana_per_attack')
-        if bonus is not None:sim.gain_mana(u,bonus,reason='bard_horn')
+        bonus = u.initial_state.get('bard_horn_bonus_mana_per_attack', SOURCE_VARIABLES['ManaPerAttack'][u.star])
+        sim.gain_mana(u, bonus, reason='bard_horn')
 
 def on_cast(sim, u, target):
     if u.items_state.get('bard_horn'):
         u.champion_state['economy_casts']=u.champion_state.get('economy_casts',0)+1
-        sim.emit('economy_cast',u,item='DA_Bard19_UniqueItem')
-        if sim.t>=30:
+        sim.emit('economy_cast', u, item='DA_Bard19_UniqueItem', xp=SOURCE_VARIABLES['MeepXP'][u.star])
+        if sim.t >= overtime.START:
             u.items_state['bard_horn']=False
             sim.buff(u,'max_mana',-130)
         return

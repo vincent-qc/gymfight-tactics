@@ -16,7 +16,7 @@ Configuration covers HP, armor, MR, AD, attack speed, range, starting and maximu
 | DA_Aphelios19 | 5 ADCarry | Heartsteel | 11/11 | 5/5 | 3.2 / 2.102 / 4 | 0.223 | 0 |
 | DA_Ashe19 | 2 ADCarry | Beach Pop, Swiftstriker | 11/11 | 1/1 | 0.333 / – / 0.333 | 0.139 | 1 |
 | DA_Aurora19 | 4 APCaster | Ionic Spark, Renegade | 11/11 | 2/2 | 0.516 / 0.019 / 0.516 | 0.129 | 0 |
-| DA_Bard19 | 3 APCarry | Jazz, Swiftstriker | 11/11 | 1/1 | 1.096 / – / 1.096 | 0.182 | 1 |
+| DA_Bard19 | 3 APCarry | Jazz, Swiftstriker | 11/11 | 3/3 | 1.096 / – / 1.096 | 0.182 | 1 |
 | DA_BaronNashor19 | 7 ADFighter | One Monster Band | 11/11 | 3/3 | 1.924 / 0.502 / 1.924 | 0.317 | 0 |
 | DA_Braum19 | 3 APTank | Illbeats, Juggernaut | 11/11 | 2/2 | 0.972 / – / 4 | 0.208 | 1 |
 | DA_Briar19 | 3 ADReaper | Ionic Spark, Slayer | 11/11 | 3/3 | 1.414 / 0.512 / 1.414 | 0.184 | 0 |
@@ -163,9 +163,9 @@ Configuration covers HP, armor, MR, AD, attack speed, range, starting and maximu
 
 ### DA_Bard19
 
-- Matched spell fields — MeepsDamage
+- Matched spell fields — MeepsDamage, ManaPerAttack, MeepXP
 - Review — effect_seconds None vs None
-- Other source fields — autoattackdamage, falloffperunit, magicdamagecalc1, manacalc1, manaperattack, maxmeeps, meepxp, minimumdamagepercent
+- Other source fields — autoattackdamage, falloffperunit, magicdamagecalc1, manacalc1, maxmeeps, minimumdamagepercent
 
 ### DA_BaronNashor19
 

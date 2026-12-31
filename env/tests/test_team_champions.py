@@ -48,6 +48,35 @@ class TeamChampionTests(unittest.TestCase):
         self.field(2, "Smeech", "InfinityEdge", "Bloodthirster", star=1)
         self.fight("Smeech")
 
+    def test_smeech_and_vladimir_cross_matchups(self):
+        for side, front, back in ((0, 'True Damage', 'Classical'), (1, 'Beach Pop', 'Ionic Spark')):
+            with self.subTest(side=side, teams=(front, back)):
+                jazz = board(front, size=9, flip=bool(side))
+                casters = board(back, size=8, flip=not side)
+                jazz[2].update(champion='Yasuo', items=['DA_HandOfJustice'])
+                jazz[3].update(champion='Smeech', star=1 + side,
+                               items=['DA_Bloodthirster', 'DA_TitansResolve' if side else 'DA_InfinityEdge'])
+                jazz[6].update(champion='Bard')
+                jazz[-1].update(champion='Lucian')
+                casters[1].update(champion='Vladimir', star=2 - side,
+                                  items=['DA_JeweledGauntlet', 'DA_BlueBuff' if side else 'DA_HextechGunblade'])
+                casters[-2].update(champion='Yunara', items=['DA_GuinsoosRageblade'])
+                teams = [jazz, casters]
+                sim = Combat(teams[::-1] if side else teams, stage=5, seed=239 + side,
+                             augments=[['DA_StandUnited'], ['DA_CyberneticUplink_Gold']])
+                units = {u.cid: u for u in sim.units}
+                vlad, smeech = units['DA_Vladimir19'], units['DA_Smeech19']
+                self.assertGreaterEqual(vlad.stat('vamp'), .3)
+                result = sim.run()
+                self.assertFalse(result['truncated'])
+                first = next(e for e in result['events'] if e['kind'] == 'cast' and e['source'] == smeech.uid)
+                self.assertGreaterEqual(first['t'], 4)
+                self.assertGreater(smeech.champion_state['unleashed_beats'], 0)
+                self.assertTrue(units['DA_Yunara19'].champion_state['orb'])
+                for unit in (vlad, smeech, units['DA_Yasuo19']):
+                    self.assertGreater(unit.casts, 0)
+                    self.assertGreater(unit.damage, 0)
+
     def test_classical_vladimir(self):
         self.field(3, "Nasus", "WarmogsArmor", "GargoyleStoneplate")
         self.field(15, "Katarina")

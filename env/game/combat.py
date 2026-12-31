@@ -4,7 +4,7 @@ from types import SimpleNamespace
 from env.game.state import CHAMPIONS, ITEMS, SOURCE_TO_ID, AUGMENTS
 from env.combat.engine import Combat
 from env.combat.augments import CATALOG
-from env.combat.items import copies
+from env.combat.items import BARD_HORN, copies
 from env.combat.traits import SERAPHINE
 
 CAPPA = 'DA_Artifact_CappaJuice'
@@ -160,6 +160,7 @@ class CombatAdapter:
         active=self.active_traits(p);p.progress['first_kill']=None
         p.progress['last_survivors']=sum(record.get('alive',False)and record.get('team')==side and record['id']in actors for record in last)
         enemy_by_id={record['id']:record['champion']for record in last if record.get('team')!=side}
+        meep_xp = 0
         for event in replay.get('events',[]):
             u=actors.get(event.get('source'));target=event.get('target','')
             if event['kind']=='damage'and event.get('target')in actors:
@@ -171,6 +172,8 @@ class CombatAdapter:
                 if has_xayah:p.add_progress('xayah_damage',n)
                 if u is composer:p.add_progress('malzahar_damage',n)
                 if event.get('label')=='pentakill_execute':p.add_progress('pentakill_executions',1)
+            elif event['kind'] == 'economy_cast' and u and event.get('item') == BARD_HORN:
+                meep_xp += event.get('xp', 0)
             elif (event['kind'] == 'buff' and u and event.get('stat') == 'max_hp'
                   and event.get('rule_id') == 'augments.DA_HeartOfSteel.periodic'):
                 state=p.augment_state.get('DA_HeartOfSteel',{}).setdefault('permanent_health_by_unit',{});state[u.uid]=state.get(u.uid,0)+event.get('value',0)
@@ -203,6 +206,9 @@ class CombatAdapter:
                 counts[u.uid] = counts.get(u.uid, 0) + 1
             elif pvp and event['kind']=='classical_recruit' and event['team']==side:
                 self.acquire(p, event['champion'], grant=True)
+        # The training action space has no meep sale. Cash out after combat.
+        if pvp and meep_xp:
+            self.gain_xp(p, meep_xp)
         seconds = captivate_time(replay, side)
         if seconds:
             p.add_progress('captivate_seconds', seconds)
@@ -217,6 +223,9 @@ class CombatAdapter:
         enemy_cid=SOURCE_TO_ID.get('DA_Ziggs19',next(iter(CHAMPIONS)))
         enemy=[{'champion':enemy_cid,'position':[i//7,i%7]}for i in range(n)]
         boards=[self.combat_board(p),enemy]
+        for unit in boards[0]:
+            if BARD_HORN in unit['items']:
+                unit['state']['bard_horn_disabled'] = True
         combat=Combat(boards,seed=self.rng.randrange(2**32),stage=min(10,stage),snapshot_interval=self.snapshot_interval,domain_randomization=self.domain_randomization,augments=[self.combat_augments(p,0),[]])
         health,ad=(140,8)if stage==1 else(450,25)if stage==2 else(500,35)if stage==3 else(650,45)if stage==4 else(3000,80)
         for u in combat.units:

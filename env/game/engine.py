@@ -210,6 +210,7 @@ class Match(Inventory,Unlocks,GameAugments,CombatAdapter,GameTraits,Loot,Carouse
         if plan:
             for slot, target in plan:
                 p.slots[target], p.slots[slot] = p.slots[slot], None
+                self.return_restricted_items(p, p.slots[target], benched=True)
             return
         # Match the client's automatic fielding when fewer than the cap are deployed.
         for slot,u in list(p.bench):

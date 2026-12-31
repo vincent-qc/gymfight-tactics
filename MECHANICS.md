@@ -8,7 +8,7 @@ The active simulator lists 175 items including 33 artifacts, 50 traits and 384 a
 
 Each unchecked row needs independent validation against a same-patch client fight or game trace. A hook or rule identifies executable code. A game ID reference can be a condition or exclusion. A generic route may only parse grants. The test column counts literal ID presence in test source, so parameterized tests can be missed and a mention alone proves no behavior.
 
-For executable coverage, run the loadout and team tests in `env/tests`. They check board participation, equipment and trait activation. Each nonhero combat augment and artifact has three configurations. Each hero augment has five, including duplicate holders. Active Solo Leveling uses a one-champion board. The 49 fieldable traits are checked in three matchup settings. Mystical Instrument is a shop collectible covered by `test_composer.py`. These counts describe scenarios, not verified effect accuracy. `test_offer_coverage.py` exercises selection, replacement, resource conservation and exclusions. For payout boundaries see `test_champion_grants.py`, `test_item_grants.py`, `test_delayed_rewards.py` and `test_augment_payouts.py`.
+For executable coverage, run the loadout and team tests in `env/tests`. They check board participation, equipment and trait activation. Every champion, nonhero combat augment and equippable item has at least three configurations, including quest markers in `test_quest_items.py`. Each hero augment has five, including duplicate holders. Active Solo Leveling uses a one-champion board. The 49 fieldable traits are checked in three matchup settings. Mystical Instrument is a shop collectible covered by `test_composer.py`. These counts describe scenarios, not verified effect accuracy. `test_offer_coverage.py` exercises selection, replacement, resource conservation and exclusions. For payout boundaries see `test_champion_grants.py`, `test_item_grants.py`, `test_delayed_rewards.py` and `test_augment_payouts.py`.
 
 Historical flags come from `data/rules/item/audit.data.json`, `trait/audit.data.json` and `augments.data.json`. They are review prompts from 19.1 and may already be resolved by 19.2 changes. The active registries include patch overlays. This inventory cannot detect entities absent from every local catalog.
 
@@ -97,7 +97,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_Arcanist19_Emblem` | Arcanist Emblem | emblems / modify_outgoing_damage, on_attack_primary, on_cast_primary, on_damage_primary, on_kill_secondary, start_primary, tick_continuous / DA_Arcanist19 | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
 | [ ] | `DA_ArchangelsStaff` | Archangel's Staff | archangelsstaff / start_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_ArchangelsStaffRadiant` | Radiant Archangel's Staff | archangelsstaff / start_primary | — | Check stats, stacking and acquisition. |
-| [ ] | `DA_Bard19_UniqueItem` | Bard's Horn of the Traveler | bardshornofthetraveler / start_primary | yes | Requires Bard champion meep ability handler; source meep stats/targeting not specified here. |
+| [ ] | `DA_Bard19_UniqueItem` | Bard's Horn of the Traveler | bardshornofthetraveler / start_primary | yes | Check first acquisition, meep count and XP sale timing. The model sells after combat. |
 | [ ] | `DA_Bloodthirster` | Bloodthirster | bloodthirster / on_damaged_primary | yes | Threshold crossing against a single lethal packet requires client verification. |
 | [ ] | `DA_BloodthirsterRadiant` | Radiant Bloodthirster | bloodthirster / on_damaged_primary | — | Threshold crossing against a single lethal packet requires client verification. |
 | [ ] | `DA_BlueBuff` | Blue Buff | bluebuff / start_primary | yes | Check stats, stacking and acquisition. |
@@ -141,7 +141,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_GlitterBomb19_Emblem` | Hyperpop Emblem | stats_only / no local hook / DA_GlitterBomb19 | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
 | [ ] | `DA_GuinsoosRageblade` | Guinsoo's Rageblade | guinsoosrageblade / start_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_GuinsoosRagebladeRadiant` | Radiant Guinsoo's Rageblade | guinsoosrageblade / start_primary | — | Check stats, stacking and acquisition. |
-| [ ] | `DA_HandOfJustice` | Hand Of Justice | handofjustice / on_damaged_primary, start_primary, tick_continuous, tick_primary, update | — | Healing across50% threshold currently refreshed on periodic tick; exact immediate update after heal pending. |
+| [ ] | `DA_HandOfJustice` | Hand Of Justice | handofjustice / on_damaged_primary, start_primary, tick_continuous, tick_primary, update | yes | Healing across50% threshold currently refreshed on periodic tick; exact immediate update after heal pending. |
 | [ ] | `DA_HandOfJusticeRadiant` | Radiant Hand of Justice | handofjustice / on_damaged_primary, start_primary, tick_continuous, tick_primary, update | — | Healing across50% threshold currently refreshed on periodic tick; exact immediate update after heal pending. |
 | [ ] | `DA_Heartsteel19_Emblem` | Heartsteel Emblem | stats_only / no local hook / DA_Heartsteel19 | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
 | [ ] | `DA_Heartsteel19_PrismaticQuestItem` | Heartsteel Prismatic Quest | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
@@ -242,47 +242,47 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_Akali_TrueDamage19_UniqueTrait` | Freestyle | apply / review champion delegation | — | Champion-specific unique behavior delegated to champion module; implementation there must be separately verified. No blanket ability-variable stat grant. |
 | [ ] | `DA_Alistar19_UniqueTrait` | Country | apply / review champion delegation | — | Champion-specific unique behavior delegated to champion module; implementation there must be separately verified. No blanket ability-variable stat grant. |
 | [ ] | `DA_Amumu19_UniqueTrait` | Emo | apply / review champion delegation | — | Champion-specific unique behavior delegated to champion module; implementation there must be separately verified. No blanket ability-variable stat grant. |
-| [ ] | `DA_Arcanist19` | Arcanist | apply | — | Champion-specific unique behavior delegated to champion module; implementation there must be separately verified. No blanket ability-variable stat grant. |
+| [ ] | `DA_Arcanist19` | Arcanist | apply | yes | Champion-specific unique behavior delegated to champion module; implementation there must be separately verified. No blanket ability-variable stat grant. |
 | [ ] | `DA_BaronNashor19_UniqueTrait` | One Monster Band | apply / review champion delegation | — | Champion-specific unique behavior delegated to champion module; implementation there must be separately verified. No blanket ability-variable stat grant. |
-| [ ] | `DA_Bodyguard19` | Bodyguard | apply, on_tick, update | — | Buff removed when last living Bodyguard dies; per-tick update and death timing require kernel dispatch. |
+| [ ] | `DA_Bodyguard19` | Bodyguard | apply, on_tick, update | yes | Buff removed when last living Bodyguard dies; per-tick update and death timing require kernel dispatch. |
 | [ ] | `DA_Choreographer19` | Choreographer | apply | yes | Five-piece DashPercentHealthTriger source variable has no complete behavioral description. |
 | [ ] | `DA_Collab19` | Collab | apply, on_damage, on_damaged, trigger | yes | Combat AD/AP inspirations implemented; exact repeated-inspiration duration/stack interpretation and champion-copy rewards remain unverified/out of scope. |
 | [ ] | `DA_DemonVision19` | Rock | apply | yes | Infernal Idol stats, star scaling, projectile geometry and repeat-damage definition absent. No fabricated summon. |
 | [ ] | `DA_DrMundo19_UniqueTrait` | Record Mogul | apply / review champion delegation | — | Champion-specific unique behavior delegated to champion module; implementation there must be separately verified. No blanket ability-variable stat grant. |
 | [ ] | `DA_EDM19` | EDM | apply | — | Upgrade gate is exposed as edm_upgraded; owning champion must implement sourced upgrade packet. |
 | [ ] | `DA_Encore19` | Encore | apply, on_cast, projectile_amounts, projectile_damage | — | Only projectile abilities qualify. Generic AD damage-on-cast removed; owning projectile implementation must apply extra projectile effectiveness. |
-| [ ] | `DA_Frontman19` | Frontman | apply, on_cast | — | HP percent combined with all-source multipliers; first cast transition implemented. |
+| [ ] | `DA_Frontman19` | Frontman | apply, on_cast | yes | HP percent combined with all-source multipliers; first cast transition implemented. |
 | [ ] | `DA_Garen19_UniqueTrait` | Synthwave | apply, on_damaged / review champion delegation | — | Champion-specific unique behavior delegated to champion module; implementation there must be separately verified. No blanket ability-variable stat grant. |
-| [ ] | `DA_GlitterBomb19` | Hyperpop | apply | — | Requires hype_level input for cumulative bonuses; between-combat Hype/reward processing out of scope. |
+| [ ] | `DA_GlitterBomb19` | Hyperpop | apply | yes | Requires hype_level input for cumulative bonuses; between-combat Hype/reward processing out of scope. |
 | [ ] | `DA_Gwen19_UniqueTrait` | Melodic Heart | apply / review champion delegation | — | Champion-specific unique behavior delegated to champion module; implementation there must be separately verified. No blanket ability-variable stat grant. |
 | [ ] | `DA_Heartsteel19` | Heartsteel | apply, upgraded | yes | Bias choice/ability empowers require input and champion implementation. Prismatic car/ascension behavior unresolved. Duplicate tier styles in source. Sona healing/shield-power direction needs verification. Emblem team bonus activation not implemented. |
 | [ ] | `DA_Heavenscale19` | Gu Feng | apply | — | Check timing of the one-time scroll choice and the level 11 finale. |
-| [ ] | `DA_Hitmaker19` | Hitmaker | apply | — | Most-items selection implemented; ties use star/AD/UID as explicit unverified policy. Big Shot size increase is cosmetic. |
+| [ ] | `DA_Hitmaker19` | Hitmaker | apply | yes | Most-items selection implemented; ties use star/AD/UID as explicit unverified policy. Big Shot size increase is cosmetic. |
 | [ ] | `DA_Illbeats19` | Illbeats | apply | yes | Slider allocation and per-decibel stat conversion absent; no guessed mix. |
 | [ ] | `DA_IonicSpark19` | Ionic Spark | apply, fan_waves | yes | Letters heal/AS and tier health implemented. Personalized-gift AD/AP choice, fan targeting, fan-rush summons/progression rewards unresolved. |
 | [ ] | `DA_Janna19_UniqueTrait` | Windblessed | apply / review champion delegation | — | Champion-specific unique behavior delegated to champion module; implementation there must be separately verified. No blanket ability-variable stat grant. |
 | [ ] | `DA_Jazz19` | Jazz | apply | yes | Counts source-active nonunique traits. Start-phase ordering of proportionalHP relative to other team bonuses needs verification. |
-| [ ] | `DA_Juggernaut19` | Juggernaut | apply, on_damaged, on_tick, update | — | Linear missingHP interpolation between sourced min/max is explicit hypothesis; source does not supply nonlinear curve. |
+| [ ] | `DA_Juggernaut19` | Juggernaut | apply, on_damaged, on_tick, update | yes | Linear missingHP interpolation between sourced min/max is explicit hypothesis; source does not supply nonlinear curve. |
 | [ ] | `DA_KDA19` | K/DA | apply | yes | Shared counter must use total KDA star levels. Four-star ascension unsupported. Global stun/burn songs trigger once per team via living leader. Exact song damage tick cadence and AS decay curve not source-certified. |
 | [ ] | `DA_Malzahar19_UniqueTrait` | Composer | apply / review champion delegation | yes | Shop collection, team AP and Baron unlock. Check offer odds, price, eligibility and damage credit. |
-| [ ] | `DA_Manager19` | Manager | apply | — | Requires explicit manager_spotlight input; physical spotlight placement rules not simulated. |
+| [ ] | `DA_Manager19` | Manager | apply | yes | Requires explicit manager_spotlight input; physical spotlight placement rules not simulated. |
 | [ ] | `DA_MissFortune19_UniqueTrait` | 8-Bit | apply / review champion delegation | — | Champion-specific unique behavior delegated to champion module; implementation there must be separately verified. No blanket ability-variable stat grant. |
-| [ ] | `DA_Mosher19` | Slayer | apply, on_damaged, on_tick, update | — | Linear missingHP scaling to sourced maximum; exact curve not independently specified. |
+| [ ] | `DA_Mosher19` | Slayer | apply, on_damaged, on_tick, update | yes | Linear missingHP scaling to sourced maximum; exact curve not independently specified. |
 | [ ] | `DA_MysticInstrument19` | Mystical Instrument | apply / review champion delegation | yes | Shop collection, team AP and Baron unlock. Check offer odds, price, eligibility and damage credit. |
 | [ ] | `DA_Nidalee19_UniqueTrait` | Mariachi | apply / review champion delegation | — | Champion-specific unique behavior delegated to champion module; implementation there must be separately verified. No blanket ability-variable stat grant. |
 | [ ] | `DA_Nunu19_UniqueTrait` | Disco | apply, on_cast / review champion delegation | yes | Champion-specific unique behavior delegated to champion module; implementation there must be separately verified. No blanket ability-variable stat grant. |
-| [ ] | `DA_OceanSong19` | Beach Pop | apply | — | Requires explicit ocean_song_empowered input. Physical instrument placement and per-instrument special mechanics not implemented. |
+| [ ] | `DA_OceanSong19` | Beach Pop | apply | yes | Requires explicit ocean_song_empowered input. Physical instrument placement and per-instrument special mechanics not implemented. |
 | [ ] | `DA_Pentakill19` | Pentakill | apply, finish_hit, mosh_pit | yes | AD/AP implemented. Executions/limited ghoul spawns/Iron Maiden stats/mosh pit require dedicated sourced objects. Duplicate inconsistent tiers retained in source. |
-| [ ] | `DA_Prodigy19` | Prodigy | apply, on_damage | — | Five-piece ability-damage healing implemented; lowest percentHP ties deterministic. |
+| [ ] | `DA_Prodigy19` | Prodigy | apply, on_damage | yes | Five-piece ability-damage healing implemented; lowest percentHP ties deterministic. |
 | [ ] | `DA_Rakan19_UniqueTrait` | Boy Band | apply / review champion delegation | — | Champion-specific unique behavior delegated to champion module; implementation there must be separately verified. No blanket ability-variable stat grant. |
 | [ ] | `DA_Rell19_UniqueTrait` | Beat Master | apply / review champion delegation | — | Champion-specific unique behavior delegated to champion module; implementation there must be separately verified. No blanket ability-variable stat grant. |
-| [ ] | `DA_Renegade19` | Renegade | apply | — | Precision and duplicate Precision crit multiplier exposed; packet eligibility remains kernel/champion responsibility. |
+| [ ] | `DA_Renegade19` | Renegade | apply | yes | Precision and duplicate Precision crit multiplier exposed; packet eligibility remains kernel/champion responsibility. |
 | [ ] | `DA_RnB19` | R&B | apply | — | Team ability-damage reduction implemented via metadata. Mel/Rell redirect/soul-link healing requires champion-agent cooperation. |
 | [ ] | `DA_Seraphine19_IndieTrait` | Indie | apply / review champion delegation | — | Check follower draw weights, note targeting, timing and retained upgrades. |
 | [ ] | `DA_Seraphine19_RisingStarTrait` | Rising Star | apply / review champion delegation | — | Check follower draw weights, note targeting, timing and retained upgrades. |
 | [ ] | `DA_Seraphine19_SuperstarTrait` | Superstar | apply / review champion delegation | — | Check follower draw weights, note targeting, timing and retained upgrades. |
 | [ ] | `DA_Sona19_UniqueTrait` | Producer | apply / review champion delegation | — | Champion-specific unique behavior delegated to champion module; implementation there must be separately verified. No blanket ability-variable stat grant. |
-| [ ] | `DA_Swiftstriker19` | Swiftstriker | apply | — | Sourced teamAS, every2s per-member stacks and5stack cap implemented. |
+| [ ] | `DA_Swiftstriker19` | Swiftstriker | apply | yes | Sourced teamAS, every2s per-member stacks and5stack cap implemented. |
 | [ ] | `DA_Teemo19_UniqueTrait` | Hype Man | apply / review champion delegation | — | Champion-specific unique behavior delegated to champion module; implementation there must be separately verified. No blanket ability-variable stat grant. |
 | [ ] | `DA_Trickshot19` | Trickshot | apply, on_attack, on_damage | — | Both attack/ability damage bounce; raw premitigation metadata preferred, postmitigation fallback remains a known formula gap. Projectile geometry/delays/cross-bounce crit rules not supplied. |
 | [ ] | `DA_TrueDamage19` | True Damage | apply, on_attack, on_damage | yes | Requires explicit true_damage_side=A; absent side gives no invented bonus. Source duplicate A/B tier rows conflict. Bonus-damage base and amplification order not client-certified. |
@@ -338,8 +338,8 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_CryMeARiver` | Cry Me A River | river | — | Check combat triggers. |
 | [ ] | `DA_CyberneticImplants_Gold` | Cybernetic Implants | cybernetic | yes | Check combat triggers. |
 | [ ] | `DA_CyberneticUplink_Gold` | Cybernetic Uplink | cybernetic | yes | Check combat triggers. |
-| [ ] | `DA_DeadlierBlades` | Deadlier Blades | deadlier_blade | — | permanent_stat_credit, inputs — takedowns_by_unit |
-| [ ] | `DA_DeadlierCaps` | Deadlier Caps | deadlier_cap | — | permanent_stat_credit, inputs — takedowns_by_unit |
+| [ ] | `DA_DeadlierBlades` | Deadlier Blades | deadlier_blade | yes | permanent_stat_credit, inputs — takedowns_by_unit |
+| [ ] | `DA_DeadlierCaps` | Deadlier Caps | deadlier_cap | yes | permanent_stat_credit, inputs — takedowns_by_unit |
 | [ ] | `DA_DemonVision19_Deathbringer` | Deathbringer | deathbringer | yes | permanent_stat_credit, Infernal Idol effects unavailable without the summon, inputs — takedowns |
 | [ ] | `DA_DemonVision19_RockAllNite` | Rock All Nite | rock | — | Infernal Idol effects unavailable without the summon |
 | [ ] | `DA_DoubleTrouble` | Double Trouble | double | — | Check combat triggers. |
@@ -632,8 +632,8 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_SilverDestinyPlus` | Silver Destiny+ | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_SilverDestinyPlusPlus` | Silver Destiny++ | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_SilverSpoon` | Silver Spoon | generic / inspect | — | Check grants and later triggers. |
-| [ ] | `DA_Slammin` | Slammin' | game ID reference | — | Check grants and later triggers. |
-| [ ] | `DA_SlamminPlus` | Slammin'+ | game ID reference | — | Check grants and later triggers. |
+| [ ] | `DA_Slammin` | Slammin' | game ID reference | yes | Check grants and later triggers. |
+| [ ] | `DA_SlamminPlus` | Slammin'+ | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_SliceOfLife` | Slice of Life | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_SlightlyMagicRoll` | Slightly Magic Roll | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_SmallGrabBag` | Small Grab Bag | generic / inspect | — | Check grants and later triggers. |

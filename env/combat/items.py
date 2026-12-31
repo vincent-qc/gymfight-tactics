@@ -78,6 +78,7 @@ _PRODIGY_IDS = {'DA_Prodigy19_Emblem', 'TFT_Emblem_CHANGEME'}
 
 
 GU_FENG_SCROLLS = {'DA_Heavenscale19_HeavenlyPrayer', 'DA_Heavenscale19_DangerousItem'}
+BARD_HORN = 'DA_Bard19_UniqueItem'
 
 
 COMPLETED = [cid for cid, row in CATALOG.items()

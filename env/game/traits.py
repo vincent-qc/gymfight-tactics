@@ -5,7 +5,7 @@ import json,re
 from env.game.state import CHAMPIONS, ITEMS, COMPONENTS, COMPLETED, RADIANT, EMBLEMS, SOURCE_TO_ID
 from env.game.augments import NAME_ITEMS, NAME_CHAMPS, norm
 from env.combat.traits import RESEARCH, SERAPHINE, INDIE, SUPERSTAR, seraphine_form
-from env.combat.items import REGISTRY
+from env.combat.items import BARD_HORN, REGISTRY
 TABLES=json.loads((ASSETS / 'game/loot_tables.data.json').read_text())
 GU_FENG = 'DA_Heavenscale19'
 PRAYER = 'DA_Heavenscale19_HeavenlyPrayer'
@@ -14,6 +14,11 @@ BEAST = 'DA_Heavenscale19_DangerousItem'
 class GameTraits:
     def settle_board_traits(self, p):
         self.settle_seraphine(p)
+        if not p.progress.get('bard_horn_granted') and any(u.champion == 'DA_Bard19' for _, u in p.board):
+            p.progress['bard_horn_granted'] = True
+            if (BARD_HORN not in p.items and BARD_HORN not in p.overflow_items
+                    and not any(BARD_HORN in u.items for u in p.units + p.overflow_units)):
+                self.add_item(p, BARD_HORN)
         if 'gu_feng_scroll' in p.progress:
             return
         members = {u.champion for _, u in p.board if GU_FENG in CHAMPIONS[u.champion]['traits']}
