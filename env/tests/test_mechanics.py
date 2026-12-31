@@ -389,6 +389,23 @@ class AbilityMechanicsTests(unittest.TestCase):
 
 
 class DirectionalFollowupTests(unittest.TestCase):
+    def test_painted_ground_follows_position_between_actions(self):
+        s, akali, (marked, other) = fixture(["AkaliKDA", "Vladimir", "Jhin"],
+                                            [(4, 1), (4, 4)], traits=True)
+        s.invoke(akali, "on_cast", marked)
+        jhin = s.units[2]
+        normal = s.damage(jhin, other, 100, "true")
+        marked.pos, other.pos = other.pos, marked.pos
+        self.assertAlmostEqual(s.damage(jhin, other, 100, "true"), normal * 1.1)
+        self.assertAlmostEqual(s.damage(other, jhin, 100, "true"), 90)
+        s.step()
+        marked.pos, other.pos = other.pos, marked.pos
+        self.assertAlmostEqual(s.damage(jhin, other, 100, "true"), normal)
+        self.assertAlmostEqual(s.damage(other, jhin, 100, "true"), 100)
+        self.assertNotIn("vulnerable", s.unit_snapshot(other)["status"])
+        s.step()
+        self.assertAlmostEqual(s.captivate_seconds[0], 3 * s.dt)
+
     def test_akali_paint_amplifies_damage_on_marked_enemies_and_painted_ground(self):
         s, akali, (marked, other) = fixture("AkaliKDA", [(4, 1), (4, 4)])
         s.invoke(akali, "on_cast", marked)
