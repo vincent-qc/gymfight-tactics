@@ -1,5 +1,5 @@
 """Vladimir: source equations and explicit local combat behavior. See audit_second.data.json."""
-from env.combat.champions import on_attack, modify_incoming_damage, on_death, on_kill
+from env.combat.champions import on_attack, on_tick, modify_incoming_damage, on_death, on_kill
 from env.combat.patch19_2 import apply_spell
 from env.combat.engine import distance
 CHAMPION_ID = 'DA_Vladimir19'
@@ -31,12 +31,9 @@ def _ap(u,key):
 
 def on_start(sim,u):
     sim.buff(u,'vamp',_n(u,'PassiveOmnivamp')/100)
+    sim.captivators[u.team].append(u)
 
 def on_cast(sim,u,target):
     for v in sim.nearest(u)[:3]:sim.damage(u,v,_ap(u,'APDamage'),'magic');sim.cc(v,'captivated',3)
     if u.casts%int(_n(u,'NumCastsForChandelier'))==0:
         for v in sim.enemies(u):sim.damage(u,v,_ap(u,'ChandelierDamage')*max(0,1-.1*distance(v.pos,target.pos)),'magic')
-
-def on_tick(sim,u,dt):
-    for v in sim.enemies(u):
-        if any(v.status.get(k,0)>sim.t for k in ('burn','wound','shred','sunder','mana_reave','weaken','weaken_amp','slow','vulnerable')):sim.cc(v,'captivated',dt)

@@ -2,6 +2,17 @@
 from env.combat.trait.helpers import get, register
 
 TRAIT_ID = 'DA_Virtuosos19'
+DEBUFFS = ('burn', 'wound', 'shred', 'sunder', 'mana_reave', 'weaken',
+           'weaken_amp', 'slow', 'vulnerable')
+
+
+def captivated_until(sim, victim):
+    """Combine direct casts with Vladimir's passive without extending either."""
+    until = victim.status.get('captivated', 0)
+    providers = sim.captivators[1 - victim.team]
+    if providers and any(u.alive for u in providers):
+        until = max(until, max(victim.status.get(key, 0) for key in DEBUFFS))
+    return until
 
 
 def apply(sim, u, member, v, counts):
@@ -17,7 +28,7 @@ def _tier(sim, team):
 def advance(sim, previous):
     # Integrate before processing deaths, cleanses or fresh statuses at sim.t.
     for victim in sim.units:
-        until = victim.status.get('captivated', 0)
+        until = captivated_until(sim, victim)
         if not victim.alive or until <= previous:
             continue
         team = 1 - victim.team
@@ -39,14 +50,14 @@ def advance(sim, previous):
 
 
 def reduction(sim, source):
-    if source.status.get('captivated', 0) <= sim.t:
+    if captivated_until(sim, source) <= sim.t:
         return 0.
     v = _tier(sim, 1 - source.team)
     return v['CaptivateDamageReduction'] if v else 0.
 
 
 def on_enemy_death(sim, victim):
-    if victim.status.get('captivated', 0) <= sim.t:
+    if captivated_until(sim, victim) <= sim.t:
         return
     team = 1 - victim.team
     v = _tier(sim, team)

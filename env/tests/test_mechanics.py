@@ -59,6 +59,46 @@ def attack(sim, u, v):
 
 
 class ClassicalTests(unittest.TestCase):
+    def test_vladimir_captivates_for_the_exact_debuff_interval(self):
+        for dt in (.05, .24):
+            with self.subTest(dt=dt):
+                s, vlad, (enemy,) = fixture(["Vladimir", "Jhin"], [(4, 2)], traits=True, dt=dt)
+                ally = s.units[1]
+                before = s.damage(enemy, ally, 100, "true")
+                s.cc(enemy, "wound", .71, source=ally)
+                self.assertAlmostEqual(s.damage(enemy, ally, 100, "true"), .9 * before)
+                s.later(dt, lambda: s.damage(enemy, ally, 100, "true"))
+                s.step()
+                hit = next(e for e in reversed(s.events) if e["kind"] == "damage")
+                self.assertAlmostEqual(hit["amount"], .9 * before)
+                s.cc(enemy, "shred", 1.03, source=vlad)
+                advance(s, 1.5)
+                self.assertAlmostEqual(s.captivate_seconds[0], dt + 1.03)
+                self.assertAlmostEqual(s.damage(enemy, ally, 100, "true"), before)
+
+    def test_vladimir_passive_stops_on_death_but_preserves_direct_captivation(self):
+        s, vlad, (first, second) = fixture(["Vladimir", "Jhin"], [(4, 2), (4, 3)], traits=True)
+        for victim in (first, second):
+            s.cc(victim, "sunder", 5, source=vlad)
+        s.cc(second, "captivated", 2, source=vlad)
+        advance(s, .5)
+        s.die(vlad, first)
+        ally = s.units[1]
+        self.assertAlmostEqual(s.damage(first, ally, 100, "true"), 100)
+        self.assertAlmostEqual(s.damage(second, ally, 100, "true"), 90)
+        advance(s, 3)
+        self.assertEqual(s.captivate_seconds, [2.5, 0])
+
+    def test_thresh_skips_vladimirs_debuffed_target_at_the_same_timestamp(self):
+        s, thresh, (near, far) = fixture(["Thresh", "Vladimir"], [(4, 1), (7, 5)], traits=True)
+        s.cc(far, "slow", 2, source=thresh, magnitude=.2)
+        s.invoke(thresh, "on_tick", 6)
+        s.capture()
+        statuses = {u["id"]: u["status"] for u in s.snapshots[-1]["units"]}
+        self.assertEqual(statuses[far.uid]["captivated"], 2)
+        self.assertEqual(statuses[near.uid]["captivated"], 12)
+        self.assertEqual([e["target"] for e in s.events if e.get("status") == "captivated"], [near.uid])
+
     def test_overlapping_refreshes_death_and_two_enemies(self):
         for dt in (0.05, 0.25):
             s, u, (v, w) = fixture(
@@ -349,6 +389,16 @@ class AbilityMechanicsTests(unittest.TestCase):
 
 
 class DirectionalFollowupTests(unittest.TestCase):
+    def test_akali_paint_amplifies_damage_on_marked_enemies_and_painted_ground(self):
+        s, akali, (marked, other) = fixture("AkaliKDA", [(4, 1), (4, 4)])
+        s.invoke(akali, "on_cast", marked)
+        self.assertAlmostEqual(s.damage(akali, marked, 100, "true"), 110)
+        self.assertAlmostEqual(s.damage(akali, other, 100, "true"), 100)
+        marked.pos, other.pos = other.pos, marked.pos
+        s.step()
+        for victim in (marked, other):
+            self.assertAlmostEqual(s.damage(akali, victim, 100, "true"), 110)
+
     def test_akali_paints_both_targets_on_a_hex_boundary(self):
         for side in (0, 1):
             boards = [[spec("DA_AkaliKDA19")], [spec("DA_Ashe19", pos=[0, c]) for c in (5, 4)]]

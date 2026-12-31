@@ -129,6 +129,8 @@ class Combat:
         self.input_boards=deepcopy(boards)
         self.rng=random.Random(seed);self.seed=seed;self.dt=dt;self.max_time=min(max_time,overtime.END);self.interval=snapshot_interval
         self.captivate_seconds = [0., 0.]
+        self.captivators = [[], []]
+        self.decaying_shields = []
         self.classical_misses = [0, 0]
         self._overtime_stacks=0
         self.t=0.;self.units=[];self.queue=[];self.serial=0;self.events=[];self.snapshots=[]
@@ -243,7 +245,14 @@ class Combat:
 
     def current_gold(self,team):return economy.current(self,team)
     def set_gold(self,team,gold):economy.set_bank(self,team,gold)
-    def capture(self):self.snapshots.append({'t':round(self.t,5),'overtime':overtime.state(self.t),'units':[u.snapshot() for u in self.units]})
+    def unit_snapshot(self, u):
+        snapshot = u.snapshot()
+        until = classical.captivated_until(self, u)
+        if u.alive and until > self.t:
+            snapshot['status']['captivated'] = until
+        return snapshot
+
+    def capture(self):self.snapshots.append({'t':round(self.t,5),'overtime':overtime.state(self.t),'units':[self.unit_snapshot(u) for u in self.units]})
     def attack_speed(self,u,t=None):
         state=overtime.state(self.t if t is None else t)
         slow=1-self.status_strength(u,'slow',.3,self.t if t is None else t)
@@ -298,11 +307,15 @@ class Combat:
     def received_heal_shield_multiplier(self,u):
         return u.items_state.get('heal_shield_received_multiplier',1.)*u.traits_state.get('heal_shield_received_multiplier',1.)
 
-    def shield(self,u,value,duration=4):
+    def shield(self,u,value,duration=4,*,decay=False):
         if u.alive:
             value=items.modify_shield(self,u,max(0,value),duration)*self.received_heal_shield_multiplier(u)*overtime.state(self.t)['healing_shield_multiplier']
             u.kernel_state['shielding_received']=u.kernel_state.get('shielding_received',0)+value
-            u.shields.append([self.t+duration,value]);self.emit('shield',u,amount=value,duration=duration)
+            shield = [self.t + duration, value]
+            u.shields.append(shield)
+            if decay and duration > 0:
+                self.decaying_shields.append((u, shield, value, duration))
+            self.emit('shield',u,amount=value,duration=duration)
     def heal(self,u,value,source=None):
         if not u.alive or u.hp <= 0:return 0
         value=max(0,value)*(1-self.status_strength(u,'wound',.33))*self.received_heal_shield_multiplier(u)*overtime.state(self.t)['healing_shield_multiplier']
@@ -685,6 +698,15 @@ class Combat:
         if self.t>=overtime.END:return
         # Expiration is a clock boundary, independent of shuffled action order.
         # Queued hits and equipment changes must see the same stats as actors.
+        if self.decaying_shields:
+            elapsed = self.t - previous
+            remaining = []
+            for u, shield, initial, duration in self.decaying_shields:
+                if u.alive and shield[0] > self.t + 1e-8 and shield[1] > 0:
+                    shield[1] = max(0., shield[1] - initial * elapsed / duration)
+                    if shield[1] > 0:
+                        remaining.append((u, shield, initial, duration))
+            self.decaying_shields = remaining
         for u in self.units:
             if u.alive and u.shields:
                 u.shields = [s for s in u.shields if s[0] > self.t + 1e-8 and s[1] > 0]
@@ -829,7 +851,7 @@ class Combat:
           'dt':self.dt,'snapshot_interval':self.interval,'active_traits':getattr(self,'active_traits',[{},{}]),
           **({'augments':deepcopy(self.augments),'augment_state':deepcopy(self.augment_runtime)}if any(self.augments)else{}),
           'captivate_seconds':list(self.captivate_seconds),
-          'events':self.events,'snapshots':self.snapshots,'survivors':[u.snapshot() for u in self.units if u.alive]}
+          'events':self.events,'snapshots':self.snapshots,'survivors':[self.unit_snapshot(u) for u in self.units if u.alive]}
 
 
 def simulate(boards,**kwargs):return Combat(boards,**kwargs).run()
