@@ -2,7 +2,7 @@
 from env.combat.item.helpers import *
 
 def tick_primary(sim,u,cid):
-    count=sum(v.target==u.uid for v in sim.enemies(u))
+    count=sum(v.current_target==u.uid for v in sim.enemies(u))
     dynamic(sim,u,cid,'armor',count*effect(cid,'ArmorPerTargetingEnemy'))
     dynamic(sim,u,cid,'mr',count*effect(cid,'MRPerTargetingEnemy'))
 

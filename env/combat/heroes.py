@@ -171,7 +171,9 @@ def cast(sim,u,target):
                 sim.damage(u,v,amount(u,'damage'),'magic',label='ability')
                 if v.alive:dust(sim,u,v)
     elif mode=='annie':
-        others=sorted((v for v in sim.enemies(u)if v is not target and distance(v.pos,target.pos)<=a['secondary_range']),key=lambda v:(distance(v.pos,target.pos),v.uid))[:a['secondary_targets']]
+        nearby = (v for v in sim.nearest(u)
+                  if v is not target and distance(v.pos, target.pos) <= a['secondary_range'])
+        others = sorted(nearby, key=lambda v: (distance(v.pos, target.pos), v.uid))[:a['secondary_targets']]
         sim.damage(u,target,amount(u,'damage'),'magic',label='ability')
         for v in others:sim.damage(u,v,amount(u,'secondary_damage'),'magic',label='ability')
     elif mode=='renekton':

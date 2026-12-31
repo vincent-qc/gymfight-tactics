@@ -72,6 +72,8 @@ def begin_attack(sim, unit, target):
     unit.action_kind = 'attack'
     unit.attack_generation += 1
     generation = unit.attack_generation
+    if unit.items_state.get('random_attack_targets'):
+        unit.random_attack = generation, target.uid
     event = sim.emit('attack_start', unit, target, launch_delay=launch,
                      action_unlock_delay=unlock, attack_period=period)
     with sim.rule('kernel.attack', event), sim.actor(unit):
