@@ -99,7 +99,7 @@ class Inventory:
             if free is None:break
             p.slots[free] = p.overflow_units.pop(0)
             tracked = self.settle(p, tracked)
-        self.settle_seraphine(p)
+        self.settle_board_traits(p)
         return tracked
     def buy(self,p,index):
         if not self.can_buy(p,index):raise IllegalAction('Shop purchase cannot settle onto the bench')

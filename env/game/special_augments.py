@@ -178,8 +178,12 @@ class SpecialAugments(ResearchRules):
                 s['pending_gold']=3
             if cid=='DA_Swiftstriker19_DeathByAThousandCuts':
                 attacks=p.progress.get('swift_attacks',0)-s.get('progress_start',{}).get('swift_attacks',0)
-                if attacks>=250 and not s.get('first_paid'):s['first_paid']=True;self.offer_anvil(p)
-                if attacks>=1000 and not s.get('second_paid'):s['second_paid']=True;p.gold+=7
+                # 19.2 specifies two cashouts with 7 gold and a completed anvil each.
+                for threshold, flag in ((250, 'first_paid'), (1000, 'second_paid')):
+                    if attacks >= threshold and not s.get(flag):
+                        self.offer_anvil(p)
+                        p.gold += 7
+                        s[flag] = True
             if cid=='DA_Cloning'and p.board:
                 candidates=[u for _,u in p.board]
                 if self.rng.random()<.2:

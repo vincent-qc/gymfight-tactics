@@ -59,6 +59,8 @@ class GameAugments(SpecialAugments):
             if index==0:self.cashout(p)
             self.emit('cashout_choice',player=p.index,cash_out=index==0);return
         item=choice['options'][index];self.add_item(p,item,from_choice=True)
+        if choice.get('source') == 'DA_Heavenscale19':
+            self.choose_scroll(p, item)
         owner=choice.get('owner')
         if owner=='DA_Replication':p.augment_state[owner]['component']=item
         if owner in('DA_NestingAnvils','DA_NestingAnvilsPlus'):
@@ -198,7 +200,7 @@ class GameAugments(SpecialAugments):
         elif cid=='DA_KickStart':self.grant_random_champion(p,2,2)
         elif cid=='DA_MissedConnections':
             for c,row in CHAMPIONS.items():
-                if row['cost']==1 and c not in self.unlocks:self.acquire(p,c,grant=True)
+                if row['cost']==1 and (c not in self.unlocks or c in p.unlocked):self.acquire(p,c,grant=True)
         elif cid=='DA_ClutteredMind':
             for _ in range(4):self.grant_random_champion(p,1)
         elif cid in('DA_FeelingLucky','DA_FeelingLuckyPlus'):

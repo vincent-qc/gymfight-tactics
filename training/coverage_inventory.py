@@ -53,7 +53,8 @@ def generate():
         'For executable coverage, run the loadout and team tests in `env/tests`. They check board participation, '
         'equipment and trait activation. Active Solo Leveling uses a one-champion board. '
         '`test_offer_coverage.py` exercises selection, replacement, resource conservation and exclusions. '
-        'Exact payouts and combat effects require separate assertions.',
+        'For payout boundaries see `test_champion_grants.py`, `test_item_grants.py`, '
+        '`test_delayed_rewards.py` and `test_augment_payouts.py`.',
         '',
         'Historical flags come from `data/rules/item/audit.data.json`, `trait/audit.data.json` and '
         '`augments.data.json`. They are review prompts from 19.1 and may already be resolved by 19.2 changes. '
@@ -126,6 +127,8 @@ def generate():
                 flag += ' Hats persist on equipped copies. Verify removal, transfers and death rounding.'
         elif key == 'DA_Heavenscale19_HeavenlyPrayer':
             flag = 'Role pools approximate recommended items. Verify champion lists and roll timing.'
+        elif key == 'DA_Heavenscale19_DangerousItem':
+            flag = 'Check XP rounding and level 11 shop odds. The special finale is unmodeled.'
         elif key in {'DA_Artifact_WitsEnd','DA_Artifact_LichBane','DA_Artifact_TitanicHydra','DA_Artifact_HellfireHatchet'}:
             flag = 'Compare stage boundaries and on-hit order against client.'
         return row['name'], route, flag or 'Check stats, stacking and acquisition.'
@@ -138,7 +141,7 @@ def generate():
             route += ' / review champion delegation'
         flag = ' '.join(ta.get(key, {}).get('unresolved', []))
         if key == 'DA_Heavenscale19':
-            flag = 'Level scaling implemented. Verify scroll choice and progression at four members.'
+            flag = 'Check timing of the one-time scroll choice and the level 11 finale.'
         elif key == 'DA_MysticInstrument19':
             flag = 'No champion or emblem grants this trait in the pinned roster.'
         elif key in {traits.INDIE, traits.RISING_STAR, traits.SUPERSTAR}:

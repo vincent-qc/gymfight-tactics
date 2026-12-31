@@ -8,7 +8,7 @@ The active simulator lists 175 items including 33 artifacts, 50 traits and 384 a
 
 Each unchecked row needs independent validation against a same-patch client fight or game trace. A hook or rule identifies executable code. A game ID reference can be a condition or exclusion. A generic route may only parse grants. The test column counts literal ID presence in test source, so parameterized tests can be missed and a mention alone proves no behavior.
 
-For executable coverage, run the loadout and team tests in `env/tests`. They check board participation, equipment and trait activation. Active Solo Leveling uses a one-champion board. `test_offer_coverage.py` exercises selection, replacement, resource conservation and exclusions. Exact payouts and combat effects require separate assertions.
+For executable coverage, run the loadout and team tests in `env/tests`. They check board participation, equipment and trait activation. Active Solo Leveling uses a one-champion board. `test_offer_coverage.py` exercises selection, replacement, resource conservation and exclusions. For payout boundaries see `test_champion_grants.py`, `test_item_grants.py`, `test_delayed_rewards.py` and `test_augment_payouts.py`.
 
 Historical flags come from `data/rules/item/audit.data.json`, `trait/audit.data.json` and `augments.data.json`. They are review prompts from 19.1 and may already be resolved by 19.2 changes. The active registries include patch overlays. This inventory cannot detect entities absent from every local catalog.
 
@@ -108,7 +108,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_ChaliceOfPower` | Chalice of Power | chaliceofpower / start_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_Choreographer19_Emblem` | Choreographer Emblem | emblems / modify_outgoing_damage, on_attack_primary, on_cast_primary, on_damage_primary, on_kill_secondary, start_primary, tick_continuous / DA_Choreographer19 | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
 | [ ] | `DA_Component_BFSword` | B.F. Sword | stats_only / no local hook | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
-| [ ] | `DA_Component_ChainVest` | Chain Vest | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
+| [ ] | `DA_Component_ChainVest` | Chain Vest | stats_only / no local hook | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
 | [ ] | `DA_Component_FryingPan` | Frying Pan | stats_only / no local hook | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. Tooltip contains unresolved placeholders; do not treat missing numbers as known zeros. |
 | [ ] | `DA_Component_GiantsBelt` | Giant's Belt | stats_only / no local hook | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
 | [ ] | `DA_Component_NeedlesslyLargeRod` | Needlessly Large Rod | stats_only / no local hook | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
@@ -145,7 +145,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_HandOfJusticeRadiant` | Radiant Hand of Justice | handofjustice / on_damaged_primary, start_primary, tick_continuous, tick_primary, update | — | Healing across50% threshold currently refreshed on periodic tick; exact immediate update after heal pending. |
 | [ ] | `DA_Heartsteel19_Emblem` | Heartsteel Emblem | stats_only / no local hook / DA_Heartsteel19 | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
 | [ ] | `DA_Heartsteel19_PrismaticQuestItem` | Heartsteel Prismatic Quest | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
-| [ ] | `DA_Heavenscale19_DangerousItem` | Scroll of The Beast | scrollofthebeast / no local hook | yes | XP/player elimination/level11 enlightenment outside combat scope; actual Heavenly power not reconstructed. Tooltip contains unresolved placeholders; do not treat missing numbers as known zeros. |
+| [ ] | `DA_Heavenscale19_DangerousItem` | Scroll of The Beast | scrollofthebeast / no local hook | yes | Check XP rounding and level 11 shop odds. The special finale is unmodeled. |
 | [ ] | `DA_Heavenscale19_HeavenlyPrayer` | Scroll of Heavenly Prayer | scrollofheavenlyprayer / start_primary | yes | Role pools approximate recommended items. Verify champion lists and roll timing. |
 | [ ] | `DA_HextechGunblade` | Hextech Gunblade | hextechgunblade / on_damage_primary | yes | Tooltip contains unresolved placeholders; do not treat missing numbers as known zeros. |
 | [ ] | `DA_HextechGunbladeRadiant` | Radiant Hextech Gunblade | hextechgunblade / on_damage_primary | — | Tooltip contains unresolved placeholders; do not treat missing numbers as known zeros. |
@@ -216,7 +216,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_SunfireCape` | Sunfire Cape | sunfirecape / start_primary | yes | Strongest global burn/nonstacking logic delegated kernel. Target tie selection not independently sourced. |
 | [ ] | `DA_SunfireCape_Radiant` | Radiant Sunfire Cape | sunfirecape / start_primary | — | Strongest global burn/nonstacking logic delegated kernel. Target tie selection not independently sourced. |
 | [ ] | `DA_Swiftstriker19_Emblem` | Swiftstriker Emblem | emblems / modify_outgoing_damage, on_attack_primary, on_cast_primary, on_damage_primary, on_kill_secondary, start_primary, tick_continuous / DA_Swiftstriker19 | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. Tooltip contains unresolved placeholders; do not treat missing numbers as known zeros. |
-| [ ] | `DA_TacticiansCape` | Tactician's Cape | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
+| [ ] | `DA_TacticiansCape` | Tactician's Cape | stats_only / no local hook | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
 | [ ] | `DA_TacticiansCrown` | Tacticians Crown | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
 | [ ] | `DA_TacticiansShield` | Tacticians Shield | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
 | [ ] | `DA_ThiefsGloves` | Thief's Gloves | thiefsgloves / start_primary | yes | Actual random-item drop table not supplied; retains explicit existing craftable/radiant pool, including source-only team-size entries. |
@@ -256,7 +256,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_GlitterBomb19` | Hyperpop | apply | — | Requires hype_level input for cumulative bonuses; between-combat Hype/reward processing out of scope. |
 | [ ] | `DA_Gwen19_UniqueTrait` | Melodic Heart | apply / review champion delegation | — | Champion-specific unique behavior delegated to champion module; implementation there must be separately verified. No blanket ability-variable stat grant. |
 | [ ] | `DA_Heartsteel19` | Heartsteel | apply, upgraded | yes | Bias choice/ability empowers require input and champion implementation. Prismatic car/ascension behavior unresolved. Duplicate tier styles in source. Sona healing/shield-power direction needs verification. Emblem team bonus activation not implemented. |
-| [ ] | `DA_Heavenscale19` | Gu Feng | apply | — | Level scaling implemented. Verify scroll choice and progression at four members. |
+| [ ] | `DA_Heavenscale19` | Gu Feng | apply | — | Check timing of the one-time scroll choice and the level 11 finale. |
 | [ ] | `DA_Hitmaker19` | Hitmaker | apply | — | Most-items selection implemented; ties use star/AD/UID as explicit unverified policy. Big Shot size increase is cosmetic. |
 | [ ] | `DA_Illbeats19` | Illbeats | apply | yes | Slider allocation and per-decibel stat conversion absent; no guessed mix. |
 | [ ] | `DA_IonicSpark19` | Ionic Spark | apply, fan_waves | yes | Letters heal/AS and tier health implemented. Personalized-gift AD/AP choice, fan targeting, fan-rush summons/progression rewards unresolved. |
@@ -510,10 +510,10 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_CarveAPath` | Carve a Path | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_CasterApprentice` | Caster Apprentice | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_ChaliceOfPowerAugment` | Chalice of Power | generic / inspect | — | Check grants and later triggers. |
-| [ ] | `DA_ChampDelivery` | Champ Delivery | game ID reference | — | Check grants and later triggers. |
-| [ ] | `DA_ChampDeliveryPlus` | Champ Delivery+ | generic / inspect | — | Check grants and later triggers. |
-| [ ] | `DA_ChampDeliveryPlusPlus` | Champ Delivery++ | generic / inspect | — | Check grants and later triggers. |
-| [ ] | `DA_ChampionAirdrop` | Champion Airdrop | game ID reference | — | Check grants and later triggers. |
+| [ ] | `DA_ChampDelivery` | Champ Delivery | game ID reference | yes | Check grants and later triggers. |
+| [ ] | `DA_ChampDeliveryPlus` | Champ Delivery+ | generic / inspect | yes | Check grants and later triggers. |
+| [ ] | `DA_ChampDeliveryPlusPlus` | Champ Delivery++ | generic / inspect | yes | Check grants and later triggers. |
+| [ ] | `DA_ChampionAirdrop` | Champion Airdrop | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_CheatCode` | Cheat Code | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_CheatCodeGold` | Cheat Code II | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_CheatCodePrismatic` | Cheat Code III | generic / inspect | yes | Check grants and later triggers. |
@@ -547,12 +547,12 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_FlowingTears` | Flowing Tears | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_ForgeAFriend` | Forge A Friend | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_ForgedInStrength` | Forged In Strength | game ID reference | — | Check grants and later triggers. |
-| [ ] | `DA_FourFourTime` | 4/4 Time | game ID reference | — | Check grants and later triggers. |
+| [ ] | `DA_FourFourTime` | 4/4 Time | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_FrontlineFoundation` | Frontline Foundation | game ID reference | — | Check grants and later triggers. |
-| [ ] | `DA_FutureFocused` | Future Focused | game ID reference | — | Check grants and later triggers. |
+| [ ] | `DA_FutureFocused` | Future Focused | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_GainGold` | Gain 21 Gold | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_GainGoldPlus` | Gain 28 Gold | generic / inspect | — | Check grants and later triggers. |
-| [ ] | `DA_Glitterbomb19_RerollExe` | reroll.exe | game ID reference | — | Check grants and later triggers. |
+| [ ] | `DA_Glitterbomb19_RerollExe` | reroll.exe | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_GoingLong` | Going Long | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_GoldDestiny` | Gold Destiny | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_GoldDestinyPlus` | Gold Destiny+ | generic / inspect | — | Check grants and later triggers. |
@@ -589,9 +589,9 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_MarksmanApprentice` | Marksman Apprentice | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_MaxBuild` | Max Build | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_Min_Max` | Min-Max | generic / inspect | — | Check grants and later triggers. |
-| [ ] | `DA_MissedConnections` | Missed Connections | game ID reference | — | Check grants and later triggers. |
-| [ ] | `DA_MoneyHungryPlus` | Money Hungry+ | game ID reference | — | Check grants and later triggers. |
-| [ ] | `DA_MoneyHungry_NotBroken` | Money Hungry | game ID reference | — | Check grants and later triggers. |
+| [ ] | `DA_MissedConnections` | Missed Connections | game ID reference | yes | Check grants and later triggers. |
+| [ ] | `DA_MoneyHungryPlus` | Money Hungry+ | game ID reference | yes | Check grants and later triggers. |
+| [ ] | `DA_MoneyHungry_NotBroken` | Money Hungry | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_MoneyMonsoon` | Money Monsoon | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_NestingAnvils` | Nesting Anvils | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_NestingAnvilsPlus` | Nesting Anvils+ | game ID reference | — | Check grants and later triggers. |
@@ -645,7 +645,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_StarOfTheShow` | Star of the Show | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_StatsOnStats` | Stats On Stats | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_StatsOnStatsII` | Stats On Stats II | game ID reference | — | Check grants and later triggers. |
-| [ ] | `DA_Swiftstriker19_DeathByAThousandCuts` | Death by a Thousand Cuts | game ID reference | — | Check grants and later triggers. |
+| [ ] | `DA_Swiftstriker19_DeathByAThousandCuts` | Death by a Thousand Cuts | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_SwordSmith1` | Swordsmith | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_Swordsmith` | Swordsmith II | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_TacticiansKitchen` | Tactician's Kitchen | game ID reference | — | Check grants and later triggers. |
@@ -653,7 +653,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_TeamBuilding` | Team Building | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_TheTraitTree` | The Trait Tree | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_TheTraitTreePlus` | The Trait Tree+ | generic / inspect | — | Check grants and later triggers. |
-| [ ] | `DA_ThreeFourTime` | 3/4 Time | game ID reference | — | Check grants and later triggers. |
+| [ ] | `DA_ThreeFourTime` | 3/4 Time | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_ThreeStepsAhead` | Three Steps Ahead | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_TimeSkip` | Time Skip | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_TradeSector` | Trade Sector | game ID reference | — | Check grants and later triggers. |

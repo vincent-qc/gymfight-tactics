@@ -58,7 +58,7 @@ class Match(Inventory,Unlocks,GameAugments,CombatAdapter,GameTraits,Loot,Carouse
     def shop_disabled(self,p):return self.combat_index<p.augment_state.get('DA_TimeSkip',{}).get('disabled_until',0)
     def buy_xp(self,p):
         price=self.xp_price(p)
-        if p.gold<price or p.level==10:raise IllegalAction('Cannot buy XP')
+        if p.gold<price or p.level>=10:raise IllegalAction('Cannot buy XP')
         p.gold-=price;self.gain_xp(p,6 if 'DA_LevelUp'in p.augments else 4)
     def reroll(self,p):
         if self.shop_disabled(p):raise IllegalAction('Shop is disabled')
@@ -131,7 +131,9 @@ class Match(Inventory,Unlocks,GameAugments,CombatAdapter,GameTraits,Loot,Carouse
             p.progress['true_damage_side']=action['side']
         elif kind=='end':
             if not self.can_end(p):raise IllegalAction('Over team cap and no bench space')
-            self.prepare_board(p);p.ready=True
+            self.prepare_board(p)
+            if p.choices:return
+            p.ready=True
             if all(x.ready for x in self.living_players):self.resolve_round()
             return
         else:raise IllegalAction('Unknown game action '+str(kind))
@@ -215,7 +217,7 @@ class Match(Inventory,Unlocks,GameAugments,CombatAdapter,GameTraits,Loot,Carouse
             target=self.free_board_slot(p)
             if target is None:break
             p.slots[target],p.slots[slot]=u,None
-        self.settle_seraphine(p)
+        self.settle_board_traits(p)
     def setup_carousel(self):
         self.phase='carousel';self.carousel=[]
         order=self.living_players[:];self.rng.shuffle(order)
@@ -316,10 +318,16 @@ class Match(Inventory,Unlocks,GameAugments,CombatAdapter,GameTraits,Loot,Carouse
             dealt=RULES['player_damage'][str(min(8,self.stage))]+sum(u['alive']and u['team']==side and u['id'].startswith(str(side)+':')for u in replay['snapshots'][-1]['units'])
             p.add_progress('player_damage',dealt)
             if any(CHAMPIONS[u.champion]['source_id']=='DA_Xayah19'for _,u in p.board):p.add_progress('xayah_player_damage',dealt)
-        p.last_opponents.append(opponent.index);p.history.append({'round':self.round_name,'opponent':opponent.index,'win':won,'damage_taken':damage,'hp':p.hp})
+        consumed = self.beast_outcome(p, won)
         self.trait_progression(p,replay,side,won)
         self.progress_rewards(p)
         self.after_fight_augments(p,won,True,opponent,starting_hp=before)
+        if consumed:
+            # The second loss is terminal even if a trait restores player health.
+            penalty = max(100, p.hp)
+            damage += penalty
+            p.hp -= penalty
+        p.last_opponents.append(opponent.index);p.history.append({'round':self.round_name,'opponent':opponent.index,'win':won,'damage_taken':damage,'hp':p.hp})
         self.check_unlocks(p,True);self.emit('combat_outcome',player=p.index,win=won,damage=damage,hp=p.hp)
     def eliminate(self,before):
         dead=[p for p in self.players if p.placement==0 and p.hp<=0];remaining=sum(p.placement==0 for p in self.players)

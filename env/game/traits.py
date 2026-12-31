@@ -7,8 +7,48 @@ from env.game.augments import NAME_ITEMS, NAME_CHAMPS, norm
 from env.combat.traits import RESEARCH, SERAPHINE, INDIE, SUPERSTAR, seraphine_form
 from env.combat.items import REGISTRY
 TABLES=json.loads((ASSETS / 'game/loot_tables.data.json').read_text())
+GU_FENG = 'DA_Heavenscale19'
+PRAYER = 'DA_Heavenscale19_HeavenlyPrayer'
+BEAST = 'DA_Heavenscale19_DangerousItem'
 
 class GameTraits:
+    def settle_board_traits(self, p):
+        self.settle_seraphine(p)
+        if 'gu_feng_scroll' in p.progress:
+            return
+        members = {u.champion for _, u in p.board if GU_FENG in CHAMPIONS[u.champion]['traits']}
+        if len(members) >= 4:
+            p.progress['gu_feng_scroll'] = 'pending'
+            p.choices.append({'kind': 'item', 'source': GU_FENG, 'options': [PRAYER, BEAST]})
+
+    def choose_scroll(self, p, item):
+        p.progress['gu_feng_scroll'] = item
+        if item == BEAST:
+            # 19.2 specifies 20% of current health. Round down to whole XP.
+            xp = max(0, p.hp) // 5
+            if p.level == 10:
+                p.xp += xp
+            else:
+                self.gain_xp(p, xp)
+
+    def beast_outcome(self, p, won):
+        """Apply win XP and report whether this PvP loss triggers elimination."""
+        if p.progress.get('gu_feng_scroll') != BEAST:
+            return False
+        if not won:
+            p.add_progress('beast_losses', 1)
+            return p.progress['beast_losses'] == 2
+        p.progress['beast_losses'] = 0
+        if p.level < 10:
+            self.gain_xp(p, 4)
+        elif p.level == 10:
+            p.xp += 200
+            if p.xp >= RESEARCH[GU_FENG]['effects'][-1]['variables']['Level11XP']:
+                p.level, p.xp = 11, 0
+                self.emit('level', player=p.index, level=p.level)
+                self.on_level(p)
+        return False
+
     @staticmethod
     def three_star_champions(p):
         # Count each champion once, preserving milestones through sales and bench moves.

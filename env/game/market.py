@@ -15,7 +15,8 @@ class SharedPool:
     def candidates(self,game,p,tier):
         return [cid for cid,row in CHAMPIONS.items()if min(row['cost'],5)==tier and self.available[cid]>0 and(cid not in game.unlocks or cid in p.unlocked)and not any(u.champion==cid and u.star==3 for u in p.units)]
     def draw(self,game,p,tier=None):
-        if tier is None:tier=game.rng.choices(range(1,6),RULES['shop_odds'][str(p.level)])[0]
+        # The pinned shop table ends at 10. Use that row as an estimate at 11.
+        if tier is None:tier=game.rng.choices(range(1,6),RULES['shop_odds'][str(min(10,p.level))])[0]
         choices=self.candidates(game,p,tier)
         if not choices:return None
         weights=[]

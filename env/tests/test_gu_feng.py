@@ -2,7 +2,9 @@ import unittest
 
 from env.combat.engine import Combat
 from env.combat.trait.da_heavenscale19 import TRAIT_ID
+from env.game.bots import BaselinePolicy
 from env.game.engine import Match
+from env.game.state import IllegalAction
 
 
 def board(count, levels=(), extras=1):
@@ -13,6 +15,103 @@ def board(count, levels=(), extras=1):
 
 
 class GuFeng(unittest.TestCase):
+    def offer(self, level=8, auto=False):
+        game = Match(7)
+        p = game.players[0]
+        game.stage, game.round = 5, 1
+        p.level, p.hp, p.xp = level, 80, 0
+        for slot, name in zip((1, 5, 22, 26), ('Wukong', 'LeeSin', 'Janna', 'Xayah')):
+            self.assertFalse(p.choices)
+            piece = game.acquire(p, 'DA_' + name + '19')
+            if auto and slot == 26:
+                game.apply(0, {'type': 'end'})
+            else:
+                game.move_piece(p, p.slots.index(piece), slot)
+        self.assertFalse(p.ready)
+        self.assertEqual(game.action_phase(p), 'armory')
+        self.assertEqual(len(p.choices), 1)
+        self.assertEqual(p.choices[0]['options'], ['DA_Heavenscale19_HeavenlyPrayer',
+                                                   'DA_Heavenscale19_DangerousItem'])
+        return game, p
+
+    @staticmethod
+    def result(game, p, won):
+        replay = {'events': [], 'snapshots': [{'units': []}],
+                  'team_outcomes': ['win' if won else 'loss']}
+        game.apply_outcome(p, replay, 0, {p.index: p.hp}, game.players[1])
+
+    def test_prayer_choice_survives_repositioning_without_repeating(self):
+        for auto in (False, True):
+            game, p = self.offer(auto=auto)
+            game.apply(0, {'type': 'choose_item', 'index': 0})
+            self.assertIn('DA_Heavenscale19_HeavenlyPrayer', p.items)
+            game.move_piece(p, 1, 28)
+            game.move_piece(p, 28, 1)
+            self.assertFalse(p.choices)
+            self.result(game, p, True)
+            self.assertEqual(p.xp, 0)
+
+    def test_bot_pauses_when_a_move_opens_the_scroll_armory(self):
+        game = Match(7)
+        p = game.players[0]
+        p.level, p.gold = 8, 0
+        for name in ('Janna', 'Wukong', 'LeeSin', 'Xayah'):
+            game.acquire(p, 'DA_' + name + '19')
+        policy = BaselinePolicy()
+        policy.plan(game, 0)
+        self.assertEqual(game.action_phase(p), 'armory')
+        game.apply(0, policy.choose(game, 0))
+        policy.plan(game, 0)
+        self.assertTrue(p.ready)
+        self.assertTrue(any('DA_Heavenscale19_HeavenlyPrayer' in u.items for _, u in p.board))
+
+    def test_beast_eliminates_even_with_post_combat_healing(self):
+        game, p = self.offer(level=10, auto=True)
+        game.apply(0, {'type': 'choose_item', 'index': 1})
+        self.assertEqual(p.xp, 16)
+        p.max_hp = p.hp = 130
+        for name in ('Ekko', 'Kennen', 'Qiyana', 'Senna', 'Yasuo'):
+            piece = game.acquire(p, 'DA_' + name + '19')
+            game.move_piece(p, p.slots.index(piece), game.free_board_slot(p))
+        p.progress['true_damage_side'] = 'B'
+        self.result(game, p, False)
+        self.assertGreater(p.hp, 100)
+        self.result(game, p, False)
+        self.assertLessEqual(p.hp, 0)
+        self.assertEqual(p.hp, p.history[-1]['hp'])
+
+    def test_beast_remains_after_sale_and_only_consecutive_player_losses_eliminate(self):
+        game, p = self.offer()
+        game.apply(0, {'type': 'choose_item', 'index': 1})
+        self.assertEqual(p.xp, 16)
+        game.equip(p, p.items.index('DA_Heavenscale19_DangerousItem'), 22)
+        game.sell(p, 22)
+        self.result(game, p, False)
+        self.result(game, p, True)
+        self.assertEqual(p.xp, 20)
+        self.result(game, p, False)
+        game.after_fight_augments(p, True, False)
+        self.assertGreater(p.hp, 0)
+        self.result(game, p, False)
+        self.assertLessEqual(p.hp, 0)
+        self.assertEqual(p.history[-1]['hp'], p.hp)
+
+    def test_beast_level_eleven_five_wins_and_shop(self):
+        game, p = self.offer(level=9)
+        p.xp = 52
+        game.apply(0, {'type': 'choose_item', 'index': 1})
+        self.assertEqual((p.level, p.xp), (10, 0))
+        for wins in range(1, 6):
+            self.result(game, p, True)
+            self.assertEqual((p.level, p.xp), (10, 200 * wins) if wins < 5 else (11, 0))
+        p.gold = 30
+        with self.assertRaises(IllegalAction):
+            game.buy_xp(p)
+        game.reroll(p)
+        self.assertTrue(game.pool.audit(game))
+        sim = Combat([game.combat_board(p), board(0)])
+        self.assertEqual(sim.units[0].traits_state[TRAIT_ID]['player_level'], 11)
+
     def test_match_uses_player_level_on_underfilled_board(self):
         game = Match(7)
         player = game.players[0]

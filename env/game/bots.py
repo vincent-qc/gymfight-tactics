@@ -47,6 +47,7 @@ class BaselinePolicy:
             if u in wanted:continue
             target=next((i for i in range(28,37)if p.slots[i]is None),None)
             if target is not None and game.can_move(p,slot,target):game.apply(index,{'type':'move','source':slot,'target':target})
+            if game.action_phase(p)!='planning':return
         for unit in wanted:
             slot=next((i for i,u in enumerate(p.slots)if u is unit),None)
             if slot is None or slot<28:continue
@@ -54,6 +55,7 @@ class BaselinePolicy:
             rows=(3,2,1,0)if ranged else(0,1,2,3)
             target=game.free_board_slot(p, (r*7+c for r in rows for c in (3,2,4,1,5,0,6)))
             if target is not None and game.can_move(p,slot,target):game.apply(index,{'type':'move','source':slot,'target':target})
+            if game.action_phase(p)!='planning':return
         for _ in range(20):
             choice=next(((j,i)for i,u in sorted(p.board,key=lambda pair:-score(pair[1]))for j,item in enumerate(p.items)if game.can_equip(u,item)),None)
             if choice is None:break
