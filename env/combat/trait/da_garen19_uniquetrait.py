@@ -9,9 +9,14 @@ def apply(sim, u, member, v, counts):
 
 def on_damaged(sim, u, source, amount):
     state = get(u, TRAIT_ID)
-    if not state.get('member') or state.get('triggered') or not 0 < u.hp <= u.stat('max_hp') * state['variables']['UniqueTrait_HealthThreshold']:
+    if not state.get('member') or state.get('triggered'):
+        return
+    if not 0 < u.hp / u.stat('max_hp') <= state['variables']['UniqueTrait_HealthThreshold']:
         return
     state['triggered'] = True
     variables = state['variables']
     received = u.kernel_state.get('healing_received', 0) + u.kernel_state.get('shielding_received', 0)
     sim.shield(u, received * variables['UniqueTrait_PercentHealShieldRepeat'], variables['UniqueTrait_ShieldDuration'])
+
+
+on_deferred_damage = on_damaged

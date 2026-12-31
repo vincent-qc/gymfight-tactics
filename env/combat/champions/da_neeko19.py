@@ -47,5 +47,5 @@ def on_cast(sim,u,target):
             projectile_damage(sim,u,target,_ap(u,'DamageAP'),'magic')
             if alive and not target.alive:
                 u.champion_state['permanent_ap_percent']=u.champion_state.get('permanent_ap_percent',0)+.01
-                sim.buff(u,'ap',u.stat('ap')*.01)
+                sim.buff(u, 'ap', 1)
         _after(sim,u,i*_spacing(3),confetti)

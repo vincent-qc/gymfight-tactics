@@ -1,9 +1,28 @@
 import unittest
 
+from env.combat.engine import Combat
+from env.tests.test_combat import spec
 from env.tests.test_mechanics import advance, attack, damage, fixture
 
 
 class EncoreTests(unittest.TestCase):
+    def test_neeko_confetti_grant_matches_the_next_round_with_the_same_gear(self):
+        for gear in ([], ['DA_Component_NeedlesslyLargeRod'], ['DA_RabadonsDeathcap']):
+            for encore in (False, True):
+                with self.subTest(gear=gear, encore=encore):
+                    carry = dict(spec('DA_Neeko19', items=gear), state={'permanent_ap_percent': .03})
+                    allies = [carry, spec('DA_Ezreal19', pos=[3, 0])] if encore else [carry]
+                    boards = [allies, [spec('DA_Ashe19')]]
+                    sim = Combat(boards)
+                    neeko, victim = sim.units[0], sim.units[-1]
+                    victim.hp = 1
+                    sim.invoke(neeko, 'on_cast', victim)
+                    self.assertFalse(victim.alive)
+                    saved = neeko.champion_state['permanent_ap_percent']
+                    self.assertAlmostEqual(saved, .04)
+                    carry['state'] = {'permanent_ap_percent': saved}
+                    self.assertAlmostEqual(neeko.stat('ap'), Combat(boards).units[0].stat('ap'))
+
     def test_lucian_retargets_both_shots_when_his_target_dies_during_windup(self):
         for friend, packets in (('Jax', [98, 98]), ('Ezreal', [98, 24.5, 98, 24.5])):
             with self.subTest(friend=friend):
