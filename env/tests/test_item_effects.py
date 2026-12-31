@@ -68,9 +68,11 @@ class ItemEffectsTests(unittest.TestCase):
         u = sim.units[0]
         u.hp -= 50
         for count in (1, 2):
+            sim.t = count
             event = dict(t=count, before=list(u.items), after=['DA_ProtectorsVow'] * count)
             before = u.mana
             items.equip(sim, u, event)
+            self.assertEqual(sim.events[-1]['rule_id'], 'augments.DA_PromisedProtection.equip')
             self.assertEqual(u.mana, before)
             self.assertEqual(u.hp, u.base_hp - 50 + 175 * count)
             self.assertAlmostEqual(sim.gain_mana(u, 10), 10 * (1 + .15 * count))

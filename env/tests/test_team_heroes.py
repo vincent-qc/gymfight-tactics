@@ -16,14 +16,14 @@ MATCHUPS = (
 )
 
 
-def matchup(name, size, allies, opponents, star, bonus, counter):
+def matchup(name, size, allies, opponents, star, bonus, counter, *, blade="Deathblade"):
     side = size % 2
     team = board(allies, size=size)
     cid = f"DA_{name}19"
     ranged = name in ("Olaf", "Annie")
     slot = next(i for i, unit in enumerate(team) if unit["position"][0] == 3) if ranged else 1
     physical = name in ("Olaf", "Sett", "Renekton")
-    gear = ["Deathblade", "InfinityEdge"] if physical else ["RabadonsDeathcap", "JeweledGauntlet"]
+    gear = [blade, "InfinityEdge"] if physical else ["RabadonsDeathcap", "JeweledGauntlet"]
     gear.append("SpearOfShojin" if ranged else "SteadfastHeart")
     team[slot].update(champion=cid, star=star, items=["DA_" + item for item in gear[:size-5]])
     if name == "Kennen":
@@ -45,8 +45,8 @@ def matchup(name, size, allies, opponents, star, bonus, counter):
 
 
 class TeamHeroes(unittest.TestCase):
-    def fight(self, name, case):
-        sim, hero = matchup(name, *case)
+    def fight(self, name, case, *, blade="Deathblade"):
+        sim, hero = matchup(name, *case, blade=blade)
         self.assertEqual([u for u in sim.units if "augment_hero" in u.kernel_state], [hero])
         self.state = hero.kernel_state["augment_hero"]
         self.assertEqual(self.state["mode"], name.lower())
@@ -90,8 +90,18 @@ class TeamHeroes(unittest.TestCase):
                 self.assertAlmostEqual(self.hits[0]["calculation"]["raw"], raw)
                 self.assertEqual(self.hits[0]["damage_type"], "physical")
                 if case[0] == 8:
+                    # Only the radiant blade puts the first target below 14% HP.
+                    first = self.hits[0]
+                    cutoff = .14 * self.units[first["target"]].stat("max_hp")
+                    self.assertGreaterEqual(first["calculation"]["hp_after"], cutoff)
+                    self.assertFalse(any(e.get("label") == "augment_execute" and e["t"] == first["t"]
+                                         for e in self.own))
+                    self.fight("Sett", case, blade="DeathbladeRadiant")
+                    hit = self.hits[0]
+                    self.assertEqual(hit["target"], first["target"])
+                    self.assertTrue(0 < hit["calculation"]["hp_after"] < cutoff)
                     execute = next(e for e in self.own if e.get("label") == "augment_execute")
-                    self.assertEqual(execute["target"], self.hits[0]["target"])
+                    self.assertEqual((execute["target"], execute["t"]), (hit["target"], hit["t"]))
                     self.assertEqual(execute["damage_type"], "true")
 
     def test_kennen(self):
