@@ -40,17 +40,21 @@ def on_attack(sim, u, target):
         sim.damage(u,target,u.stat('ad')*.35,'magic',label='passive')
 
 def _path(sim, u, target):
-    start=u.pos; sx,sy=xy(start); tx,ty=xy(target.pos)
+    # Compute both rounding and tie breaks in the caster's frame.
+    def rotate(pos):
+        return (7-pos[0], 6-pos[1]) if u.team else pos
+
+    start=rotate(u.pos); sx,sy=xy(start); tx,ty=xy(rotate(target.pos))
     length=math.hypot(tx-sx,ty-sy)
-    if not length:return start,start
+    if not length:return u.pos,u.pos
     dx,dy=(tx-sx)/length,(ty-sy)/length
     reach=PLAN['line_length_hex']; desired=(sx+reach*dx,sy+reach*dy)
     cells=[(r,c) for r in range(8) for c in range(7) if distance(start,(r,c))<=reach]
     end=min(cells,key=lambda p:((xy(p)[0]-desired[0])**2+(xy(p)[1]-desired[1])**2,p))
     ex,ey=xy(end); span=math.hypot(ex-sx,ey-sy)
-    if not span:return end,start
+    if not span:return rotate(end),u.pos
     dx,dy=(ex-sx)/span,(ey-sy)/span
-    occupied={v.pos for v in sim.units if v.alive and v is not u}
+    occupied={rotate(v.pos) for v in sim.units if v.alive and v is not u}
     choices=[]
     for p in cells:
         if p in occupied:continue
@@ -58,7 +62,7 @@ def _path(sim, u, target):
         if -.000001<=along<=span+.000001 and abs(vx*dy-vy*dx)<=.5:
             choices.append(p)
     landing=min(choices,key=lambda p:((xy(p)[0]-ex)**2+(xy(p)[1]-ey)**2,p)) if choices else start
-    return end,landing
+    return rotate(end),rotate(landing)
 
 
 def on_cast(sim, u, target):

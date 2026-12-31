@@ -13,6 +13,19 @@ class KaynTests(unittest.TestCase):
             v.pos=p;v.stats.update(max_hp=5000,armor=0,mr=0,durability=0);v.hp=5000
         return s,u,s.units[1:]
 
+    def test_rotated_dash_paths_at_edges_and_occupied_endpoints(self):
+        from env.lib.hex import neighbors
+
+        sim, u, (target,) = self.fixture()
+        for row in range(8):
+            for col in range(7):
+                for aim in neighbors((row, col)):
+                    u.team, u.pos, target.pos = 0, (row, col), aim
+                    path = u.module._path(sim, u, target)
+                    u.team, u.pos, target.pos = 1, (7-row, 6-col), (7-aim[0], 6-aim[1])
+                    expected = tuple((7-r, 6-c) for r, c in path)
+                    self.assertEqual(u.module._path(sim, u, target), expected)
+
     def test_separate_ad_ap_formula_across_stars(self):
         s,u,_=self.fixture()
         for star,adpart,appart in ((1,1.05,.15),(2,1.6,.25),(3,2.4,.45)):

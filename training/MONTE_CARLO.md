@@ -36,3 +36,9 @@ and placement changes. These boards do not model shop availability or observed
 play rates. Compare adjacent results by complementing the second half-draw
 score to keep the same team in view. Repeat large differences with more seeds
 before investigating turn order. Three seeds only screen for failures.
+
+Use `--size 4` through `--size 9` on training.matchups to vary the number
+of units. Boards progress from stage two to five with different item budgets
+and star levels. Levels five through seven build on the same eight cores.
+The default is eight. Passing stage only to the Monte Carlo runner changes
+combat scaling but keeps the input boards unchanged.
