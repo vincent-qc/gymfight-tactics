@@ -2,6 +2,7 @@
 from env.combat.champions import on_start, on_attack, modify_incoming_damage, on_death, on_kill
 from env.combat.patch19_2 import apply_spell
 from env.combat.engine import distance
+from env.combat.trait.da_virtuosos19 import captivated_until
 CHAMPION_ID = 'DA_Thresh19'
 PLAN = {'cast': [],
  'passive': None,
@@ -60,5 +61,5 @@ def on_cast(sim, u, target):
 
 def on_tick(sim,u,dt):
     if _period(u,'thresh_captivate',6,dt):
-        choices=[v for v in sim.enemies(u) if v.status.get('captivated',0)<=sim.t]
+        choices=[v for v in sim.enemies(u) if captivated_until(sim, v) <= sim.t]
         if choices:sim.cc(max(choices,key=lambda v:distance(v.pos,u.pos)),'captivated',12)

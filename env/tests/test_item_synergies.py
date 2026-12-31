@@ -123,6 +123,23 @@ class ItemSynergyTests(unittest.TestCase):
                     rate = .02 if second <= 5 else .01
                     self.assertAlmostEqual(hit['calculation']['raw'], target.base_hp * rate)
 
+    def test_sterak_decays_before_queued_damage_regardless_of_scheduling_order(self):
+        for suffix, fraction, duration in [('', .4, 4), ('Radiant', .8, 6)]:
+            for dt in (.05, .25):
+                for delay in (0, 1 - dt):
+                    with self.subTest(tier=suffix, dt=dt, delay=delay):
+                        gear = ['DA_SteraksGage' + suffix]
+                        sim = Combat([[spec('DA_Jax19')], [spec('DA_Taric19', items=gear)]],
+                                     traits=False, dt=dt)
+                        attacker, holder = sim.units
+                        attacker.next_action = holder.next_action = 10
+                        hp = holder.hp
+                        sim.damage(attacker, holder, .45 * hp, 'true')
+                        advance(sim, delay)
+                        sim.later(1 - delay, lambda: sim.damage(attacker, holder, fraction * hp, 'true'))
+                        advance(sim, 1)
+                        self.assertAlmostEqual(holder.hp, .55 * hp - fraction * hp / duration)
+
     def test_threshold_shields_decay_and_expire_independently(self):
         for suffix, sterak, duration, blood, vow, vamp in [
             ('', .4, 4, .25, .2, .15),
