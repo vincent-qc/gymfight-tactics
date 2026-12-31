@@ -331,9 +331,16 @@ class Combat:
         launch_scales = {}
         for u in self.units:
             if not u.alive:continue
+            pending_attack = u.action_kind == 'attack' or u.attack_ready_at > self.t
+            if pending_attack:
+                old_speed = self.attack_speed(u, previous_time)
+            if state['cc_immune']:
+                for key in overtime.CC_STATUSES:
+                    if key in getattr(u.module,'INTRINSIC_STATUSES',()):continue
+                    u.status.pop(key,None)
             # Launch, action unlock and cooldown share the same attack clock.
-            if u.action_kind == 'attack' or u.attack_ready_at > self.t:
-                scale = self.attack_speed(u, previous_time) / self.attack_speed(u)
+            if pending_attack:
+                scale = old_speed / self.attack_speed(u)
                 if u.action_kind == 'attack' and u.next_action > self.t:
                     u.next_action = self.t + (u.next_action - self.t) * scale
                 if u.attack_ready_at > self.t:
@@ -342,10 +349,6 @@ class Combat:
                     launch_scales[u.attack_launch_id] = scale
             if u.action_kind=='move' and u.next_action>self.t:
                 u.next_action=self.t+(u.next_action-self.t)*old['movement_multiplier']/state['movement_multiplier']
-            if state['cc_immune']:
-                for key in overtime.CC_STATUSES:
-                    if key in getattr(u.module,'INTRINSIC_STATUSES',()):continue
-                    u.status.pop(key,None)
         if launch_scales:
             for i, (due, serial, fn) in enumerate(self.queue):
                 if serial in launch_scales and due > self.t:
