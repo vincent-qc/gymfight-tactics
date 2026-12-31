@@ -649,6 +649,10 @@ def apply_deathbringer(sim,team,cid,p,takedowns):
 
 
 def on_death(sim,victim,killer,credited):
+    if victim.cid == 'DA_Tibbers19':
+        for ally in sim.living(victim.team):
+            if ally.mount is victim:
+                dismount(sim, ally)
     if victim.kernel_state.get('augment_statue'):
         for v in sim.enemies(victim):
             if distance(victim.pos,v.pos)<=1:sim.cc(v,'captivated',4,source=victim);sim.cc(v,'stun',4,source=victim)
@@ -732,7 +736,7 @@ def spawn_dummy(sim,team,cid,p,ctx):
         grant_item(sim,u,'DA_ThiefsGloves')
 
 
-from env.combat.heroes import prepare_hero, hero_override, hero_kill, cast_plan, basic_attack
+from env.combat.heroes import prepare_hero, hero_override, hero_kill, cast_plan, basic_attack, dismount
 
 
 def damaged(sim,u):

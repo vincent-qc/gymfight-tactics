@@ -59,6 +59,36 @@ class HeroEdgeTests(unittest.TestCase):
         self.sim.step()
         self.assertEqual(self.hero.pos, strong.pos)
 
+    def test_annie_tracks_bear_movement_and_death_without_waiting_for_her_turn(self):
+        for side in (0, 1):
+            for seed in (0, 1, 2, 3):
+                with self.subTest(side=side, seed=seed):
+                    team = [spec("DA_Annie19", pos=[3, 1]), spec("DA_Tibbers19", pos=[2, 3])]
+                    boards = [team, [spec("DA_Jhin19", 3, pos=[3, 3])]]
+                    picks = [[HEROES["DA_Annie19"]], []]
+                    sim = Combat(boards if side == 0 else boards[::-1], seed=seed,
+                                 augments=picks if side == 0 else picks[::-1])
+                    annie, bear = sim.living(side)
+                    start = bear.pos
+                    while bear.alive and sim.t < 10:
+                        sim.step()
+                        if bear.alive:
+                            self.assertEqual(annie.pos, bear.pos)
+                    self.assertNotEqual(bear.pos, start)
+                    self.assertFalse(bear.alive)
+                    self.assertNotEqual(annie.pos, bear.pos)
+                    self.assertNotIn("invulnerable", annie.status)
+                    self.assertNotIn("untargetable", annie.status)
+                    moves = [e for e in sim.events if e.get("reason") == "hero_dismount"]
+                    self.assertEqual([e["t"] for e in moves], [sim.t])
+
+    def test_annie_stops_riding_immediately_on_execute(self):
+        enemy, = self.board("Annie", (4, 4), allies=[spec("DA_Tibbers19", pos=[1, 0])])
+        bear = self.sim.units[1]
+        self.sim.execute(enemy, bear)
+        self.assertIn(self.hero, self.sim.nearest(enemy))
+        self.assertEqual(self.sim.damage(enemy, self.hero, 10, "true"), 10)
+
     def test_annie_keeps_earned_ap_but_stops_growing_after_dismount(self):
         enemy, = self.board("Annie", (4, 4), allies=[spec("DA_Tibbers19", pos=[1, 0])])
         self.advance_to(1.99)
@@ -85,6 +115,20 @@ class HeroEdgeTests(unittest.TestCase):
         self.assertEqual(self.hits()[-1], (far.uid, 175))
         self.assertNotIn("untargetable", self.hero.status)
 
+    def test_elise_recast_releases_mana_lock_on_the_hit_step(self):
+        for start, end in ((.50, 1.40), (.55, 1.45), (.60, 1.50)):
+            with self.subTest(start=start):
+                first, second = self.board("Elise", (4, 4), (4, 2))
+                self.advance_to(start)
+                first.hp = 1
+                self.hero.mana = 0
+                self.cast(first)
+                self.advance_to(round(end - self.sim.dt, 8))
+                self.assertEqual(self.sim.gain_mana(self.hero, 5), 0)
+                self.sim.step()
+                self.assertEqual(self.hits()[-1], (second.uid, 175))
+                self.assertEqual(self.sim.gain_mana(self.hero, 5), 5)
+
     def test_elise_kill_without_in_range_enemy_does_not_hide(self):
         first, distant = self.board("Elise", (4, 4), (0, 0))
         first.hp = 1
@@ -102,6 +146,18 @@ class HeroEdgeTests(unittest.TestCase):
         self.assertTrue(first.alive)
         self.assertEqual(self.hits(), [(first.uid, 250)])
         self.assertTrue(fragile.alive)
+
+    def test_elise_does_not_jump_to_a_hidden_recast_target(self):
+        first, second = self.board("Elise", (4, 4), (4, 1))
+        first.hp = 1
+        start = self.hero.pos
+        self.cast(first)
+        self.assertIn("untargetable", self.hero.status)
+        self.sim.cc(second, "untargetable", 2)
+        self.advance_to(.9)
+        self.assertNotIn("untargetable", self.hero.status)
+        self.assertEqual(self.hero.pos, start)
+        self.assertEqual(self.hits(), [(first.uid, 250)])
 
     def test_elise_dead_recast_target_ends_hide_without_moving(self):
         first, second, other = self.board("Elise", (4, 4), (4, 1), (4, 6),
