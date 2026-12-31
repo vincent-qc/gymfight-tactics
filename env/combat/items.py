@@ -270,14 +270,8 @@ def equip(sim, u, event):
     if u.items_state.get('item_second') == int(sim.t) and hasattr(MODULES[cid], 'tick_aura'):
         with sim.rule(f'items.{cid}.tick_aura'), sim.actor(u):
             MODULES[cid].tick_aura(sim, u, cid)
-    if not before and not u.kernel_state.get('summon'):
-        from env.combat import augments
-        for bonus, params, _ in augments.selections(sim, u.team, 'makeshift'):
-            with sim.rule(f'augments.{bonus}.equip'):
-                augments.boost(sim, u, armor=-params['resists'], mr=-params['resists'])
-        for bonus, params, _ in augments.selections(sim, u.team, 'cybernetic'):
-            with sim.rule(f'augments.{bonus}.equip'):
-                augments.apply_cybernetic(sim, u, params)
+    from env.combat import augments
+    augments.on_equip(sim, u, before, after, cid)
     # Keep missing health constant, including the net change from a recipe.
     new_max = u.stat('max_hp')
     u.hp = min(new_max, max(0., hp + (new_max - old_max)))
