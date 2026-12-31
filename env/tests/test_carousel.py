@@ -1,6 +1,7 @@
 """Sourced rarity layouts, user-approved uniform identities and settled carousel picks."""
 from collections import Counter
 import unittest
+from unittest.mock import patch
 from env.game.engine import Match
 from env.game.state import CHAMPIONS, SOURCE_TO_ID
 from env.game.loot import TABLES
@@ -35,6 +36,30 @@ class CarouselTests(unittest.TestCase):
         for cid,row in CHAMPIONS.items():
             if row['cost']==4 and cid not in g.unlocks:g.pool.available[cid]=0
         self.assertIsNone(g.pool.draw_carousel(g,4))
+    def test_depleted_carousel_never_waits_for_an_impossible_pick(self):
+        for count in (0, 1, 7, 8):
+            with self.subTest(available=count):
+                g = Match(8)
+                self.force_large(g)
+                owner = g.players[-1]
+                owner.augments.append('DA_HardBargain')
+                owner.hp = 80
+                gold = owner.gold
+                draws = [g.pool.draw_carousel(g, 2) for _ in range(count)]
+                with patch.object(g.pool, 'draw_carousel', side_effect=draws + [None] * (13-count)), \
+                     patch.object(g, 'advance_round') as advance:
+                    g.setup_carousel()
+                    for index in range(min(7, count)):
+                        g.apply(g.carousel_order[0], {'type': 'choose_carousel', 'index': index})
+                    advance.assert_called_once_with()
+                self.assertEqual(g.carousel_order, [])
+                self.assertEqual(g.carousel, [])
+                self.assertEqual((owner.hp, owner.gold), (86, gold + 8))
+                self.assertEqual(len(owner.bench), int(count == 8))
+                skipped = [e['unserved'] for e in g.events if e['kind'] == 'carousel_empty_pool']
+                self.assertEqual([len(row) for row in skipped], [8 - count] if count < 8 else [])
+                self.assertTrue(g.pool.audit(g))
+
     def test_thirteen_slots_preserve_source_cost_counts_and_pool(self):
         g=Match(8);self.force_large(g);g.setup_carousel()
         self.assertEqual(len(g.carousel),13);self.assertTrue(all(x for x in g.carousel));self.assertTrue(g.pool.audit(g))

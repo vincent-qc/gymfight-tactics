@@ -220,24 +220,53 @@ class Match(Inventory,Unlocks,GameAugments,CombatAdapter,GameTraits,Loot,Carouse
             cid=self.pool.draw_carousel(self,cost)
             self.carousel.append({'champion':cid,'item':item}if cid else None)
         self.emit('carousel_generated',size=layout['size'],rarities=list(layout['costs']),source=layout['source'],champion_arrangement=layout['champion_arrangement'],identity_policy='uniform_non_unlockable_in_stock')
-        if not any(self.carousel):
-            self.carousel_order=[];self.emit('carousel_empty_pool');self.advance_round();return
-        if self.carousel_order and 'DA_HardBargain'in self.players[self.carousel_order[0]].augments:
-            p=self.players[self.carousel_order[0]];p.hp=min(p.max_hp,p.hp+6);p.gold+=8;self.pick_carousel(p,next(i for i,x in enumerate(self.carousel)if x),True)
-    def pick_carousel(self,p,index,automatic=False):
-        if 'DA_HardBargain'in p.augments and not automatic:raise IllegalAction('Hard Bargain chooses a leftover automatically')
-        if not 0<=index<len(self.carousel)or not self.carousel[index]:raise IllegalAction('Carousel choice already taken')
-        choice=self.carousel[index];self.carousel[index]=None;self.carousel_order.pop(0)
-        self.acquire(p,choice['champion'],reserved=1,grant=True);self.add_item(p,choice['item'])
-        self.emit('carousel_pick',player=p.index,**choice)
-        while self.carousel_order and 'DA_HardBargain'in self.players[self.carousel_order[0]].augments:
-            owner=self.players[self.carousel_order[0]];available=[i for i,x in enumerate(self.carousel)if x]
-            owner.hp=min(owner.max_hp,owner.hp+6);owner.gold+=8;self.pick_carousel(owner,self.rng.choice(available),True)
-            return
-        if not self.carousel_order:
-            for other in self.carousel:
-                if other:self.pool.put(other['champion'])
-            self.carousel=[];self.advance_round()
+        self._advance_carousel()
+
+    def pick_carousel(self, p, index):
+        if not self.carousel_order or p.index != self.carousel_order[0]:
+            raise IllegalAction('Not this player’s carousel turn')
+        if 'DA_HardBargain' in p.augments:
+            raise IllegalAction('Hard Bargain chooses a leftover automatically')
+        if not 0 <= index < len(self.carousel) or not self.carousel[index]:
+            raise IllegalAction('Carousel choice already taken')
+        self._grant_carousel(p, index)
+        self._advance_carousel()
+
+    def _grant_carousel(self, p, index):
+        choice = self.carousel[index]
+        self.carousel[index] = None
+        self.carousel_order.pop(0)
+        self.acquire(p, choice['champion'], reserved=1, grant=True)
+        self.add_item(p, choice['item'])
+        self.emit('carousel_pick', player=p.index, **choice)
+
+    def _advance_carousel(self):
+        # A depleted rarity can leave fewer legal picks than living players.
+        # Never invent a champion or expose a decision with no valid action.
+        available = [i for i, choice in enumerate(self.carousel) if choice]
+        unserved = []
+        while self.carousel_order:
+            p = self.players[self.carousel_order[0]]
+            automatic = 'DA_HardBargain' in p.augments
+            if automatic:
+                p.hp = min(p.max_hp, p.hp + 6)
+                p.gold += 8
+            if not available:
+                unserved.append(self.carousel_order.pop(0))
+            elif automatic:
+                index = self.rng.choice(available)
+                available.remove(index)
+                self._grant_carousel(p, index)
+            else:
+                return
+        if unserved:
+            self.emit('carousel_empty_pool', unserved=unserved)
+        for other in self.carousel:
+            if other:
+                self.pool.put(other['champion'])
+        self.carousel = []
+        self.advance_round()
+
     def pairings(self):
         from env.game.matchmaking import pairings
         return pairings(self)
