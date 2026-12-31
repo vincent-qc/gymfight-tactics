@@ -307,8 +307,8 @@ def on_damage(sim,u,target,amount,label):dispatch('on_damage_primary',sim,u,targ
 def on_damaged(sim,u,source,amount):
     dispatch('on_damaged_primary',sim,u,source,amount)
     dispatch('on_damaged_secondary',sim,u,source,amount)
-def on_cast(sim,u):
-    dispatch('on_cast_primary',sim,u)
+def on_cast(sim,u,mana_spent=None):
+    dispatch('on_cast_primary',sim,u,u.stat('max_mana') if mana_spent is None else mana_spent)
     dispatch('on_cast_secondary',sim,u)
 def tick(sim,u,dt):
     dispatch('tick_continuous',sim,u,dt)

@@ -1,8 +1,7 @@
-"""Prodigy Emblem: proportional health growth from the fixed mana cost."""
+"""Prodigy Emblem: proportional health growth from mana spent."""
 from env.combat.item.helpers import effect, percent_hp
 
 
-def on_cast_primary(sim, u, cid):
-    # The combat kernel spends max_mana on a cast. Partial-block rounding is unverified.
-    spent = u.stat('max_mana')
-    percent_hp(sim, u, spent / effect(cid, 'PerXManaSpent') * effect(cid, 'HealthGainPercent'))
+def on_cast_primary(sim, u, cid, mana_spent):
+    if mana_spent:
+        percent_hp(sim, u, mana_spent / effect(cid, 'PerXManaSpent') * effect(cid, 'HealthGainPercent'))

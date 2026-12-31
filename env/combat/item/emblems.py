@@ -26,11 +26,11 @@ def tick_continuous(sim, u, cid, dt):
         dynamic(sim, u, cid, 'amp', u.stat('max_hp') / 1000 * effect(cid, 'DamageAmpPer1000Health'))
 
 
-def on_cast_primary(sim, u, cid):
-    if cid == 'DA_Manager19_Emblem':
+def on_cast_primary(sim, u, cid, mana_spent):
+    if cid == 'DA_Manager19_Emblem' and mana_spent:
         ally = next((v for v in sim.allies(u) if v.initial_state.get('manager_spotlight')), None)
         if ally is not None:
-            mana(sim, ally, u.stat('max_mana') * effect(cid, 'EmblemMaxManaPercent'))
+            mana(sim, ally, mana_spent * effect(cid, 'EmblemMaxManaPercent'))
 
 
 def on_kill_secondary(sim, u, cid, target):

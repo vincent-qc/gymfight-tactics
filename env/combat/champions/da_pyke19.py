@@ -54,10 +54,10 @@ def on_tick(sim,u,dt):
     threshold=.08+_ap(u,'ExecuteAP')/100
     choices=[v for v in sim.enemies(u) if v.hp/v.stat('max_hp')<threshold]
     if choices and not u.champion_state.get('execute_busy'):
-        u.champion_state['execute_busy']=True;u.casts+=1
+        u.champion_state['execute_busy']=True
         current = next((v for v in sim.nearest(u) if v.uid == u.target), None)
         dash_to_target(sim, u, choices[0], 'pyke_execute')
-        sim.invoke(u, 'on_cast', choices[0])
+        sim.free_cast(u, choices[0])
         if current and current.alive:
             dash_to_target(sim, u, current, 'pyke_return')
         u.champion_state['execute_busy'] = False

@@ -71,5 +71,5 @@ def on_tick(sim,u,dt):
         u.champion_state['smeech_cast']-=4
         choices=sim.nearest(u)
         if choices:
-            u.casts+=1;u.next_action=max(u.next_action,sim.t+PLAN['cast_seconds'])
-            sim.emit('cast',u,choices[0],ability=u.definition['ability']['name']);sim.invoke(u,'on_cast',choices[0])
+            u.next_action=max(u.next_action,sim.t+PLAN['cast_seconds'])
+            sim.free_cast(u, choices[0])

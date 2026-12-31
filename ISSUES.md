@@ -10,6 +10,18 @@ still requires approval under the combat-debug skill.
 The [gap registry](data/rules/agents/gaps.data.json) remains the machine-readable
 mechanic inventory; it does not establish causes for particular fights.
 
+## Triggered casts
+
+**CAST-01 · Fixed in the simulator, client ordering unverified.** Pyke’s automatic
+execute and Smeech’s four-second cast incremented the cast counter but bypassed
+item reactions. Pyke also lacked a replay cast event. In
+[`test_cast_reactions.py`](env/tests/test_cast_reactions.py), the bound ally’s
+cast previously left Eternal Pact at ordinary regeneration and Lich Bane unarmed.
+Both item descriptions key off ability use. The shared cast path now gives
+Pact 10 mana and empowers one attack. Zero mana spent produces no Ionic Spark
+hit, Prodigy health or Manager mana. A client trace with a bound caster and
+one subsequent attack would independently check whether free casts are exempt.
+
 ## Mel: online audit, 2026-12-15
 
 ### What agrees with the implementation

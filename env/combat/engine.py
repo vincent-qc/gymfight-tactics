@@ -552,6 +552,25 @@ class Combat:
                             'crit':.25,'crit_mult':1.4,'amp':0.,'durability':0.,'vamp':0.})
             u.base_as=.7
         self.units.append(u);self.emit('summon',owner,u,name=name)
+    def cast_reactions(self, u, cast_event, mana_spent):
+        with self.rule('kernel.cast', cast_event):
+            items.on_cast(self, u, mana_spent)
+            trait_rules.on_cast(self, u)
+            augment_rules.on_cast(self, u, mana_spent)
+            for ally in list(self.allies(u)):
+                items.on_ally_cast(self, ally, u, mana_spent)
+            for enemy in list(self.enemies(u)):
+                items.on_enemy_cast(self, enemy, u, mana_spent)
+
+    def free_cast(self, u, target):
+        """Resolve a champion-triggered cast without consuming mana or starting a normal windup."""
+        u.casts += 1
+        event = self.emit('cast', u, target, ability=u.definition['ability']['name'], mana_spent=0)
+        self.cast_reactions(u, event, 0)
+        with self.rule(f'champions.{u.cid}.on_cast', event):
+            self.emit('cast_effect', u, target)
+            self.invoke(u, 'on_cast', target)
+
     def step(self):
         previous = self.t
         self.t=min(round(self.t+self.dt,8),self.max_time)
@@ -606,12 +625,7 @@ class Combat:
                 if hasattr(u.module,'on_cast_start'):self.invoke(u,'on_cast_start',target)
                 with self.rule(f'champions.{u.cid}.on_cast',cast_event):
                     self.later(timing.effect_delay(self,u,cast_state),lambda u=u,v=target,state=cast_state:timing.resolve_cast(self,u,v,state))
-                with self.rule('kernel.cast',cast_event):
-                    items.on_cast(self,u)
-                    trait_rules.on_cast(self,u)
-                    augment_rules.on_cast(self,u,mana_spent)
-                    for ally in list(self.allies(u)):items.on_ally_cast(self,ally,u,mana_spent)
-                    for enemy in list(self.enemies(u)):items.on_enemy_cast(self,enemy,u,mana_spent)
+                self.cast_reactions(u, cast_event, mana_spent)
                 continue
             if target.status.get('attack_untargetable',0)>self.t:
                 targets=self.nearest(u,for_attack=True,role_priority=True)
