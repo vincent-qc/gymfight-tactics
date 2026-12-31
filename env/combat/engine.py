@@ -70,6 +70,7 @@ class Unit:
         self.attacks=0;self.casts=0;self.next_action=0.;self.action_kind=None;self.damage=0.;self.target=None
         self.attack_ready_at=0.;self.attack_generation=0
         self.attack_launch_id = None
+        self.random_attack = None
         self.items=items.resolve(spec.get('items',[]));self.initial_items=list(self.items)
         self.initial_state=spec.get('state',{})
         if not isinstance(self.initial_state,dict):raise ValueError('state must be a mapping')
@@ -79,6 +80,15 @@ class Unit:
         self.items_state=self.mechanics['items']
         self.traits_state=self.mechanics['traits']
         self.kernel_state=self.mechanics['kernel']
+
+    @property
+    def current_target(self):
+        # A random attack does not replace the target for the next spell.
+        if self.action_kind == 'attack' and self.random_attack:
+            generation, uid = self.random_attack
+            if generation == self.attack_generation:
+                return uid
+        return self.target
 
     def health_multiplier(self):
         """Factor applied to flat health, excluding grants based on base HP."""
@@ -125,7 +135,7 @@ class Unit:
           'position':list(self.pos),'alive':self.alive,'hp':round(self.hp,3),
           'max_hp':round(self.stat('max_hp'),3),'mana':round(self.mana,3),
           'shield':round(sum(s[1] for s in self.shields),3),'items':list(self.items),
-          'status':dict(self.status),'counters':deepcopy(dict(self.counters)),'mechanics':deepcopy(self.mechanics),'target':self.target,
+          'status':dict(self.status),'counters':deepcopy(dict(self.counters)),'mechanics':deepcopy(self.mechanics),'target':self.current_target,
           'attacks':self.attacks,'casts':self.casts,'damage_dealt':round(self.damage,3),
           'stats':{k:round(self.stat(k),5) for k in self.stats}}
 
@@ -568,7 +578,7 @@ class Combat:
         durability_multiplier=1-min(.9,max(0,target.stat('durability')))
         value*=durability_multiplier
         if label=='ability':value*=1-target.traits_state.get('ability_damage_reduction',0.)
-        if 'Assassin' in target.definition['role_source'] and target.target!=source.uid:value*=.85
+        if 'Assassin' in target.definition['role_source'] and target.current_target!=source.uid:value*=.85
         before_champion_rule=value
         value=max(0,self.invoke(target,'modify_incoming_damage',value)) if not target.kernel_state.get('summon') else value
         after_champion_rule=value
@@ -736,6 +746,7 @@ class Combat:
         u.attack_ready_at = u.next_action = self.t
         u.attack_generation = 0
         u.attack_launch_id = None
+        u.random_attack = None
         if identity is not None:
             # Independent trait summons use generic melee estimates, never owner bonuses.
             from types import SimpleNamespace

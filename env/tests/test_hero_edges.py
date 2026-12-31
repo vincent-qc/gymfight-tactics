@@ -44,6 +44,15 @@ class HeroEdgeTests(unittest.TestCase):
         self.assertEqual(self.hero.hp, hp - 50)
         self.assertEqual(self.hero.stat("ap"), ap)
 
+    def test_annie_skips_hidden_secondary_targets_until_they_return(self):
+        primary, hidden, near, edge = self.board("Annie", (4, 2), (4, 1), (4, 3), (4, 4))
+        self.sim.cc(hidden, "untargetable", 1)
+        self.cast(primary)
+        self.assertEqual(self.hits(), [(primary.uid, 190), (near.uid, 60), (edge.uid, 60)])
+        self.advance_to(1)
+        self.cast(primary)
+        self.assertEqual(self.hits()[3:], [(primary.uid, 190), (hidden.uid, 60), (near.uid, 60)])
+
     def test_annie_secondary_range_is_measured_from_primary(self):
         primary, edge, outside = self.board("Annie", (4, 0), (4, 2), (4, 4), star=3)
         self.cast(primary)

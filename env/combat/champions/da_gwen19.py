@@ -1,5 +1,5 @@
 """Gwen: editable initial combat hypothesis, not client-certified."""
-from env.combat.champions import modify_incoming_damage, on_death, on_kill
+from env.combat.champions import on_attack, modify_incoming_damage, on_death, on_kill
 from env.combat.projectiles import cone_hits, dash_to_target
 CHAMPION_ID = 'DA_Gwen19'
 PLAN = {'cast': [{'kind': 'magic',
@@ -51,14 +51,17 @@ def on_enemy_death(sim, u, victim):
             u.target = target.uid
 
 
-def on_attack(sim, u, target):
+def basic_attack(sim, u, target):
+    # A lethal first hit can dash Gwen away before the cone resolves.
     victims = cone_hits(sim, u, target.pos, reach=2)
+    sim.damage(u, target, u.stat('ad'), 'physical', label='attack')
     sim.damage(u, target, SOURCE_VARIABLES['BonusAutoDamageAP'][u.star] * u.stat('ap') / 100,
                'magic', label='passive')
     for v in victims:
         if v is not target:
             sim.damage(u, v, SOURCE_VARIABLES['BonusConeDamageAP'][u.star] * u.stat('ap') / 100,
                        'magic', label='passive')
+    return True
 
 
 def on_cast(sim, u, target):

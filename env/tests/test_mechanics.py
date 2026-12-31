@@ -474,6 +474,18 @@ class DirectionalFollowupTests(unittest.TestCase):
         self.assertEqual([damage(s, v) for v in vs], [[120], [120], [], []])
         self.assertEqual(u.champion_state["fame"], 3)
 
+    def test_gwen_cone_uses_attack_origin_even_when_the_first_hit_kills(self):
+        for hp in (1, 20):
+            with self.subTest(hp=hp):
+                s, u, (near, behind) = fixture("Gwen", [(4, 3), (5, 2)])
+                u.pos = (3, 3)
+                near.hp = hp
+                attack(s, u, near)
+                self.assertFalse(near.alive)
+                self.assertEqual(u.target, behind.uid)
+                self.assertNotEqual(u.pos, (3, 3))
+                self.assertEqual(damage(s, behind, "passive"), [22])
+
     def test_gwen_splits_row_and_dashes_on_target_death(self):
         s, u, (near, far, off) = fixture("Gwen", [(3, 2), (3, 5), (4, 2)])
         s.invoke(u, "on_cast", near)

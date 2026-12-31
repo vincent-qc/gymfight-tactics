@@ -16,6 +16,39 @@ def fight(item):
 
 
 class ArtifactTargets(unittest.TestCase):
+    def test_gargoyle_counts_the_enemy_selected_by_fishbones(self):
+        boards = [[spec('DA_Senna19', items=['Fishbones'])],
+                  [spec('DA_Taric19', items=['DA_GargoyleStoneplate'], pos=[0, col])
+                   for col in (3, 1)]]
+        sim = Combat(boards, traits=False)
+        attacker, near, far = sim.units
+        near.next_action = far.next_action = 10
+        attacker.stats['crit'] = 0
+        self.assertEqual(attacker.target, near.uid)
+        with patch.object(sim.rng, 'choice', return_value=far):
+            while not attacker.attacks and sim.t < 1:
+                sim.step()
+        self.assertEqual(attacker.attacks, 1)
+        self.assertEqual(near.hp, near.stat('max_hp'))
+        self.assertAlmostEqual(far.stat('max_hp') - far.hp, attacker.stat('ad') / 1.75)
+        self.assertEqual(far.stat('armor'), near.stat('armor') + 10)
+        self.assertEqual(far.stat('mr'), near.stat('mr') + 10)
+        self.assertEqual(attacker.snapshot()['target'], far.uid)
+        attacker.mana = attacker.stat('max_mana')
+        while not attacker.casts and sim.t < 2:
+            sim.step()
+        self.assertEqual([e['target'] for e in sim.events if e['kind'] == 'cast'], [near.uid])
+        self.assertEqual(attacker.snapshot()['target'], near.uid)
+
+    def test_cancelled_fishbones_windup_releases_the_random_target(self):
+        sim, attacker, near, far, _ = fight('Fishbones')
+        attacker.target = near.uid
+        with patch.object(sim.rng, 'choice', return_value=far):
+            sim.step()
+        self.assertEqual(attacker.snapshot()['target'], far.uid)
+        sim.cc(attacker, 'disarm', 1)
+        self.assertEqual(attacker.snapshot()['target'], near.uid)
+
     def test_indomitable_pull_rotates_with_holder(self):
         boards = [[spec('DA_Taric19', pos=[0, 3], items=['The Indomitable'])],
                   [spec(pos=[1, 3])]]
