@@ -1,0 +1,756 @@
+{
+  "champions": {
+    "DA_19_Ahri": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.129,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.516
+      }
+    },
+    "DA_Akali_TrueDamage19": {
+      "lock_mode": "effect",
+      "cast": {
+        "attackLaunchFraction": 0.221,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.042
+      }
+    },
+    "DA_AkaliKDA19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.338,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.369
+      }
+    },
+    "DA_Alistar19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.177,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.627
+      }
+    },
+    "DA_Alune19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.22,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.962
+      }
+    },
+    "DA_Amumu19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.507,
+        "attackUnlockFraction": 0.8,
+        "hitSeconds": null
+      }
+    },
+    "DA_Annie19": {
+      "lock_mode": "shield",
+      "cast": {
+        "attackLaunchFraction": 0.216,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.32
+      }
+    },
+    "DA_Aphelios19": {
+      "lock_mode": "effect",
+      "cast": {
+        "attackLaunchFraction": 0.223,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 2.102
+      }
+    },
+    "DA_Ashe19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.139,
+        "attackUnlockFraction": 0.234,
+        "hitSeconds": null
+      }
+    },
+    "DA_Aurora19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.129,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.019
+      }
+    },
+    "DA_Bard19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.182,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": null
+      }
+    },
+    "DA_BaronNashor19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.317,
+        "attackUnlockFraction": 0.57,
+        "hitSeconds": 0.502
+      }
+    },
+    "DA_Braum19": {
+      "lock_mode": "shield",
+      "cast": {
+        "attackLaunchFraction": 0.208,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": null
+      }
+    },
+    "DA_Briar19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.184,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.512
+      }
+    },
+    "DA_Camille19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.135,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.525
+      }
+    },
+    "DA_Draven19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.177,
+        "attackUnlockFraction": 0.8,
+        "hitSeconds": null
+      }
+    },
+    "DA_DrMundo19": {
+      "lock_mode": "effect",
+      "cast": {
+        "attackLaunchFraction": 0.156,
+        "attackUnlockFraction": 0.312,
+        "hitSeconds": null
+      }
+    },
+    "DA_Ekko19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.113,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.092
+      }
+    },
+    "DA_Elise19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.25,
+        "attackUnlockFraction": 0.378,
+        "hitSeconds": null
+      }
+    },
+    "DA_Evelynn19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.15,
+        "attackUnlockFraction": 0.399,
+        "hitSeconds": 0.18
+      }
+    },
+    "DA_Ezreal19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.123,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": null
+      }
+    },
+    "DA_Galio19": {
+      "lock_mode": "shield",
+      "cast": {
+        "attackLaunchFraction": 0.175,
+        "attackUnlockFraction": 0.576,
+        "hitSeconds": 0.332
+      }
+    },
+    "DA_Garen19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.148,
+        "attackUnlockFraction": 0.407,
+        "hitSeconds": null
+      }
+    },
+    "DA_Gnar19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.136,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": null
+      }
+    },
+    "DA_Gragas19": {
+      "lock_mode": "effect",
+      "cast": {
+        "attackLaunchFraction": 0.5,
+        "attackUnlockFraction": 0.6,
+        "hitSeconds": null
+      }
+    },
+    "DA_Graves19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.084,
+        "attackUnlockFraction": 0.409,
+        "hitSeconds": null
+      }
+    },
+    "DA_Gwen19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.11,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 1.484
+      }
+    },
+    "DA_Illaoi19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.187,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.769
+      }
+    },
+    "DA_Janna19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.33,
+        "attackUnlockFraction": 0.8,
+        "hitSeconds": 0.337
+      }
+    },
+    "DA_Jax19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.152,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.42
+      }
+    },
+    "DA_Jhin19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": null,
+        "attackUnlockFraction": null,
+        "hitSeconds": null
+      }
+    },
+    "DA_Jinx19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.157,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.561
+      }
+    },
+    "DA_Kaisa19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.049,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": null
+      }
+    },
+    "DA_Karthus19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.25,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 1.127
+      }
+    },
+    "DA_Katarina19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.199,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": null
+      }
+    },
+    "DA_Kayle19": {
+      "lock_mode": "effect",
+      "cast": {
+        "attackLaunchFraction": 0.187,
+        "attackUnlockFraction": 0.406,
+        "hitSeconds": 0.132
+      }
+    },
+    "DA_Kayn19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.126,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.459
+      }
+    },
+    "DA_Kennen19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.494,
+        "attackUnlockFraction": 0.826,
+        "hitSeconds": null
+      }
+    },
+    "DA_Kobuko19": {
+      "lock_mode": "effect",
+      "cast": {
+        "attackLaunchFraction": 0.104,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.694
+      }
+    },
+    "DA_KSante19": {
+      "lock_mode": "shield",
+      "cast": {
+        "attackLaunchFraction": 0.104,
+        "attackUnlockFraction": 0.202,
+        "hitSeconds": null
+      }
+    },
+    "DA_LeeSin19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.254,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.382
+      }
+    },
+    "DA_Leona19": {
+      "lock_mode": "shield",
+      "cast": {
+        "attackLaunchFraction": 0.247,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.663
+      }
+    },
+    "DA_Lillia19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.138,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.789
+      }
+    },
+    "DA_Locke19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.1,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.315
+      }
+    },
+    "DA_Lucian19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.175,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": null
+      }
+    },
+    "DA_Lulu19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.273,
+        "attackUnlockFraction": 0.545,
+        "hitSeconds": 0.305
+      }
+    },
+    "DA_Lux19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.248,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.314
+      }
+    },
+    "DA_Malzahar19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.445,
+        "attackUnlockFraction": 0.925,
+        "hitSeconds": 0.352
+      }
+    },
+    "DA_Mel19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.166,
+        "attackUnlockFraction": 0.394,
+        "hitSeconds": 0.508
+      }
+    },
+    "DA_MissFortune19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.1,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.286
+      }
+    },
+    "DA_Mordekaiser19": {
+      "lock_mode": "effect",
+      "cast": {
+        "attackLaunchFraction": 0.308,
+        "attackUnlockFraction": 0.519,
+        "hitSeconds": 1.475
+      }
+    },
+    "DA_Nasus19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.164,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.181
+      }
+    },
+    "DA_Neeko19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.143,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.233
+      }
+    },
+    "DA_Nidalee19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.17,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.757
+      }
+    },
+    "DA_Nunu19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": null,
+        "attackUnlockFraction": null,
+        "hitSeconds": 0.5
+      }
+    },
+    "DA_Olaf19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.428,
+        "attackUnlockFraction": 0.514,
+        "hitSeconds": 0.501
+      }
+    },
+    "DA_Pyke19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.159,
+        "attackUnlockFraction": 0.374,
+        "hitSeconds": 0.483
+      }
+    },
+    "DA_Qiyana19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.204,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.401
+      }
+    },
+    "DA_Rakan19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.118,
+        "attackUnlockFraction": 0.32,
+        "hitSeconds": 0.421
+      }
+    },
+    "DA_Rell19": {
+      "lock_mode": "effect",
+      "cast": {
+        "attackLaunchFraction": 0.014,
+        "attackUnlockFraction": 0.022,
+        "hitSeconds": 0.934
+      }
+    },
+    "DA_RenataGlasc19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.142,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.197
+      }
+    },
+    "DA_Renekton19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.307,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.453
+      }
+    },
+    "DA_Samira19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.096,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.196
+      }
+    },
+    "DA_Senna19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.212,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": null
+      }
+    },
+    "DA_Seraphine19_Indie": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.164,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.257
+      }
+    },
+    "DA_Sett19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.129,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.282
+      }
+    },
+    "DA_Shyvana19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.149,
+        "attackUnlockFraction": 0.531,
+        "hitSeconds": null
+      }
+    },
+    "DA_Smeech19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.092,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.229
+      }
+    },
+    "DA_Sona19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": null,
+        "attackUnlockFraction": null,
+        "hitSeconds": 1.266
+      }
+    },
+    "DA_Swain19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.165,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.618
+      }
+    },
+    "DA_Syndra19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.064,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.105
+      }
+    },
+    "DA_Taliyah19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.137,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": null
+      }
+    },
+    "DA_Taric19": {
+      "lock_mode": "shield",
+      "cast": {
+        "attackLaunchFraction": 0.171,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.258
+      }
+    },
+    "DA_Teemo19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.153,
+        "attackUnlockFraction": 0.458,
+        "hitSeconds": 0.89
+      }
+    },
+    "DA_Thresh19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.222,
+        "attackUnlockFraction": 0.474,
+        "hitSeconds": null
+      }
+    },
+    "DA_Tibbers19": {
+      "lock_mode": "shield",
+      "cast": {
+        "attackLaunchFraction": 0.247,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.196
+      }
+    },
+    "DA_Tristana19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.121,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": null
+      }
+    },
+    "DA_TwistedFate19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.93,
+        "attackUnlockFraction": 0.93,
+        "hitSeconds": null
+      }
+    },
+    "DA_Varus19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.17,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.428
+      }
+    },
+    "DA_Vayne19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.184,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.073
+      }
+    },
+    "DA_Vi19": {
+      "lock_mode": "shield",
+      "cast": {
+        "attackLaunchFraction": 0.258,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.305
+      }
+    },
+    "DA_Viego19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.122,
+        "attackUnlockFraction": 0.324,
+        "hitSeconds": 1.058
+      }
+    },
+    "DA_Vladimir19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.38,
+        "attackUnlockFraction": 0.75,
+        "hitSeconds": 0.143
+      }
+    },
+    "DA_Wukong19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.32,
+        "attackUnlockFraction": 0.411,
+        "hitSeconds": 0.045
+      }
+    },
+    "DA_Xayah19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.089,
+        "attackUnlockFraction": 0.243,
+        "hitSeconds": 0.247
+      }
+    },
+    "DA_Yasuo19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.174,
+        "attackUnlockFraction": 0.408,
+        "hitSeconds": 0.235
+      }
+    },
+    "DA_Yone19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.129,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.381
+      }
+    },
+    "DA_Yorick19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.199,
+        "attackUnlockFraction": 0.407,
+        "hitSeconds": 0.154
+      }
+    },
+    "DA_Yunara19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.104,
+        "attackUnlockFraction": 0.436,
+        "hitSeconds": null
+      }
+    },
+    "DA_Yuumi19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.138,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.365
+      }
+    },
+    "DA_Zac19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.238,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 2
+      }
+    },
+    "DA_Zeri19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.187,
+        "attackUnlockFraction": 0.6,
+        "hitSeconds": 0.074
+      }
+    },
+    "DA_Ziggs19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.4,
+        "attackUnlockFraction": 0.7,
+        "hitSeconds": null
+      }
+    },
+    "DA_Zoe19": {
+      "lock_mode": "cast",
+      "cast": {
+        "attackLaunchFraction": 0.159,
+        "attackUnlockFraction": 0.4,
+        "hitSeconds": 0.288
+      }
+    }
+  }
+}

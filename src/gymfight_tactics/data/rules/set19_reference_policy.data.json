@@ -1,0 +1,23 @@
+{
+  "rules": {
+    "mana_overflow": true,
+    "role_target_priority": true,
+    "retarget_after_move": true
+  },
+  "cast_speed": {
+    "DA_Ziggs19": {
+      "reference_attack_speed": 0.7,
+      "minimum_animation_seconds": 0.4,
+      "reported_endpoint_attack_speed": 1.4,
+      "reported_base_seconds": 0.8,
+      "source": "../data/rules/sources/reference/flow_ziggs.html"
+    },
+    "DA_Ashe19": {
+      "reference_attack_speed": 0.75,
+      "minimum_animation_seconds": 0.15,
+      "reported_endpoint_attack_speed": 5,
+      "reported_base_seconds": 0.33,
+      "source": "../data/rules/sources/reference/flow_ashe.html"
+    }
+  }
+}

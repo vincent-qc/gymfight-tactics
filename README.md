@@ -12,106 +12,107 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue" alt="MIT license"></a>
 </p>
 
-Gymfight Tactics combines a Python combat simulator with Gymnasium and PettingZoo interfaces. Train one seat against baseline opponents, control all eight seats, or replay a fight from two starting boards.
+## About
 
-## Combat viewer
+Gymfight Tactics is a Python simulator for Teamfight Tactics. You can play against seven built-in opponents with [Gymnasium](https://gymnasium.farama.org/), control all eight players with [PettingZoo](https://pettingzoo.farama.org/), or replay a single fight from two starting boards.
 
-Run `python -B visualizer/server.py` from the project root and open [Gymfight](http://127.0.0.1:8765/). Choose **Simulator** to set up the opposing boards and run a replay. **Research** explains the uncertainty model and review process.
+The simulator targets [patch 19.2](training/PATCH_19_2.md). The source repository also includes a [combat viewer](visualizer/).
 
-The viewer generates a distinct emblem per unit. To use your own portraits, put PNG or WebP files named by champion ID in `visualizer/portraits/` (for example, `DA_Sett19.webp`). Reload the page to pick up changes.
+## Installation
 
-## Research baseline
+Install [Gymfight Tactics from PyPI](https://pypi.org/project/gymfight-tactics/) with Python 3.10 or later.
 
-Runtime balance targets [Riot 19.2 through December 18](https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/). The 19.1c source assets and the frozen training baseline remain historical inputs. The runtime overlays reviewed changes. Use a fresh model fingerprint for comparisons.
-
-- [Champion checks](CHAMPIONS.md) compare loaded stats, spell fields and timing references.
-- [Mechanics checklist](MECHANICS.md) tracks every local item, trait and augment, including variants and exclusions.
-- [Monte Carlo runner](training/MONTE_CARLO.md) estimates outcomes for one matchup or a batch.
-- [Patch notes and outstanding validation](training/PATCH_19_2.md) explain the source choices and remaining approximations.
-
-## Features
-
-- **Single-agent play:** Gymnasium interface with seven baseline or replaceable opponents.
-- **Multi-agent play:** PettingZoo AEC interface for eight externally controlled players.
-- **Combat simulation:** hex positioning, champion abilities, items, traits, and combat augments.
-- **Masked actions:** legal-action masks for purchases, positioning, equipment, and round decisions.
-- **Reproducible experiments:** seeded resets and configurable combat snapshots.
-- **Domain randomization:** enabled by default in both RL interfaces; disable it for controlled comparisons.
-- **Video-based calibration:** compare simulated boards with timestamped gameplay observations.
-
-This is a research simulator under active development. Implemented rules include documented approximations; matching a combat outcome does not establish client-level fidelity. See [rules and remaining gaps](env/agents/rules.md).
-
-## Setup
-
-Run from the repository root with Python 3.10 or newer:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install numpy gymnasium pettingzoo
+```sh
+pip install gymfight-tactics
 ```
 
-The simulator also needs the local rule catalogs under `data/rules/`, including champion, item, augment, and game definitions. Data payloads are gitignored: a fresh checkout needs these files provisioned separately before the examples will run. There is currently no packaged `pip install gymfight-tactics` distribution.
+The package includes the Set 19 rules and installs Gymnasium, PettingZoo and NumPy. To install a local checkout, run `python -m pip install .` from the repository root.
 
-## Gymnasium
+## API
+
+In Gymnasium, each call to `step` makes one decision, such as buying a champion or moving a unit. This example uses `action_mask` to sample up to 100 legal actions.
 
 ```python
-from env.game.gym import TFTEnv
+from gymfight_tactics import TFTEnv
 
-game = TFTEnv(domain_randomization=True)
-observation, info = game.reset(seed=42)
+env = TFTEnv(domain_randomization=True)
+obs, info = env.reset(seed=42)
 
 for _ in range(100):
-    action = game.action_space.sample(mask=observation["action_mask"])
-    observation, reward, terminated, truncated, info = game.step(action)
+    action = env.action_space.sample(mask=obs["action_mask"])
+    obs, reward, terminated, truncated, info = env.step(action)
     if terminated or truncated:
         break
 
-game.close()
+env.close()
 ```
 
-Each step is a decision, such as buying a champion or moving a unit. Ending planning resolves combat synchronously. Observations contain the player's view of the match and an `action_mask`; combat ticks are not player actions.
+The environment controls the other seven players and resolves combat when everyone is ready. Call `env.combat_replays()` to inspect the most recent fights.
 
-## PettingZoo
+<details>
+<summary>Control all eight players with PettingZoo</summary>
+
+The [Agent Environment Cycle](https://pettingzoo.farama.org/api/aec/) interface gives each player a turn when they have a decision to make.
 
 ```python
-from env.game.pettingzoo import env
+from gymfight_tactics import pettingzoo_env
 
-game = env(domain_randomization=True)
+game = pettingzoo_env()
 game.reset(seed=42)
 
-for agent in game.agent_iter(max_iter=100):
-    observation, reward, terminated, truncated, info = game.last()
+for player in game.agent_iter(max_iter=100):
+    obs, reward, terminated, truncated, info = game.last()
     action = None
     if not (terminated or truncated):
-        action = game.action_space(agent).sample(
-            mask=observation["action_mask"]
-        )
+        action = game.action_space(player).sample(mask=obs["action_mask"])
     game.step(action)
 
 game.close()
 ```
 
-The multi-agent interface uses AEC scheduling. It does not expose a parallel API. Both interfaces share the match engine and action definitions.
+</details>
 
-## Combat only
+<details>
+<summary>Simulate a single fight</summary>
+
+Each player places units on a 4 × 7 board. Positions are `[row, column]`, with row zero at the front.
 
 ```python
-from env import simulate
+from gymfight_tactics import simulate
 
-boards = [
-    [{"champion": "DA_Taric19", "star": 2,
-      "position": [0, 3], "items": []}],
-    [{"champion": "DA_Olaf19", "star": 2,
-      "position": [0, 3], "items": []}],
-]
+blue = [{"champion": "DA_Taric19", "star": 2, "position": [0, 3]}]
+red = [{"champion": "DA_Olaf19", "star": 2, "position": [0, 3]}]
 
-trajectory = simulate(boards, seed=42, snapshot_interval=5.0,
-                      domain_randomization=False)
+fight = simulate([blue, red], seed=42)
+print(fight["winner"], fight["duration"])
 ```
 
-Input positions are `[row, column]` on each team's local 4×7 board, with row `0` at the front. Use canonical IDs from the local catalogs. Set the snapshot interval to the observation cadence you need; five seconds is a collection default.
+Use `fight["events"]` to inspect individual actions and `fight["snapshots"]` to see how both boards changed over time. Each call returns one outcome. To estimate a win rate, run the same boards with different seeds and count the wins for each side.
 
-## License
+</details>
 
-Project code is available under the [MIT license](LICENSE).
+### Domain randomization
+
+We recommend leaving `domain_randomization=True` when comparing teams or positioning. A carry might survive just long enough to cast because of a small error in our estimate of when an enemy spell lands. Replaying the fight across several seeds with slightly different timings helps you see whether the placement still works when that estimate changes.
+
+At the start of each fight, the simulator samples uncertain spell timings and picks a random order for breaking targeting ties. Gymnasium and PettingZoo enable this by default. For a single fight, pass `domain_randomization=True` to `simulate()` to opt in.
+
+Set `domain_randomization=False` to hold those assumptions fixed while debugging a mechanic. Ordinary game randomness, such as critical strikes, still varies with the seed.
+
+## Methodology
+
+![A gameplay clip and three simulated fights agree on the target and cast start. The simulated hits land too late, so we test a shorter delay on other fights.](assets/calibration.svg)
+
+*Figure 1. Fitting the delay between a spell cast and its first hit. The timings are illustrative.*
+
+We start with a video where we can reconstruct both boards. We record each champion's position, star level and items, then replay the fight across several seeds. We compare only what we can see in the footage.
+
+We look for the **first contradiction**. A spell that lands late might give an enemy time to cast, changing every target and damage total that follows. In Figure 1, the target loses health 0.4 to 0.5 seconds after the cast begins. Even the earliest simulated hit lands after 0.6 seconds. We trace the hit back through the event log. The target and cast start both match the video, so we test a shorter delay.
+
+At the start of each fight, we sample each uncertain timing uniformly from its current range. All copies of a champion share the same timing for the rest of combat. This [domain randomization](env/combat/domain.py) exposes the agent to several plausible timings during training while keeping known values fixed.
+
+To fit the delay distribution, we replay the original and proposed settings with the same seeds. We then check the proposed range on other fights. If the shorter delay consistently explains the observed hits, we update the range. If the footage is inconclusive, we leave it unchanged. See the [calibration notes](training/README.md) for details.
+
+---
+
+**Research preview only.** We do not encourage cheating or the use of this simulator to automate live games.

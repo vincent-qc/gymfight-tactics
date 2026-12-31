@@ -1,0 +1,912 @@
+{
+  "hyperpop-rewards": [
+    {
+      "level": 1,
+      "threshold": 5,
+      "rewards": [
+        {
+          "weight": 100,
+          "tokens": [
+            "1 gold"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "threshold": 15,
+      "rewards": [
+        {
+          "weight": 100,
+          "tokens": [
+            "Tiny Champion Duplicator"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "threshold": 50,
+      "rewards": [
+        {
+          "weight": 100,
+          "tokens": [
+            "2 gold"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 4,
+      "threshold": 100,
+      "rewards": [
+        {
+          "weight": 100,
+          "tokens": [
+            "3 gold"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 5,
+      "threshold": 200,
+      "rewards": [
+        {
+          "weight": 100,
+          "tokens": [
+            "1 gold",
+            "Tiny Champion Duplicator"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 6,
+      "threshold": 350,
+      "rewards": [
+        {
+          "weight": 100,
+          "tokens": [
+            "1 1–2-cost champion"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 7,
+      "threshold": 450,
+      "rewards": [
+        {
+          "weight": 100,
+          "tokens": [
+            "component",
+            "2 gold",
+            "2× Item Remover"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 8,
+      "threshold": 600,
+      "rewards": [
+        {
+          "weight": 100,
+          "tokens": [
+            "9 gold"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 9,
+      "threshold": 750,
+      "rewards": [
+        {
+          "weight": 100,
+          "tokens": [
+            "4 4-cost champion"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 10,
+      "threshold": 900,
+      "rewards": [
+        {
+          "weight": 100,
+          "tokens": [
+            "9 gold",
+            "3× Component Anvil"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 11,
+      "threshold": 1050,
+      "rewards": [
+        {
+          "weight": 100,
+          "tokens": [
+            "4 4-cost champion",
+            "5 5-cost champion"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 12,
+      "threshold": 1300,
+      "rewards": [
+        {
+          "weight": 100,
+          "tokens": [
+            "2× component"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 13,
+      "threshold": 1600,
+      "rewards": [
+        {
+          "weight": 100,
+          "tokens": [
+            "emblem"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 14,
+      "threshold": 2050,
+      "rewards": [
+        {
+          "weight": 100,
+          "tokens": [
+            "2× 5 5-cost champion"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 15,
+      "threshold": 2400,
+      "rewards": [
+        {
+          "weight": 100,
+          "tokens": [
+            "Artifact Anvil"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 16,
+      "threshold": 2650,
+      "rewards": [
+        {
+          "weight": 100,
+          "tokens": [
+            "50 gold"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 19,
+      "threshold": 3750,
+      "rewards": [
+        {
+          "weight": 100,
+          "tokens": [
+            "80 gold",
+            "every item upgraded to radiant",
+            "2× Tacticians Crown"
+          ]
+        }
+      ]
+    }
+  ],
+  "true-damage-cashouts": [
+    {
+      "level": 0,
+      "threshold": 0,
+      "rewards": [
+        {
+          "weight": 50.0,
+          "tokens": [
+            "Item Remover"
+          ]
+        },
+        {
+          "weight": 50.0,
+          "tokens": [
+            "Reforger"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 1,
+      "threshold": 30,
+      "rewards": [
+        {
+          "weight": 33.0,
+          "tokens": [
+            "2 gold"
+          ]
+        },
+        {
+          "weight": 33.0,
+          "tokens": [
+            "2 2-cost champion"
+          ]
+        },
+        {
+          "weight": 33.0,
+          "tokens": [
+            "Qiyana"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "threshold": 60,
+      "rewards": [
+        {
+          "weight": 33.0,
+          "tokens": [
+            "2 2-cost champion",
+            "3 3-cost champion"
+          ]
+        },
+        {
+          "weight": 33.0,
+          "tokens": [
+            "5 gold"
+          ]
+        },
+        {
+          "weight": 33.0,
+          "tokens": [
+            "Lesser Champion Duplicator"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "threshold": 100,
+      "rewards": [
+        {
+          "weight": 25.0,
+          "tokens": [
+            "component"
+          ]
+        },
+        {
+          "weight": 25.0,
+          "tokens": [
+            "9 gold"
+          ]
+        },
+        {
+          "weight": 25.0,
+          "tokens": [
+            "3× 3 3-cost champion"
+          ]
+        },
+        {
+          "weight": 25.0,
+          "tokens": [
+            "3 gold",
+            "2× 3 3-cost champion"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 4,
+      "threshold": 150,
+      "rewards": [
+        {
+          "weight": 25.0,
+          "tokens": [
+            "6 gold",
+            "2× 3 3-cost champion"
+          ]
+        },
+        {
+          "weight": 25.0,
+          "tokens": [
+            "5 gold",
+            "Lesser Champion Duplicator"
+          ]
+        },
+        {
+          "weight": 25.0,
+          "tokens": [
+            "4 gold",
+            "component"
+          ]
+        },
+        {
+          "weight": 25.0,
+          "tokens": [
+            "component",
+            "Qiyana",
+            "Ekko"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 5,
+      "threshold": 225,
+      "rewards": [
+        {
+          "weight": 25.0,
+          "tokens": [
+            "2 gold",
+            "emblem"
+          ]
+        },
+        {
+          "weight": 25.0,
+          "tokens": [
+            "4 gold",
+            "component",
+            "4 4-cost champion"
+          ]
+        },
+        {
+          "weight": 25.0,
+          "tokens": [
+            "2× component"
+          ]
+        },
+        {
+          "weight": 25.0,
+          "tokens": [
+            "12 gold",
+            "component"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 6,
+      "threshold": 300,
+      "rewards": [
+        {
+          "weight": 25.0,
+          "tokens": [
+            "10 gold",
+            "2× component"
+          ]
+        },
+        {
+          "weight": 25.0,
+          "tokens": [
+            "7 gold",
+            "component",
+            "2× 4 4-cost champion"
+          ]
+        },
+        {
+          "weight": 25.0,
+          "tokens": [
+            "10 gold",
+            "completed item",
+            "Reforger"
+          ]
+        },
+        {
+          "weight": 25.0,
+          "tokens": [
+            "2 gold",
+            "True Damage Emblem",
+            "component"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 7,
+      "threshold": 400,
+      "rewards": [
+        {
+          "weight": 20.0,
+          "tokens": [
+            "8 gold",
+            "4× component"
+          ]
+        },
+        {
+          "weight": 20.0,
+          "tokens": [
+            "Lucky Item Chest",
+            "completed item",
+            "2× 4 4-cost champion"
+          ]
+        },
+        {
+          "weight": 20.0,
+          "tokens": [
+            "15 gold",
+            "Spatula",
+            "Frying Pan"
+          ]
+        },
+        {
+          "weight": 20.0,
+          "tokens": [
+            "True Damage Emblem",
+            "2× component",
+            "2× 5 5-cost champion"
+          ]
+        },
+        {
+          "weight": 20.0,
+          "tokens": [
+            "4 gold",
+            "Artifact Anvil",
+            "completed item"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 8,
+      "threshold": 500,
+      "rewards": [
+        {
+          "weight": 25.0,
+          "tokens": [
+            "55 gold",
+            "Radiant Lucky Item Chest"
+          ]
+        },
+        {
+          "weight": 25.0,
+          "tokens": [
+            "10 gold",
+            "Tacticians Crown",
+            "Radiant Lucky Item Chest"
+          ]
+        },
+        {
+          "weight": 25.0,
+          "tokens": [
+            "Radiant Lucky Item Chest",
+            "radiant item",
+            "Reforger",
+            "2× 5 5-cost champion"
+          ]
+        },
+        {
+          "weight": 25.0,
+          "tokens": [
+            "8 gold",
+            "2× Completed Item Anvil",
+            "Radiant Lucky Item Chest"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 9,
+      "threshold": 600,
+      "rewards": [
+        {
+          "weight": 25.0,
+          "tokens": [
+            "25 gold",
+            "Tacticians Crown",
+            "Lucky Item Chest",
+            "Radiant Lucky Item Chest",
+            "Item Remover"
+          ]
+        },
+        {
+          "weight": 25.0,
+          "tokens": [
+            "10 gold",
+            "Radiant Lucky Item Chest",
+            "3× completed item",
+            "Item Remover",
+            "3× 5 5-cost champion"
+          ]
+        },
+        {
+          "weight": 25.0,
+          "tokens": [
+            "20 gold",
+            "Hand Of Justice",
+            "Radiant Sterak's Gage",
+            "Quicksilver",
+            "2× Item Remover",
+            "3× Yasuo",
+            "3× Yone"
+          ]
+        },
+        {
+          "weight": 25.0,
+          "tokens": [
+            "30 gold",
+            "2× Completed Item Anvil",
+            "Radiant Infinity Edge",
+            "Item Remover",
+            "3× Akali"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 10,
+      "threshold": 800,
+      "rewards": [
+        {
+          "weight": 33.0,
+          "tokens": [
+            "50 gold",
+            "Mittens",
+            "Talisman of Ascension",
+            "2× Tacticians Crown",
+            "2× Radiant Lucky Item Chest",
+            "3× Nunu & Willump"
+          ]
+        },
+        {
+          "weight": 33.0,
+          "tokens": [
+            "30 gold",
+            "5× radiant item",
+            "Golden Item Remover",
+            "5× Item Remover",
+            "3× 5 5-cost champion"
+          ]
+        },
+        {
+          "weight": 33.0,
+          "tokens": [
+            "45 gold",
+            "Radiant Infinity Edge",
+            "Radiant Hand of Justice",
+            "Radiant Edge of Night",
+            "Tacticians Crown",
+            "3× Vi",
+            "3× Akali"
+          ]
+        }
+      ]
+    },
+    {
+      "level": 11,
+      "threshold": 1000,
+      "rewards": [
+        {
+          "weight": 50.0,
+          "tokens": [
+            "100 gold",
+            "8× Champion Duplicator",
+            "3× radiant item",
+            "completed item"
+          ]
+        },
+        {
+          "weight": 50.0,
+          "tokens": [
+            "completed item",
+            "Radiant Blue Buff",
+            "9× 5 5-cost champion"
+          ]
+        }
+      ]
+    }
+  ],
+  "collab_rosters": [
+    [
+      "Ahri",
+      "Elise",
+      "K'Sante",
+      "Karthus",
+      "Qiyana"
+    ],
+    [
+      "Briar",
+      "Miss Fortune",
+      "Qiyana",
+      "Taric",
+      "Varus",
+      "Vayne"
+    ],
+    [
+      "Evelynn",
+      "K'Sante",
+      "Katarina",
+      "Lux",
+      "Rell",
+      "Renekton"
+    ],
+    [
+      "Ahri",
+      "Gnar",
+      "Illaoi",
+      "Malzahar",
+      "Taric"
+    ],
+    [
+      "Dr. Mundo",
+      "Evelynn",
+      "Galio",
+      "Kennen",
+      "Lux",
+      "Zoe"
+    ],
+    [
+      "Illaoi",
+      "Jhin",
+      "K'Sante",
+      "Yunara",
+      "Zoe"
+    ],
+    [
+      "Gnar",
+      "Gragas",
+      "K'Sante",
+      "Mel",
+      "Renekton"
+    ],
+    [
+      "Ezreal",
+      "Galio",
+      "Garen",
+      "Lillia",
+      "Yunara"
+    ],
+    [
+      "Amumu",
+      "Aurora",
+      "Gnar",
+      "Gragas",
+      "Kennen"
+    ],
+    [
+      "Bard",
+      "Evelynn",
+      "Karthus",
+      "Kennen",
+      "Sett",
+      "Twisted Fate"
+    ],
+    [
+      "Evelynn",
+      "Kayn",
+      "Nasus",
+      "Nunu & Willump",
+      "Senna",
+      "Yunara"
+    ],
+    [
+      "Garen",
+      "Gragas",
+      "Katarina",
+      "Malzahar",
+      "Zoe"
+    ],
+    [
+      "Bard",
+      "Lillia",
+      "Lux",
+      "Qiyana",
+      "Yorick"
+    ],
+    [
+      "Draven",
+      "Jinx",
+      "Lillia",
+      "Renata Glasc",
+      "Sett",
+      "Vi"
+    ],
+    [
+      "Elise",
+      "Ezreal",
+      "Gnar",
+      "Gragas",
+      "Jinx",
+      "Qiyana"
+    ],
+    [
+      "Illaoi",
+      "Katarina",
+      "Senna",
+      "Tibbers",
+      "Twisted Fate",
+      "Varus"
+    ],
+    [
+      "Braum",
+      "Qiyana",
+      "Sett",
+      "Xayah",
+      "Yunara"
+    ],
+    [
+      "Camille",
+      "Gnar",
+      "Nasus",
+      "Shyvana",
+      "Yuumi"
+    ],
+    [
+      "Galio",
+      "Karthus",
+      "Katarina",
+      "Taric",
+      "Xayah"
+    ],
+    [
+      "Jinx",
+      "Karthus",
+      "Katarina",
+      "Lillia",
+      "Nunu & Willump",
+      "Syndra"
+    ],
+    [
+      "Evelynn",
+      "Ezreal",
+      "Gnar",
+      "Kennen",
+      "Locke",
+      "Renata Glasc"
+    ],
+    [
+      "Aurora",
+      "Malzahar",
+      "Nasus",
+      "Sett",
+      "Varus"
+    ],
+    [
+      "Gnar",
+      "Gragas",
+      "Qiyana",
+      "Syndra",
+      "Vladimir",
+      "Yunara"
+    ],
+    [
+      "Elise",
+      "Jhin",
+      "Karthus",
+      "Kayn",
+      "Malzahar"
+    ],
+    [
+      "Bard",
+      "Kayn",
+      "Renata Glasc",
+      "Shyvana",
+      "Taric"
+    ],
+    [
+      "Graves",
+      "Illaoi",
+      "Karthus",
+      "Kayn",
+      "Tibbers",
+      "Varus"
+    ],
+    [
+      "Draven",
+      "Elise",
+      "Gragas",
+      "Graves",
+      "Renata Glasc"
+    ],
+    [
+      "Braum",
+      "Dr. Mundo",
+      "Evelynn",
+      "Kayn",
+      "Renata Glasc",
+      "Renekton"
+    ],
+    [
+      "Camille",
+      "Dr. Mundo",
+      "Ezreal",
+      "Senna",
+      "Taric",
+      "Tibbers"
+    ],
+    [
+      "Ezreal",
+      "Jinx",
+      "Lillia",
+      "Malzahar",
+      "Renekton",
+      "Zeri"
+    ],
+    [
+      "Briar",
+      "Illaoi",
+      "Lillia",
+      "Mel",
+      "Renata Glasc"
+    ],
+    [
+      "Bard",
+      "Draven",
+      "Nasus",
+      "Varus",
+      "Zoe"
+    ],
+    [
+      "Briar",
+      "Gragas",
+      "Karthus",
+      "Sett",
+      "Yuumi"
+    ],
+    [
+      "Rell",
+      "Renata Glasc",
+      "Senna",
+      "Sett",
+      "Tibbers",
+      "Zoe"
+    ],
+    [
+      "Braum",
+      "Garen",
+      "Lux",
+      "Renekton",
+      "Varus"
+    ],
+    [
+      "Aurora",
+      "Braum",
+      "Camille",
+      "Karthus",
+      "Lillia"
+    ],
+    [
+      "Bard",
+      "Camille",
+      "Illaoi",
+      "Xayah",
+      "Zoe"
+    ],
+    [
+      "Braum",
+      "Elise",
+      "Nasus",
+      "Yone",
+      "Zoe"
+    ],
+    [
+      "Ahri",
+      "Draven",
+      "Katarina",
+      "Renekton",
+      "Yunara"
+    ],
+    [
+      "Draven",
+      "Karthus",
+      "Kennen",
+      "Renekton",
+      "Yone"
+    ]
+  ]
+}

@@ -1,0 +1,254 @@
+{
+  "set": 19,
+  "patch": "19.1c",
+  "players": 8,
+  "bench_size": 9,
+  "board_rows": 4,
+  "board_columns": 7,
+  "shop_size": 5,
+  "item_bench_size": 20,
+  "reroll_cost": 2,
+  "xp_cost": 4,
+  "xp_amount": 4,
+  "free_xp": 2,
+  "max_level": 10,
+  "starting_hp": 100,
+  "pool_sizes": {
+    "1": 30,
+    "2": 25,
+    "3": 18,
+    "4": 10,
+    "5": 9,
+    "7": 9
+  },
+  "xp_to_next": {
+    "1": 2,
+    "2": 2,
+    "3": 6,
+    "4": 10,
+    "5": 20,
+    "6": 36,
+    "7": 60,
+    "8": 68,
+    "9": 68
+  },
+  "shop_odds": {
+    "1": [
+      100,
+      0,
+      0,
+      0,
+      0
+    ],
+    "2": [
+      100,
+      0,
+      0,
+      0,
+      0
+    ],
+    "3": [
+      75,
+      25,
+      0,
+      0,
+      0
+    ],
+    "4": [
+      55,
+      30,
+      15,
+      0,
+      0
+    ],
+    "5": [
+      45,
+      33,
+      20,
+      2,
+      0
+    ],
+    "6": [
+      30,
+      40,
+      25,
+      5,
+      0
+    ],
+    "7": [
+      16,
+      30,
+      43,
+      10,
+      1
+    ],
+    "8": [
+      15,
+      20,
+      32,
+      30,
+      3
+    ],
+    "9": [
+      10,
+      17,
+      25,
+      33,
+      15
+    ],
+    "10": [
+      5,
+      10,
+      20,
+      40,
+      25
+    ]
+  },
+  "player_damage": {
+    "1": 0,
+    "2": 2,
+    "3": 6,
+    "4": 7,
+    "5": 10,
+    "6": 12,
+    "7": 17,
+    "8": 150
+  },
+  "augment_rounds": [
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      4,
+      2
+    ]
+  ],
+  "augment_patterns": [
+    [
+      1,
+      1,
+      2,
+      4.59
+    ],
+    [
+      1,
+      1,
+      3,
+      4.59
+    ],
+    [
+      1,
+      2,
+      2,
+      11.01
+    ],
+    [
+      1,
+      2,
+      3,
+      4.59
+    ],
+    [
+      1,
+      3,
+      3,
+      0.92
+    ],
+    [
+      2,
+      1,
+      2,
+      16.51
+    ],
+    [
+      2,
+      1,
+      3,
+      1.83
+    ],
+    [
+      2,
+      2,
+      2,
+      20.18
+    ],
+    [
+      2,
+      2,
+      3,
+      11.01
+    ],
+    [
+      2,
+      3,
+      1,
+      5.5
+    ],
+    [
+      2,
+      3,
+      2,
+      9.17
+    ],
+    [
+      2,
+      3,
+      3,
+      0.92
+    ],
+    [
+      3,
+      1,
+      2,
+      3.67
+    ],
+    [
+      3,
+      1,
+      3,
+      0.92
+    ],
+    [
+      3,
+      2,
+      2,
+      1.83
+    ],
+    [
+      3,
+      2,
+      3,
+      0.92
+    ],
+    [
+      3,
+      3,
+      1,
+      0.92
+    ],
+    [
+      3,
+      3,
+      3,
+      0.92
+    ]
+  ],
+  "assumptions": {
+    "item_bench": "20active slots corroborated by Riot; lossless overflow queue and detailed stacking behavior are implementation choices.",
+    "no_encounter_start": "Start at1-2 with one random1cost and one component; no encounter modifiers.",
+    "loot": "Sourced tables in research_tables.data.json; one shared quality plan, per-player content. Exact joint sampling not published; reject plans outside corroborated11–15component bounds. Starter component credited toward stage1; within-stage allocation approximate.",
+    "pve": "NPC health/AD templates approximate; fought through the same combat engine.",
+    "matchmaking": "Minimum-recent-repeat perfect matching, odd player faces a ghost clone; exact client scheduling unknown.",
+    "carousel": "Published9/11/13slot size and rarity/item arrangements. Uniform in-stock non-unlockable identity draws; shared-pool reservations conserved. Direct HP-ordered choices without walking, accepted by user; unspecified CompletedUnbuilt item filtering remains approximate.",
+    "unlocks": "Pinned predicates and board requirements; advanced trait economies use documented counters when available, estimates otherwise. Unlock weight decay .8/floor .2 and post3copy penalty .2 are estimates.",
+    "augments": "365executable base-mode offers; major reward tables and quests source-backed, unresolved rare paths and source conflicts in research_review.data.json.",
+    "reward": "Terminal placement normalized to[-1,1], invalid action-.01; no shaped win/loss reward by default.",
+    "action_time": "Actions resolve atomically to settled states. Combat is synchronous and never requires waiting/tick actions.",
+    "encounters": "Explicitly disabled by user request."
+  }
+}

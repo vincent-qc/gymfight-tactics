@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gymfight-tactics"
+version = "0.1.0"
+description = "A Teamfight Tactics simulator for Gymnasium and PettingZoo"
+readme = "src/README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = [
+    "numpy>=1.21",
+    "gymnasium==1.1.1",
+    "pettingzoo==1.25.0",
+]
+
+[tool.setuptools]
+include-package-data = false
+packages = [
+    "gymfight_tactics",
+    "gymfight_tactics.env",
+    "gymfight_tactics.env.lib",
+    "gymfight_tactics.env.game",
+    "gymfight_tactics.env.combat",
+    "gymfight_tactics.env.combat.champions",
+    "gymfight_tactics.env.combat.item",
+    "gymfight_tactics.env.combat.trait",
+]
+
+[tool.setuptools.package-dir]
+gymfight_tactics = "src/gymfight_tactics"
+"gymfight_tactics.env" = "env"
+
+[tool.setuptools.package-data]
+gymfight_tactics = [
+    "data/rules/augments.data.json",
+    "data/rules/champions.data.json",
+    "data/rules/counter_owners.data.json",
+    "data/rules/effective_traits.data.json",
+    "data/rules/emblem_traits.data.json",
+    "data/rules/game/loot_tables.data.json",
+    "data/rules/game/research_tables.data.json",
+    "data/rules/game/rule_facts.data.json",
+    "data/rules/game/rules.data.json",
+    "data/rules/hero_augments.data.json",
+    "data/rules/item_stats_live_crosscheck.data.json",
+    "data/rules/items.data.json",
+    "data/rules/official_rules.data.json",
+    "data/rules/set19_reference_policy.data.json",
+    "data/rules/sources/riot/tft-unlockable.data.json",
+    "data/rules/timing_policy.data.json",
+    "data/rules/traits.data.json",
+]

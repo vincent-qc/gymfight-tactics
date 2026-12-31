@@ -267,10 +267,23 @@ sources/
 !env/lib/
 !env/lib/*.py
 !/training/
+/training/*
 !/training/*.py
+!/training/README.md
+!/training/DRIVE.md
+!/training/MONTE_CARLO.md
+!/training/PATCH_19_2.md
 !/training/agents/
+/training/agents/*
 !/training/agents/*.py
 !/training/agents/collection.md
+!/training/agents/collect/
+/training/agents/collect/*
+!/training/agents/collect/SKILL.md
+!/training/repair/
+/training/repair/*
+!/training/repair/*.py
+!/training/repair/README.md
 
 # Dataset payloads and generated data are always local
 *.data.json
@@ -311,3 +324,35 @@ runs/
 
 # Local user-supplied artwork
 visualizer/portraits/
+
+# Keep test files and editor scratch files out of new commits.
+/env/tests/
+test_*.py
+*_test.py
+*.tmp
+*.bak
+
+# Runtime rules for the Python package. Training data stays under /data/.
+!/src/gymfight_tactics/data/
+/src/gymfight_tactics/data/**
+!/src/gymfight_tactics/data/rules/
+!/src/gymfight_tactics/data/rules/game/
+!/src/gymfight_tactics/data/rules/sources/
+!/src/gymfight_tactics/data/rules/sources/riot/
+!/src/gymfight_tactics/data/rules/augments.data.json
+!/src/gymfight_tactics/data/rules/champions.data.json
+!/src/gymfight_tactics/data/rules/counter_owners.data.json
+!/src/gymfight_tactics/data/rules/effective_traits.data.json
+!/src/gymfight_tactics/data/rules/emblem_traits.data.json
+!/src/gymfight_tactics/data/rules/game/loot_tables.data.json
+!/src/gymfight_tactics/data/rules/game/research_tables.data.json
+!/src/gymfight_tactics/data/rules/game/rule_facts.data.json
+!/src/gymfight_tactics/data/rules/game/rules.data.json
+!/src/gymfight_tactics/data/rules/hero_augments.data.json
+!/src/gymfight_tactics/data/rules/item_stats_live_crosscheck.data.json
+!/src/gymfight_tactics/data/rules/items.data.json
+!/src/gymfight_tactics/data/rules/official_rules.data.json
+!/src/gymfight_tactics/data/rules/set19_reference_policy.data.json
+!/src/gymfight_tactics/data/rules/sources/riot/tft-unlockable.data.json
+!/src/gymfight_tactics/data/rules/timing_policy.data.json
+!/src/gymfight_tactics/data/rules/traits.data.json

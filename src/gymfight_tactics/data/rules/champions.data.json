@@ -1,0 +1,4663 @@
+{
+  "DA_19_Ahri": {
+    "id": "DA_19_Ahri",
+    "name": "Ahri",
+    "cost": 4,
+    "source_id": "DA_Ahri19",
+    "aliases": [
+      "DA_Ahri19"
+    ],
+    "base_stats": {
+      "health": 850,
+      "armor": 40,
+      "magic_resist": 40,
+      "attack_damage": 30,
+      "attack_speed": 0.8,
+      "attack_range": 4,
+      "starting_mana": 0,
+      "max_mana": 30
+    },
+    "role_source": "DA_Role_MagicCaster",
+    "traits": [
+      "DA_KDA19",
+      "DA_Choreographer19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "<Bright>Passive:</Bright> Start combat with <bright>6</bright> fox-fires and gain <bright>2</bright> after casting, up to <bright>14</bright>. Then enter a flow state, moving faster and empowering subsequent casts.<br><br><Bright>Active:</Bright> Launch all fox-fires at the target, each dealing <magicdamage> %i:scaleAP%27/40/400</magicdamage> magic damage. If in the flow, instead launch a heart at the target that deals <magicdamage> %i:scaleAP%235/350/2000</magicdamage> magic damage and split the fox-fires among all enemies within <bright>2</bright> hexes of them.",
+      "manaCost": 30,
+      "manaStart": 0,
+      "name": "Burn it Down",
+      "plain_description": "Passive:  Start combat with  6  fox-fires and gain  2  after casting, up to  14 . Then enter a flow state, moving faster and empowering subsequent casts.   Active:  Launch all fox-fires at the target, each dealing   27/40/400  magic damage. If in the flow, instead launch a heart at the target that deals   235/350/2000  magic damage and split the fox-fires among all enemies within  2  hexes of them."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_19_ahri"
+  },
+  "DA_Akali_TrueDamage19": {
+    "id": "DA_Akali_TrueDamage19",
+    "name": "Akali",
+    "cost": 5,
+    "source_id": "DA_Akali_TrueDamage19",
+    "aliases": [
+      "DA_Akali_TrueDamage19"
+    ],
+    "base_stats": {
+      "health": 1200,
+      "armor": 65,
+      "magic_resist": 65,
+      "attack_damage": 50,
+      "attack_speed": 0.9,
+      "attack_range": 1,
+      "starting_mana": 0,
+      "max_mana": 50
+    },
+    "role_source": "DA_Role_MagicFighter",
+    "traits": [
+      "DA_TrueDamage19",
+      "DA_Akali_TrueDamage19_UniqueTrait"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "<Bright>B-Side Passive:</Bright> After every <bright>4</bright> takedowns, gain <bright>1</bright> Player Health. <Rules>(</Rules><rules>0</rules><Rules>/</Rules><rules>4</rules><Rules>)</Rules><br><br><Bright>Active:</Bright> Rapidly slash through the current target, dealing <magicdamage> %i:scaleAP%550/835/9999</magicdamage> magic damage, increased by <bright>50%</bright> against Tanks. While casting, gain <tftbonus>30%</tftbonus> Durability and become untargetable by attacks. <br><br>Afterwards, blink over the target and throw a bomb that deals <magicdamage> %i:scaleAP%560/875/9999</magicdamage> magic damage split amongst all enemies within <bright>2</bright> hexes.",
+      "manaCost": 50,
+      "manaStart": 0,
+      "name": "Killin' Like Domino",
+      "plain_description": "B-Side Passive:  After every  4  takedowns, gain  1  Player Health.  (  0  /  4  )    Active:  Rapidly slash through the current target, dealing   550/835/9999  magic damage, increased by  50%  against Tanks. While casting, gain  30%  Durability and become untargetable by attacks.   Afterwards, blink over the target and throw a bomb that deals   560/875/9999  magic damage split amongst all enemies within  2  hexes."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_akali_truedamage19"
+  },
+  "DA_AkaliKDA19": {
+    "id": "DA_AkaliKDA19",
+    "name": "Akali",
+    "cost": 5,
+    "source_id": "DA_AkaliKDA19",
+    "aliases": [
+      "DA_AkaliKDA19"
+    ],
+    "base_stats": {
+      "health": 1200,
+      "armor": 60,
+      "magic_resist": 60,
+      "attack_damage": 60,
+      "attack_speed": 0.85,
+      "attack_range": 1,
+      "starting_mana": 0,
+      "max_mana": 45
+    },
+    "role_source": "DA_Role_AttackAssassin",
+    "traits": [
+      "DA_KDA19"
+    ],
+    "ability": {
+      "calculations": {
+        "PhysicalDamageCalc1": {
+          "displayValue": "80/120/5999",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "70/105/5000 × %i:scaleAD%"
+            },
+            {
+              "style": "physicaldamage",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "10/15/999 × %i:scaleAP%"
+            }
+          ],
+          "label": "Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            80,
+            120,
+            5999,
+            12000
+          ]
+        },
+        "PhysicalDamageCalc3": {
+          "displayValue": "260/390/19496.75",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "325% × 80/120/5999"
+            }
+          ],
+          "label": "Ignite Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            260,
+            390,
+            19496.75,
+            39000
+          ]
+        }
+      },
+      "description": "Skateboard through the longest line of unpainted enemies, dealing <physicaldamage> %i:scaleAD%%i:scaleAP%80/120/5999</physicaldamage> physical damage to enemies hit and spray-painting them and any hexes along the path. Enemies covered in paint or standing in painted hexes are <bright>10</bright>% <Keyword>Vulnerable.</Keyword><br><br>After every 3rd cast, ignite the paint, dealing <physicaldamage> %i:scaleAD%%i:scaleAP%260/390/19496.75</physicaldamage> physical damage to all enemies who are painted or are standing in a painted hex.<br><br><Rules>Vulnerable: Increase Damage Taken</Rules>",
+      "manaCost": 45,
+      "manaStart": 0,
+      "name": "Sk8er Gurl",
+      "plain_description": "Skateboard through the longest line of unpainted enemies, dealing   80/120/5999  physical damage to enemies hit and spray-painting them and any hexes along the path. Enemies covered in paint or standing in painted hexes are  10 %  Vulnerable.   After every 3rd cast, ignite the paint, dealing   260/390/19496.75  physical damage to all enemies who are painted or are standing in a painted hex.   Vulnerable: Increase Damage Taken"
+    },
+    "implementation_status": "unsupported",
+    "module": "da_akalikda19"
+  },
+  "DA_Alistar19": {
+    "id": "DA_Alistar19",
+    "name": "Alistar",
+    "cost": 4,
+    "source_id": "DA_Alistar19",
+    "aliases": [
+      "DA_Alistar19"
+    ],
+    "base_stats": {
+      "health": 1400,
+      "armor": 60,
+      "magic_resist": 60,
+      "attack_damage": 60,
+      "attack_speed": 0.65,
+      "attack_range": 1,
+      "starting_mana": 70,
+      "max_mana": 155
+    },
+    "role_source": "DA_Role_MagicTank",
+    "traits": [
+      "DA_Alistar19_UniqueTrait"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "Heal <scalehealth> %i:scaleAP%285/320/2000</scalehealth>, increased by up to <tftbonus>100%</tftbonus> based on missing Health. Then slam the target, knocking up enemies within <bright>3</bright> hexes of them for <bright>1.5</bright> seconds and dealing <magicdamage> %i:scaleAP%100/150/2500</magicdamage> magic damage to all enemies hit.",
+      "manaCost": 155,
+      "manaStart": 70,
+      "name": "Blue Cow Crying in the Rain",
+      "plain_description": "Heal   285/320/2000 , increased by up to  100%  based on missing Health. Then slam the target, knocking up enemies within  3  hexes of them for  1.5  seconds and dealing   100/150/2500  magic damage to all enemies hit."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_alistar19"
+  },
+  "DA_Alune19": {
+    "id": "DA_Alune19",
+    "name": "Alune",
+    "cost": 4,
+    "source_id": "DA_Alune19",
+    "aliases": [
+      "DA_Alune19"
+    ],
+    "base_stats": {
+      "health": 800,
+      "armor": 40,
+      "magic_resist": 40,
+      "attack_damage": 30,
+      "attack_speed": 0.75,
+      "attack_range": 4,
+      "starting_mana": 20,
+      "max_mana": 65
+    },
+    "role_source": "DA_Role_MagicCaster",
+    "traits": [
+      "DA_Heartsteel19",
+      "DA_Manager19",
+      "DA_Prodigy19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "Call down a spotlight on the target, dealing <magicdamage> %i:scaleAP%315/475/2250</magicdamage> magic damage. All enemies within <bright>2</bright> hexes of them split <magicdamage> %i:scaleAP%340/510/2750</magicdamage> magic damage. If the target dies, split excess damage between the <bright>2</bright> nearest enemies.<br><br><TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.SelectedANDUpgradeTierIsActive\" activeStyle=\"bright\" inactiveStyle=\"Rules\">Heartsteel Upgrade:</TFTConditionalStyle> <TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.SelectedANDUpgradeTierIsActive\" inactiveStyle=\"Rules\">Fire 5 blasts at target that deal <TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.SelectedANDUpgradeTierIsActive\" inactiveStyle=\"hide\"><magicdamage> %i:scaleAP%35/52/72</magicdamage></TFTConditionalStyle><TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.SelectedANDUpgradeTierIsActive\" activeStyle=\"hide\"><rules> %i:scaleAP%35/52/72</rules></TFTConditionalStyle> magic damage.</TFTConditionalStyle>",
+      "manaCost": 65,
+      "manaStart": 20,
+      "name": "Spotlight",
+      "plain_description": "Call down a spotlight on the target, dealing   315/475/2250  magic damage. All enemies within  2  hexes of them split   340/510/2750  magic damage. If the target dies, split excess damage between the  2  nearest enemies.   Heartsteel Upgrade:   Fire 5 blasts at target that deal    35/52/72     35/52/72   magic damage."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_alune19"
+  },
+  "DA_Amumu19": {
+    "id": "DA_Amumu19",
+    "name": "Amumu",
+    "cost": 3,
+    "source_id": "DA_Amumu19",
+    "aliases": [
+      "DA_Amumu19"
+    ],
+    "base_stats": {
+      "health": 1200,
+      "armor": 60,
+      "magic_resist": 60,
+      "attack_damage": 50,
+      "attack_speed": 0.65,
+      "attack_range": 1,
+      "starting_mana": 60,
+      "max_mana": 120
+    },
+    "role_source": "DA_Role_MagicTank",
+    "traits": [
+      "DA_Amumu19_UniqueTrait"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "Heal <scalehealth> %i:scaleAP%450/575/725</scalehealth>. Toss bandages at the <bright>4</bright> nearest enemies, dealing <magicdamage> %i:scaleAP%100/150/240</magicdamage> magic damage and Stunning them for <bright>1.25</bright> seconds.",
+      "manaCost": 120,
+      "manaStart": 60,
+      "name": "So Sad and Lorn",
+      "plain_description": "Heal   450/575/725 . Toss bandages at the  4  nearest enemies, dealing   100/150/240  magic damage and Stunning them for  1.25  seconds."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_amumu19"
+  },
+  "DA_Annie19": {
+    "id": "DA_Annie19",
+    "name": "Annie",
+    "cost": 2,
+    "source_id": "DA_Annie19",
+    "aliases": [
+      "DA_Annie19"
+    ],
+    "base_stats": {
+      "health": 900,
+      "armor": 45,
+      "magic_resist": 45,
+      "attack_damage": 50,
+      "attack_speed": 0.6,
+      "attack_range": 1,
+      "starting_mana": 20,
+      "max_mana": 80
+    },
+    "role_source": "DA_Role_MagicTank",
+    "traits": [
+      "DA_IonicSpark19",
+      "DA_Arcanist19",
+      "DA_Juggernaut19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "Gain <tftbonus> %i:scaleAP%325/375/525</tftbonus> Shield for <bright>4</bright> seconds. Unleash a cone of fire, dealing <magicdamage> %i:scaleAP%80/120/180</magicdamage> magic damage to enemies. <bright>1</bright>% <keyword>Burn</keyword> and <keyword>Wound</keyword> them for 4 seconds.",
+      "manaCost": 80,
+      "manaStart": 20,
+      "name": "We DID Start the Fire",
+      "plain_description": "Gain   325/375/525  Shield for  4  seconds. Unleash a cone of fire, dealing   80/120/180  magic damage to enemies.  1 %  Burn  and  Wound  them for 4 seconds."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_annie19"
+  },
+  "DA_Aphelios19": {
+    "id": "DA_Aphelios19",
+    "name": "Aphelios",
+    "cost": 5,
+    "source_id": "DA_Aphelios19",
+    "aliases": [
+      "DA_Aphelios19"
+    ],
+    "base_stats": {
+      "health": 900,
+      "armor": 45,
+      "magic_resist": 45,
+      "attack_damage": 60,
+      "attack_speed": 0.8,
+      "attack_range": 5,
+      "starting_mana": 50,
+      "max_mana": 180
+    },
+    "role_source": "DA_Role_AttackMarksman",
+    "traits": [
+      "DA_Heartsteel19"
+    ],
+    "ability": {
+      "calculations": {
+        "PhysicalDamageCalc1": {
+          "displayValue": "375/565/3300",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "315/475/3000 × %i:scaleAD%"
+            },
+            {
+              "style": "physicaldamage",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "60/90/300 × %i:scaleAP%"
+            }
+          ],
+          "label": "Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            375,
+            565,
+            3300,
+            9500
+          ]
+        },
+        "PhysicalDamageCalc2": {
+          "displayValue": "56.25/84.75/3300",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "15%/15%/100% × 375/565/3300"
+            }
+          ],
+          "label": "Bolt Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            56.25,
+            84.75,
+            3300,
+            9500
+          ]
+        }
+      },
+      "description": "<bright>Passive:</bright> Gain a Chakram every <bright>4</bright> attacks, up to <bright>15</bright>. Attacks deal <physicaldamage> %i:scaleAD%9/14/200</physicaldamage> bonus physical damage for every Chakram equipped. After collecting <bright>15</bright>, gain <tftbonus>30%</tftbonus> Attack Damage and infinite range.<br><br><bright>Active:</bright> Fire bolts at the <bright>3</bright> nearest enemies that deal <physicaldamage> %i:scaleAD%%i:scaleAP%375/565/3300</physicaldamage> physical damage, then split into <bright>16</bright> bolts that deal <physicaldamage> %i:scaleAD%%i:scaleAP%56.25/84.75/3300</physicaldamage> physical damage to enemies they pass through. Gain <tftbonus>75%</tftbonus> Attack Speed for <bright>4</bright> seconds.<br><br><TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.SelectedANDUpgradeTierIsActive\" activeStyle=\"bright\" inactiveStyle=\"Rules\">Heartsteel Upgrade:</TFTConditionalStyle> <TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.SelectedANDUpgradeTierIsActive\" inactiveStyle=\"Rules\">Start combat with 5 Chakrams equipped.</TFTConditionalStyle>",
+      "manaCost": 180,
+      "manaStart": 50,
+      "name": "BANG BANG BANGERS",
+      "plain_description": "Passive:  Gain a Chakram every  4  attacks, up to  15 . Attacks deal   9/14/200  bonus physical damage for every Chakram equipped. After collecting  15 , gain  30%  Attack Damage and infinite range.   Active:  Fire bolts at the  3  nearest enemies that deal   375/565/3300  physical damage, then split into  16  bolts that deal   56.25/84.75/3300  physical damage to enemies they pass through. Gain  75%  Attack Speed for  4  seconds.   Heartsteel Upgrade:   Start combat with 5 Chakrams equipped."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_aphelios19"
+  },
+  "DA_Ashe19": {
+    "id": "DA_Ashe19",
+    "name": "Ashe",
+    "cost": 2,
+    "source_id": "DA_Ashe19",
+    "aliases": [
+      "DA_Ashe19"
+    ],
+    "base_stats": {
+      "health": 550,
+      "armor": 30,
+      "magic_resist": 30,
+      "attack_damage": 50,
+      "attack_speed": 0.75,
+      "attack_range": 5,
+      "starting_mana": 20,
+      "max_mana": 60
+    },
+    "role_source": "DA_Role_AttackMarksman",
+    "traits": [
+      "DA_OceanSong19",
+      "DA_Swiftstriker19"
+    ],
+    "ability": {
+      "calculations": {
+        "AttackSpeedCalc1": {
+          "displayValue": "50%",
+          "formula": [
+            {
+              "style": "tftbonus",
+              "text": "30% + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "20% × %i:scaleAP%"
+            }
+          ],
+          "label": "Attack Speed",
+          "style": "tftbonus",
+          "type": "attackSpeed",
+          "value": [
+            0.5,
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "description": "The next <bright>6</bright> attacks have <tftbonus> %i:scaleAP%50%</tftbonus> Attack Speed and are replaced with flurries of <bright>3</bright> arrows. Each arrow deals <physicaldamage> %i:scaleAD%35/53/80</physicaldamage> physical damage.",
+      "manaCost": 60,
+      "manaStart": 20,
+      "name": "Feelin' Shot Shot Shot",
+      "plain_description": "The next  6  attacks have   50%  Attack Speed and are replaced with flurries of  3  arrows. Each arrow deals   35/53/80  physical damage."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_ashe19"
+  },
+  "DA_Aurora19": {
+    "id": "DA_Aurora19",
+    "name": "Aurora",
+    "cost": 4,
+    "source_id": "DA_Aurora19",
+    "aliases": [
+      "DA_Aurora19"
+    ],
+    "base_stats": {
+      "health": 850,
+      "armor": 40,
+      "magic_resist": 40,
+      "attack_damage": 35,
+      "attack_speed": 0.75,
+      "attack_range": 4,
+      "starting_mana": 0,
+      "max_mana": 60
+    },
+    "role_source": "DA_Role_MagicCaster",
+    "traits": [
+      "DA_IonicSpark19",
+      "DA_Renegade19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "Blink away and fire a blast through the best line. The blast deals <magicdamage> %i:scaleAP%320/480/2000</magicdamage> magic damage to the 2 highest Health enemies, and <magicdamage> %i:scaleAP%95/145/1500</magicdamage> magic damage to the rest. Then, blink back.",
+      "manaCost": 60,
+      "manaStart": 0,
+      "name": "Between Worlds Apart",
+      "plain_description": "Blink away and fire a blast through the best line. The blast deals   320/480/2000  magic damage to the 2 highest Health enemies, and   95/145/1500  magic damage to the rest. Then, blink back."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_aurora19"
+  },
+  "DA_Bard19": {
+    "id": "DA_Bard19",
+    "name": "Bard",
+    "cost": 3,
+    "source_id": "DA_Bard19",
+    "aliases": [
+      "DA_Bard19"
+    ],
+    "base_stats": {
+      "health": 650,
+      "armor": 35,
+      "magic_resist": 35,
+      "attack_damage": 30,
+      "attack_speed": 0.75,
+      "attack_range": 4,
+      "starting_mana": 20,
+      "max_mana": 80
+    },
+    "role_source": "DA_Role_MagicMarksman",
+    "traits": [
+      "DA_Jazz19",
+      "DA_Swiftstriker19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "<Bright>Passive:</Bright> Gain the Horn of the Traveler. While equipped, casts generate XP and attacks grant bonus Mana.<br><br><Bright>Active:</Bright> Summon a wave of meeps that deal <magicdamage> %i:scaleAP%265/400/690</magicdamage> magic damage to enemies hit, reduced by <bright>30%</bright> for each one it passes through (minimum <bright>25%</bright>).",
+      "manaCost": 80,
+      "manaStart": 20,
+      "name": "Come Chime With Me",
+      "plain_description": "Passive:  Gain the Horn of the Traveler. While equipped, casts generate XP and attacks grant bonus Mana.   Active:  Summon a wave of meeps that deal   265/400/690  magic damage to enemies hit, reduced by  30%  for each one it passes through (minimum  25% )."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_bard19"
+  },
+  "DA_BaronNashor19": {
+    "id": "DA_BaronNashor19",
+    "name": "Baron Nashor",
+    "cost": 7,
+    "source_id": "DA_BaronNashor19",
+    "aliases": [
+      "DA_BaronNashor19"
+    ],
+    "base_stats": {
+      "health": 2500,
+      "armor": 80,
+      "magic_resist": 80,
+      "attack_damage": 140,
+      "attack_speed": 0.55,
+      "attack_range": 2,
+      "starting_mana": 80,
+      "max_mana": 120
+    },
+    "role_source": "DA_Role_AttackFighter",
+    "traits": [
+      "DA_BaronNashor19_UniqueTrait"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "Summon an 8-man orchestra and a Riff Herald, knocking up all enemies for <bright>1</bright> seconds. Deal <physicaldamage> %i:scaleAD%550/825/2475</physicaldamage> physical damage and <magicdamage> %i:scaleAP%650/1000/3000</magicdamage> magic damage split among all enemies.<br><br>Each minion attacks <bright>4</bright> times, with each attack dealing <physicaldamage> %i:scaleAD%35/55/250</physicaldamage> physical damage.",
+      "manaCost": 120,
+      "manaStart": 80,
+      "name": "Assemble the Ensemble",
+      "plain_description": "Summon an 8-man orchestra and a Riff Herald, knocking up all enemies for  1  seconds. Deal   550/825/2475  physical damage and   650/1000/3000  magic damage split among all enemies.  Each minion attacks  4  times, with each attack dealing   35/55/250  physical damage."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_baronnashor19"
+  },
+  "DA_Braum19": {
+    "id": "DA_Braum19",
+    "name": "Braum",
+    "cost": 3,
+    "source_id": "DA_Braum19",
+    "aliases": [
+      "DA_Braum19"
+    ],
+    "base_stats": {
+      "health": 1100,
+      "armor": 50,
+      "magic_resist": 50,
+      "attack_damage": 55,
+      "attack_speed": 0.6,
+      "attack_range": 1,
+      "starting_mana": 75,
+      "max_mana": 135
+    },
+    "role_source": "DA_Role_MagicTank",
+    "traits": [
+      "DA_Illbeats19",
+      "DA_Juggernaut19"
+    ],
+    "ability": {
+      "calculations": {
+        "ShieldCalc1": {
+          "displayValue": "385/435/485",
+          "formula": [
+            {
+              "style": "scalehealth",
+              "text": "10% × %i:scaleHealth%"
+            },
+            {
+              "style": "tftbonus",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "275/325/375 × %i:scaleAP%"
+            }
+          ],
+          "label": "Shield",
+          "style": "tftbonus",
+          "type": "shield",
+          "value": [
+            385,
+            435,
+            485,
+            610
+          ]
+        }
+      },
+      "description": "Gain <tftbonus> %i:scaleAP%%i:scaleHealth%385/435/485</tftbonus> Shield for <bright>4</bright> seconds. Then slam the ground, dealing <magicdamage> %i:scaleAP%120/180/300</magicdamage> magic damage to adjacent enemies and Stunning them for <bright>1.5</bright> seconds.",
+      "manaCost": 135,
+      "manaStart": 75,
+      "name": "Percussive Slam",
+      "plain_description": "Gain   385/435/485  Shield for  4  seconds. Then slam the ground, dealing   120/180/300  magic damage to adjacent enemies and Stunning them for  1.5  seconds."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_braum19"
+  },
+  "DA_Briar19": {
+    "id": "DA_Briar19",
+    "name": "Briar",
+    "cost": 3,
+    "source_id": "DA_Briar19",
+    "aliases": [
+      "DA_Briar19"
+    ],
+    "base_stats": {
+      "health": 850,
+      "armor": 45,
+      "magic_resist": 45,
+      "attack_damage": 50,
+      "attack_speed": 0.8,
+      "attack_range": 1,
+      "starting_mana": 0,
+      "max_mana": 30
+    },
+    "role_source": "DA_Role_AttackAssassin",
+    "traits": [
+      "DA_IonicSpark19",
+      "DA_Mosher19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "Heal <scalehealth> %i:scaleAP%80/120/160</scalehealth> and kick a snack at the furthest enemy within <bright>3</bright> hexes. Dash toward it, dealing <physicaldamage> %i:scaleAD%95/145/230</physicaldamage> physical damage in a <bright>1</bright> hex area.<br><br>Then chow down, gaining <tftbonus>200%</tftbonus> Attack Speed for the next <bright>3</bright> attacks and replacing them with slashes that deal <physicaldamage> %i:scaleAD%80/120/190</physicaldamage> physical damage.",
+      "manaCost": 30,
+      "manaStart": 0,
+      "name": "Snack Attack",
+      "plain_description": "Heal   80/120/160  and kick a snack at the furthest enemy within  3  hexes. Dash toward it, dealing   95/145/230  physical damage in a  1  hex area.  Then chow down, gaining  200%  Attack Speed for the next  3  attacks and replacing them with slashes that deal   80/120/190  physical damage."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_briar19"
+  },
+  "DA_Camille19": {
+    "id": "DA_Camille19",
+    "name": "Camille",
+    "cost": 2,
+    "source_id": "DA_Camille19",
+    "aliases": [
+      "DA_Camille19"
+    ],
+    "base_stats": {
+      "health": 750,
+      "armor": 45,
+      "magic_resist": 45,
+      "attack_damage": 45,
+      "attack_speed": 0.8,
+      "attack_range": 1,
+      "starting_mana": 0,
+      "max_mana": 40
+    },
+    "role_source": "DA_Role_AttackFighter",
+    "traits": [
+      "DA_DemonVision19",
+      "DA_Mosher19"
+    ],
+    "ability": {
+      "calculations": {
+        "PhysicalDamageCalc1": {
+          "displayValue": "240/360/585",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "180/270/450 × %i:scaleAD%"
+            },
+            {
+              "style": "physicaldamage",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "60/90/135 × %i:scaleAP%"
+            }
+          ],
+          "label": "Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            240,
+            360,
+            585,
+            1030
+          ]
+        }
+      },
+      "description": "<bright>Passive:</bright> When the target dies, hookshot to the next one and deal <physicaldamage> %i:scaleAD%90/135/210</physicaldamage> physical damage to them.<br><br><bright>Active:</bright> Do a sweeping kick, dealing <physicaldamage> %i:scaleAD%%i:scaleAP%240/360/585</physicaldamage> physical damage in a cone.",
+      "manaCost": 40,
+      "manaStart": 0,
+      "name": "Hookshot Through the Heart",
+      "plain_description": "Passive:  When the target dies, hookshot to the next one and deal   90/135/210  physical damage to them.   Active:  Do a sweeping kick, dealing   240/360/585  physical damage in a cone."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_camille19"
+  },
+  "DA_Draven19": {
+    "id": "DA_Draven19",
+    "name": "Draven",
+    "cost": 3,
+    "source_id": "DA_Draven19",
+    "aliases": [
+      "DA_Draven19"
+    ],
+    "base_stats": {
+      "health": 650,
+      "armor": 35,
+      "magic_resist": 35,
+      "attack_damage": 45,
+      "attack_speed": 0.75,
+      "attack_range": 4,
+      "starting_mana": 0,
+      "max_mana": 60
+    },
+    "role_source": "DA_Role_AttackCaster",
+    "traits": [
+      "DA_Illbeats19",
+      "DA_Trickshot19"
+    ],
+    "ability": {
+      "calculations": {
+        "PhysicalDamageCalc2": {
+          "displayValue": "140/215/335",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "125/190/300 × %i:scaleAD%"
+            },
+            {
+              "style": "physicaldamage",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "15/25/35 × %i:scaleAP%"
+            }
+          ],
+          "label": "Vortex Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            140,
+            215,
+            335,
+            570
+          ]
+        }
+      },
+      "description": "Throw a massive spinning record at the target, dealing <physicaldamage> %i:scaleAD%155/235/370</physicaldamage> physical damage. The record leaves behind a vortex that lasts <bright>3</bright> seconds and deals <physicaldamage> %i:scaleAD%%i:scaleAP%140/215/335</physicaldamage> physical damage per second split amongst enemies within 1 hex.",
+      "manaCost": 60,
+      "manaStart": 0,
+      "name": "You Spin Me Round (Like An Axe)",
+      "plain_description": "Throw a massive spinning record at the target, dealing   155/235/370  physical damage. The record leaves behind a vortex that lasts  3  seconds and deals   140/215/335  physical damage per second split amongst enemies within 1 hex."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_draven19"
+  },
+  "DA_DrMundo19": {
+    "id": "DA_DrMundo19",
+    "name": "Dr. Mundo",
+    "cost": 5,
+    "source_id": "DA_DrMundo19",
+    "aliases": [
+      "DA_DrMundo19"
+    ],
+    "base_stats": {
+      "health": 1300,
+      "armor": 60,
+      "magic_resist": 60,
+      "attack_damage": 80,
+      "attack_speed": 0.6,
+      "attack_range": 1,
+      "starting_mana": 20,
+      "max_mana": 80
+    },
+    "role_source": "DA_Role_MagicTank",
+    "traits": [
+      "DA_DrMundo19_UniqueTrait",
+      "DA_Manager19"
+    ],
+    "ability": {
+      "calculations": {
+        "GenericCalc1": {
+          "displayValue": "555/605/4300",
+          "formula": [
+            {
+              "style": "scalehealth",
+              "text": "10%/10%/100% × %i:scaleHealth%"
+            },
+            {
+              "style": "scalehealth",
+              "text": " + 425/475/3000"
+            }
+          ],
+          "label": "Heal",
+          "style": "scalehealth",
+          "type": "generic",
+          "value": [
+            555,
+            605,
+            4300,
+            5300
+          ]
+        },
+        "MagicDamageCalc1": {
+          "displayValue": "89/114/2300",
+          "formula": [
+            {
+              "style": "scalehealth",
+              "text": "3%/3%/100% × %i:scaleHealth%"
+            },
+            {
+              "style": "magicdamage",
+              "text": " + 50/75/1000"
+            }
+          ],
+          "label": "Pumped Up Damage",
+          "style": "magicdamage",
+          "type": "magicDamage",
+          "value": [
+            89,
+            114,
+            2300,
+            3300
+          ]
+        },
+        "MagicDamageCalc2": {
+          "displayValue": "25/29/102",
+          "formula": [
+            {
+              "style": "scalehealth",
+              "text": "1%/1%/4% × %i:scaleHealth%"
+            },
+            {
+              "style": "magicdamage",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "12/16/50 × %i:scaleAP%"
+            }
+          ],
+          "label": "Damage",
+          "style": "magicdamage",
+          "type": "magicDamage",
+          "value": [
+            25,
+            29,
+            102,
+            102
+          ]
+        }
+      },
+      "description": "<Bright>Passive:</Bright> While Dr. Mundo has <bright>3000</bright> max Health or more, he becomes Pumped Up, gaining <tftbonus>25%</tftbonus> max Health and causing attacks to deal an additional <magicdamage> %i:scaleHealth%89/114/2300</magicdamage> magic damage.<br><br><Bright>Active:</Bright> Restore <scalehealth> %i:scaleHealth%555/605/4300</scalehealth> Health over <bright>5</bright> seconds and deal <magicdamage> %i:scaleHealth%%i:scaleAP%25/29/102</magicdamage> magic damage each second to all enemies within <bright>2</bright> hexes.",
+      "manaCost": 80,
+      "manaStart": 20,
+      "name": "Big Business",
+      "plain_description": "Passive:  While Dr. Mundo has  3000  max Health or more, he becomes Pumped Up, gaining  25%  max Health and causing attacks to deal an additional   89/114/2300  magic damage.   Active:  Restore   555/605/4300  Health over  5  seconds and deal   25/29/102  magic damage each second to all enemies within  2  hexes."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_drmundo19"
+  },
+  "DA_Ekko19": {
+    "id": "DA_Ekko19",
+    "name": "Ekko",
+    "cost": 3,
+    "source_id": "DA_Ekko19",
+    "aliases": [
+      "DA_Ekko19"
+    ],
+    "base_stats": {
+      "health": 1100,
+      "armor": 50,
+      "magic_resist": 50,
+      "attack_damage": 50,
+      "attack_speed": 0.65,
+      "attack_range": 1,
+      "starting_mana": 30,
+      "max_mana": 120
+    },
+    "role_source": "DA_Role_MagicTank",
+    "traits": [
+      "DA_TrueDamage19",
+      "DA_Juggernaut19",
+      "DA_Prodigy19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "<bright>Passive:</bright> Rewind <tftbonus>30%</tftbonus> of damage taken over <bright>4</bright> seconds.<br><br><bright>Active:</bright> Instantly heal all damage being rewinded + <scalehealth> %i:scaleAP%125/150/200</scalehealth> Health. Then whack the current target for <magicdamage> %i:scaleAP%230/345/675</magicdamage> magic damage.",
+      "manaCost": 120,
+      "manaStart": 30,
+      "name": "Turn Back Time",
+      "plain_description": "Passive:  Rewind  30%  of damage taken over  4  seconds.   Active:  Instantly heal all damage being rewinded +   125/150/200  Health. Then whack the current target for   230/345/675  magic damage."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_ekko19"
+  },
+  "DA_Elise19": {
+    "id": "DA_Elise19",
+    "name": "Elise",
+    "cost": 1,
+    "source_id": "DA_Elise19",
+    "aliases": [
+      "DA_Elise19"
+    ],
+    "base_stats": {
+      "health": 700,
+      "armor": 40,
+      "magic_resist": 40,
+      "attack_damage": 50,
+      "attack_speed": 0.6,
+      "attack_range": 1,
+      "starting_mana": 60,
+      "max_mana": 120
+    },
+    "role_source": "DA_Role_MagicTank",
+    "traits": [
+      "DA_IonicSpark19",
+      "DA_Frontman19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "Transform into Spider Form, gaining <scalehealth> %i:scaleAP%280/330/400</scalehealth> Health. Then, fire webbing at the enemy that dealt the most damage this round, Stunning the first enemy hit for <bright>1.5</bright> seconds and dealing <magicdamage> %i:scaleAP%90/135/200</magicdamage> magic damage.<br><br>Subsequent casts heal <scalehealth> %i:scaleAP%230/300/350</scalehealth>, then fire webbing.",
+      "manaCost": 120,
+      "manaStart": 60,
+      "name": "Cocoon",
+      "plain_description": "Transform into Spider Form, gaining   280/330/400  Health. Then, fire webbing at the enemy that dealt the most damage this round, Stunning the first enemy hit for  1.5  seconds and dealing   90/135/200  magic damage.  Subsequent casts heal   230/300/350 , then fire webbing."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_elise19"
+  },
+  "DA_Evelynn19": {
+    "id": "DA_Evelynn19",
+    "name": "Evelynn",
+    "cost": 3,
+    "source_id": "DA_Evelynn19",
+    "aliases": [
+      "DA_Evelynn19"
+    ],
+    "base_stats": {
+      "health": 850,
+      "armor": 50,
+      "magic_resist": 50,
+      "attack_damage": 30,
+      "attack_speed": 0.8,
+      "attack_range": 1,
+      "starting_mana": 0,
+      "max_mana": 40
+    },
+    "role_source": "DA_Role_MagicFighter",
+    "traits": [
+      "DA_KDA19",
+      "DA_Renegade19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "<Bright>Passive:</Bright> At combat start, teleport behind the current target, then become enshrouded for <bright>15</bright> seconds. While enshrouded, become untargetable to attacks and gain <tftbonus>50%</tftbonus> Durability if at least <bright>3</bright> other allies are alive.<br><br><Bright>Active:</Bright> Deal <magicdamage> %i:scaleAP%230/345/550</magicdamage> magic damage to the current target and <magicdamage> %i:scaleAP%90/135/215</magicdamage> magic damage to other enemies in a semicircle. Ignore <tftbonus>40%</tftbonus> of enemy Magic Resist.",
+      "manaCost": 40,
+      "manaStart": 0,
+      "name": "Villainous",
+      "plain_description": "Passive:  At combat start, teleport behind the current target, then become enshrouded for  15  seconds. While enshrouded, become untargetable to attacks and gain  50%  Durability if at least  3  other allies are alive.   Active:  Deal   230/345/550  magic damage to the current target and   90/135/215  magic damage to other enemies in a semicircle. Ignore  40%  of enemy Magic Resist."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_evelynn19"
+  },
+  "DA_Ezreal19": {
+    "id": "DA_Ezreal19",
+    "name": "Ezreal",
+    "cost": 2,
+    "source_id": "DA_Ezreal19",
+    "aliases": [
+      "DA_Ezreal19"
+    ],
+    "base_stats": {
+      "health": 550,
+      "armor": 30,
+      "magic_resist": 30,
+      "attack_damage": 40,
+      "attack_speed": 0.75,
+      "attack_range": 4,
+      "starting_mana": 0,
+      "max_mana": 35
+    },
+    "role_source": "DA_Role_AttackCaster",
+    "traits": [
+      "DA_Heartsteel19",
+      "DA_Encore19"
+    ],
+    "ability": {
+      "calculations": {
+        "PhysicalDamageCalc1": {
+          "displayValue": "230/345/530",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "200/300/460 × %i:scaleAD%"
+            },
+            {
+              "style": "physicaldamage",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "30/45/70 × %i:scaleAP%"
+            }
+          ],
+          "label": "Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            230,
+            345,
+            530,
+            905
+          ]
+        },
+        "PhysicalDamageCalc2": {
+          "displayValue": "75.9/113.85/174.9",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "33% × 230/345/530"
+            }
+          ],
+          "label": "Secondary Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            75.9,
+            113.85,
+            174.9,
+            298.65
+          ]
+        }
+      },
+      "description": "Fire a missile that marks the target, then fire a second blast that detonates it. The explosion deals <physicaldamage> %i:scaleAD%%i:scaleAP%230/345/530</physicaldamage> physical damage to the target and <physicaldamage> %i:scaleAD%%i:scaleAP%75.9/113.85/174.9</physicaldamage> physical damage to enemies within 1 hex.<br><br><TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.SelectedANDUpgradeTierIsActive\" activeStyle=\"bright\" inactiveStyle=\"Rules\">Heartsteel Upgrade:</TFTConditionalStyle> <TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.SelectedANDUpgradeTierIsActive\" inactiveStyle=\"Rules\">Detonation deals 25% more damage. Every 3rd cast hits enemies in a 2 hex radius instead.</TFTConditionalStyle>",
+      "manaCost": 35,
+      "manaStart": 0,
+      "name": "Bite the Bullet",
+      "plain_description": "Fire a missile that marks the target, then fire a second blast that detonates it. The explosion deals   230/345/530  physical damage to the target and   75.9/113.85/174.9  physical damage to enemies within 1 hex.   Heartsteel Upgrade:   Detonation deals 25% more damage. Every 3rd cast hits enemies in a 2 hex radius instead."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_ezreal19"
+  },
+  "DA_Galio19": {
+    "id": "DA_Galio19",
+    "name": "Galio",
+    "cost": 3,
+    "source_id": "DA_Galio19",
+    "aliases": [
+      "DA_Galio19"
+    ],
+    "base_stats": {
+      "health": 1100,
+      "armor": 50,
+      "magic_resist": 50,
+      "attack_damage": 50,
+      "attack_speed": 0.65,
+      "attack_range": 1,
+      "starting_mana": 50,
+      "max_mana": 120
+    },
+    "role_source": "DA_Role_MagicTank",
+    "traits": [
+      "DA_Jazz19",
+      "DA_Frontman19"
+    ],
+    "ability": {
+      "calculations": {
+        "ShieldCalc1": {
+          "displayValue": "410/460/660",
+          "formula": [
+            {
+              "style": "scalehealth",
+              "text": "10% × %i:scaleHealth%"
+            },
+            {
+              "style": "tftbonus",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "300/350/550 × %i:scaleAP%"
+            }
+          ],
+          "label": "Shield",
+          "style": "tftbonus",
+          "type": "shield",
+          "value": [
+            410,
+            460,
+            660,
+            810
+          ]
+        }
+      },
+      "description": "Gain <tftbonus> %i:scaleHealth%%i:scaleAP%410/460/660</tftbonus> Shield for <bright>4</bright> seconds. Stun for <bright>1</bright> second and deal <magicdamage> %i:scaleAP%120/180/300</magicdamage> magic damage to the enemy that's dealt the most damage this combat.",
+      "manaCost": 120,
+      "manaStart": 50,
+      "name": "Blow Up a Storm",
+      "plain_description": "Gain   410/460/660  Shield for  4  seconds. Stun for  1  second and deal   120/180/300  magic damage to the enemy that's dealt the most damage this combat."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_galio19"
+  },
+  "DA_Garen19": {
+    "id": "DA_Garen19",
+    "name": "Garen",
+    "cost": 4,
+    "source_id": "DA_Garen19",
+    "aliases": [
+      "DA_Garen19"
+    ],
+    "base_stats": {
+      "health": 1300,
+      "armor": 70,
+      "magic_resist": 70,
+      "attack_damage": 60,
+      "attack_speed": 0.65,
+      "attack_range": 1,
+      "starting_mana": 30,
+      "max_mana": 100
+    },
+    "role_source": "DA_Role_AttackTank",
+    "traits": [
+      "DA_Garen19_UniqueTrait",
+      "DA_Choreographer19"
+    ],
+    "ability": {
+      "calculations": {
+        "HealthCalc1": {
+          "displayValue": "531/591/2556",
+          "formula": [
+            {
+              "style": "scalehealth",
+              "text": "12% × %i:scaleHealth%"
+            },
+            {
+              "style": "scalehealth",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "375/435/2400 × %i:scaleAP%"
+            }
+          ],
+          "label": "Heal",
+          "style": "scalehealth",
+          "type": "healing",
+          "value": [
+            531,
+            591,
+            2556,
+            2156
+          ]
+        }
+      },
+      "description": "Heal <scalehealth> %i:scaleHealth%%i:scaleAP%531/591/2556</scalehealth>, then fire a wave towards the current target, dealing <physicaldamage> %i:scaleAD%70/105/2800</physicaldamage> physical damage to enemies hit and <bright>10</bright>% <Keyword>Weakening</Keyword> them for <bright>4</bright> seconds. <br><br><Rules>Weaken: Reduce Damage Dealt</Rules>",
+      "manaCost": 100,
+      "manaStart": 30,
+      "name": "Sword of Truth",
+      "plain_description": "Heal   531/591/2556 , then fire a wave towards the current target, dealing   70/105/2800  physical damage to enemies hit and  10 %  Weakening  them for  4  seconds.    Weaken: Reduce Damage Dealt"
+    },
+    "implementation_status": "unsupported",
+    "module": "da_garen19"
+  },
+  "DA_Gnar19": {
+    "id": "DA_Gnar19",
+    "name": "Gnar",
+    "cost": 1,
+    "source_id": "DA_Gnar19",
+    "aliases": [
+      "DA_Gnar19"
+    ],
+    "base_stats": {
+      "health": 500,
+      "armor": 25,
+      "magic_resist": 25,
+      "attack_damage": 40,
+      "attack_speed": 0.7,
+      "attack_range": 4,
+      "starting_mana": 0,
+      "max_mana": 3
+    },
+    "role_source": "DA_Role_HybridSpecialist_Ammo",
+    "traits": [
+      "DA_Pentakill19",
+      "DA_Trickshot19"
+    ],
+    "ability": {
+      "calculations": {
+        "AttackSpeedCalc1": {
+          "displayValue": "9%",
+          "formula": [
+            {
+              "style": "magicdamage",
+              "text": "9% × %i:scaleAP%"
+            }
+          ],
+          "label": "Attack Speed",
+          "style": "tftbonus",
+          "type": "attackSpeed",
+          "value": [
+            1.09,
+            1.09,
+            1.09,
+            1.09
+          ]
+        }
+      },
+      "description": "<bright>Passive:</bright> Every 3rd attack is replaced with a rock that deals <physicaldamage> %i:scaleAD%120/180/270</physicaldamage> physical damage and grants Gnar <tftbonus> %i:scaleAP%9%</tftbonus> Attack Speed.",
+      "manaCost": 3,
+      "manaStart": 0,
+      "name": "Hard Rock",
+      "plain_description": "Passive:  Every 3rd attack is replaced with a rock that deals   120/180/270  physical damage and grants Gnar   9%  Attack Speed."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_gnar19"
+  },
+  "DA_Gragas19": {
+    "id": "DA_Gragas19",
+    "name": "Gragas",
+    "cost": 2,
+    "source_id": "DA_Gragas19",
+    "aliases": [
+      "DA_Gragas19"
+    ],
+    "base_stats": {
+      "health": 950,
+      "armor": 45,
+      "magic_resist": 45,
+      "attack_damage": 50,
+      "attack_speed": 0.55,
+      "attack_range": 1,
+      "starting_mana": 30,
+      "max_mana": 80
+    },
+    "role_source": "DA_Role_MagicTank",
+    "traits": [
+      "DA_KDA19",
+      "DA_Juggernaut19"
+    ],
+    "ability": {
+      "calculations": {
+        "HealthCalc1": {
+          "displayValue": "79/85/93",
+          "formula": [
+            {
+              "style": "scalehealth",
+              "text": "2% × %i:scaleHealth%"
+            },
+            {
+              "style": "scalehealth",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "60/66/74 × %i:scaleAP%"
+            }
+          ],
+          "label": "Heal",
+          "style": "scalehealth",
+          "type": "healing",
+          "value": [
+            79,
+            85,
+            93,
+            104
+          ]
+        },
+        "MagicDamageCalc1": {
+          "displayValue": "117/137/157",
+          "formula": [
+            {
+              "style": "scalehealth",
+              "text": "6% × %i:scaleHealth%"
+            },
+            {
+              "style": "magicdamage",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "60/80/100 × %i:scaleAP%"
+            }
+          ],
+          "label": "Bonus Damage",
+          "style": "magicdamage",
+          "type": "magicDamage",
+          "value": [
+            117,
+            137,
+            157,
+            227
+          ]
+        }
+      },
+      "description": "Become boisterous for <bright>5</bright> seconds, restoring <scalehealth> %i:scaleHealth%%i:scaleAP%79/85/93</scalehealth> Health per second and dealing <magicdamage> %i:scaleHealth%%i:scaleAP%117/137/157</magicdamage> bonus magic damage on attack.<br><br>For every 3-star K/DA ally, increase both effects by <tftbonus>12%</tftbonus>. <rules>(Total Increase:</rules> <rules>?</rules><rules>)</rules>",
+      "manaCost": 80,
+      "manaStart": 30,
+      "name": "Fan Clubbing",
+      "plain_description": "Become boisterous for  5  seconds, restoring   79/85/93  Health per second and dealing   117/137/157  bonus magic damage on attack.  For every 3-star K/DA ally, increase both effects by  12% .  (Total Increase:   ?  )"
+    },
+    "implementation_status": "unsupported",
+    "module": "da_gragas19"
+  },
+  "DA_Graves19": {
+    "id": "DA_Graves19",
+    "name": "Graves",
+    "cost": 4,
+    "source_id": "DA_Graves19",
+    "aliases": [
+      "DA_Graves19"
+    ],
+    "base_stats": {
+      "health": 1100,
+      "armor": 60,
+      "magic_resist": 60,
+      "attack_damage": 85,
+      "attack_speed": 0.6,
+      "attack_range": 2,
+      "starting_mana": 0,
+      "max_mana": 30
+    },
+    "role_source": "DA_Role_AttackFighter",
+    "traits": [
+      "DA_OceanSong19",
+      "DA_Renegade19"
+    ],
+    "ability": {
+      "calculations": {
+        "PhysicalDamageCalc1": {
+          "displayValue": "47/70/360",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "42/63/325 × %i:scaleAD%"
+            },
+            {
+              "style": "physicaldamage",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "5/7/35 × %i:scaleAP%"
+            }
+          ],
+          "label": "Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            47,
+            70,
+            360,
+            585
+          ]
+        }
+      },
+      "description": "For the next <bright>2</bright> attacks, gain <tftbonus>125%</tftbonus> Attack Speed, dash to targets, and replace attacks with a cone of <bright>5</bright> bullets that deal <physicaldamage> %i:scaleAD%%i:scaleAP%47/70/360</physicaldamage> physical damage each. On kill, empower an additional attack.",
+      "manaCost": 30,
+      "manaStart": 0,
+      "name": "Left Hand Free",
+      "plain_description": "For the next  2  attacks, gain  125%  Attack Speed, dash to targets, and replace attacks with a cone of  5  bullets that deal   47/70/360  physical damage each. On kill, empower an additional attack."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_graves19"
+  },
+  "DA_Gwen19": {
+    "id": "DA_Gwen19",
+    "name": "Gwen",
+    "cost": 5,
+    "source_id": "DA_Gwen19",
+    "aliases": [
+      "DA_Gwen19"
+    ],
+    "base_stats": {
+      "health": 1200,
+      "armor": 60,
+      "magic_resist": 60,
+      "attack_damage": 10,
+      "attack_speed": 0.8,
+      "attack_range": 2,
+      "starting_mana": 0,
+      "max_mana": 100
+    },
+    "role_source": "DA_Role_MagicFighter",
+    "traits": [
+      "DA_IonicSpark19",
+      "DA_Gwen19_UniqueTrait"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "<bright>Passive:</bright> Attacks deal <magicdamage> %i:scaleAP%60/90/1000</magicdamage> bonus magic damage to the target and <magicdamage> %i:scaleAP%22/35/500</magicdamage> to other enemies in a cone. Dash to new targets.<br><br><bright>Active:</bright> Summon a massive pair of scissors over the battlefield. After a short delay, snip a horizontal line on the target, dealing <magicdamage> %i:scaleAP%90/135/4000</magicdamage> magic damage to all enemies hit + <magicdamage> %i:scaleAP%870/1375/8000</magicdamage> split between them. If <bright>1</bright> or fewer enemies are hit, refund <bright>50</bright> Mana.",
+      "manaCost": 100,
+      "manaStart": 0,
+      "name": "Glimmer in the Night",
+      "plain_description": "Passive:  Attacks deal   60/90/1000  bonus magic damage to the target and   22/35/500  to other enemies in a cone. Dash to new targets.   Active:  Summon a massive pair of scissors over the battlefield. After a short delay, snip a horizontal line on the target, dealing   90/135/4000  magic damage to all enemies hit +   870/1375/8000  split between them. If  1  or fewer enemies are hit, refund  50  Mana."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_gwen19"
+  },
+  "DA_Illaoi19": {
+    "id": "DA_Illaoi19",
+    "name": "Illaoi",
+    "cost": 2,
+    "source_id": "DA_Illaoi19",
+    "aliases": [
+      "DA_Illaoi19"
+    ],
+    "base_stats": {
+      "health": 950,
+      "armor": 45,
+      "magic_resist": 45,
+      "attack_damage": 50,
+      "attack_speed": 0.65,
+      "attack_range": 1,
+      "starting_mana": 30,
+      "max_mana": 90
+    },
+    "role_source": "DA_Role_MagicTank",
+    "traits": [
+      "DA_Illbeats19",
+      "DA_Frontman19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "<Bright>Active:</Bright> Heal <scalehealth> %i:scaleAP%300/350/550</scalehealth> and deal <magicdamage> %i:scaleAP%120/180/270</magicdamage> magic damage in a 2 hex line.<br><br><Bright>Quest:</Bright> On cast during player combat, Illaoi gains <bright>3</bright> Fame + 1 more for every 10g you have, up to <bright>70</bright>g. At <bright>175</bright> Fame, Illaoi goes Platinum, gaining <tftbonus>15%</tftbonus> Durability and dropping <bright>1</bright> gold on cast instead. <br><br><TFTConditionalStyle tag=\"Set19.Unit.Illaoi.BlingedOut\" activeStyle=\"hide\" inactiveStyle=\"Rules\">(Current Fame: 0/175)</TFTConditionalStyle><TFTConditionalStyle tag=\"Set19.Unit.Illaoi.BlingedOut\" activeStyle=\"Keyword\" inactiveStyle=\"hide\">Illaoi has gone Platinum!</TFTConditionalStyle><TFTConditionalStyle tag=\"Set19.Unit.Illaoi.BlingedOut\" activeStyle=\"Rules\" inactiveStyle=\"hide\"> (Gold Generated: 0)</TFTConditionalStyle>",
+      "manaCost": 90,
+      "manaStart": 30,
+      "name": "Smash-Hit Royalties",
+      "plain_description": "Active:  Heal   300/350/550  and deal   120/180/270  magic damage in a 2 hex line.   Quest:  On cast during player combat, Illaoi gains  3  Fame + 1 more for every 10g you have, up to  70 g. At  175  Fame, Illaoi goes Platinum, gaining  15%  Durability and dropping  1  gold on cast instead.    (Current Fame: 0/175)  Illaoi has gone Platinum!   (Gold Generated: 0)"
+    },
+    "implementation_status": "unsupported",
+    "module": "da_illaoi19"
+  },
+  "DA_Janna19": {
+    "id": "DA_Janna19",
+    "name": "Janna",
+    "cost": 5,
+    "source_id": "DA_Janna19",
+    "aliases": [
+      "DA_Janna19"
+    ],
+    "base_stats": {
+      "health": 900,
+      "armor": 45,
+      "magic_resist": 45,
+      "attack_damage": 35,
+      "attack_speed": 0.85,
+      "attack_range": 4,
+      "starting_mana": 0,
+      "max_mana": 45
+    },
+    "role_source": "DA_Role_MagicCaster",
+    "traits": [
+      "DA_Janna19_UniqueTrait",
+      "DA_Heavenscale19",
+      "DA_Prodigy19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "Fire celestial dragons at up to <bright>3</bright> nearby enemies, each dealing <magicdamage> %i:scaleAP%155/250/9999</magicdamage> magic damage.<br><br>After <bright>4</bright> casts, the arena is enveloped by the Heaven's Gale, dealing <magicdamage> %i:scaleAP%1950/3000/9000</magicdamage> magic damage to every enemy over <bright>45</bright> seconds.",
+      "manaCost": 45,
+      "manaStart": 0,
+      "name": "Hymn of the Heaven's Gale",
+      "plain_description": "Fire celestial dragons at up to  3  nearby enemies, each dealing   155/250/9999  magic damage.  After  4  casts, the arena is enveloped by the Heaven's Gale, dealing   1950/3000/9000  magic damage to every enemy over  45  seconds."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_janna19"
+  },
+  "DA_Jax19": {
+    "id": "DA_Jax19",
+    "name": "Jax",
+    "cost": 2,
+    "source_id": "DA_Jax19",
+    "aliases": [
+      "DA_Jax19"
+    ],
+    "base_stats": {
+      "health": 750,
+      "armor": 50,
+      "magic_resist": 50,
+      "attack_damage": 15,
+      "attack_speed": 0.75,
+      "attack_range": 1,
+      "starting_mana": 0,
+      "max_mana": 30
+    },
+    "role_source": "DA_Role_MagicFighter",
+    "traits": [
+      "DA_EDM19",
+      "DA_Bodyguard19",
+      "DA_Swiftstriker19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "Bash the current target, dealing <magicdamage> %i:scaleAP%200/300/480</magicdamage> magic damage and healing for <scalehealth>20%</scalehealth> of damage dealt. Gain <tftbonus>15%</tftbonus> Attack Speed for the rest of combat.<br><br><TFTConditionalStyle tag=\"Set19.Trait.EDM.TwoPieceActive\" activeStyle=\"bright\" inactiveStyle=\"Rules\">EDM Upgrade:</TFTConditionalStyle> <TFTConditionalStyle tag=\"Set19.Trait.EDM.TwoPieceActive\" inactiveStyle=\"Rules\">Fire beams at the 2 nearest enemies that deal <TFTConditionalStyle tag=\"Set19.Trait.EDM.TwoPieceActive\" inactiveStyle=\"hide\"><magicdamage> %i:scaleAP%50/75/115</magicdamage></TFTConditionalStyle><TFTConditionalStyle tag=\"Set19.Trait.EDM.TwoPieceActive\" activeStyle=\"hide\"><rules> %i:scaleAP%50/75/115</rules></TFTConditionalStyle> magic damage, reduced by ? for each enemy they pass through.</TFTConditionalStyle>",
+      "manaCost": 30,
+      "manaStart": 0,
+      "name": "Instant Crush",
+      "plain_description": "Bash the current target, dealing   200/300/480  magic damage and healing for  20%  of damage dealt. Gain  15%  Attack Speed for the rest of combat.   EDM Upgrade:   Fire beams at the 2 nearest enemies that deal    50/75/115     50/75/115   magic damage, reduced by ? for each enemy they pass through."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_jax19"
+  },
+  "DA_Jhin19": {
+    "id": "DA_Jhin19",
+    "name": "Jhin",
+    "cost": 4,
+    "source_id": "DA_Jhin19",
+    "aliases": [
+      "DA_Jhin19"
+    ],
+    "base_stats": {
+      "health": 804,
+      "armor": 44,
+      "magic_resist": 44,
+      "attack_damage": 30,
+      "attack_speed": 0.84,
+      "attack_range": 5,
+      "starting_mana": 4,
+      "max_mana": 4
+    },
+    "role_source": "DA_Role_AttackSpecialist_Ammo",
+    "traits": [
+      "DA_Virtuosos19",
+      "DA_Encore19"
+    ],
+    "ability": {
+      "calculations": {
+        "PhysicalDamageCalc2": {
+          "displayValue": "94/141/848",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "80/120/744 × %i:scaleAD%"
+            },
+            {
+              "style": "physicaldamage",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "14/21/104 × %i:scaleAP%"
+            }
+          ],
+          "label": "Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            94,
+            141,
+            848,
+            2618
+          ]
+        }
+      },
+      "description": "<bright>Passive:</bright> Convert 1% bonus Attack Speed into 0.8% Attack Damage.<br><br>Attacks summon violins that attack in unison, dealing <physicaldamage> %i:scaleAD%25/38/124</physicaldamage> physical damage and <keyword>Captivating</keyword> the target for <bright>4</bright> seconds. Every 4th attack is empowered, dealing <physicaldamage> %i:scaleAD%%i:scaleAP%94/141/848</physicaldamage> physical damage and resetting the violins.<br><br>On the 4th sequence onwards, all violins remain out, Jhin gains infinite range, and attacks pierce, dealing <bright>60%</bright> reduced damage for each target hit.",
+      "manaCost": 4,
+      "manaStart": 4,
+      "name": "String Quartet",
+      "plain_description": "Passive:  Convert 1% bonus Attack Speed into 0.8% Attack Damage.  Attacks summon violins that attack in unison, dealing   25/38/124  physical damage and  Captivating  the target for  4  seconds. Every 4th attack is empowered, dealing   94/141/848  physical damage and resetting the violins.  On the 4th sequence onwards, all violins remain out, Jhin gains infinite range, and attacks pierce, dealing  60%  reduced damage for each target hit."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_jhin19"
+  },
+  "DA_Jinx19": {
+    "id": "DA_Jinx19",
+    "name": "Jinx",
+    "cost": 4,
+    "source_id": "DA_Jinx19",
+    "aliases": [
+      "DA_Jinx19"
+    ],
+    "base_stats": {
+      "health": 850,
+      "armor": 40,
+      "magic_resist": 40,
+      "attack_damage": 55,
+      "attack_speed": 0.8,
+      "attack_range": 4,
+      "starting_mana": 30,
+      "max_mana": 90
+    },
+    "role_source": "DA_Role_AttackMarksman",
+    "traits": [
+      "DA_IonicSpark19",
+      "DA_Hitmaker19"
+    ],
+    "ability": {
+      "calculations": {
+        "PhysicalDamageCalc1": {
+          "displayValue": "49/74/380",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "43/65/350 × %i:scaleAD%"
+            },
+            {
+              "style": "physicaldamage",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "6/9/30 × %i:scaleAP%"
+            }
+          ],
+          "label": "Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            49,
+            74,
+            380,
+            690
+          ]
+        }
+      },
+      "description": "Rapidly fire <tftbonus> %i:scaleAS%?</tftbonus> missiles at nearby enemies, each dealing <physicaldamage> %i:scaleAD%%i:scaleAP%49/74/380</physicaldamage> physical damage.",
+      "manaCost": 90,
+      "manaStart": 30,
+      "name": "Boom Boom POW POW",
+      "plain_description": "Rapidly fire   ?  missiles at nearby enemies, each dealing   49/74/380  physical damage."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_jinx19"
+  },
+  "DA_Kaisa19": {
+    "id": "DA_Kaisa19",
+    "name": "Kai'Sa",
+    "cost": 3,
+    "source_id": "DA_Kaisa19",
+    "aliases": [
+      "DA_Kaisa19"
+    ],
+    "base_stats": {
+      "health": 650,
+      "armor": 35,
+      "magic_resist": 35,
+      "attack_damage": 30,
+      "attack_speed": 0.75,
+      "attack_range": 5,
+      "starting_mana": 0,
+      "max_mana": 30
+    },
+    "role_source": "DA_Role_AttackMarksman",
+    "traits": [
+      "DA_KDA19",
+      "DA_Trickshot19"
+    ],
+    "ability": {
+      "calculations": {
+        "PhysicalDamageCalc1": {
+          "displayValue": "41/62/100",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "35/53/85 × %i:scaleAD%"
+            },
+            {
+              "style": "physicaldamage",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "6/9/15 × %i:scaleAP%"
+            }
+          ],
+          "label": "Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            41,
+            62,
+            100,
+            170
+          ]
+        }
+      },
+      "description": "<Bright>Passive:</Bright> Every <bright>3</bright> attacks, fire <bright>3</bright> missiles that deal <physicaldamage> %i:scaleAD%%i:scaleAP%41/62/100</physicaldamage> physical damage. <br><br><Bright>Active:</Bright> Gain <tftbonus>15%</tftbonus> Attack Speed for the rest of combat.",
+      "manaCost": 30,
+      "manaStart": 0,
+      "name": "Make it Rain",
+      "plain_description": "Passive:  Every  3  attacks, fire  3  missiles that deal   41/62/100  physical damage.    Active:  Gain  15%  Attack Speed for the rest of combat."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_kaisa19"
+  },
+  "DA_Karthus19": {
+    "id": "DA_Karthus19",
+    "name": "Karthus",
+    "cost": 2,
+    "source_id": "DA_Karthus19",
+    "aliases": [
+      "DA_Karthus19"
+    ],
+    "base_stats": {
+      "health": 550,
+      "armor": 30,
+      "magic_resist": 30,
+      "attack_damage": 30,
+      "attack_speed": 0.75,
+      "attack_range": 4,
+      "starting_mana": 10,
+      "max_mana": 50
+    },
+    "role_source": "DA_Role_MagicCaster",
+    "traits": [
+      "DA_Pentakill19",
+      "DA_Arcanist19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "After a brief delay, deal <magicdamage> %i:scaleAP%440/660/1000</magicdamage> magic damage to the current target. If they die, recast this ability at <bright>70%</bright> effectiveness.",
+      "manaCost": 50,
+      "manaStart": 10,
+      "name": "Requiem",
+      "plain_description": "After a brief delay, deal   440/660/1000  magic damage to the current target. If they die, recast this ability at  70%  effectiveness."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_karthus19"
+  },
+  "DA_Katarina19": {
+    "id": "DA_Katarina19",
+    "name": "Katarina",
+    "cost": 1,
+    "source_id": "DA_Katarina19",
+    "aliases": [
+      "DA_Katarina19"
+    ],
+    "base_stats": {
+      "health": 650,
+      "armor": 35,
+      "magic_resist": 35,
+      "attack_damage": 30,
+      "attack_speed": 0.75,
+      "attack_range": 1,
+      "starting_mana": 0,
+      "max_mana": 40
+    },
+    "role_source": "DA_Role_MagicFighter",
+    "traits": [
+      "DA_Virtuosos19",
+      "DA_Mosher19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "Twirl, slashing adjacent enemies for <magicdamage> %i:scaleAP%120/180/285</magicdamage> magic damage. Then, eviscerate the current target, dealing <magicdamage> %i:scaleAP%240/360/610</magicdamage> magic damage to them. Enemies hit are <keyword>Captivated</keyword> for <bright>8</bright> seconds. <br><br><Rules>Captivated enemies grant bonuses to Classical champions.</Rules>",
+      "manaCost": 40,
+      "manaStart": 0,
+      "name": "Blade Sonata",
+      "plain_description": "Twirl, slashing adjacent enemies for   120/180/285  magic damage. Then, eviscerate the current target, dealing   240/360/610  magic damage to them. Enemies hit are  Captivated  for  8  seconds.    Captivated enemies grant bonuses to Classical champions."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_katarina19"
+  },
+  "DA_Kayle19": {
+    "id": "DA_Kayle19",
+    "name": "Kayle",
+    "cost": 4,
+    "source_id": "DA_Kayle19",
+    "aliases": [
+      "DA_Kayle19"
+    ],
+    "base_stats": {
+      "health": 850,
+      "armor": 40,
+      "magic_resist": 40,
+      "attack_damage": 10,
+      "attack_speed": 0.8,
+      "attack_range": 4,
+      "starting_mana": 0,
+      "max_mana": 50
+    },
+    "role_source": "DA_Role_MagicMarksman",
+    "traits": [
+      "DA_Pentakill19",
+      "DA_Swiftstriker19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "<Bright>Passive:</Bright> Attacks deal <magicdamage> %i:scaleAP%45/67/500</magicdamage> bonus magic damage.<br><br><Bright>Active:</Bright> For <bright>4</bright> seconds, gain <tftbonus>80%</tftbonus> Attack Speed, infinite range, and summon a sword with each attack. Afterwards, rain swords on the target, dealing <magicdamage> %i:scaleAP%180/270/2000</magicdamage> to all enemies within <bright>2</bright> hexes, plus <magicdamage> %i:scaleAP%45/68/480</magicdamage> magic damage to the target for each sword.",
+      "manaCost": 50,
+      "manaStart": 0,
+      "name": "Stairway to Hell",
+      "plain_description": "Passive:  Attacks deal   45/67/500  bonus magic damage.   Active:  For  4  seconds, gain  80%  Attack Speed, infinite range, and summon a sword with each attack. Afterwards, rain swords on the target, dealing   180/270/2000  to all enemies within  2  hexes, plus   45/68/480  magic damage to the target for each sword."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_kayle19"
+  },
+  "DA_Kayn19": {
+    "id": "DA_Kayn19",
+    "name": "Kayn",
+    "cost": 1,
+    "source_id": "DA_Kayn19",
+    "aliases": [
+      "DA_Kayn19"
+    ],
+    "base_stats": {
+      "health": 650,
+      "armor": 35,
+      "magic_resist": 35,
+      "attack_damage": 42,
+      "attack_speed": 0.75,
+      "attack_range": 1,
+      "starting_mana": 0,
+      "max_mana": 30
+    },
+    "role_source": "DA_Role_AttackFighter",
+    "traits": [
+      "DA_Heartsteel19",
+      "DA_Mosher19"
+    ],
+    "ability": {
+      "calculations": {
+        "PhysicalDamageCalc1": {
+          "displayValue": "120/185/285",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "105/160/240 × %i:scaleAD%"
+            },
+            {
+              "style": "physicaldamage",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "15/25/45 × %i:scaleAP%"
+            }
+          ],
+          "label": "Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            120,
+            185,
+            285,
+            485
+          ]
+        }
+      },
+      "description": "Dash and swipe, dealing <physicaldamage> %i:scaleAD%%i:scaleAP%120/185/285</physicaldamage> physical damage to enemies in a 2 hex line.<br><br><TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.SelectedANDUpgradeTierIsActive\" activeStyle=\"bright\" inactiveStyle=\"Rules\">Heartsteel Upgrade:</TFTConditionalStyle> <TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.SelectedANDUpgradeTierIsActive\" inactiveStyle=\"Rules\">At 70% Health, turn into the Shadow Assassin, briefly becoming untargetable and dealing 35% bonus magic damage for the rest of combat.</TFTConditionalStyle>",
+      "manaCost": 30,
+      "manaStart": 0,
+      "name": "Shadow of the Night",
+      "plain_description": "Dash and swipe, dealing   120/185/285  physical damage to enemies in a 2 hex line.   Heartsteel Upgrade:   At 70% Health, turn into the Shadow Assassin, briefly becoming untargetable and dealing 35% bonus magic damage for the rest of combat."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_kayn19"
+  },
+  "DA_Kennen19": {
+    "id": "DA_Kennen19",
+    "name": "Kennen",
+    "cost": 1,
+    "source_id": "DA_Kennen19",
+    "aliases": [
+      "DA_Kennen19"
+    ],
+    "base_stats": {
+      "health": 700,
+      "armor": 45,
+      "magic_resist": 45,
+      "attack_damage": 45,
+      "attack_speed": 0.65,
+      "attack_range": 1,
+      "starting_mana": 0,
+      "max_mana": 0
+    },
+    "role_source": "DA_Role_MagicTank_Manaless",
+    "traits": [
+      "DA_TrueDamage19",
+      "DA_Bodyguard19"
+    ],
+    "ability": {
+      "calculations": {
+        "GenericCalc2": {
+          "displayValue": "13/16/21",
+          "formula": [
+            {
+              "style": "tftbonus",
+              "text": "7 + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "6/9/14 × %i:scaleAP%"
+            }
+          ],
+          "label": "Damage Reduction",
+          "style": "tftbonus",
+          "type": "generic",
+          "value": [
+            13,
+            16,
+            21,
+            24
+          ]
+        }
+      },
+      "description": "<bright>Passive:</bright> Reduce all incoming damage by <tftbonus> %i:scaleAP%13/16/21</tftbonus>. Every second, zap adjacent enemies, dealing <magicdamage> %i:scaleAP%12/18/30</magicdamage> magic damage.",
+      "manaCost": 0,
+      "manaStart": 0,
+      "name": "Electric Shock",
+      "plain_description": "Passive:  Reduce all incoming damage by   13/16/21 . Every second, zap adjacent enemies, dealing   12/18/30  magic damage."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_kennen19"
+  },
+  "DA_Kobuko19": {
+    "id": "DA_Kobuko19",
+    "name": "Kobuko",
+    "cost": 1,
+    "source_id": "DA_Kobuko19",
+    "aliases": [
+      "DA_Kobuko19"
+    ],
+    "base_stats": {
+      "health": 700,
+      "armor": 40,
+      "magic_resist": 40,
+      "attack_damage": 65,
+      "attack_speed": 0.6,
+      "attack_range": 1,
+      "starting_mana": 40,
+      "max_mana": 90
+    },
+    "role_source": "DA_Role_MagicTank",
+    "traits": [
+      "DA_GlitterBomb19",
+      "DA_Frontman19"
+    ],
+    "ability": {
+      "calculations": {
+        "HealthCalc1": {
+          "displayValue": "42/52/67",
+          "formula": [
+            {
+              "style": "scalehealth",
+              "text": "1% × %i:scaleHealth%"
+            },
+            {
+              "style": "scalehealth",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "35/45/60 × %i:scaleAP%"
+            }
+          ],
+          "label": "Heal",
+          "style": "scalehealth",
+          "type": "healing",
+          "value": [
+            42,
+            52,
+            67,
+            92
+          ]
+        }
+      },
+      "description": "<bright>Passive:</bright> Your strongest Kobuko gains bonus Health equal to <bright>75%</bright> of your Hyperpop Hype. <rules>(</rules><rules>Current Health:</rules> <rules>0</rules><rules>)</rules><br><br><bright>Active:</bright> Amp Up for <bright>8</bright> seconds, healing <scalehealth> %i:scaleHealth%%i:scaleAP%42/52/67</scalehealth> each second.",
+      "manaCost": 90,
+      "manaStart": 40,
+      "name": "Pump It Up!",
+      "plain_description": "Passive:  Your strongest Kobuko gains bonus Health equal to  75%  of your Hyperpop Hype.  (  Current Health:   0  )    Active:  Amp Up for  8  seconds, healing   42/52/67  each second."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_kobuko19"
+  },
+  "DA_KSante19": {
+    "id": "DA_KSante19",
+    "name": "K'Sante",
+    "cost": 3,
+    "source_id": "DA_KSante19",
+    "aliases": [
+      "DA_KSante19"
+    ],
+    "base_stats": {
+      "health": 1100,
+      "armor": 50,
+      "magic_resist": 50,
+      "attack_damage": 50,
+      "attack_speed": 0.65,
+      "attack_range": 1,
+      "starting_mana": 70,
+      "max_mana": 140
+    },
+    "role_source": "DA_Role_AttackTank",
+    "traits": [
+      "DA_Heartsteel19",
+      "DA_Bodyguard19"
+    ],
+    "ability": {
+      "calculations": {
+        "PhysicalDamageCalc2": {
+          "displayValue": "50/75/120",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "50%/75%/120% × %i:scaleArmor%"
+            },
+            {
+              "style": "physicaldamage",
+              "text": " + "
+            },
+            {
+              "style": "physicaldamage",
+              "text": "50%/75%/120% × %i:scaleMR%"
+            }
+          ],
+          "label": "ALL OUT Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            50,
+            75,
+            120,
+            205
+          ]
+        }
+      },
+      "description": "Gain <tftbonus> %i:scaleAP%550/650/800</tftbonus> Shield for <bright>4</bright> seconds. Charge and push the target, Stunning them and other enemies hit for <bright>1.25</bright> seconds. Then slam them, dealing <physicaldamage> %i:scaleAD%150/225/360</physicaldamage> physical damage. After charging, Taunt nearby enemies.<br><br><TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.SelectedANDUpgradeTierIsActive\" activeStyle=\"bright\" inactiveStyle=\"Rules\">Heartsteel Upgrade:</TFTConditionalStyle> <TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.SelectedANDUpgradeTierIsActive\" inactiveStyle=\"Rules\">Gain <TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.SelectedANDUpgradeTierIsActive\" inactiveStyle=\"hide\"><tftbonus>25</tftbonus></TFTConditionalStyle><TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.SelectedANDUpgradeTierIsActive\" activeStyle=\"hide\"><rules>25</rules></TFTConditionalStyle> Armor and Magic Resist and deal <TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.SelectedANDUpgradeTierIsActive\" inactiveStyle=\"hide\"><physicaldamage> %i:scaleArmor%%i:scaleMR%50/75/120</physicaldamage></TFTConditionalStyle><TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.SelectedANDUpgradeTierIsActive\" activeStyle=\"hide\"><rules> %i:scaleArmor%%i:scaleMR%50/75/120</rules></TFTConditionalStyle> bonus physical damage on attack.</TFTConditionalStyle>",
+      "manaCost": 140,
+      "manaStart": 70,
+      "name": "In Your House!",
+      "plain_description": "Gain   550/650/800  Shield for  4  seconds. Charge and push the target, Stunning them and other enemies hit for  1.25  seconds. Then slam them, dealing   150/225/360  physical damage. After charging, Taunt nearby enemies.   Heartsteel Upgrade:   Gain   25    25   Armor and Magic Resist and deal    50/75/120     50/75/120   bonus physical damage on attack."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_ksante19"
+  },
+  "DA_LeeSin19": {
+    "id": "DA_LeeSin19",
+    "name": "Lee Sin",
+    "cost": 5,
+    "source_id": "DA_LeeSin19",
+    "aliases": [
+      "DA_LeeSin19"
+    ],
+    "base_stats": {
+      "health": 1300,
+      "armor": 70,
+      "magic_resist": 70,
+      "attack_damage": 60,
+      "attack_speed": 0.85,
+      "attack_range": 1,
+      "starting_mana": 0,
+      "max_mana": 50
+    },
+    "role_source": "DA_Role_AttackFighter",
+    "traits": [
+      "DA_Heavenscale19"
+    ],
+    "ability": {
+      "calculations": {
+        "PhysicalDamageCalc1": {
+          "displayValue": "215/340/10560",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "200/320/9900 × %i:scaleAD%"
+            },
+            {
+              "style": "physicaldamage",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "15/20/660 × %i:scaleAP%"
+            }
+          ],
+          "label": "Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            215,
+            340,
+            10560,
+            10560
+          ]
+        },
+        "PhysicalDamageCalc2": {
+          "displayValue": "290.25/459/14256",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "135% × 215/340/10560"
+            }
+          ],
+          "label": "Spin Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            290.25,
+            459,
+            14256,
+            14256
+          ]
+        },
+        "PhysicalDamageCalc3": {
+          "displayValue": "483.75/765/23760",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "225% × 215/340/10560"
+            }
+          ],
+          "label": "Punch Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            483.75,
+            765,
+            23760,
+            23760
+          ]
+        }
+      },
+      "description": "Unleash a devastating <tftbonus>2/2/99</tftbonus>-part combo attack, starting from Dragon Slam and performing moves in sequence. Subsequent casts increase the length of the combo.<br><br><bright>Dragon Slam:</bright> Deal <physicaldamage> %i:scaleAD%%i:scaleAP%215/340/10560</physicaldamage> physical damage to the target. Other enemies within <bright>2</bright> hexes take <physicaldamage>40%</physicaldamage> of the damage.<br><br><bright>Tempest Spin:</bright> Deal <physicaldamage> %i:scaleAD%%i:scaleAP%290.25/459/14256</physicaldamage> physical damage to the target, knocking them up for <bright>1</bright> second. Other enemies within <bright>1</bright> hex take <physicaldamage>50%</physicaldamage> of the damage.<br><br><bright>Celestial Punch:</bright> Deal <physicaldamage> %i:scaleAD%%i:scaleAP%483.75/765/23760</physicaldamage> physical damage to the target and mark them. If they are already marked, the punch strikes their core, dealing <tftbonus>400%</tftbonus> bonus true damage.",
+      "manaCost": 50,
+      "manaStart": 0,
+      "name": "Celestial Combo To Impress The Heavens",
+      "plain_description": "Unleash a devastating  2/2/99 -part combo attack, starting from Dragon Slam and performing moves in sequence. Subsequent casts increase the length of the combo.   Dragon Slam:  Deal   215/340/10560  physical damage to the target. Other enemies within  2  hexes take  40%  of the damage.   Tempest Spin:  Deal   290.25/459/14256  physical damage to the target, knocking them up for  1  second. Other enemies within  1  hex take  50%  of the damage.   Celestial Punch:  Deal   483.75/765/23760  physical damage to the target and mark them. If they are already marked, the punch strikes their core, dealing  400%  bonus true damage."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_leesin19"
+  },
+  "DA_Leona19": {
+    "id": "DA_Leona19",
+    "name": "Leona",
+    "cost": 4,
+    "source_id": "DA_Leona19",
+    "aliases": [
+      "DA_Leona19"
+    ],
+    "base_stats": {
+      "health": 1300,
+      "armor": 60,
+      "magic_resist": 60,
+      "attack_damage": 60,
+      "attack_speed": 0.65,
+      "attack_range": 1,
+      "starting_mana": 60,
+      "max_mana": 115
+    },
+    "role_source": "DA_Role_MagicTank",
+    "traits": [
+      "DA_KDA19",
+      "DA_Bodyguard19",
+      "DA_Manager19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "Gain <tftbonus> %i:scaleAP%625/775/2000</tftbonus> Shield for <bright>4</bright> seconds. Call down <bright>7</bright> beams of light on nearby enemies, each dealing <magicdamage> %i:scaleAP%50/75/1500</magicdamage> magic damage and reducing their target's Magic Resist by <bright>4</bright>.",
+      "manaCost": 115,
+      "manaStart": 60,
+      "name": "Coordinated Light Show",
+      "plain_description": "Gain   625/775/2000  Shield for  4  seconds. Call down  7  beams of light on nearby enemies, each dealing   50/75/1500  magic damage and reducing their target's Magic Resist by  4 ."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_leona19"
+  },
+  "DA_Lillia19": {
+    "id": "DA_Lillia19",
+    "name": "Lillia",
+    "cost": 1,
+    "source_id": "DA_Lillia19",
+    "aliases": [
+      "DA_Lillia19"
+    ],
+    "base_stats": {
+      "health": 700,
+      "armor": 40,
+      "magic_resist": 40,
+      "attack_damage": 45,
+      "attack_speed": 0.6,
+      "attack_range": 1,
+      "starting_mana": 40,
+      "max_mana": 100
+    },
+    "role_source": "DA_Role_MagicTank",
+    "traits": [
+      "DA_KDA19",
+      "DA_Bodyguard19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "Heal <scalehealth> %i:scaleAP%305/375/575</scalehealth> Health and strike the target, dealing <magicdamage> %i:scaleAP%120/180/270</magicdamage> magic damage to enemies in a 1 hex radius and <bright>10</bright>% <Keyword>Weakening</Keyword> them for <bright>5</bright> seconds. <br><br><Rules>Weaken: reduce Damage Amp</Rules>",
+      "manaCost": 100,
+      "manaStart": 40,
+      "name": "We Love You K/DA",
+      "plain_description": "Heal   305/375/575  Health and strike the target, dealing   120/180/270  magic damage to enemies in a 1 hex radius and  10 %  Weakening  them for  5  seconds.    Weaken: reduce Damage Amp"
+    },
+    "implementation_status": "unsupported",
+    "module": "da_lillia19"
+  },
+  "DA_Locke19": {
+    "id": "DA_Locke19",
+    "name": "Locke",
+    "cost": 4,
+    "source_id": "DA_Locke19",
+    "aliases": [
+      "DA_Locke19"
+    ],
+    "base_stats": {
+      "health": 0,
+      "armor": 65,
+      "magic_resist": 65,
+      "attack_damage": 10,
+      "attack_speed": 0.85,
+      "attack_range": 1,
+      "starting_mana": 0,
+      "max_mana": 25
+    },
+    "role_source": "DA_Role_MagicAssassin",
+    "traits": [
+      "DA_DemonVision19",
+      "DA_Swiftstriker19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "<bright>Passive:</bright> Attacks deal <magicdamage> %i:scaleAP%50/75/500</magicdamage> bonus magic damage. All damage Locke deals to enemies is increased by <bright>15%</bright> for each mark he has applied to them.<br><br><bright>Active:</bright> Hurl 3 Soul Nails at the furthest enemy within <bright>4</bright> hexes, each dealing <magicdamage> %i:scaleAP%15/22/400</magicdamage> magic damage and marking all enemies hit. Then, teleport to the enemy and deal <magicdamage> %i:scaleAP%125/185/2500</magicdamage> magic damage.",
+      "manaCost": 25,
+      "manaStart": 0,
+      "name": "Pursue Sin (The Soul Nail Song)",
+      "plain_description": "Passive:  Attacks deal   50/75/500  bonus magic damage. All damage Locke deals to enemies is increased by  15%  for each mark he has applied to them.   Active:  Hurl 3 Soul Nails at the furthest enemy within  4  hexes, each dealing   15/22/400  magic damage and marking all enemies hit. Then, teleport to the enemy and deal   125/185/2500  magic damage."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_locke19"
+  },
+  "DA_Lucian19": {
+    "id": "DA_Lucian19",
+    "name": "Lucian",
+    "cost": 2,
+    "source_id": "DA_Lucian19",
+    "aliases": [
+      "DA_Lucian19"
+    ],
+    "base_stats": {
+      "health": 550,
+      "armor": 30,
+      "magic_resist": 30,
+      "attack_damage": 30,
+      "attack_speed": 0.75,
+      "attack_range": 4,
+      "starting_mana": 0,
+      "max_mana": 20
+    },
+    "role_source": "DA_Role_AttackCaster",
+    "traits": [
+      "DA_Jazz19",
+      "DA_Hitmaker19",
+      "DA_Encore19"
+    ],
+    "ability": {
+      "calculations": {
+        "PhysicalDamageCalc1": {
+          "displayValue": "98/147/223",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "90/135/205 × %i:scaleAD%"
+            },
+            {
+              "style": "physicaldamage",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "8/12/18 × %i:scaleAP%"
+            }
+          ],
+          "label": "Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            98,
+            147,
+            223,
+            381
+          ]
+        }
+      },
+      "description": "Dash to a nearby hex, then fire 2 shots at target that each deal <physicaldamage> %i:scaleAD%%i:scaleAP%98/147/223</physicaldamage> physical damage.",
+      "manaCost": 20,
+      "manaStart": 0,
+      "name": "Relentless Pursuit",
+      "plain_description": "Dash to a nearby hex, then fire 2 shots at target that each deal   98/147/223  physical damage."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_lucian19"
+  },
+  "DA_Lulu19": {
+    "id": "DA_Lulu19",
+    "name": "Lulu",
+    "cost": 2,
+    "source_id": "DA_Lulu19",
+    "aliases": [
+      "DA_Lulu19"
+    ],
+    "base_stats": {
+      "health": 550,
+      "armor": 30,
+      "magic_resist": 30,
+      "attack_damage": 35,
+      "attack_speed": 0.75,
+      "attack_range": 4,
+      "starting_mana": 0,
+      "max_mana": 40
+    },
+    "role_source": "DA_Role_MagicCaster",
+    "traits": [
+      "DA_GlitterBomb19",
+      "DA_Choreographer19"
+    ],
+    "ability": {
+      "calculations": {
+        "AttackSpeedCalc1": {
+          "displayValue": "80%/90%/100%",
+          "formula": [
+            {
+              "style": "tftbonus",
+              "text": "35% + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "45%/55%/65% × %i:scaleAP%"
+            }
+          ],
+          "label": "Attack Speed",
+          "style": "tftbonus",
+          "type": "attackSpeed",
+          "value": [
+            0.8,
+            0.9,
+            1,
+            1.2
+          ]
+        }
+      },
+      "description": "Rotate between 2 effects:<br><br><Bright>Whimsy!:</Bright> Grant an ally <tftbonus> %i:scaleAP%80%/90%/100%</tftbonus> decaying Attack Speed and <magicdamage> %i:scaleAP%20/30/45</magicdamage> magic damage on hit for <bright>5</bright> seconds. <br><br><Bright>Wild Growth:</Bright> Increase an ally's Health by <scalehealth> %i:scaleAP%175/260/395</scalehealth> for <bright>5</bright> seconds. While active, adjacent enemies take <magicdamage> %i:scaleAP%20/30/45</magicdamage> magic damage each second.",
+      "manaCost": 40,
+      "manaStart": 0,
+      "name": "Hype Girl",
+      "plain_description": "Rotate between 2 effects:   Whimsy!:  Grant an ally   80%/90%/100%  decaying Attack Speed and   20/30/45  magic damage on hit for  5  seconds.    Wild Growth:  Increase an ally's Health by   175/260/395  for  5  seconds. While active, adjacent enemies take   20/30/45  magic damage each second."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_lulu19"
+  },
+  "DA_Lux19": {
+    "id": "DA_Lux19",
+    "name": "Lux",
+    "cost": 2,
+    "source_id": "DA_Lux19",
+    "aliases": [
+      "DA_Lux19"
+    ],
+    "base_stats": {
+      "health": 550,
+      "armor": 30,
+      "magic_resist": 30,
+      "attack_damage": 30,
+      "attack_speed": 0.75,
+      "attack_range": 4,
+      "starting_mana": 0,
+      "max_mana": 40
+    },
+    "role_source": "DA_Role_MagicCaster",
+    "traits": [
+      "DA_IonicSpark19",
+      "DA_Prodigy19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "Toss a prism into the air, then blast it with a beam of light. The beam splits, dealing <magicdamage> %i:scaleAP%300/450/675</magicdamage> magic damage to the target, and <magicdamage> %i:scaleAP%160/240/360</magicdamage> to another nearby enemy. For each one that dies, gain <bright>8</bright> Mana.",
+      "manaCost": 40,
+      "manaStart": 0,
+      "name": "Lux Lux Beam!",
+      "plain_description": "Toss a prism into the air, then blast it with a beam of light. The beam splits, dealing   300/450/675  magic damage to the target, and   160/240/360  to another nearby enemy. For each one that dies, gain  8  Mana."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_lux19"
+  },
+  "DA_Malzahar19": {
+    "id": "DA_Malzahar19",
+    "name": "Malzahar",
+    "cost": 3,
+    "source_id": "DA_Malzahar19",
+    "aliases": [
+      "DA_Malzahar19"
+    ],
+    "base_stats": {
+      "health": 800,
+      "armor": 35,
+      "magic_resist": 35,
+      "attack_damage": 35,
+      "attack_speed": 0.8,
+      "attack_range": 4,
+      "starting_mana": 0,
+      "max_mana": 55
+    },
+    "role_source": "DA_Role_MagicCaster",
+    "traits": [
+      "DA_Malzahar19_UniqueTrait",
+      "DA_Prodigy19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "Fire a beam at the target for <bright>2</bright> seconds, dealing <magicdamage> %i:scaleAP%275/415/660</magicdamage> magic damage. The energy rhythmically explodes 4 times, <bright>30</bright>% <keyword>Shredding</keyword> enemies in a <bright>1</bright> hex area for <bright>4</bright> seconds, and dealing <magicdamage> %i:scaleAP%36/54/86</magicdamage> magic damage each time.<br><br><rules>Shred: reduce Magic Resist</rules>",
+      "manaCost": 55,
+      "manaStart": 0,
+      "name": "Forbidden Cacophony",
+      "plain_description": "Fire a beam at the target for  2  seconds, dealing   275/415/660  magic damage. The energy rhythmically explodes 4 times,  30 %  Shredding  enemies in a  1  hex area for  4  seconds, and dealing   36/54/86  magic damage each time.   Shred: reduce Magic Resist"
+    },
+    "implementation_status": "unsupported",
+    "module": "da_malzahar19"
+  },
+  "DA_Mel19": {
+    "id": "DA_Mel19",
+    "name": "Mel",
+    "cost": 4,
+    "source_id": "DA_Mel19",
+    "aliases": [
+      "DA_Mel19"
+    ],
+    "base_stats": {
+      "health": 850,
+      "armor": 40,
+      "magic_resist": 40,
+      "attack_damage": 30,
+      "attack_speed": 0.8,
+      "attack_range": 4,
+      "starting_mana": 0,
+      "max_mana": 40
+    },
+    "role_source": "DA_Role_MagicCaster",
+    "traits": [
+      "DA_RnB19",
+      "DA_Arcanist19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "Fire <bright>30</bright> missiles split between the <bright>3</bright> closest enemies that each deal <magicdamage> %i:scaleAP%19/29/200</magicdamage> magic damage and apply a stack of Blues. For every <bright>3</bright> stacks of Blues, enemies take <tftbonus>5%</tftbonus> more damage from this Ability.",
+      "manaCost": 40,
+      "manaStart": 0,
+      "name": "Chain of Blues",
+      "plain_description": "Fire  30  missiles split between the  3  closest enemies that each deal   19/29/200  magic damage and apply a stack of Blues. For every  3  stacks of Blues, enemies take  5%  more damage from this Ability."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_mel19"
+  },
+  "DA_MissFortune19": {
+    "id": "DA_MissFortune19",
+    "name": "Miss Fortune",
+    "cost": 5,
+    "source_id": "DA_MissFortune19",
+    "aliases": [
+      "DA_MissFortune19"
+    ],
+    "base_stats": {
+      "health": 900,
+      "armor": 45,
+      "magic_resist": 45,
+      "attack_damage": 85,
+      "attack_speed": 0.85,
+      "attack_range": 4,
+      "starting_mana": 0,
+      "max_mana": 50
+    },
+    "role_source": "DA_Role_AttackCaster",
+    "traits": [
+      "DA_MissFortune19_UniqueTrait",
+      "DA_Hitmaker19"
+    ],
+    "ability": {
+      "calculations": {
+        "PhysicalDamageCalc1": {
+          "displayValue": "165/250/2245",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "150/225/1337 × %i:scaleAD%"
+            },
+            {
+              "style": "physicaldamage",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "15/25/908 × %i:scaleAP%"
+            }
+          ],
+          "label": "Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            165,
+            250,
+            2245,
+            10907
+          ]
+        }
+      },
+      "description": "Fire a pinball towards the target, dealing <physicaldamage> %i:scaleAD%%i:scaleAP%165/250/2245</physicaldamage> physical damage. After hitting an enemy, it continues bouncing until damaging enemies <bright>12</bright> times, reducing its damage by <bright>30%</bright> each hit. (Minimum damage: <bright>20%</bright>)",
+      "manaCost": 50,
+      "manaStart": 0,
+      "name": "Pinball Wizard",
+      "plain_description": "Fire a pinball towards the target, dealing   165/250/2245  physical damage. After hitting an enemy, it continues bouncing until damaging enemies  12  times, reducing its damage by  30%  each hit. (Minimum damage:  20% )"
+    },
+    "implementation_status": "unsupported",
+    "module": "da_missfortune19"
+  },
+  "DA_Mordekaiser19": {
+    "id": "DA_Mordekaiser19",
+    "name": "Mordekaiser",
+    "cost": 5,
+    "source_id": "DA_Mordekaiser19",
+    "aliases": [
+      "DA_Mordekaiser19"
+    ],
+    "base_stats": {
+      "health": 1250,
+      "armor": 65,
+      "magic_resist": 65,
+      "attack_damage": 75,
+      "attack_speed": 0.5,
+      "attack_range": 1,
+      "starting_mana": 0,
+      "max_mana": 60
+    },
+    "role_source": "DA_Role_MagicFighter",
+    "traits": [
+      "DA_Pentakill19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "Briefly gain <tftbonus>40%</tftbonus> Durability. Summon a claw that deals <magicdamage> %i:scaleAP%100/150/800</magicdamage> magic damage in a massive line. The <bright>4</bright> closest enemies take <magicdamage>25%</magicdamage> more damage and are pulled towards Mordekaiser.<br><br>For the rest of combat, gain <tftbonus>20%</tftbonus> Omnivamp, +<bright>1</bright> Attack Range, and replace attacks with a slam that deals <magicdamage> %i:scaleAP%315/500/3000</magicdamage> magic damage to the target and <magicdamage> %i:scaleAP%70/105/1500</magicdamage> damage to other enemies within <bright>2</bright> hexes.",
+      "manaCost": 60,
+      "manaStart": 0,
+      "name": "Hand of Doom",
+      "plain_description": "Briefly gain  40%  Durability. Summon a claw that deals   100/150/800  magic damage in a massive line. The  4  closest enemies take  25%  more damage and are pulled towards Mordekaiser.  For the rest of combat, gain  20%  Omnivamp, + 1  Attack Range, and replace attacks with a slam that deals   315/500/3000  magic damage to the target and   70/105/1500  damage to other enemies within  2  hexes."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_mordekaiser19"
+  },
+  "DA_Nasus19": {
+    "id": "DA_Nasus19",
+    "name": "Nasus",
+    "cost": 2,
+    "source_id": "DA_Nasus19",
+    "aliases": [
+      "DA_Nasus19"
+    ],
+    "base_stats": {
+      "health": 950,
+      "armor": 45,
+      "magic_resist": 45,
+      "attack_damage": 50,
+      "attack_speed": 0.6,
+      "attack_range": 1,
+      "starting_mana": 25,
+      "max_mana": 75
+    },
+    "role_source": "DA_Role_MagicTank",
+    "traits": [
+      "DA_Virtuosos19",
+      "DA_Bodyguard19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "Create a magnificent <bright>2</bright> hex field that lasts <bright>5</bright> seconds. While active, heal <scalehealth> %i:scaleAP%100/130/225</scalehealth> each second and allies within the field heal <scalehealth> %i:scaleAP%20/30/50</scalehealth>. Enemies take <magicdamage> %i:scaleAP%30/45/70</magicdamage> magic damage and are <keyword>Captivated</keyword> if they have less max Health than Nasus.<br><br><Rules>Captivated enemies grant bonuses to Classical champions.</Rules>",
+      "manaCost": 75,
+      "manaStart": 25,
+      "name": "Patron of the Arts",
+      "plain_description": "Create a magnificent  2  hex field that lasts  5  seconds. While active, heal   100/130/225  each second and allies within the field heal   20/30/50 . Enemies take   30/45/70  magic damage and are  Captivated  if they have less max Health than Nasus.   Captivated enemies grant bonuses to Classical champions."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_nasus19"
+  },
+  "DA_Neeko19": {
+    "id": "DA_Neeko19",
+    "name": "Neeko",
+    "cost": 1,
+    "source_id": "DA_Neeko19",
+    "aliases": [
+      "DA_Neeko19"
+    ],
+    "base_stats": {
+      "health": 500,
+      "armor": 25,
+      "magic_resist": 25,
+      "attack_damage": 30,
+      "attack_speed": 0.7,
+      "attack_range": 4,
+      "starting_mana": 0,
+      "max_mana": 40
+    },
+    "role_source": "DA_Role_MagicCaster",
+    "traits": [
+      "DA_KDA19",
+      "DA_Encore19",
+      "DA_Prodigy19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "Convene the K/DA fan club, throwing <bright>3</bright> confetti streams at the target that each deal <magicdamage> %i:scaleAP%70/105/155</magicdamage> magic damage. If they kill, permanently gain <tftbonus>1%</tftbonus> Ability Power.<br><br><Rules>Current Bonus: </Rules><rules>0</rules> <Rules>Ability Power</Rules>",
+      "manaCost": 40,
+      "manaStart": 0,
+      "name": "K/DA Fan Club",
+      "plain_description": "Convene the K/DA fan club, throwing  3  confetti streams at the target that each deal   70/105/155  magic damage. If they kill, permanently gain  1%  Ability Power.   Current Bonus:   0   Ability Power"
+    },
+    "implementation_status": "unsupported",
+    "module": "da_neeko19"
+  },
+  "DA_Nidalee19": {
+    "id": "DA_Nidalee19",
+    "name": "Nidalee",
+    "cost": 5,
+    "source_id": "DA_Nidalee19",
+    "aliases": [
+      "DA_Nidalee19"
+    ],
+    "base_stats": {
+      "health": 1200,
+      "armor": 65,
+      "magic_resist": 65,
+      "attack_damage": 50,
+      "attack_speed": 0.8,
+      "attack_range": 6,
+      "starting_mana": 20,
+      "max_mana": 45
+    },
+    "role_source": "DA_Role_MagicFighter",
+    "traits": [
+      "DA_Nidalee19_UniqueTrait",
+      "DA_Choreographer19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "<bright>Pounce Party:</bright> Pounce <bright>4</bright> times on enemies, dealing <magicdamage> %i:scaleAP%150/225/2000</magicdamage> magic damage, increased by <bright>40%</bright> each pounce.<br><br><bright>Dance of Life: </bright>Heal <scalehealth> %i:scaleAP%350/525/2000</scalehealth>. Hurl a javelin at the target, dealing <magicdamage> %i:scaleAP%360/540/3000</magicdamage> magic damage and scattering <bright>3</bright> flowers around them. Flowers deal <magicdamage> %i:scaleAP%80/120/500</magicdamage> magic damage to enemies in a <bright>1</bright> Hex radius after a brief delay.<br><br><Rules>Casts Pounce Party in Cougar Form and Dance of Life in Human form.</Rules>",
+      "manaCost": 45,
+      "manaStart": 20,
+      "name": "Pounce Party/Dance of Life",
+      "plain_description": "Pounce Party:  Pounce  4  times on enemies, dealing   150/225/2000  magic damage, increased by  40%  each pounce.   Dance of Life:  Heal   350/525/2000 . Hurl a javelin at the target, dealing   360/540/3000  magic damage and scattering  3  flowers around them. Flowers deal   80/120/500  magic damage to enemies in a  1  Hex radius after a brief delay.   Casts Pounce Party in Cougar Form and Dance of Life in Human form."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_nidalee19"
+  },
+  "DA_Nunu19": {
+    "id": "DA_Nunu19",
+    "name": "Nunu & Willump",
+    "cost": 5,
+    "source_id": "DA_Nunu19",
+    "aliases": [
+      "DA_Nunu19"
+    ],
+    "base_stats": {
+      "health": 1200,
+      "armor": 60,
+      "magic_resist": 60,
+      "attack_damage": 15,
+      "attack_speed": 0.5,
+      "attack_range": 1,
+      "starting_mana": 20,
+      "max_mana": 75
+    },
+    "role_source": "DA_Role_MagicSpecialist",
+    "traits": [
+      "DA_Nunu19_UniqueTrait",
+      "DA_Frontman19"
+    ],
+    "ability": {
+      "calculations": {
+        "MagicDamageCalc1": {
+          "displayValue": "156/234/4500",
+          "formula": [
+            {
+              "style": "magicdamage",
+              "text": "120/180/1500 × %i:scaleAP%"
+            }
+          ],
+          "label": "Damage",
+          "style": "magicdamage",
+          "type": "magicDamage",
+          "value": [
+            156,
+            234,
+            4500,
+            6000
+          ]
+        }
+      },
+      "description": "<Bright>Passive:</Bright> Gain <tftbonus>10</tftbonus> Mana Regen. Slowly roll around a disco ball, dealing <magicdamage> %i:scaleAP%156/234/4500</magicdamage> magic damage to all enemies it passes through.<br><br><Bright>Active:</Bright> For the rest of combat, move faster and increase the size and damage of the disco ball by <tftbonus>30%</tftbonus>.",
+      "manaCost": 75,
+      "manaStart": 20,
+      "name": "It's the Time to Disco!",
+      "plain_description": "Passive:  Gain  10  Mana Regen. Slowly roll around a disco ball, dealing   156/234/4500  magic damage to all enemies it passes through.   Active:  For the rest of combat, move faster and increase the size and damage of the disco ball by  30% ."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_nunu19"
+  },
+  "DA_Olaf19": {
+    "id": "DA_Olaf19",
+    "name": "Olaf",
+    "cost": 1,
+    "source_id": "DA_Olaf19",
+    "aliases": [
+      "DA_Olaf19"
+    ],
+    "base_stats": {
+      "health": 650,
+      "armor": 40,
+      "magic_resist": 40,
+      "attack_damage": 60,
+      "attack_speed": 0.6,
+      "attack_range": 1,
+      "starting_mana": 0,
+      "max_mana": 0
+    },
+    "role_source": "DA_Role_AttackTank_Manaless",
+    "traits": [
+      "DA_Pentakill19",
+      "DA_DemonVision19",
+      "DA_Juggernaut19"
+    ],
+    "ability": {
+      "calculations": {
+        "HealthCalc1": {
+          "displayValue": "18.5/22.5/31.5",
+          "formula": [
+            {
+              "style": "scalehealth",
+              "text": "1% × %i:scaleHealth%"
+            },
+            {
+              "style": "scalehealth",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "12/16/25 × %i:scaleAP%"
+            }
+          ],
+          "label": "Heal",
+          "style": "scalehealth",
+          "type": "healing",
+          "value": [
+            18.5,
+            22.5,
+            31.5,
+            40.5
+          ]
+        }
+      },
+      "description": "<Bright>Passive:</Bright> On attack, heal <scalehealth> %i:scaleHealth%%i:scaleAP%18.5/22.5/31.5</scalehealth>. <br><br>On death, instead heal to full and gain <tftbonus>100%</tftbonus> Attack Speed, but continuously lose <bright>22%</bright> max Health each second.",
+      "manaCost": 0,
+      "manaStart": 0,
+      "name": "Ragnarok 'n' Roll",
+      "plain_description": "Passive:  On attack, heal   18.5/22.5/31.5 .   On death, instead heal to full and gain  100%  Attack Speed, but continuously lose  22%  max Health each second."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_olaf19"
+  },
+  "DA_Pyke19": {
+    "id": "DA_Pyke19",
+    "name": "Pyke",
+    "cost": 5,
+    "source_id": "DA_Pyke19",
+    "aliases": [
+      "DA_Pyke19"
+    ],
+    "base_stats": {
+      "health": 1200,
+      "armor": 65,
+      "magic_resist": 65,
+      "attack_damage": 70,
+      "attack_speed": 0.85,
+      "attack_range": 1,
+      "starting_mana": 0,
+      "max_mana": 30
+    },
+    "role_source": "DA_Role_AttackFighter",
+    "traits": [
+      "DA_DemonVision19",
+      "DA_Renegade19"
+    ],
+    "ability": {
+      "calculations": {
+        "GenericCalc1": {
+          "displayValue": "10%/10%/93%",
+          "formula": [
+            {
+              "style": "tftbonus",
+              "text": "8% + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "2%/2%/85% × %i:scaleAP%"
+            }
+          ],
+          "label": "Execute Threshold",
+          "style": "tftbonus",
+          "type": "generic",
+          "value": [
+            0.1,
+            0.1,
+            0.93,
+            0.93
+          ]
+        }
+      },
+      "description": "<Bright>Passive:</Bright> Whenever an enemy drops below <tftbonus> %i:scaleAP%10%/10%/93%</tftbonus> max Health, instantly cast on them, then dash back to the current target.<br><br><Bright>Active:</Bright> Deal <physicaldamage> %i:scaleAD%300/470/4000</physicaldamage> physical damage to the target and <physicaldamage> %i:scaleAD%90/135/800</physicaldamage> to all other enemies in an X shape. Execute any enemies below <tftbonus> %i:scaleAP%10%/10%/93%</tftbonus> Health.",
+      "manaCost": 30,
+      "manaStart": 0,
+      "name": "Execute Gon' Give it to Ya",
+      "plain_description": "Passive:  Whenever an enemy drops below   10%/10%/93%  max Health, instantly cast on them, then dash back to the current target.   Active:  Deal   300/470/4000  physical damage to the target and   90/135/800  to all other enemies in an X shape. Execute any enemies below   10%/10%/93%  Health."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_pyke19"
+  },
+  "DA_Qiyana19": {
+    "id": "DA_Qiyana19",
+    "name": "Qiyana",
+    "cost": 2,
+    "source_id": "DA_Qiyana19",
+    "aliases": [
+      "DA_Qiyana19"
+    ],
+    "base_stats": {
+      "health": 750,
+      "armor": 40,
+      "magic_resist": 40,
+      "attack_damage": 45,
+      "attack_speed": 0.8,
+      "attack_range": 1,
+      "starting_mana": 0,
+      "max_mana": 40
+    },
+    "role_source": "DA_Role_AttackFighter",
+    "traits": [
+      "DA_TrueDamage19",
+      "DA_Renegade19"
+    ],
+    "ability": {
+      "calculations": {
+        "PhysicalDamageCalc1": {
+          "displayValue": "240/360/545",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "210/315/475 × %i:scaleAD%"
+            },
+            {
+              "style": "physicaldamage",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "30/45/70 × %i:scaleAP%"
+            }
+          ],
+          "label": "Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            240,
+            360,
+            545,
+            925
+          ]
+        },
+        "PhysicalDamageCalc2": {
+          "displayValue": "120/180/272.5",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "50% × 240/360/545"
+            }
+          ],
+          "label": "Secondary Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            120,
+            180,
+            272.5,
+            462.5
+          ]
+        }
+      },
+      "description": "<bright>Passive:</bright> Qiyana's ring changes color periodically, giving her Ability bonus effects.<br><br><bright>Active:</bright> Dash to strike enemies in a line, dealing <physicaldamage> %i:scaleAD%%i:scaleAP%240/360/545</physicaldamage> physical damage to the target and <physicaldamage> %i:scaleAD%%i:scaleAP%120/180/272.5</physicaldamage> to other enemies hit.<br><br><colorPhysical>Red:</colorPhysical> Deal <bright>20%</bright> bonus damage.<br><colorHealth>Green:</colorHealth> Heal for <bright>20%</bright> of damage dealt.<br><colorMagic>Blue:</colorMagic> Refund <bright>10</bright> Mana.<br><colorStat>Gold:</colorStat> Gain <bright>1</bright> gold and randomly use another effect. <Rules>(Gold Gained:</Rules> <rules>0</rules><Rules>)</Rules>",
+      "manaCost": 40,
+      "manaStart": 0,
+      "name": "Shuffled Playlist",
+      "plain_description": "Passive:  Qiyana's ring changes color periodically, giving her Ability bonus effects.   Active:  Dash to strike enemies in a line, dealing   240/360/545  physical damage to the target and   120/180/272.5  to other enemies hit.   Red:  Deal  20%  bonus damage.  Green:  Heal for  20%  of damage dealt.  Blue:  Refund  10  Mana.  Gold:  Gain  1  gold and randomly use another effect.  (Gold Gained:   0  )"
+    },
+    "implementation_status": "unsupported",
+    "module": "da_qiyana19"
+  },
+  "DA_Rakan19": {
+    "id": "DA_Rakan19",
+    "name": "Rakan",
+    "cost": 7,
+    "source_id": "DA_Rakan19",
+    "aliases": [
+      "DA_Rakan19"
+    ],
+    "base_stats": {
+      "health": 1450,
+      "armor": 80,
+      "magic_resist": 80,
+      "attack_damage": 65,
+      "attack_speed": 0.9,
+      "attack_range": 2,
+      "starting_mana": 0,
+      "max_mana": 55
+    },
+    "role_source": "DA_Role_MagicAssassin",
+    "traits": [
+      "DA_Rakan19_UniqueTrait",
+      "DA_Choreographer19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "Dash to a nearby group of enemies, then fling <bright>8</bright> feathers split amongst enemies within 1 hex, each dealing <magicdamage> %i:scaleAP%125/210/2400</magicdamage> magic damage.<br><br>The main Rakan hits enemies within 2 hexes and briefly knocks up them up.",
+      "manaCost": 55,
+      "manaStart": 0,
+      "name": "Fly like a Peacock",
+      "plain_description": "Dash to a nearby group of enemies, then fling  8  feathers split amongst enemies within 1 hex, each dealing   125/210/2400  magic damage.  The main Rakan hits enemies within 2 hexes and briefly knocks up them up."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_rakan19"
+  },
+  "DA_Rell19": {
+    "id": "DA_Rell19",
+    "name": "Rell",
+    "cost": 5,
+    "source_id": "DA_Rell19",
+    "aliases": [
+      "DA_Rell19"
+    ],
+    "base_stats": {
+      "health": 1400,
+      "armor": 65,
+      "magic_resist": 65,
+      "attack_damage": 50,
+      "attack_speed": 0.7,
+      "attack_range": 1,
+      "starting_mana": 40,
+      "max_mana": 100
+    },
+    "role_source": "DA_Role_MagicTank",
+    "traits": [
+      "DA_RnB19",
+      "DA_Rell19_UniqueTrait"
+    ],
+    "ability": {
+      "calculations": {
+        "MagicDamageCalc1": {
+          "displayValue": "104/156/1950",
+          "formula": [
+            {
+              "style": "magicdamage",
+              "text": "80%/120%/1500% × %i:scaleArmor%"
+            },
+            {
+              "style": "magicdamage",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "80%/120%/1500% × %i:scaleMR%"
+            }
+          ],
+          "label": "Wave Damage",
+          "style": "magicdamage",
+          "type": "magicDamage",
+          "value": [
+            104,
+            156,
+            1950,
+            1950
+          ]
+        },
+        "MagicDamageCalc2": {
+          "displayValue": "187.2/280.8/39000",
+          "formula": [
+            {
+              "style": "magicdamage",
+              "text": "180%/180%/2000% × 104/156/1950"
+            }
+          ],
+          "label": "Slam Split Damage",
+          "style": "magicdamage",
+          "type": "magicDamage",
+          "value": [
+            187.2,
+            280.8,
+            39000,
+            39000
+          ]
+        },
+        "MagicDamageCalc3": {
+          "displayValue": "124.8/187.2/39000",
+          "formula": [
+            {
+              "style": "magicdamage",
+              "text": "120%/120%/2000% × 104/156/1950"
+            }
+          ],
+          "label": "Slam Center Damage",
+          "style": "magicdamage",
+          "type": "magicDamage",
+          "value": [
+            124.8,
+            187.2,
+            39000,
+            39000
+          ]
+        }
+      },
+      "description": "<Bright>Rhythm Blaster:</Bright> For <bright>4</bright> seconds, gain <tftbonus> %i:scaleAP%650/800/2000</tftbonus> Shield and summon 3 speakers. Each second, they blast a wave of sound, dealing <magicdamage> %i:scaleArmor%%i:scaleMR%104/156/1950</magicdamage> magic damage to enemies hit.<br><br><Bright>Metal Pony Club:</Bright> Slam into a crowd of enemies, dealing <magicdamage> %i:scaleArmor%%i:scaleMR%124.8/187.2/39000</magicdamage> magic damage to the center enemy and <magicdamage> %i:scaleArmor%%i:scaleMR%187.2/280.8/39000</magicdamage> damage split among enemies within 2 hexes.<br><br><rules>Casts Rhythm Blaster while unmounted and Metal Pony Club while mounted.</rules>",
+      "manaCost": 100,
+      "manaStart": 40,
+      "name": "Rhythm Blaster / Metal Pony Club",
+      "plain_description": "Rhythm Blaster:  For  4  seconds, gain   650/800/2000  Shield and summon 3 speakers. Each second, they blast a wave of sound, dealing   104/156/1950  magic damage to enemies hit.   Metal Pony Club:  Slam into a crowd of enemies, dealing   124.8/187.2/39000  magic damage to the center enemy and   187.2/280.8/39000  damage split among enemies within 2 hexes.   Casts Rhythm Blaster while unmounted and Metal Pony Club while mounted."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_rell19"
+  },
+  "DA_RenataGlasc19": {
+    "id": "DA_RenataGlasc19",
+    "name": "Renata Glasc",
+    "cost": 2,
+    "source_id": "DA_RenataGlasc19",
+    "aliases": [
+      "DA_RenataGlasc19"
+    ],
+    "base_stats": {
+      "health": 550,
+      "armor": 30,
+      "magic_resist": 30,
+      "attack_damage": 30,
+      "attack_speed": 0.75,
+      "attack_range": 4,
+      "starting_mana": 0,
+      "max_mana": 45
+    },
+    "role_source": "DA_Role_MagicCaster",
+    "traits": [
+      "DA_Virtuosos19",
+      "DA_Choreographer19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "Fire a musical bar at the target, applying <bright>2</bright> stacks of Toxin. Toxin stacks deal <magicdamage> %i:scaleAP%160/240/580</magicdamage> magic damage over <bright>15</bright> seconds. Additionally, apply <bright>1</bright> stack of Toxin to <bright>2</bright> nearby enemies, prioritizing unpoisoned enemies. <br><br>Enemies are <keyword>Captivated</keyword> for <bright>3</bright> seconds upon Toxin application, increased to <bright>6</bright> seconds if their star level is less than Renata's.<br><br><Rules>Captivated enemies grant bonuses to Classical champions.</Rules>",
+      "manaCost": 45,
+      "manaStart": 0,
+      "name": "Hostile Measures",
+      "plain_description": "Fire a musical bar at the target, applying  2  stacks of Toxin. Toxin stacks deal   160/240/580  magic damage over  15  seconds. Additionally, apply  1  stack of Toxin to  2  nearby enemies, prioritizing unpoisoned enemies.   Enemies are  Captivated  for  3  seconds upon Toxin application, increased to  6  seconds if their star level is less than Renata's.   Captivated enemies grant bonuses to Classical champions."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_renataglasc19"
+  },
+  "DA_Renekton19": {
+    "id": "DA_Renekton19",
+    "name": "Renekton",
+    "cost": 2,
+    "source_id": "DA_Renekton19",
+    "aliases": [
+      "DA_Renekton19"
+    ],
+    "base_stats": {
+      "health": 950,
+      "armor": 40,
+      "magic_resist": 40,
+      "attack_damage": 50,
+      "attack_speed": 0.65,
+      "attack_range": 1,
+      "starting_mana": 60,
+      "max_mana": 110
+    },
+    "role_source": "DA_Role_AttackTank",
+    "traits": [
+      "DA_OceanSong19",
+      "DA_Frontman19"
+    ],
+    "ability": {
+      "calculations": {
+        "PhysicalDamageCalc1": {
+          "displayValue": "176/221/316",
+          "formula": [
+            {
+              "style": "scalehealth",
+              "text": "8% × %i:scaleHealth%"
+            },
+            {
+              "style": "physicaldamage",
+              "text": " + "
+            },
+            {
+              "style": "physicaldamage",
+              "text": "100/145/240 × %i:scaleAD%"
+            }
+          ],
+          "label": "Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            176,
+            221,
+            316,
+            376
+          ]
+        }
+      },
+      "description": "Grow larger, gaining <scalehealth> %i:scaleAP%180/230/325</scalehealth> max Health for the rest of combat. Then spin, dealing <physicaldamage> %i:scaleHealth%%i:scaleAD%176/221/316</physicaldamage> physical damage to adjacent enemies.",
+      "manaCost": 110,
+      "manaStart": 60,
+      "name": "Crocodile Rock",
+      "plain_description": "Grow larger, gaining   180/230/325  max Health for the rest of combat. Then spin, dealing   176/221/316  physical damage to adjacent enemies."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_renekton19"
+  },
+  "DA_Samira19": {
+    "id": "DA_Samira19",
+    "name": "Samira",
+    "cost": 2,
+    "source_id": "DA_Samira19",
+    "aliases": [
+      "DA_Samira19"
+    ],
+    "base_stats": {
+      "health": 550,
+      "armor": 30,
+      "magic_resist": 30,
+      "attack_damage": 42,
+      "attack_speed": 0.75,
+      "attack_range": 4,
+      "starting_mana": 0,
+      "max_mana": 55
+    },
+    "role_source": "DA_Role_AttackCaster",
+    "traits": [
+      "DA_Virtuosos19",
+      "DA_Renegade19",
+      "DA_Trickshot19"
+    ],
+    "ability": {
+      "calculations": {
+        "PhysicalDamageCalc1": {
+          "displayValue": "35/53/79",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "31/47/70 × %i:scaleAD%"
+            },
+            {
+              "style": "physicaldamage",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "4/6/9 × %i:scaleAP%"
+            }
+          ],
+          "label": "Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            35,
+            53,
+            79,
+            134
+          ]
+        }
+      },
+      "description": "<bright>Passive:</bright> When Samira critically strikes an enemy, they become <keyword>Captivated</keyword> for <bright>7</bright> seconds.<br><br><bright>Active:</bright> Fire <bright>10</bright> bullets at the current target, each dealing <physicaldamage> %i:scaleAD%%i:scaleAP%35/53/79</physicaldamage> damage.<br><br><Rules>Captivated enemies grant bonuses to Classical champions.</Rules>",
+      "manaCost": 55,
+      "manaStart": 0,
+      "name": "Bullets N' Roses",
+      "plain_description": "Passive:  When Samira critically strikes an enemy, they become  Captivated  for  7  seconds.   Active:  Fire  10  bullets at the current target, each dealing   35/53/79  damage.   Captivated enemies grant bonuses to Classical champions."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_samira19"
+  },
+  "DA_Senna19": {
+    "id": "DA_Senna19",
+    "name": "Senna",
+    "cost": 3,
+    "source_id": "DA_Senna19",
+    "aliases": [
+      "DA_Senna19"
+    ],
+    "base_stats": {
+      "health": 650,
+      "armor": 35,
+      "magic_resist": 35,
+      "attack_damage": 55,
+      "attack_speed": 0.75,
+      "attack_range": 4,
+      "starting_mana": 0,
+      "max_mana": 20
+    },
+    "role_source": "DA_Role_AttackCaster",
+    "traits": [
+      "DA_TrueDamage19",
+      "DA_Hitmaker19"
+    ],
+    "ability": {
+      "calculations": {
+        "PhysicalDamageCalc1": {
+          "displayValue": "200/300/510",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "175/265/450 × %i:scaleAD%"
+            },
+            {
+              "style": "physicaldamage",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "25/35/60 × %i:scaleAP%"
+            }
+          ],
+          "label": "Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            200,
+            300,
+            510,
+            865
+          ]
+        },
+        "PhysicalDamageCalc2": {
+          "displayValue": "300/450/765",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "150% × 200/300/510"
+            }
+          ],
+          "label": "Detonation Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            300,
+            450,
+            765,
+            1297.5
+          ]
+        }
+      },
+      "description": "Blast the target, dealing <physicaldamage> %i:scaleAD%%i:scaleAP%200/300/510</physicaldamage> physical damage and marking them. If they are marked, detonate it instead, dealing <physicaldamage> %i:scaleAD%%i:scaleAP%300/450/765</physicaldamage> damage.<br><br>On detonation or killing a marked enemy, gain <tftbonus>8%</tftbonus> Damage Amp until the end of combat.",
+      "manaCost": 20,
+      "manaStart": 0,
+      "name": "Reverberation Devastation",
+      "plain_description": "Blast the target, dealing   200/300/510  physical damage and marking them. If they are marked, detonate it instead, dealing   300/450/765  damage.  On detonation or killing a marked enemy, gain  8%  Damage Amp until the end of combat."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_senna19"
+  },
+  "DA_Seraphine19_Indie": {
+    "id": "DA_Seraphine19_Indie",
+    "name": "Seraphine",
+    "cost": 2,
+    "source_id": "DA_SeraphineIndie19",
+    "aliases": [
+      "DA_SeraphineIndie19"
+    ],
+    "base_stats": {
+      "health": 700,
+      "armor": 30,
+      "magic_resist": 30,
+      "attack_damage": 30,
+      "attack_speed": 0.75,
+      "attack_range": 4,
+      "starting_mana": 0,
+      "max_mana": 50
+    },
+    "role_source": "DA_Role_MagicCaster",
+    "traits": [
+      "DA_Seraphine19_IndieTrait"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "<bright>Indie:</bright> Release a stream of notes at the target while posing for the fans, dealing <magicdamage> %i:scaleAP%550/825/1160</magicdamage> magic damage over 2.5 seconds.<br><br><dim>Rising Star: Release bonus notes at nearby enemies.</dim><br><br><dim>Superstar: Toss high notes at every enemy.</dim>",
+      "manaCost": 50,
+      "manaStart": 0,
+      "name": "Livestream of Note",
+      "plain_description": "Indie:  Release a stream of notes at the target while posing for the fans, dealing   550/825/1160  magic damage over 2.5 seconds.   Rising Star: Release bonus notes at nearby enemies.    Superstar: Toss high notes at every enemy."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_seraphine19_indie"
+  },
+  "DA_Sett19": {
+    "id": "DA_Sett19",
+    "name": "Sett",
+    "cost": 1,
+    "source_id": "DA_Sett19",
+    "aliases": [
+      "DA_Sett19"
+    ],
+    "base_stats": {
+      "health": 700,
+      "armor": 30,
+      "magic_resist": 30,
+      "attack_damage": 45,
+      "attack_speed": 0.6,
+      "attack_range": 1,
+      "starting_mana": 30,
+      "max_mana": 90
+    },
+    "role_source": "DA_Role_AttackTank",
+    "traits": [
+      "DA_Heartsteel19",
+      "DA_Frontman19"
+    ],
+    "ability": {
+      "calculations": {
+        "HealthCalc1": {
+          "displayValue": "228/238/248",
+          "formula": [
+            {
+              "style": "scalehealth",
+              "text": "4% × %i:scaleHealth%"
+            },
+            {
+              "style": "scalehealth",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "200/210/220 × %i:scaleAP%"
+            }
+          ],
+          "label": "Heal",
+          "style": "scalehealth",
+          "type": "healing",
+          "value": [
+            228,
+            238,
+            248,
+            258
+          ]
+        },
+        "PhysicalDamageCalc1": {
+          "displayValue": "49",
+          "formula": [
+            {
+              "style": "scalehealth",
+              "text": "7% × %i:scaleHealth%"
+            }
+          ],
+          "label": "Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            49,
+            49,
+            49,
+            49
+          ]
+        }
+      },
+      "description": "<bright>Passive:</bright> Gain <tftbonus>30%</tftbonus> more max Health from all sources.<br><br><bright>Active:</bright> Heal <scalehealth> %i:scaleAP%%i:scaleHealth%228/238/248</scalehealth>. Strike the target twice, dealing <physicaldamage> %i:scaleHealth%49</physicaldamage> physical damage on each hit.<br><br><TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.SelectedANDUpgradeTierIsActive\" activeStyle=\"bright\" inactiveStyle=\"Rules\">Heartsteel Upgrade:</TFTConditionalStyle> <TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.SelectedANDUpgradeTierIsActive\" inactiveStyle=\"Rules\">Every 4 seconds, heal 4% max Health, increased by up to 100% based on missing Health.</TFTConditionalStyle>",
+      "manaCost": 90,
+      "manaStart": 30,
+      "name": "Live My Life",
+      "plain_description": "Passive:  Gain  30%  more max Health from all sources.   Active:  Heal   228/238/248 . Strike the target twice, dealing   49  physical damage on each hit.   Heartsteel Upgrade:   Every 4 seconds, heal 4% max Health, increased by up to 100% based on missing Health."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_sett19"
+  },
+  "DA_Shyvana19": {
+    "id": "DA_Shyvana19",
+    "name": "Shyvana",
+    "cost": 4,
+    "source_id": "DA_Shyvana19",
+    "aliases": [
+      "DA_Shyvana19"
+    ],
+    "base_stats": {
+      "health": 0,
+      "armor": 60,
+      "magic_resist": 60,
+      "attack_damage": 55,
+      "attack_speed": 0.65,
+      "attack_range": 1,
+      "starting_mana": 40,
+      "max_mana": 100
+    },
+    "role_source": "DA_Role_MagicTank",
+    "traits": [
+      "DA_IonicSpark19",
+      "DA_Frontman19"
+    ],
+    "ability": {
+      "calculations": {
+        "ShieldCalc1": {
+          "displayValue": "360/410/1010",
+          "formula": [
+            {
+              "style": "scalehealth",
+              "text": "10% × %i:scaleHealth%"
+            },
+            {
+              "style": "tftbonus",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "350/400/1000 × %i:scaleAP%"
+            }
+          ],
+          "label": "Shield",
+          "style": "tftbonus",
+          "type": "shield",
+          "value": [
+            360,
+            410,
+            1010,
+            1210
+          ]
+        }
+      },
+      "description": "<Bright>Passive:</Bright> At <bright>70%</bright> Health, transform into Dragon Form. While transformed, gain <scalehealth>250</scalehealth> max Health, <tftbonus>150%</tftbonus> Attack Speed, and every 3rd attacks deals <magicdamage> %i:scaleAP%100/150/3000</magicdamage> bonus magic damage in a 1 hex area.<br><br><Bright>Active:</Bright> Gain <tftbonus> %i:scaleHealth%%i:scaleAP%360/410/1010</tftbonus> Shield for <bright>4</bright> seconds.",
+      "manaCost": 100,
+      "manaStart": 40,
+      "name": "Dragon Force",
+      "plain_description": "Passive:  At  70%  Health, transform into Dragon Form. While transformed, gain  250  max Health,  150%  Attack Speed, and every 3rd attacks deals   100/150/3000  bonus magic damage in a 1 hex area.   Active:  Gain   360/410/1010  Shield for  4  seconds."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_shyvana19"
+  },
+  "DA_Smeech19": {
+    "id": "DA_Smeech19",
+    "name": "Smeech",
+    "cost": 7,
+    "source_id": "DA_Smeech19",
+    "aliases": [
+      "DA_Smeech19"
+    ],
+    "base_stats": {
+      "health": 1300,
+      "armor": 65,
+      "magic_resist": 65,
+      "attack_damage": 70,
+      "attack_speed": 0.9,
+      "attack_range": 1,
+      "starting_mana": 0,
+      "max_mana": 4
+    },
+    "role_source": "DA_Role_AttackSpecialist_Time",
+    "traits": [
+      "DA_Jazz19",
+      "DA_Mosher19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "<Bright>Passive:</Bright> Gain between <bright>1</bright> and <bright>4</bright> Beats per attack. Every <bright>4</bright> seconds, cast.<br><br><Bright>Active:</Bright> Gain <tftbonus> %i:scaleAP%200/300/40000</tftbonus> Shield for <bright>3</bright> seconds and deal <physicaldamage> %i:scaleAD%225/350/6600</physicaldamage> physical damage to all enemies within 2 hexes. Then strike the current target <bright>4</bright> times, each dealing <physicaldamage> %i:scaleAD%200/300/2600</physicaldamage> physical damage + <physicaldamage> %i:scaleAD%10/15/350</physicaldamage> per Beat.<br><br>After unleashing <tftbonus>15</tftbonus> Beats, gain an emblem of a trait you don't have active and increase the number of Beats required.<br><br><rules>(Unleashed Beats: </rules><rules>0</rules><rules>/</rules><rules>15</rules><rules>)</rules>",
+      "manaCost": 4,
+      "manaStart": 0,
+      "name": "Upswing",
+      "plain_description": "Passive:  Gain between  1  and  4  Beats per attack. Every  4  seconds, cast.   Active:  Gain   200/300/40000  Shield for  3  seconds and deal   225/350/6600  physical damage to all enemies within 2 hexes. Then strike the current target  4  times, each dealing   200/300/2600  physical damage +   10/15/350  per Beat.  After unleashing  15  Beats, gain an emblem of a trait you don't have active and increase the number of Beats required.   (Unleashed Beats:   0  /  15  )"
+    },
+    "implementation_status": "unsupported",
+    "module": "da_smeech19"
+  },
+  "DA_Sona19": {
+    "id": "DA_Sona19",
+    "name": "Sona",
+    "cost": 7,
+    "source_id": "DA_Sona19",
+    "aliases": [
+      "DA_Sona19"
+    ],
+    "base_stats": {
+      "health": 0,
+      "armor": 50,
+      "magic_resist": 50,
+      "attack_damage": 0,
+      "attack_speed": 0.8,
+      "attack_range": 10,
+      "starting_mana": 0,
+      "max_mana": 240
+    },
+    "role_source": "DA_Role_MagicSpecialist",
+    "traits": [
+      "DA_Sona19_UniqueTrait",
+      "DA_Collab19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "<bright>Passive:</bright> Cannot attack, instead every <bright>3</bright> seconds, gain <tftbonus>31/31/101</tftbonus> Mana, deal <magicdamage> %i:scaleAP%120/180/1000</magicdamage> magic damage to the <bright>3</bright> nearest enemies, and <bright>2</bright> allies gain <tftbonus> %i:scaleAP%40/65/9999</tftbonus> Shield for <bright>3</bright> seconds. Sona is Unstoppable.<br><br><bright>Active:</bright> Unleash a sonic wave across the battlefield, dealing <magicdamage> %i:scaleAP%1750/2750/9999999</magicdamage> magic damage split between all enemies and Stunning them for <bright>2</bright> seconds. Allies gain <tftbonus> %i:scaleAP%300/650/99999</tftbonus> Shield split amongst allies for <bright>5</bright> seconds.",
+      "manaCost": 240,
+      "manaStart": 0,
+      "name": "feat. Sona",
+      "plain_description": "Passive:  Cannot attack, instead every  3  seconds, gain  31/31/101  Mana, deal   120/180/1000  magic damage to the  3  nearest enemies, and  2  allies gain   40/65/9999  Shield for  3  seconds. Sona is Unstoppable.   Active:  Unleash a sonic wave across the battlefield, dealing   1750/2750/9999999  magic damage split between all enemies and Stunning them for  2  seconds. Allies gain   300/650/99999  Shield split amongst allies for  5  seconds."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_sona19"
+  },
+  "DA_Swain19": {
+    "id": "DA_Swain19",
+    "name": "Swain",
+    "cost": 3,
+    "source_id": "DA_Swain19",
+    "aliases": [
+      "DA_Swain19"
+    ],
+    "base_stats": {
+      "health": 1100,
+      "armor": 50,
+      "magic_resist": 50,
+      "attack_damage": 40,
+      "attack_speed": 0.6,
+      "attack_range": 1,
+      "starting_mana": 70,
+      "max_mana": 120
+    },
+    "role_source": "DA_Role_MagicTank",
+    "traits": [
+      "DA_DemonVision19",
+      "DA_Arcanist19",
+      "DA_Frontman19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "Enter Demon Form, gaining <scalehealth> %i:scaleAP%220/275/400</scalehealth> max Health and dealing <magicdamage> %i:scaleAP%20/30/48</magicdamage> magic damage to adjacent enemies every second. Subsequent casts heal <scalehealth> %i:scaleAP%275/350/475</scalehealth> and increase damage by <magicdamage> %i:scaleAP%5/8/12</magicdamage>.",
+      "manaCost": 120,
+      "manaStart": 70,
+      "name": "A Cruel Devil's Thesis",
+      "plain_description": "Enter Demon Form, gaining   220/275/400  max Health and dealing   20/30/48  magic damage to adjacent enemies every second. Subsequent casts heal   275/350/475  and increase damage by   5/8/12 ."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_swain19"
+  },
+  "DA_Syndra19": {
+    "id": "DA_Syndra19",
+    "name": "Syndra",
+    "cost": 3,
+    "source_id": "DA_Syndra19",
+    "aliases": [
+      "DA_Syndra19"
+    ],
+    "base_stats": {
+      "health": 650,
+      "armor": 35,
+      "magic_resist": 35,
+      "attack_damage": 30,
+      "attack_speed": 0.75,
+      "attack_range": 4,
+      "starting_mana": 0,
+      "max_mana": 30
+    },
+    "role_source": "DA_Role_MagicCaster",
+    "traits": [
+      "DA_OceanSong19",
+      "DA_Choreographer19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "Spike a volleyball at target, dealing <magicdamage> %i:scaleAP%350/525/850</magicdamage> magic damage. It bounces to an enemy behind them with the least items, dealing <magicdamage> %i:scaleAP%110/165/265</magicdamage> magic damage.",
+      "manaCost": 30,
+      "manaStart": 0,
+      "name": "Serve's Up",
+      "plain_description": "Spike a volleyball at target, dealing   350/525/850  magic damage. It bounces to an enemy behind them with the least items, dealing   110/165/265  magic damage."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_syndra19"
+  },
+  "DA_Taliyah19": {
+    "id": "DA_Taliyah19",
+    "name": "Taliyah",
+    "cost": 5,
+    "source_id": "DA_Taliyah19",
+    "aliases": [
+      "DA_Taliyah19"
+    ],
+    "base_stats": {
+      "health": 950,
+      "armor": 50,
+      "magic_resist": 50,
+      "attack_damage": 30,
+      "attack_speed": 0.8,
+      "attack_range": 4,
+      "starting_mana": 0,
+      "max_mana": 40
+    },
+    "role_source": "DA_Role_MagicCaster",
+    "traits": [
+      "DA_OceanSong19",
+      "DA_Encore19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "Throw <bright>3</bright> rocks at the target, each dealing <magicdamage> %i:scaleAP%200/300/2000</magicdamage> magic damage.<br><br>Every <bright>3</bright>rd cast, quickly reposition and surf in a line instead. Enemies hit take <magicdamage> %i:scaleAP%160/240/2000</magicdamage> + <magicdamage> %i:scaleAP%3%/4%/50%</magicdamage> max Health magic damage and are briefly knocked up.",
+      "manaCost": 40,
+      "manaStart": 0,
+      "name": "Crowd Surfing",
+      "plain_description": "Throw  3  rocks at the target, each dealing   200/300/2000  magic damage.  Every  3 rd cast, quickly reposition and surf in a line instead. Enemies hit take   160/240/2000  +   3%/4%/50%  max Health magic damage and are briefly knocked up."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_taliyah19"
+  },
+  "DA_Taric19": {
+    "id": "DA_Taric19",
+    "name": "Taric",
+    "cost": 1,
+    "source_id": "DA_Taric19",
+    "aliases": [
+      "DA_Taric19"
+    ],
+    "base_stats": {
+      "health": 700,
+      "armor": 40,
+      "magic_resist": 40,
+      "attack_damage": 65,
+      "attack_speed": 0.65,
+      "attack_range": 1,
+      "starting_mana": 30,
+      "max_mana": 90
+    },
+    "role_source": "DA_Role_MagicTank",
+    "traits": [
+      "DA_OceanSong19",
+      "DA_Juggernaut19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "Grant <tftbonus> %i:scaleAP%275/350/500</tftbonus> Shield to Taric and a nearby damaged ally for 4 seconds.",
+      "manaCost": 90,
+      "manaStart": 30,
+      "name": "Good Reverberations",
+      "plain_description": "Grant   275/350/500  Shield to Taric and a nearby damaged ally for 4 seconds."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_taric19"
+  },
+  "DA_Teemo19": {
+    "id": "DA_Teemo19",
+    "name": "Teemo",
+    "cost": 5,
+    "source_id": "DA_Teemo19",
+    "aliases": [
+      "DA_Teemo19"
+    ],
+    "base_stats": {
+      "health": 900,
+      "armor": 45,
+      "magic_resist": 45,
+      "attack_damage": 55,
+      "attack_speed": 0.8,
+      "attack_range": 4,
+      "starting_mana": 0,
+      "max_mana": 100
+    },
+    "role_source": "DA_Role_MagicCaster",
+    "traits": [
+      "DA_GlitterBomb19",
+      "DA_Teemo19_UniqueTrait"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "<bright>Passive:</bright> Attacks apply Viral, dealing <magicdamage> %i:scaleAP%85/130/1337</magicdamage> magic damage over <bright>15</bright> seconds. Infected enemies become zombies on death, seeking out unaffected enemies and exploding, dealing <magicdamage> %i:scaleAP%70/105/800</magicdamage> damage to adjacent enemies and applying Viral.<br><br><bright>Active:</bright> Launch a mushroom that applies Viral to enemies in a 3 hex radius and deals <magicdamage> %i:scaleAP%460/725/13337</magicdamage> magic damage, reduced by <bright>20%</bright> per hex away from the center.",
+      "manaCost": 100,
+      "manaStart": 0,
+      "name": "Going Viral",
+      "plain_description": "Passive:  Attacks apply Viral, dealing   85/130/1337  magic damage over  15  seconds. Infected enemies become zombies on death, seeking out unaffected enemies and exploding, dealing   70/105/800  damage to adjacent enemies and applying Viral.   Active:  Launch a mushroom that applies Viral to enemies in a 3 hex radius and deals   460/725/13337  magic damage, reduced by  20%  per hex away from the center."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_teemo19"
+  },
+  "DA_Thresh19": {
+    "id": "DA_Thresh19",
+    "name": "Thresh",
+    "cost": 4,
+    "source_id": "DA_Thresh19",
+    "aliases": [
+      "DA_Thresh19"
+    ],
+    "base_stats": {
+      "health": 1200,
+      "armor": 60,
+      "magic_resist": 60,
+      "attack_damage": 50,
+      "attack_speed": 0.6,
+      "attack_range": 1,
+      "starting_mana": 40,
+      "max_mana": 100
+    },
+    "role_source": "DA_Role_MagicTank",
+    "traits": [
+      "DA_Virtuosos19",
+      "DA_Frontman19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "<bright>Passive:</bright> Every <bright>6</bright> seconds, <keyword>Captivate</keyword> the farthest enemy who is not already <keyword>Captivated</keyword> for <bright>12</bright> seconds.<br><br><bright>Active:</bright> Heal <scalehealth> %i:scaleAP%320/440/2000</scalehealth>. Then drain %i:scaleAP%50/75/1000 max Health from up to <bright>3</bright> nearby enemies over <bright>3</bright> seconds. While draining, gain <tftbonus>15%</tftbonus> Durability.<br><br><Rules>Captivated enemies grant bonuses to Classical champions.</Rules>",
+      "manaCost": 100,
+      "manaStart": 40,
+      "name": "Dark Passage (Reprise)",
+      "plain_description": "Passive:  Every  6  seconds,  Captivate  the farthest enemy who is not already  Captivated  for  12  seconds.   Active:  Heal   320/440/2000 . Then drain 50/75/1000 max Health from up to  3  nearby enemies over  3  seconds. While draining, gain  15%  Durability.   Captivated enemies grant bonuses to Classical champions."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_thresh19"
+  },
+  "DA_Tibbers19": {
+    "id": "DA_Tibbers19",
+    "name": "Tibbers",
+    "cost": 3,
+    "source_id": "DA_Tibbers19",
+    "aliases": [
+      "DA_Tibbers19"
+    ],
+    "base_stats": {
+      "health": 0,
+      "armor": 50,
+      "magic_resist": 50,
+      "attack_damage": 50,
+      "attack_speed": 0.65,
+      "attack_range": 1,
+      "starting_mana": 40,
+      "max_mana": 100
+    },
+    "role_source": "DA_Role_AttackTank",
+    "traits": [
+      "DA_IonicSpark19",
+      "DA_Bodyguard19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "<bright>Passive:</bright> At <bright>30%</bright> Health or when your strongest Annie dies, become enraged, gaining <scalehealth>300</scalehealth> max Health, <tftbonus>100%</tftbonus> Attack Damage, and <tftbonus>200%</tftbonus> Attack Speed that decays over <bright>6</bright> seconds.<br><br><bright>Active:</bright> Gain <tftbonus> %i:scaleAP%550/650/800</tftbonus> Shield for <bright>4</bright> seconds. If enraged, refresh the decaying Attack Speed.",
+      "manaCost": 100,
+      "manaStart": 40,
+      "name": "Girl's Best Friend",
+      "plain_description": "Passive:  At  30%  Health or when your strongest Annie dies, become enraged, gaining  300  max Health,  100%  Attack Damage, and  200%  Attack Speed that decays over  6  seconds.   Active:  Gain   550/650/800  Shield for  4  seconds. If enraged, refresh the decaying Attack Speed."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_tibbers19"
+  },
+  "DA_Tristana19": {
+    "id": "DA_Tristana19",
+    "name": "Tristana",
+    "cost": 2,
+    "source_id": "DA_Tristana19",
+    "aliases": [
+      "DA_Tristana19"
+    ],
+    "base_stats": {
+      "health": 550,
+      "armor": 30,
+      "magic_resist": 30,
+      "attack_damage": 45,
+      "attack_speed": 0.75,
+      "attack_range": 4,
+      "starting_mana": 0,
+      "max_mana": 55
+    },
+    "role_source": "DA_Role_AttackCaster",
+    "traits": [
+      "DA_GlitterBomb19",
+      "DA_Hitmaker19"
+    ],
+    "ability": {
+      "calculations": {
+        "PhysicalDamageCalc1": {
+          "displayValue": "150/225/340",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "135/205/310 × %i:scaleAD%"
+            },
+            {
+              "style": "physicaldamage",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "15/20/30 × %i:scaleAP%"
+            }
+          ],
+          "label": "Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            150,
+            225,
+            340,
+            580
+          ]
+        },
+        "PhysicalDamageCalc2": {
+          "displayValue": "300/450/680",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "200% × 150/225/340"
+            }
+          ],
+          "label": "Final Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            300,
+            450,
+            680,
+            1160
+          ]
+        }
+      },
+      "description": "Throw bombs at 3 nearby enemies and detonate them, each dealing <physicaldamage> %i:scaleAD%%i:scaleAP%150/225/340</physicaldamage> physical damage. The final blast deals <physicaldamage> %i:scaleAD%%i:scaleAP%300/450/680</physicaldamage> damage instead.",
+      "manaCost": 55,
+      "manaStart": 0,
+      "name": "Head Banger",
+      "plain_description": "Throw bombs at 3 nearby enemies and detonate them, each dealing   150/225/340  physical damage. The final blast deals   300/450/680  damage instead."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_tristana19"
+  },
+  "DA_TwistedFate19": {
+    "id": "DA_TwistedFate19",
+    "name": "Twisted Fate",
+    "cost": 5,
+    "source_id": "DA_TwistedFate19",
+    "aliases": [
+      "DA_TwistedFate19"
+    ],
+    "base_stats": {
+      "health": 900,
+      "armor": 45,
+      "magic_resist": 45,
+      "attack_damage": 30,
+      "attack_speed": 0.8,
+      "attack_range": 4,
+      "starting_mana": 0,
+      "max_mana": 50
+    },
+    "role_source": "DA_Role_MagicMarksman",
+    "traits": [
+      "DA_TwistedFate19_UniqueTrait",
+      "DA_Trickshot19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "<bright>Passive:</bright> At Combat Start, draw a card for each champion in the shop. If your shop has refreshed this round, gain loot based on the cards drawn!<br><br><TFTConditionalStyle attributeId=\"TFTCalculationAttributes.GenericCalc2\" value=\"1,2\" activeStyle=\"bright\" inactiveStyle=\"dim\">1 or 2 of a Kind: 1 Gold</TFTConditionalStyle><br><TFTConditionalStyle attributeId=\"TFTCalculationAttributes.GenericCalc2\" value=\"3\" activeStyle=\"bright\" inactiveStyle=\"dim\">3 of a Kind: Random champion</TFTConditionalStyle><br><TFTConditionalStyle attributeId=\"TFTCalculationAttributes.GenericCalc2\" value=\"4\" activeStyle=\"bright\" inactiveStyle=\"dim\">4 of a Kind: Mystery Box</TFTConditionalStyle><br><TFTConditionalStyle attributeId=\"TFTCalculationAttributes.GenericCalc2\" value=\"5\" activeStyle=\"bright\" inactiveStyle=\"dim\">5 of a Kind: Royale Mystery Box!</TFTConditionalStyle><br><br><bright>Active:</bright> The next 5 attacks gain <tftbonus>100%</tftbonus> Attack Speed and are replaced with cards that deal <magicdamage> %i:scaleAP%110/165/2000</magicdamage> magic damage to the target and <magicdamage> %i:scaleAP%30/45/1000</magicdamage> magic damage to 2 nearby enemies.",
+      "manaCost": 50,
+      "manaStart": 0,
+      "name": "Wildcard Cortado",
+      "plain_description": "Passive:  At Combat Start, draw a card for each champion in the shop. If your shop has refreshed this round, gain loot based on the cards drawn!   1 or 2 of a Kind: 1 Gold   3 of a Kind: Random champion   4 of a Kind: Mystery Box   5 of a Kind: Royale Mystery Box!    Active:  The next 5 attacks gain  100%  Attack Speed and are replaced with cards that deal   110/165/2000  magic damage to the target and   30/45/1000  magic damage to 2 nearby enemies."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_twistedfate19"
+  },
+  "DA_Varus19": {
+    "id": "DA_Varus19",
+    "name": "Varus",
+    "cost": 1,
+    "source_id": "DA_Varus19",
+    "aliases": [
+      "DA_Varus19"
+    ],
+    "base_stats": {
+      "health": 500,
+      "armor": 25,
+      "magic_resist": 25,
+      "attack_damage": 35,
+      "attack_speed": 0.7,
+      "attack_range": 4,
+      "starting_mana": 30,
+      "max_mana": 70
+    },
+    "role_source": "DA_Role_AttackCaster",
+    "traits": [
+      "DA_DemonVision19",
+      "DA_Encore19"
+    ],
+    "ability": {
+      "calculations": {
+        "PhysicalDamageCalc1": {
+          "displayValue": "275/415/660",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "245/370/590 × %i:scaleAD%"
+            },
+            {
+              "style": "physicaldamage",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "30/45/70 × %i:scaleAP%"
+            }
+          ],
+          "label": "Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            275,
+            415,
+            660,
+            1115
+          ]
+        },
+        "PhysicalDamageCalc2": {
+          "displayValue": "137.5/207.5/330",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "50% × 275/415/660"
+            }
+          ],
+          "label": "Secondary Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            137.5,
+            207.5,
+            330,
+            557.5
+          ]
+        }
+      },
+      "description": "Fire a hail of arrows, dealing <physicaldamage> %i:scaleAD%%i:scaleAP%275/415/660</physicaldamage> physical damage to the target and <physicaldamage> %i:scaleAD%%i:scaleAP%137.5/207.5/330</physicaldamage> damage to adjacent enemies. <bright>20</bright>% <keyword>Slow</keyword> them for <bright>4</bright> seconds.<br><br><Rules>Slow: Reduce Attack Speed</Rules>",
+      "manaCost": 70,
+      "manaStart": 30,
+      "name": "One Thousand Arrows",
+      "plain_description": "Fire a hail of arrows, dealing   275/415/660  physical damage to the target and   137.5/207.5/330  damage to adjacent enemies.  20 %  Slow  them for  4  seconds.   Slow: Reduce Attack Speed"
+    },
+    "implementation_status": "unsupported",
+    "module": "da_varus19"
+  },
+  "DA_Vayne19": {
+    "id": "DA_Vayne19",
+    "name": "Vayne",
+    "cost": 4,
+    "source_id": "DA_Vayne19",
+    "aliases": [
+      "DA_Vayne19"
+    ],
+    "base_stats": {
+      "health": 850,
+      "armor": 40,
+      "magic_resist": 40,
+      "attack_damage": 62,
+      "attack_speed": 0.8,
+      "attack_range": 5,
+      "starting_mana": 0,
+      "max_mana": 50
+    },
+    "role_source": "DA_Role_AttackMarksman",
+    "traits": [
+      "DA_DemonVision19",
+      "DA_Trickshot19"
+    ],
+    "ability": {
+      "calculations": {
+        "GenericCalc1": {
+          "displayValue": "40%",
+          "formula": [
+            {
+              "style": "magicdamage",
+              "text": "40% × %i:scaleAP%"
+            }
+          ],
+          "label": "Durability",
+          "style": "tftbonus",
+          "type": "generic",
+          "value": [
+            0.4,
+            0.4,
+            0.4,
+            0.4
+          ]
+        }
+      },
+      "description": "<bright>Passive:</bright> On cast or when hit, tumble and gain <tftbonus> %i:scaleAP%40%</tftbonus> Durability for <bright>2</bright> seconds. <rules>(</rules><rules>4</rules> <rules>second cooldown)</rules><br><br><bright>Active:</bright> Gain demonic power, enhancing the next <bright>3</bright> attacks to deal <physicaldamage> %i:scaleAD%175/265/2400</physicaldamage> physical damage + 1.5% of the target's max Health as true damage.",
+      "manaCost": 50,
+      "manaStart": 0,
+      "name": "Darkest Hour",
+      "plain_description": "Passive:  On cast or when hit, tumble and gain   40%  Durability for  2  seconds.  (  4   second cooldown)    Active:  Gain demonic power, enhancing the next  3  attacks to deal   175/265/2400  physical damage + 1.5% of the target's max Health as true damage."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_vayne19"
+  },
+  "DA_Vi19": {
+    "id": "DA_Vi19",
+    "name": "Vi",
+    "cost": 5,
+    "source_id": "DA_Vi19",
+    "aliases": [
+      "DA_Vi19"
+    ],
+    "base_stats": {
+      "health": 1200,
+      "armor": 65,
+      "magic_resist": 65,
+      "attack_damage": 80,
+      "attack_speed": 0.9,
+      "attack_range": 1,
+      "starting_mana": 0,
+      "max_mana": 50
+    },
+    "role_source": "DA_Role_AttackFighter",
+    "traits": [
+      "DA_EDM19",
+      "DA_Juggernaut19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "Summon 2 giant hologram fists. Gain <tftbonus> %i:scaleAP%300/400/2500</tftbonus> Shield for <bright>2</bright> seconds and grant <tftbonus> %i:scaleAP%125/165/215</tftbonus> Shield to <bright>2</bright> nearby allies. Slam the target <bright>5</bright> times, each dealing <physicaldamage> %i:scaleAD%130/200/1500</physicaldamage> physical damage to them and <physicaldamage> %i:scaleAD%35/55/500</physicaldamage> damage to all other enemies within 2 hexes.<br><br><TFTConditionalStyle tag=\"Set19.Trait.EDM.TwoPieceActive\" activeStyle=\"Bright\" inactiveStyle=\"Rules\">EDM Upgrade:</TFTConditionalStyle> <TFTConditionalStyle tag=\"Set19.Trait.EDM.TwoPieceActive\" inactiveStyle=\"Rules\">Slam one more time and heal 15% of damage dealt by this ability.</TFTConditionalStyle>",
+      "manaCost": 50,
+      "manaStart": 0,
+      "name": "Drop the Beatdown",
+      "plain_description": "Summon 2 giant hologram fists. Gain   300/400/2500  Shield for  2  seconds and grant   125/165/215  Shield to  2  nearby allies. Slam the target  5  times, each dealing   130/200/1500  physical damage to them and   35/55/500  damage to all other enemies within 2 hexes.   EDM Upgrade:   Slam one more time and heal 15% of damage dealt by this ability."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_vi19"
+  },
+  "DA_Viego19": {
+    "id": "DA_Viego19",
+    "name": "Viego",
+    "cost": 3,
+    "source_id": "DA_Viego19",
+    "aliases": [
+      "DA_Viego19"
+    ],
+    "base_stats": {
+      "health": 850,
+      "armor": 55,
+      "magic_resist": 55,
+      "attack_damage": 55,
+      "attack_speed": 0.8,
+      "attack_range": 1,
+      "starting_mana": 0,
+      "max_mana": 40
+    },
+    "role_source": "DA_Role_AttackFighter",
+    "traits": [
+      "DA_Pentakill19",
+      "DA_Choreographer19",
+      "DA_Mosher19"
+    ],
+    "ability": {
+      "calculations": {
+        "PhysicalDamageCalc1": {
+          "displayValue": "29/45/70",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "26/40/63 × %i:scaleAD%"
+            },
+            {
+              "style": "physicaldamage",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "3/5/7 × %i:scaleAP%"
+            }
+          ],
+          "label": "Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            29,
+            45,
+            70,
+            120
+          ]
+        }
+      },
+      "description": "Summon 10 swords around the target. After a brief delay, impale them, dealing <physicaldamage> %i:scaleAD%%i:scaleAP%29/45/70</physicaldamage> physical damage per sword.<br><br>Every <bright>8</bright> takedowns, gain a permanent sword. <Rules>(Current Takedowns: </Rules><rules>0</rules><Rules>)</Rules>",
+      "manaCost": 40,
+      "manaStart": 0,
+      "name": "Singled Out",
+      "plain_description": "Summon 10 swords around the target. After a brief delay, impale them, dealing   29/45/70  physical damage per sword.  Every  8  takedowns, gain a permanent sword.  (Current Takedowns:   0  )"
+    },
+    "implementation_status": "unsupported",
+    "module": "da_viego19"
+  },
+  "DA_Vladimir19": {
+    "id": "DA_Vladimir19",
+    "name": "Vladimir",
+    "cost": 5,
+    "source_id": "DA_Vladimir19",
+    "aliases": [
+      "DA_Vladimir19"
+    ],
+    "base_stats": {
+      "health": 1150,
+      "armor": 60,
+      "magic_resist": 60,
+      "attack_damage": 40,
+      "attack_speed": 0.75,
+      "attack_range": 2,
+      "starting_mana": 0,
+      "max_mana": 40
+    },
+    "role_source": "DA_Role_MagicFighter",
+    "traits": [
+      "DA_Virtuosos19",
+      "DA_Arcanist19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "<Bright>Passive:</Bright> Gain <tftbonus>30%</tftbonus> Omnivamp. <Keyword>Debuffed</Keyword> enemies are <Keyword>Captivated</Keyword>.<br><br><Bright>Active:</Bright> Deal <magicdamage> %i:scaleAP%110/165/999</magicdamage> magic damage to the <bright>3</bright> nearest enemies and <Keyword>Captivate</Keyword> them for <bright>3</bright> seconds. <br><br>Every <bright>5</bright>th cast, drop a chandelier on the board. It deals <magicdamage> %i:scaleAP%400/640/9999</magicdamage> magic damage to all enemies, reduced by <bright>10%</bright> per hex they are away from the epicenter.<br><br><Rules>Debuffs: Burn, Wound, Shred, Sunder, Mana Reave, Weaken, Slow, Vunerable</Rules>",
+      "manaCost": 40,
+      "manaStart": 0,
+      "name": "The Opera Phantom",
+      "plain_description": "Passive:  Gain  30%  Omnivamp.  Debuffed  enemies are  Captivated .   Active:  Deal   110/165/999  magic damage to the  3  nearest enemies and  Captivate  them for  3  seconds.   Every  5 th cast, drop a chandelier on the board. It deals   400/640/9999  magic damage to all enemies, reduced by  10%  per hex they are away from the epicenter.   Debuffs: Burn, Wound, Shred, Sunder, Mana Reave, Weaken, Slow, Vunerable"
+    },
+    "implementation_status": "unsupported",
+    "module": "da_vladimir19"
+  },
+  "DA_Wukong19": {
+    "id": "DA_Wukong19",
+    "name": "Wukong",
+    "cost": 4,
+    "source_id": "DA_Wukong19",
+    "aliases": [
+      "DA_Wukong19"
+    ],
+    "base_stats": {
+      "health": 1350,
+      "armor": 65,
+      "magic_resist": 65,
+      "attack_damage": 60,
+      "attack_speed": 0.65,
+      "attack_range": 1,
+      "starting_mana": 40,
+      "max_mana": 100
+    },
+    "role_source": "DA_Role_AttackTank",
+    "traits": [
+      "DA_Heavenscale19"
+    ],
+    "ability": {
+      "calculations": {
+        "HealthCalc1": {
+          "displayValue": "508/608/2108",
+          "formula": [
+            {
+              "style": "scalehealth",
+              "text": "8% × %i:scaleHealth%"
+            },
+            {
+              "style": "scalehealth",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "400/500/2000 × %i:scaleAP%"
+            }
+          ],
+          "label": "Heal",
+          "style": "scalehealth",
+          "type": "healing",
+          "value": [
+            508,
+            608,
+            2108,
+            2608
+          ]
+        }
+      },
+      "description": "Heal <scalehealth> %i:scaleHealth%%i:scaleAP%508/608/2108</scalehealth> and send out <bright>6</bright> clones in a 2 Hex circle that quickly return. Clones steal <tftbonus>5</tftbonus> Armor and Magic Resist from enemies they pass through and deal <physicaldamage> %i:scaleAD%30/45/2500</physicaldamage> physical damage. When they return, Wukong gains the stolen defenses.",
+      "manaCost": 100,
+      "manaStart": 40,
+      "name": "The Tricks of the Many Mythical Tricksters",
+      "plain_description": "Heal   508/608/2108  and send out  6  clones in a 2 Hex circle that quickly return. Clones steal  5  Armor and Magic Resist from enemies they pass through and deal   30/45/2500  physical damage. When they return, Wukong gains the stolen defenses."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_wukong19"
+  },
+  "DA_Xayah19": {
+    "id": "DA_Xayah19",
+    "name": "Xayah",
+    "cost": 4,
+    "source_id": "DA_Xayah19",
+    "aliases": [
+      "DA_Xayah19"
+    ],
+    "base_stats": {
+      "health": 850,
+      "armor": 40,
+      "magic_resist": 40,
+      "attack_damage": 55,
+      "attack_speed": 0.8,
+      "attack_range": 4,
+      "starting_mana": 0,
+      "max_mana": 60
+    },
+    "role_source": "DA_Role_AttackCaster",
+    "traits": [
+      "DA_Heavenscale19",
+      "DA_Hitmaker19"
+    ],
+    "ability": {
+      "calculations": {
+        "PhysicalDamageCalc1": {
+          "displayValue": "26/40/166",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "23/35/150 × %i:scaleAD%"
+            },
+            {
+              "style": "physicaldamage",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "3/5/16 × %i:scaleAP%"
+            }
+          ],
+          "label": "Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            26,
+            40,
+            166,
+            282
+          ]
+        }
+      },
+      "description": "Summon <bright>30</bright> feathers that strike the target, each dealing <physicaldamage> %i:scaleAD%%i:scaleAP%26/40/166</physicaldamage> physical damage and reducing Armor by <tftbonus>1</tftbonus>.",
+      "manaCost": 60,
+      "manaStart": 0,
+      "name": "Feathers Flying Like Leaves on the Wind",
+      "plain_description": "Summon  30  feathers that strike the target, each dealing   26/40/166  physical damage and reducing Armor by  1 ."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_xayah19"
+  },
+  "DA_Yasuo19": {
+    "id": "DA_Yasuo19",
+    "name": "Yasuo",
+    "cost": 4,
+    "source_id": "DA_Yasuo19",
+    "aliases": [
+      "DA_Yasuo19"
+    ],
+    "base_stats": {
+      "health": 1100,
+      "armor": 65,
+      "magic_resist": 65,
+      "attack_damage": 60,
+      "attack_speed": 0.85,
+      "attack_range": 1,
+      "starting_mana": 0,
+      "max_mana": 30
+    },
+    "role_source": "DA_Role_AttackFighter",
+    "traits": [
+      "DA_TrueDamage19",
+      "DA_Mosher19"
+    ],
+    "ability": {
+      "calculations": {
+        "PhysicalDamageCalc3": {
+          "displayValue": "210/315/2200",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "180/270/2000 × %i:scaleAD%"
+            },
+            {
+              "style": "physicaldamage",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "30/45/200 × %i:scaleAP%"
+            }
+          ],
+          "label": "Slam Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            210,
+            315,
+            2200,
+            3740
+          ]
+        }
+      },
+      "description": "Dash and thrust forward, dealing <physicaldamage> %i:scaleAD%180/270/1400</physicaldamage> physical damage to enemies in a line.<br><br>Every 3rd cast, knock up the target and deal <physicaldamage> %i:scaleAD%400/600/2500</physicaldamage> physical damage. Then slam them down, dealing <physicaldamage> %i:scaleAD%%i:scaleAP%210/315/2200</physicaldamage> physical damage to enemies within <bright>1</bright> Hex.",
+      "manaCost": 30,
+      "manaStart": 0,
+      "name": "Last Breath",
+      "plain_description": "Dash and thrust forward, dealing   180/270/1400  physical damage to enemies in a line.  Every 3rd cast, knock up the target and deal   400/600/2500  physical damage. Then slam them down, dealing   210/315/2200  physical damage to enemies within  1  Hex."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_yasuo19"
+  },
+  "DA_Yone19": {
+    "id": "DA_Yone19",
+    "name": "Yone",
+    "cost": 4,
+    "source_id": "DA_Yone19",
+    "aliases": [
+      "DA_Yone19"
+    ],
+    "base_stats": {
+      "health": 1150,
+      "armor": 70,
+      "magic_resist": 70,
+      "attack_damage": 58,
+      "attack_speed": 0.85,
+      "attack_range": 1,
+      "starting_mana": 0,
+      "max_mana": 50
+    },
+    "role_source": "DA_Role_AttackFighter",
+    "traits": [
+      "DA_Heartsteel19",
+      "DA_Mosher19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "<bright>Passive:</bright> This ability scales Attack Damage or Ability Power, whichever is higher. Attacks deal <physicaldamage> %i:scaleAD%58/87/130.5</physicaldamage> physical damage.<br><br><bright>Active:</bright> Rapidly strike the target and up to <bright>2</bright> nearby enemies <bright>10</bright> times, each dealing <physicaldamage> %i:scaleAD%42/63/350</physicaldamage> physical damage. After the assault, unleash a massive slash that deals <physicaldamage> %i:scaleAD%235/350/1500</physicaldamage> physical damage to target.<br><br><TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.SelectedANDUpgradeTierIsActive\" activeStyle=\"bright\" inactiveStyle=\"Rules\">Heartsteel Upgrade:</TFTConditionalStyle> <TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.SelectedANDUpgradeTierIsActive\" inactiveStyle=\"Rules\">Casts strike 2 more times and ignore <TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.SelectedANDUpgradeTierIsActive\" inactiveStyle=\"hide\"><tftbonus>30%</tftbonus></TFTConditionalStyle><TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.SelectedANDUpgradeTierIsActive\" activeStyle=\"hide\"><rules>30%</rules></TFTConditionalStyle> of Armor. </TFTConditionalStyle>",
+      "manaCost": 50,
+      "manaStart": 0,
+      "name": "Two Sides",
+      "plain_description": "Passive:  This ability scales Attack Damage or Ability Power, whichever is higher. Attacks deal   58/87/130.5  physical damage.   Active:  Rapidly strike the target and up to  2  nearby enemies  10  times, each dealing   42/63/350  physical damage. After the assault, unleash a massive slash that deals   235/350/1500  physical damage to target.   Heartsteel Upgrade:   Casts strike 2 more times and ignore   30%    30%   of Armor."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_yone19"
+  },
+  "DA_Yorick19": {
+    "id": "DA_Yorick19",
+    "name": "Yorick",
+    "cost": 4,
+    "source_id": "DA_Yorick19",
+    "aliases": [
+      "DA_Yorick19"
+    ],
+    "base_stats": {
+      "health": 1300,
+      "armor": 60,
+      "magic_resist": 60,
+      "attack_damage": 65,
+      "attack_speed": 0.6,
+      "attack_range": 1,
+      "starting_mana": 50,
+      "max_mana": 100
+    },
+    "role_source": "DA_Role_MagicTank",
+    "traits": [
+      "DA_Pentakill19",
+      "DA_Juggernaut19"
+    ],
+    "ability": {
+      "calculations": {
+        "HealthCalc1": {
+          "displayValue": "579/669/2104",
+          "formula": [
+            {
+              "style": "scalehealth",
+              "text": "8% × %i:scaleHealth%"
+            },
+            {
+              "style": "scalehealth",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "475/565/2000 × %i:scaleAP%"
+            }
+          ],
+          "label": "Heal",
+          "style": "scalehealth",
+          "type": "healing",
+          "value": [
+            579,
+            669,
+            2104,
+            2104
+          ]
+        }
+      },
+      "description": "Play an epic solo, restoring <scalehealth> %i:scaleHealth%%i:scaleAP%579/669/2104</scalehealth> Health and creating a <bright>2</bright> Hex zone that deals <magicdamage> %i:scaleAP%25/40/1250</magicdamage> magic damage each second to enemies. The final note deals <magicdamage> %i:scaleAP%100/150/2400</magicdamage> damage to enemies within and <bright>20</bright>% <keyword>Slows</keyword> them for <bright>4</bright> seconds.<br><br><Rules>Slow: Reduce Attack Speed</Rules>",
+      "manaCost": 100,
+      "manaStart": 50,
+      "name": "Danse Macabre",
+      "plain_description": "Play an epic solo, restoring   579/669/2104  Health and creating a  2  Hex zone that deals   25/40/1250  magic damage each second to enemies. The final note deals   100/150/2400  damage to enemies within and  20 %  Slows  them for  4  seconds.   Slow: Reduce Attack Speed"
+    },
+    "implementation_status": "unsupported",
+    "module": "da_yorick19"
+  },
+  "DA_Yunara19": {
+    "id": "DA_Yunara19",
+    "name": "Yunara",
+    "cost": 1,
+    "source_id": "DA_Yunara19",
+    "aliases": [
+      "DA_Yunara19"
+    ],
+    "base_stats": {
+      "health": 500,
+      "armor": 25,
+      "magic_resist": 25,
+      "attack_damage": 50,
+      "attack_speed": 0.7,
+      "attack_range": 4,
+      "starting_mana": 50,
+      "max_mana": 80
+    },
+    "role_source": "DA_Role_AttackMarksman",
+    "traits": [
+      "DA_IonicSpark19",
+      "DA_Swiftstriker19"
+    ],
+    "ability": {
+      "calculations": {
+        "PhysicalDamageCalc1": {
+          "displayValue": "17/26/40",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "14/21/33 × %i:scaleAD%"
+            },
+            {
+              "style": "physicaldamage",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "3/5/7 × %i:scaleAP%"
+            }
+          ],
+          "label": "Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            17,
+            26,
+            40,
+            68
+          ]
+        }
+      },
+      "description": "For the rest of combat, attacks fire an additional orb that deals <physicaldamage> %i:scaleAD%%i:scaleAP%17/26/40</physicaldamage> physical damage.",
+      "manaCost": 80,
+      "manaStart": 50,
+      "name": "Cultivation of Teen Spirit",
+      "plain_description": "For the rest of combat, attacks fire an additional orb that deals   17/26/40  physical damage."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_yunara19"
+  },
+  "DA_Yuumi19": {
+    "id": "DA_Yuumi19",
+    "name": "Yuumi",
+    "cost": 4,
+    "source_id": "DA_Yuumi19",
+    "aliases": [
+      "DA_Yuumi19"
+    ],
+    "base_stats": {
+      "health": 850,
+      "armor": 40,
+      "magic_resist": 40,
+      "attack_damage": 30,
+      "attack_speed": 0.8,
+      "attack_range": 4,
+      "starting_mana": 0,
+      "max_mana": 20
+    },
+    "role_source": "DA_Role_MagicCaster",
+    "traits": [
+      "DA_Illbeats19",
+      "DA_Encore19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "Throw a spinning disc that deals <magicdamage> %i:scaleAP%195/295/1500</magicdamage> magic damage and stacks on the target's head, reducing their Magic Resist by <colorStat>1</colorStat> every second. <br><br>When they have 5 discs, the stack topples over, dealing <magicdamage>40%</magicdamage> of the stacked discs' total damage to the target and another <magicdamage>40%</magicdamage> split among <bright>4</bright> nearby enemies.<br><br><rules>If an enemy dies with a disc, it passes to another enemy.</rules>",
+      "manaCost": 20,
+      "manaStart": 0,
+      "name": "Girl, Put Your Records On (Your Head)",
+      "plain_description": "Throw a spinning disc that deals   195/295/1500  magic damage and stacks on the target's head, reducing their Magic Resist by  1  every second.   When they have 5 discs, the stack topples over, dealing  40%  of the stacked discs' total damage to the target and another  40%  split among  4  nearby enemies.   If an enemy dies with a disc, it passes to another enemy."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_yuumi19"
+  },
+  "DA_Zac19": {
+    "id": "DA_Zac19",
+    "name": "Zac",
+    "cost": 4,
+    "source_id": "DA_Zac19",
+    "aliases": [
+      "DA_Zac19"
+    ],
+    "base_stats": {
+      "health": 1300,
+      "armor": 60,
+      "magic_resist": 60,
+      "attack_damage": 65,
+      "attack_speed": 0.6,
+      "attack_range": 1,
+      "starting_mana": 60,
+      "max_mana": 110
+    },
+    "role_source": "DA_Role_MagicTank",
+    "traits": [
+      "DA_OceanSong19",
+      "DA_Juggernaut19"
+    ],
+    "ability": {
+      "calculations": {
+        "HealthCalc1": {
+          "displayValue": "631/681/2656",
+          "formula": [
+            {
+              "style": "scalehealth",
+              "text": "12% × %i:scaleHealth%"
+            },
+            {
+              "style": "scalehealth",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "475/525/2500 × %i:scaleAP%"
+            }
+          ],
+          "label": "Heal",
+          "style": "scalehealth",
+          "type": "healing",
+          "value": [
+            631,
+            681,
+            2656,
+            10155
+          ]
+        }
+      },
+      "description": "Charge up for <bright>2</bright> seconds, gaining <tftbonus>15%</tftbonus> Durability and healing for <scalehealth> %i:scaleAP%%i:scaleHealth%631/681/2656</scalehealth>. Then leap and crash on the target, dealing <magicdamage> %i:scaleAP%250/375/3500</magicdamage> magic damage to adjacent enemies and briefly knocking them up.",
+      "manaCost": 110,
+      "manaStart": 60,
+      "name": "Cannonball!",
+      "plain_description": "Charge up for  2  seconds, gaining  15%  Durability and healing for   631/681/2656 . Then leap and crash on the target, dealing   250/375/3500  magic damage to adjacent enemies and briefly knocking them up."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_zac19"
+  },
+  "DA_Zeri19": {
+    "id": "DA_Zeri19",
+    "name": "Zeri",
+    "cost": 5,
+    "source_id": "DA_Zeri19",
+    "aliases": [
+      "DA_Zeri19"
+    ],
+    "base_stats": {
+      "health": 900,
+      "armor": 45,
+      "magic_resist": 45,
+      "attack_damage": 60,
+      "attack_speed": 0.8,
+      "attack_range": 4,
+      "starting_mana": 0,
+      "max_mana": 150
+    },
+    "role_source": "DA_Role_AttackCaster",
+    "traits": [
+      "DA_Zeri19_UniqueTrait",
+      "DA_Swiftstriker19"
+    ],
+    "ability": {
+      "calculations": {
+        "PhysicalDamageCalc1": {
+          "displayValue": "155/235/1500",
+          "formula": [
+            {
+              "style": "physicaldamage",
+              "text": "125/190/1000 × %i:scaleAD%"
+            },
+            {
+              "style": "physicaldamage",
+              "text": " + "
+            },
+            {
+              "style": "magicdamage",
+              "text": "30/45/500 × %i:scaleAP%"
+            }
+          ],
+          "label": "Damage",
+          "style": "physicaldamage",
+          "type": "physicalDamage",
+          "value": [
+            155,
+            235,
+            1500,
+            10849
+          ]
+        }
+      },
+      "description": "Quickly dash around the arena, aiming <bright>6</bright> lasers at the current target. Lasers fire in rapid succession, each dealing <physicaldamage> %i:scaleAD%%i:scaleAP%155/235/1500</physicaldamage> physical damage to enemies hit and ignoring <tftbonus>35%</tftbonus> of their Armor.",
+      "manaCost": 150,
+      "manaStart": 0,
+      "name": "Lasers After Midnight",
+      "plain_description": "Quickly dash around the arena, aiming  6  lasers at the current target. Lasers fire in rapid succession, each dealing   155/235/1500  physical damage to enemies hit and ignoring  35%  of their Armor."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_zeri19"
+  },
+  "DA_Ziggs19": {
+    "id": "DA_Ziggs19",
+    "name": "Ziggs",
+    "cost": 1,
+    "source_id": "DA_Ziggs19",
+    "aliases": [
+      "DA_Ziggs19"
+    ],
+    "base_stats": {
+      "health": 500,
+      "armor": 25,
+      "magic_resist": 25,
+      "attack_damage": 10,
+      "attack_speed": 0.7,
+      "attack_range": 4,
+      "starting_mana": 0,
+      "max_mana": 50
+    },
+    "role_source": "DA_Role_MagicMarksman",
+    "traits": [
+      "DA_GlitterBomb19",
+      "DA_Arcanist19",
+      "DA_Swiftstriker19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "<bright>Passive:</bright> Attacks deal <magicdamage> %i:scaleAP%37/56/84</magicdamage> bonus magic damage.<br><br><bright>Active:</bright> Throw a bomb at the target that deals <magicdamage> %i:scaleAP%155/235/355</magicdamage> magic damage to them and <magicdamage> %i:scaleAP%70/105/160</magicdamage> magic damage to adjacent enemies.",
+      "manaCost": 50,
+      "manaStart": 0,
+      "name": "GlitterBOM3S",
+      "plain_description": "Passive:  Attacks deal   37/56/84  bonus magic damage.   Active:  Throw a bomb at the target that deals   155/235/355  magic damage to them and   70/105/160  magic damage to adjacent enemies."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_ziggs19"
+  },
+  "DA_Zoe19": {
+    "id": "DA_Zoe19",
+    "name": "Zoe",
+    "cost": 1,
+    "source_id": "DA_Zoe19",
+    "aliases": [
+      "DA_Zoe19"
+    ],
+    "base_stats": {
+      "health": 500,
+      "armor": 25,
+      "magic_resist": 25,
+      "attack_damage": 30,
+      "attack_speed": 0.7,
+      "attack_range": 4,
+      "starting_mana": 15,
+      "max_mana": 90
+    },
+    "role_source": "DA_Role_MagicCaster",
+    "traits": [
+      "DA_OceanSong19",
+      "DA_Arcanist19"
+    ],
+    "ability": {
+      "calculations": {},
+      "description": "Fire a paddle ball backwards and redirect it towards the farthest enemy, dealing <magicdamage> %i:scaleAP%470/705/1200</magicdamage> magic damage to the first enemy hit. If they die, the ball ricochets, dealing excess damage to the next enemy hit.",
+      "manaCost": 90,
+      "manaStart": 15,
+      "name": "Paddle Ball",
+      "plain_description": "Fire a paddle ball backwards and redirect it towards the farthest enemy, dealing   470/705/1200  magic damage to the first enemy hit. If they die, the ball ricochets, dealing excess damage to the next enemy hit."
+    },
+    "implementation_status": "unsupported",
+    "module": "da_zoe19"
+  }
+}

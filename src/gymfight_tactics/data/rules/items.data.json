@@ -1,0 +1,3996 @@
+{
+  "DA_AdaptiveHelm": {
+    "id": "DA_AdaptiveHelm",
+    "name": "Adaptive Helm",
+    "source_id": "DA_AdaptiveHelm",
+    "description": "Gain an additional <bright>15%</bright> Mana from all sources. The wearer gains an additional bonus based on their Role:<br><br>Tanks and Fighters: Gain <bright>30</bright> Armor and Magic Resistance.<br><br>Other Roles: Gain <bright>10%</bright> Attack Damage and Ability Power.",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_NegatronCloak",
+      "DA_Component_TearOfTheGoddess"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Category.Magic",
+      "Item.Equippable.Category.Tank",
+      "Item.Equippable.Provides.Resource.Mana"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "ADForOthers": 0.1,
+      "APForOthers": 0.1,
+      "ArmorForTanksAndFighters": 30,
+      "MagicResistBase": 20,
+      "ManaMultiplierFromAllSources": 0.15,
+      "ManaRegenBase": 3,
+      "ManaRegen": 3,
+      "MRForTanksandFighters": 30,
+      "MagicResist": 20
+    },
+    "rich_category": "completed"
+  },
+  "DA_AdaptiveHelm_Radiant": {
+    "id": "DA_AdaptiveHelm_Radiant",
+    "name": "Radiant Adaptive Helm",
+    "source_id": "DA_AdaptiveHelm_Radiant",
+    "description": "Gain an additional <colorradiant>30%</colorradiant> Mana from all sources. The wearer gains an additional bonus based on their Role:<br><br>Tanks and Fighters: Gain <colorradiant>80</colorradiant> Armor and Magic Resistance.<br><br>Other Roles: Gain <colorradiant>35%</colorradiant> Attack Damage and Ability Power.",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Category.Magic",
+      "Item.Equippable.Category.Tank",
+      "Item.Equippable.Provides.Resource.Mana"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "ADForOthers": 0.35,
+      "APForOthers": 0.35,
+      "ArmorForTanksAndFighters": 80,
+      "MagicResistBase": 40,
+      "ManaMultiplierFromAllSources": 0.3,
+      "ManaRegenBase": 6,
+      "ManaRegen": 6,
+      "MRForTanksAndFighters": 80,
+      "MagicResist": 40
+    },
+    "rich_category": "radiant"
+  },
+  "DA_Arcanist19_Emblem": {
+    "id": "DA_Arcanist19_Emblem",
+    "name": "Arcanist Emblem",
+    "source_id": "DA_Arcanist19_Emblem",
+    "description": "The holder gains the Arcanist trait.<br><br>Gain <bright>10</bright> Mana on kill.",
+    "category_source": "emblem",
+    "components": [
+      "DA_Component_FryingPan",
+      "DA_Component_NeedlesslyLargeRod"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Item.Emblem"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "EmblemAD": 0,
+      "EmblemAP": 0.25,
+      "EmblemAS": 0,
+      "EmblemArmor": 0,
+      "EmblemCritChance": 0,
+      "EmblemDA": 0,
+      "EmblemDR": 0,
+      "EmblemHealth": 0,
+      "EmblemMR": 0,
+      "EmblemManaRegen": 0,
+      "EmblemOmnivamp": 0,
+      "EmblemTraitContribution": 1,
+      "ExecuteHealthThreshold": 0.12,
+      "ManaOnKill": 10,
+      "AP": 0.25
+    },
+    "rich_category": "emblem"
+  },
+  "DA_ArchangelsStaff": {
+    "id": "DA_ArchangelsStaff",
+    "name": "Archangel's Staff",
+    "source_id": "DA_ArchangelsStaff",
+    "description": "Gain <bright>20</bright>% Ability Power every <bright>5</bright> seconds in combat.",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_NeedlesslyLargeRod",
+      "DA_Component_TearOfTheGoddess"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Item.Stacking",
+      "Item.Equippable.Category.Magic",
+      "Item.Equippable.Provides.Resource.Mana"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Period": 5,
+      "APStack": 20,
+      "Base_AP": 0.3,
+      "AP": 0.3,
+      "Base_ManaPerSecond": 1,
+      "ManaRegen": 1
+    },
+    "rich_category": "completed"
+  },
+  "DA_ArchangelsStaffRadiant": {
+    "id": "DA_ArchangelsStaffRadiant",
+    "name": "Radiant Archangel's Staff",
+    "source_id": "DA_ArchangelsStaffRadiant",
+    "description": "Gain <colorradiant>40</colorradiant><colorRadiant>%</colorRadiant> Ability Power every <bright>5</bright> seconds in combat.",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Item.Stacking",
+      "Item.Equippable.Category.Magic",
+      "Item.Equippable.Provides.Resource.Mana"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Period": 5,
+      "APStack": 40,
+      "Base_AP": 0.6,
+      "AP": 0.6,
+      "Base_ManaPerSecond": 2,
+      "ManaRegen": 2
+    },
+    "rich_category": "radiant"
+  },
+  "DA_Artifact_AegisOfDawn": {
+    "id": "DA_Artifact_AegisOfDawn",
+    "name": "Aegis of Dawn",
+    "source_id": "DA_Artifact_AegisOfDawn",
+    "description": "Every <bright>2.5</bright> seconds, steal <bright>3</bright> Armor from enemies within 1-hex and heal ? of the holder's Armor.<br><br>If Aegis of Dusk is also equipped, trigger this item's effect every <bright>1.25</bright> seconds instead.<br><br><Rules>Healing increases based on Stage.</Rules>",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "BaseHealth": 400,
+      "Health": 400,
+      "BaseArmor": 50,
+      "AOEFrequency": 2.5,
+      "DuskBonusArmor": 15,
+      "DuskBonusFrequency": 1.25,
+      "ArmorSteal": 3,
+      "StageScalingMultiplier": 0.2,
+      "Armor": 50
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Artifact_AegisOfDusk": {
+    "id": "DA_Artifact_AegisOfDusk",
+    "name": "Aegis of Dusk",
+    "source_id": "DA_Artifact_AegisOfDusk",
+    "description": "Every <bright>2.5</bright> seconds, steal <bright>3</bright> Magic Resist from enemies within 1-hex and deal <bright>18%</bright> of the holder's Magic Resist as magic damage.<br><br>If Aegis of Dawn is also equipped, trigger this item's effect every <bright>1.25</bright> seconds instead.<br><br><Rules>Damage increases based on Stage.</Rules>",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "MRSteal": 3,
+      "StageScalingModifier": 0.15,
+      "DawnFrequency": 1.25,
+      "BaseHealth": 400,
+      "Health": 400,
+      "BaseMR": 70,
+      "MRDamagePercent": 0.18,
+      "Frequency": 2.5,
+      "MagicResist": 70
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Artifact_BlightingJewel": {
+    "id": "DA_Artifact_BlightingJewel",
+    "name": "Blighting Jewel",
+    "source_id": "DA_Artifact_BlightingJewel",
+    "description": "Dealing magic damage reduces the target’s Magic Resist by <bright>3</bright>. If their Magic Resist is 0, grant the holder <bright>2</bright> Mana instead. <br><br><rules>Damage over time effects can only trigger on each enemy once every</rules> <rules>0.5</rules> <rules>seconds.</rules>",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "ManaGain": 2,
+      "MagicResistShred": 3,
+      "ManaRegenBase": 2,
+      "ManaRegen": 2,
+      "AbilityPowerMultiplier": 0.2,
+      "IndividualTargetCooldown": 0,
+      "DOTCooldown": 0.5,
+      "AP": 0.2
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Artifact_CappaJuice": {
+    "id": "DA_Artifact_CappaJuice",
+    "name": "Cappa Juice",
+    "source_id": "DA_Artifact_CappaJuice",
+    "description": "The holder dons a Hat on each takedown. The holder gains <bright>1%</bright> Attack Damage and Ability Power per Hat. On death lose <bright>20%</bright> of all Hats.<br><br><rules>Current Hats:</rules> <rules>?</rules>",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact",
+      "Item.Equippable.Item.Stacking"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Base_AD": 0.25,
+      "AD": 0.25,
+      "ADPerStack": 0.01,
+      "Base_AP": 0.25,
+      "AP": 0.25,
+      "APPerStack": 0.01,
+      "PercentLossOnDeath": 0.2,
+      "Base_AS": 1.25,
+      "AS": 25
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Artifact_Dawncore": {
+    "id": "DA_Artifact_Dawncore",
+    "name": "Dawncore",
+    "source_id": "DA_Artifact_Dawncore",
+    "description": "The holder's Abilities cost <bright>10</bright> less Mana to cast. Subsequent casts make the Ability cost <bright>5</bright>% less, to a minimum of <bright>15</bright>.",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "AttackDamage": 0.2,
+      "AD": 0.2,
+      "FlatMaxManaReduction": 10,
+      "AbilityPower": 0.2,
+      "AP": 0.2,
+      "ManaRegen": 1,
+      "ReductionOnSpellcastPercent": 5,
+      "MinimumMana": 15
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Artifact_DeathsDefiance": {
+    "id": "DA_Artifact_DeathsDefiance",
+    "name": "Death's Defiance",
+    "source_id": "DA_Artifact_DeathsDefiance",
+    "description": "<bright>50%</bright> of the damage the holder receives is instead dealt over <bright>4</bright> seconds as non-lethal damage.<br><br><Rules>Unique - only 1 per champion</Rules>",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Armor": 40,
+      "AttackDamage": 0.25,
+      "AD": 0.25,
+      "AttackSpeed": 1.15,
+      "AS": 15,
+      "DamageOverTimeDuration": 4,
+      "DamageToDefer": 0.5,
+      "Omnivamp": 0.25
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Artifact_EternalPact": {
+    "id": "DA_Artifact_EternalPact",
+    "name": "Eternal Pact",
+    "source_id": "DA_Artifact_EternalPact",
+    "description": "Once per combat, bind to the highest Max Health allied champion. If they die, gain <bright>10</bright> Mana regen and <bright>40%</bright> Ability Power. <br><br>When the ally uses their ability, gain <bright>10</bright> Mana. Every <bright>6</bright> seconds, shield the ally for <bright>200%</bright> of the holder's Ability Power.",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Base_AP": 0.35,
+      "AP": 0.35,
+      "Base_ManaPerSecond": 1,
+      "ManaRegen": 1,
+      "Frequency": 6,
+      "ManaRegenOnDeath": 10,
+      "APOnDeath": 0.4,
+      "ManaOnAbilityUse": 10,
+      "ShieldPercentOfAP": 2
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Artifact_Fishbones": {
+    "id": "DA_Artifact_Fishbones",
+    "name": "Fishbones",
+    "source_id": "DA_Artifact_Fishbones",
+    "description": "The holder's attacks target random enemies. Gain +2 Attack Range.",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "AttackSpeed": 1.25,
+      "AS": 25,
+      "AttackDamage": 0.35,
+      "AD": 0.35,
+      "BaseRangeIncrease": 2
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Artifact_ForbiddenIdol": {
+    "id": "DA_Artifact_ForbiddenIdol",
+    "name": "Forbidden Idol",
+    "source_id": "DA_Artifact_ForbiddenIdol",
+    "description": "Shields have <bright>40%</bright> of their value converted to max Health instead.",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact",
+      "Item.Equippable.Item.Identifier.ForbiddenIdol"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "ShieldConversionPercent": 0.4,
+      "Health": 500,
+      "ManaRegen": 2
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Artifact_GamblersBlade": {
+    "id": "DA_Artifact_GamblersBlade",
+    "name": "Gambler's Blade",
+    "source_id": "DA_Artifact_GamblersBlade",
+    "description": "Grant <bright>1%</bright> bonus Attack Speed per gold in your bank (up to <bright>30</bright> gold).<br><br>Each attack has a <bright>6%</bright> chance to drop 1 gold.<br><br>Gold generated this game: ?<br><br><rules>Unique - only 1 per champion</rules>",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact",
+      "Item.Equippable.Item.GoldGenerating"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "AttackSpeed": 1.55,
+      "AS": 55,
+      "ScalingAttackSpeed": 0.01,
+      "ChanceToDropCoin": 0.06,
+      "MaxCoinScaling": 30,
+      "AverageAutosPerProc": 20,
+      "CashoutAveragingPeriod": 4
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Artifact_GoldCollector": {
+    "id": "DA_Artifact_GoldCollector",
+    "name": "Gold Collector",
+    "source_id": "DA_Artifact_GoldCollector",
+    "description": "Attacks and Abilities execute enemies below <bright>12%</bright> of their maximum Health. Executions on champions have a <bright>25%</bright> chance to drop 1 gold.<br><br>Gold collected: ?<br><br><rules>Unique - only 1 per champion</rules>",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact",
+      "Item.Equippable.Item.GoldGenerating"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "ExecuteThreshold": 0.12,
+      "AttackDamage": 0.35,
+      "AD": 0.35,
+      "CriticalStrikeChance": 0.2,
+      "CritChance": 0.2,
+      "GoldDropChance": 0.25
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Artifact_HellfireHatchet": {
+    "id": "DA_Artifact_HellfireHatchet",
+    "name": "Hellfire Hatchet",
+    "source_id": "DA_Artifact_HellfireHatchet",
+    "description": "Attacks deal <bright>3%</bright> of the holder's max Health as bonus physical damage. For every <bright>1%</bright> missing Health, gain <bright>1.5%</bright> Attack Speed.",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "BaseHP": 400,
+      "PercentHPDamage": 0.03,
+      "PercentHPInterval": 0.01,
+      "BaseOmnivamp": 0.2,
+      "Omnivamp": 0.2,
+      "AttackSpeedPerMissingHealthPercent": 0.015,
+      "MissingHealthInterval": 0.01,
+      "Health": 400
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Artifact_HorizonFocus": {
+    "id": "DA_Artifact_HorizonFocus",
+    "name": "Horizon Focus",
+    "source_id": "DA_Artifact_HorizonFocus",
+    "description": "Stunning an enemy causes lightning to strike them, dealing <bright>30%</bright> of their max Health as magic damage.",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Base_Health": 250,
+      "Health": 250,
+      "Base_Armor": 20,
+      "Armor": 20,
+      "Base_ManaPerSecond": 2,
+      "ManaRegen": 2,
+      "Base_MagicResist": 20,
+      "HealthPercentDamage": 0.3,
+      "MagicResist": 20
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Artifact_Hullcrusher": {
+    "id": "DA_Artifact_Hullcrusher",
+    "name": "Hullcrusher",
+    "source_id": "DA_Artifact_Hullcrusher",
+    "description": "Combat Start: If there are no adjacent allies, gain <bright>500</bright> Health, <bright>15%</bright> Attack Damage, and <bright>15%</bright> Ability Power.",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "ArmorBase": 60,
+      "MRBase": 60,
+      "HealthBonus": 500,
+      "ADBonus": 0.15,
+      "APBonus": 0.15,
+      "Armor": 60,
+      "MagicResist": 60
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Artifact_InfinityForce": {
+    "id": "DA_Artifact_InfinityForce",
+    "name": "Infinity Force",
+    "source_id": "DA_Artifact_InfinityForce",
+    "description": "<Rules>Tons of EVERYTHING!</Rules>",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "AbilityPower": 0.3,
+      "AP": 0.3,
+      "AttackDamage": 0.3,
+      "AD": 0.3,
+      "Armor": 30,
+      "Health": 300,
+      "AttackSpeed": 1.3,
+      "AS": 30,
+      "MagicResist": 30
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Artifact_LichBane": {
+    "id": "DA_Artifact_LichBane",
+    "name": "Lich Bane",
+    "source_id": "DA_Artifact_LichBane",
+    "description": "The holder’s first attack after each Ability cast deals ? bonus magic damage.<br><br><Rules>Damage increases based on Stage.</Rules>",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "AttackSpeed": 1.1,
+      "AS": 10,
+      "AbilityPower": 0.55,
+      "AP": 0.55,
+      "ProcDamage": 200
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Artifact_LightshieldCrest": {
+    "id": "DA_Artifact_LightshieldCrest",
+    "name": "Lightshield Crest",
+    "source_id": "DA_Artifact_LightshieldCrest",
+    "description": "Every <bright>3</bright> seconds, Shield the lowest percent Health ally for <bright>70%</bright> of the holder’s combined Armor and Magic Resist for <bright>5</bright> seconds.<br><br>On death, grant this Shield to all allies.",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Armor": 55,
+      "MagicResist": 55,
+      "AllyShieldDuration": 5,
+      "PercentHealthShield": 0.7,
+      "ShieldFrequency": 3
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Artifact_LudensTempest": {
+    "id": "DA_Artifact_LudensTempest",
+    "name": "Luden's Tempest",
+    "source_id": "DA_Artifact_LudensTempest",
+    "description": "<bright>100%</bright> of overkill damage plus <bright>130</bright> is dealt as magic damage to the two enemies nearest the target.",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "AttackDamage": 0.55,
+      "AD": 0.55,
+      "AbilityPower": 0.55,
+      "AP": 0.55,
+      "BonusFlatDamage": 130,
+      "OverkillDamageRatio": 1,
+      "NumProjectiles": 2
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Artifact_Manazane": {
+    "id": "DA_Artifact_Manazane",
+    "name": "Manazane",
+    "source_id": "DA_Artifact_Manazane",
+    "description": "After casting the first time in combat, gain <bright>110</bright> Mana over <bright>5</bright> seconds.",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "AbilityPower": 0.15,
+      "AP": 0.15,
+      "AttackSpeed": 1,
+      "AttackDamage": 0.15,
+      "AD": 0.15,
+      "CastManaGain": 110,
+      "CastManaGainDuration": 5,
+      "ManaRegen": 1,
+      "ManaGainPeriod": 0.1
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Artifact_Mittens": {
+    "id": "DA_Artifact_Mittens",
+    "name": "Mittens",
+    "source_id": "DA_Artifact_Mittens",
+    "description": "Shrinks the holder, granting them increased movement speed and immunity to Slow, Burn, and Wound.<br><br><rules>Slow: Reduces Attack Speed.</rules><br><rules>Burn: Deals a percent of the target’s max Health as true damage every second.</rules><br><rules>Wound: Reduces healing received.</rules>",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Scale": 0.75,
+      "MovementSpeedIncrease": 1500,
+      "AttackSpeed": 1.65,
+      "AS": 65,
+      "DamageAmp": 0.15,
+      "BonusDamage": 0.15
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Artifact_MogulsMail": {
+    "id": "DA_Artifact_MogulsMail",
+    "name": "Mogul's Mail",
+    "source_id": "DA_Artifact_MogulsMail",
+    "description": "Grants <bright>1</bright> Armor, <bright>1</bright> Magic Resist, and <bright>3</bright> Health when taking damage, stacking up to <bright>35</bright> times.<br><br>At full stacks, grant 1 gold and continue gaining 1 gold every <bright>11</bright> seconds.<br><br>Gold generated this game: ?<br><br><rules>Unique - only 1 per champion</rules>",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact",
+      "Item.Equippable.Item.Stacking",
+      "Item.Equippable.Item.GoldGenerating"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "GoldFrequency": 11,
+      "ArmorPerStack": 1,
+      "MRPerStack": 1,
+      "Health": 300,
+      "MaxStacks": 35,
+      "HealthPerStack": 3
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Artifact_NavoriFlickerblade": {
+    "id": "DA_Artifact_NavoriFlickerblade",
+    "name": "Flickerblades",
+    "source_id": "DA_Artifact_NavoriFlickerblade",
+    "description": "Attacks grant <bright>4%</bright> stacking Attack Speed. Every <bright>3</bright> attacks also grant <bright>2%</bright> Attack Damage and <bright>2%</bright> Ability Power.",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact",
+      "Item.Equippable.Item.Stacking"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "AbilityPower": 0.1,
+      "AP": 0.1,
+      "AttackSpeed": 1.2,
+      "AS": 20,
+      "StackingAttackSpeed": 1.04,
+      "StackingAttackDamage": 0.02,
+      "StackingAbilityPower": 0.02,
+      "AttacksPerADAPBuff": 3,
+      "StackCounter": 1,
+      "StackingAttackSpeedMinusOne": 0.04
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Artifact_RapidFireCannon": {
+    "id": "DA_Artifact_RapidFireCannon",
+    "name": "Rapid Firecannon",
+    "source_id": "DA_Artifact_RapidFireCannon",
+    "description": "Gain +1 Attack Range, increased by 1 whenever the holder kills an enemy.",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "BaseRangeIncrease": 1,
+      "RangeIncreaseOnKill": 1,
+      "AttackSpeed": 1.55,
+      "AS": 55,
+      "DamageAmp": 1.05,
+      "BonusDamage": 1.05
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Artifact_SeekersArmguard": {
+    "id": "DA_Artifact_SeekersArmguard",
+    "name": "Seeker's Armguard",
+    "source_id": "DA_Artifact_SeekersArmguard",
+    "description": "Takedowns increase the holder’s Armor, Magic Resist, and Ability Power by <bright>20</bright>.",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact",
+      "Item.Equippable.Item.Stacking"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Armor": 10,
+      "MagicResist": 10,
+      "AbilityPower": 0.25,
+      "AP": 0.25,
+      "TakedownArmor": 20,
+      "TakedownMagicResist": 20,
+      "TakedownAbilityPower": 0.2,
+      "KillArmor": 20,
+      "KillMagicResist": 20,
+      "KillAbilityPower": 0.2,
+      "Omnivamp": 0.2
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Artifact_SilvermereDawn": {
+    "id": "DA_Artifact_SilvermereDawn",
+    "name": "Silvermere Dawn",
+    "source_id": "DA_Artifact_SilvermereDawn",
+    "description": "Grants immunity to Stuns and the holder's attacks Stun the target for <bright>0.8</bright> seconds.<br><br>The holder’s Attack Speed is locked at <bright>0.5</bright>.",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Armor": 30,
+      "AttackDamage": 1.5,
+      "AD": 1.5,
+      "AttackSpeedCap": 0.5,
+      "MagicResist": 30,
+      "Omnivamp": 0.3,
+      "StunDuration": 0.8
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Artifact_StatikkShiv": {
+    "id": "DA_Artifact_StatikkShiv",
+    "name": "Statikk Shiv",
+    "source_id": "DA_Artifact_StatikkShiv",
+    "description": "Every 3rd attack deals <bright>15</bright> + <bright>35%</bright> of the holder's Ability Power as additional magic damage to <bright>6</bright> enemies.",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "BaseDamage": 15,
+      "AttackSpeed": 1.4,
+      "AS": 40,
+      "AbilityPower": 0.25,
+      "AP": 0.25,
+      "NumTargets": 6,
+      "APScalar": 0.35
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Artifact_TheIndomitable": {
+    "id": "DA_Artifact_TheIndomitable",
+    "name": "The Indomitable",
+    "source_id": "DA_Artifact_TheIndomitable",
+    "description": "The holder's Move Speed is drastically reduced.<br><br>Gain <bright>15%</bright> max Health, become unstoppable, and pull the current target into melee range.",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "MagicResistBase": 20,
+      "HealthMaxBase": 500,
+      "ArmorBasE": 20,
+      "HealthMaxPercent": 1.15,
+      "MovementSlow": 0.2,
+      "HealthMaxPercentMinusOne": 0.15,
+      "Health": 500,
+      "MagicResist": 20
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Artifact_TitanicHydra": {
+    "id": "DA_Artifact_TitanicHydra",
+    "name": "Titanic Hydra",
+    "source_id": "DA_Artifact_TitanicHydra",
+    "description": "Attacks deal <bright>2%</bright> of the holder's max Health plus <bright>4%</bright> of their Attack Damage as bonus physical damage to the target and adjacent enemies.",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "AttackDamage": 0.2,
+      "AD": 0.2,
+      "AttackSpeed": 1.2,
+      "AS": 20,
+      "HealthMax": 300,
+      "Health": 300,
+      "PercentHealthBonusDamage": 0.02,
+      "PercentADBonusDamage": 0.04
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Artifact_VoidGauntlet": {
+    "id": "DA_Artifact_VoidGauntlet",
+    "name": "Void Gauntlet",
+    "source_id": "DA_Artifact_VoidGauntlet",
+    "description": "Store <bright>30%</bright> max Health plus <bright>2.5%</bright> more every second. On death, unleash the stored Health as magic damage split between enemies within 4 hexes.<br><br><rules>Unique - only 1 per champion</rules>",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "DurabilityBase": 0.9,
+      "HealthBase": 300,
+      "HealthStoreInitial": 0.3,
+      "HealthStoreTickAmount": 0.025,
+      "HealthStoreInterval": 1,
+      "MaxTime": 24,
+      "Health": 300,
+      "Durability": 0.9
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Artifact_WitsEnd": {
+    "id": "DA_Artifact_WitsEnd",
+    "name": "Wit's End",
+    "source_id": "DA_Artifact_WitsEnd",
+    "description": "Attacks deal ? bonus magic damage.<br>Heals the holder for <bright>25</bright>% of all magic damage dealt.<br><br><Rules>Damage increases based on Stage.</Rules>",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "MagicResist": 20,
+      "AttackSpeed": 1.25,
+      "AS": 25,
+      "Health": 300,
+      "Armor": 20,
+      "MagicVampPercent": 25,
+      "OnHitDamage": 25
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Artifact_ZhonyasParadox": {
+    "id": "DA_Artifact_ZhonyasParadox",
+    "name": "Zhonya's Paradox",
+    "source_id": "DA_Artifact_ZhonyasParadox",
+    "description": "Once per combat at <bright>40%</bright> Health, become invulnerable, unstoppable, and untargetable for <bright>3</bright> seconds.<br><br><rules>Unique - only 1 per champion</rules>",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "MagicResist": 25,
+      "Armor": 25,
+      "AbilityPower": 0.25,
+      "AP": 0.25,
+      "HealthRatioThreshold": 0.4,
+      "InvulnerableDuration": 3
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Bard19_UniqueItem": {
+    "id": "DA_Bard19_UniqueItem",
+    "name": "Bard's Horn of the Traveler",
+    "source_id": "DA_Bard19_UniqueItem",
+    "description": "Change Bard’s Ability to one that summons meeps which you can sell for XP. This Ability costs <bright>130</bright> more Mana to cast.<br><br><Rules>Only Bard can hold this item. Bench Bard to remove it! Temporarily breaks in rounds vs monsters and after casting in overtime.</Rules>",
+    "category_source": "misc",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Set19.BardUnique",
+      "Item.Equippable.CantReforge",
+      "Item.Equippable.SlamminExclude"
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Bloodthirster": {
+    "id": "DA_Bloodthirster",
+    "name": "Bloodthirster",
+    "source_id": "DA_Bloodthirster",
+    "description": "Once per combat at <bright>50%</bright> Health, gain a <bright>25%</bright> max Health Shield. After this effect triggers gain <bright>15%</bright> Omnivamp for the rest of combat.",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_BFSword",
+      "DA_Component_NegatronCloak"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Category.Attack"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "AdditionalOmnivamp": 0.15,
+      "BaseAD": 0.15,
+      "AD": 0.15,
+      "BaseAP": 0.15,
+      "AP": 0.15,
+      "BaseMagicResist": 20,
+      "BaseOmnivamp": 0.2,
+      "Omnivamp": 0.2,
+      "Duration": 5,
+      "ShieldMaxHealthRatio": 0.25,
+      "ThresholdMaxHealthRatio": 0.5,
+      "MagicResist": 20
+    },
+    "rich_category": "completed"
+  },
+  "DA_BloodthirsterRadiant": {
+    "id": "DA_BloodthirsterRadiant",
+    "name": "Radiant Bloodthirster",
+    "source_id": "DA_BloodthirsterRadiant",
+    "description": "Once per combat at <bright>50%</bright> Health, gain a <colorradiant>50%</colorradiant> max Health Shield. After this effect triggers gain <colorradiant>30%</colorradiant> Omnivamp for the rest of combat.",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Category.Attack"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "AdditionalOmnivamp": 0.3,
+      "BaseAD": 0.3,
+      "AD": 0.3,
+      "BaseAP": 0.3,
+      "AP": 0.3,
+      "BaseMagicResist": 40,
+      "BaseOmnivamp": 0.4,
+      "Omnivamp": 0.4,
+      "Duration": 5,
+      "ShieldMaxHealthRatio": 0.5,
+      "ThresholdMaxHealthRatio": 0.5,
+      "MagicResist": 40
+    },
+    "rich_category": "radiant"
+  },
+  "DA_BlueBuff": {
+    "id": "DA_BlueBuff",
+    "name": "Blue Buff",
+    "source_id": "DA_BlueBuff",
+    "description": "Combat Start: Gain <bright>10</bright> Mana.",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_TearOfTheGoddess",
+      "DA_Component_TearOfTheGoddess"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Category.Magic",
+      "Item.Equippable.Provides.Resource.Mana"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "ManaRegen": 6,
+      "Base_AP": 0.15,
+      "AP": 0.15,
+      "Base_AD": 0.15,
+      "AD": 0.15,
+      "StartingMana": 10
+    },
+    "rich_category": "completed"
+  },
+  "DA_BlueBuffRadiant": {
+    "id": "DA_BlueBuffRadiant",
+    "name": "Radiant Blue Buff",
+    "source_id": "DA_BlueBuffRadiant",
+    "description": "Combat Start: Gain <colorradiant>20</colorradiant> Mana.",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Category.Magic",
+      "Item.Equippable.Provides.Resource.Mana"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Base_AD": 0.4,
+      "AD": 0.4,
+      "ManaRegen": 12,
+      "Base_AP": 0.4,
+      "AP": 0.4,
+      "ManaMultiplier": 1,
+      "StartingMana": 20
+    },
+    "rich_category": "radiant"
+  },
+  "DA_Bodyguard19_Emblem": {
+    "id": "DA_Bodyguard19_Emblem",
+    "name": "Bodyguard Emblem",
+    "source_id": "DA_Bodyguard19_Emblem",
+    "description": "The holder gains the Bodyguard trait.<br><br>Gain Attack Damage equal to <bright>20%</bright> of total Armor and Ability Power equal to <bright>20%</bright> of total Magic Resist.",
+    "category_source": "emblem",
+    "components": [
+      "DA_Component_ChainVest",
+      "DA_Component_FryingPan"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Item.Emblem",
+      "Item.Equippable.WeStickTogetherBanned"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "EmblemArmor": 30,
+      "EmblemManaRegen": 0,
+      "EmblemMR": 30,
+      "EmblemAD": 0,
+      "EmblemAP": 0,
+      "EmblemAS": 0,
+      "EmblemDA": 0,
+      "EmblemDR": 0,
+      "EmblemOmnivamp": 0,
+      "EmblemHealth": 0,
+      "EmblemCritChance": 0,
+      "EmblemTraitContribution": 1,
+      "ResistConversionRatio": 0.2,
+      "Armor": 30,
+      "MagicResist": 30
+    },
+    "rich_category": "emblem"
+  },
+  "DA_BrambleVest": {
+    "id": "DA_BrambleVest",
+    "name": "Bramble Vest",
+    "source_id": "DA_BrambleVest",
+    "description": "Gain <bright>6%</bright> max Health.<br><br>Take <bright>5%</bright> reduced damage from attacks. When struck by any attack, deal <magicdamage>100</magicdamage> <colorMagic>magic damage</colorMagic> to all adjacent enemies.<br><br><Rules>Cooldown: </Rules><rules>2</rules> <Rules>seconds</Rules>",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_ChainVest",
+      "DA_Component_ChainVest"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Category.Tank"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "ArmorBase": 50,
+      "MaxHealthMultiplier": 1.06,
+      "AADamageReduction": 0.95,
+      "MagicDamageWhenHit": 100,
+      "HexRange": 1,
+      "Cooldown": 2,
+      "MaxHealthMultiplierMinusOne": 0.06,
+      "AADamageReductionInverted": 0.05,
+      "Armor": 50
+    },
+    "rich_category": "completed"
+  },
+  "DA_BrambleVestRadiant": {
+    "id": "DA_BrambleVestRadiant",
+    "name": "Radiant Bramble Vest",
+    "source_id": "DA_BrambleVestRadiant",
+    "description": "Gain <colorradiant>12%</colorradiant> max Health.<br><br>Take <colorradiant>10%</colorradiant> reduced damage from attacks. When struck by any attack, deal <colorradiant>200</colorradiant> magic damage to all adjacent enemies.<br><br><Rules>Cooldown: </Rules><rules>2</rules> <Rules>seconds</Rules>",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Category.Tank"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "ArmorBase": 100,
+      "MaxHealthMultiplier": 1.12,
+      "AADamageReduction": 0.9,
+      "HexRange": 1,
+      "MagicDamageWhenHit": 200,
+      "Cooldown": 2,
+      "MaxHealthMultiplierMinusOne": 0.12,
+      "AADamageReductionInverted": 0.1,
+      "Armor": 100
+    },
+    "rich_category": "radiant"
+  },
+  "DA_ChaliceOfPower": {
+    "id": "DA_ChaliceOfPower",
+    "name": "Chalice of Power",
+    "source_id": "DA_ChaliceOfPower",
+    "description": "Grant <bright>25%</bright> Ability Power and <bright>1</bright> Mana Regen to the holder and allies within <bright>2</bright> hexes in the same row.",
+    "category_source": "support",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Support",
+      "Item.Equippable.CantReforge"
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Choreographer19_Emblem": {
+    "id": "DA_Choreographer19_Emblem",
+    "name": "Choreographer Emblem",
+    "source_id": "DA_Choreographer19_Emblem",
+    "description": "The holder gains the Choreographer trait and an additional bonus based on if they're placed in the front 2 rows or back 2 rows.<br><br>Front: <bright>25%</bright> increased healing and shielding.<br><br>Back: <bright>20%</bright> Attack Speed and additional movement speed.<br><br><Rules>Elusive - Cannot be crafted.</Rules>",
+    "category_source": "emblem",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Emblem.Elusive"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "EmblemArmor": 0,
+      "EmblemManaRegen": 1,
+      "EmblemMR": 0,
+      "EmblemAD": 0,
+      "EmblemAP": 0,
+      "EmblemAS": 0,
+      "EmblemDA": 0,
+      "EmblemDR": 0,
+      "EmblemOmnivamp": 0,
+      "EmblemHealth": 200,
+      "EmblemCritChance": 0,
+      "EmblemTraitContribution": 1,
+      "IncomingHealShieldBonus": 0.25,
+      "BackAttackRange": 1,
+      "BackAttackSpeedMultiplier": 1.2,
+      "BackMovementSpeedBonus": 300,
+      "BackAttackSpeedMultiplierMinusOne": 0.2,
+      "Health": 200,
+      "ManaRegen": 1
+    },
+    "rich_category": "emblem"
+  },
+  "DA_Component_BFSword": {
+    "id": "DA_Component_BFSword",
+    "name": "B.F. Sword",
+    "source_id": "DA_Component_BFSword",
+    "description": "%i:scaleAD% +<bright>10%</bright> Attack Damage",
+    "category_source": "basic",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Component"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "AD%": 0.1,
+      "AD": 0.1
+    },
+    "rich_category": "component"
+  },
+  "DA_Component_ChainVest": {
+    "id": "DA_Component_ChainVest",
+    "name": "Chain Vest",
+    "source_id": "DA_Component_ChainVest",
+    "description": "%i:scaleArmor% +<bright>20</bright> Armor",
+    "category_source": "basic",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Component"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Armor": 20
+    },
+    "rich_category": "component"
+  },
+  "DA_Component_FryingPan": {
+    "id": "DA_Component_FryingPan",
+    "name": "Frying Pan",
+    "source_id": "DA_Component_FryingPan",
+    "description": "<rules>...why else would it be here?</rules>",
+    "category_source": "basic",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Component.SpatOrPan",
+      "Item.Equippable.Item.Component"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {},
+    "rich_category": "component"
+  },
+  "DA_Component_GiantsBelt": {
+    "id": "DA_Component_GiantsBelt",
+    "name": "Giant's Belt",
+    "source_id": "DA_Component_GiantsBelt",
+    "description": "%i:scaleHealth% +<bright>150</bright> Health",
+    "category_source": "basic",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Component"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Health": 150
+    },
+    "rich_category": "component"
+  },
+  "DA_Component_NeedlesslyLargeRod": {
+    "id": "DA_Component_NeedlesslyLargeRod",
+    "name": "Needlessly Large Rod",
+    "source_id": "DA_Component_NeedlesslyLargeRod",
+    "description": "%i:scaleAP% +<bright>10%</bright> Ability Power",
+    "category_source": "basic",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Component"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "AP": 0.1
+    },
+    "rich_category": "component"
+  },
+  "DA_Component_NegatronCloak": {
+    "id": "DA_Component_NegatronCloak",
+    "name": "Negatron Cloak",
+    "source_id": "DA_Component_NegatronCloak",
+    "description": "%i:scaleMR% +<bright>20</bright> Magic Resist",
+    "category_source": "basic",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Component"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "MR": 20,
+      "MagicResist": 20
+    },
+    "rich_category": "component"
+  },
+  "DA_Component_RecurveBow": {
+    "id": "DA_Component_RecurveBow",
+    "name": "Recurve Bow",
+    "source_id": "DA_Component_RecurveBow",
+    "description": "%i:scaleAS% +<bright>10%</bright> Attack Speed",
+    "category_source": "basic",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Component"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "AS": 10,
+      "ASMinusOne": 0.1
+    },
+    "rich_category": "component"
+  },
+  "DA_Component_SparringGloves": {
+    "id": "DA_Component_SparringGloves",
+    "name": "Sparring Gloves",
+    "source_id": "DA_Component_SparringGloves",
+    "description": "%i:scaleCrit% +<bright>20%</bright> Critical Strike Chance",
+    "category_source": "basic",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Component"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "CritChance": 0.2
+    },
+    "rich_category": "component"
+  },
+  "DA_Component_Spatula": {
+    "id": "DA_Component_Spatula",
+    "name": "Spatula",
+    "source_id": "DA_Component_Spatula",
+    "description": "<rules>It must do something...</rules>",
+    "category_source": "basic",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Component.SpatOrPan",
+      "Item.Equippable.Item.Component"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {},
+    "rich_category": "component"
+  },
+  "DA_Component_TearOfTheGoddess": {
+    "id": "DA_Component_TearOfTheGoddess",
+    "name": "Tear Of The Goddess",
+    "source_id": "DA_Component_TearOfTheGoddess",
+    "description": "%i:TFTManaRegen% +<bright>1</bright> Mana Regeneration",
+    "category_source": "basic",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Component",
+      "Item.Equippable.Provides.Resource.Mana"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "ManaRegen": 1
+    },
+    "rich_category": "component"
+  },
+  "DA_Consumable_ChampionDuplicator": {
+    "id": "DA_Consumable_ChampionDuplicator",
+    "name": "Champion Duplicator",
+    "source_id": "DA_Consumable_ChampionDuplicator",
+    "description": "Use on a champion to create a 1-star copy on your bench.<br><br><Rules>Consumable - This item disappears when used.</Rules>",
+    "category_source": "consumable",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Consumable",
+      "Item.Equippable.Item.Duplicator"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {},
+    "rich_category": "consumable"
+  },
+  "DA_Consumable_GoldenItemRemover": {
+    "id": "DA_Consumable_GoldenItemRemover",
+    "name": "Golden Item Remover",
+    "source_id": "DA_Consumable_GoldenItemRemover",
+    "description": "Use on a champion to unequip all items as many times as you want. Converts all future Magnetic Removers to Reforgers. <br><br><Rules>Cannot be used on champions in combat. Does not disappear when used.</Rules>",
+    "category_source": "consumable",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Reusable",
+      "Item.Equippable.CantBeCombined",
+      "Item.Equippable.CantReforge",
+      "Item.Equippable.Item.Remover"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {},
+    "rich_category": "consumable"
+  },
+  "DA_Consumable_ItemRemover": {
+    "id": "DA_Consumable_ItemRemover",
+    "name": "Item Remover",
+    "source_id": "DA_Consumable_ItemRemover",
+    "description": "Use on a champion to unequip all items. <br><br><Rules>Cannot be used on champions in combat.</Rules><br><Rules>Consumable: This item disappears when used.</Rules>",
+    "category_source": "consumable",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Consumable",
+      "Item.Equippable.Item.Remover"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {},
+    "rich_category": "consumable"
+  },
+  "DA_Consumable_LesserChampionDuplicator": {
+    "id": "DA_Consumable_LesserChampionDuplicator",
+    "name": "Lesser Champion Duplicator",
+    "source_id": "DA_Consumable_LesserChampionDuplicator",
+    "description": "Use on a 3-cost champion or less to create a 1-star copy on your bench.<br><br><rules>Consumable: This item disappears when used.</rules>",
+    "category_source": "consumable",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Consumable",
+      "Item.Equippable.Item.Duplicator"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {},
+    "rich_category": "consumable"
+  },
+  "DA_Crownguard": {
+    "id": "DA_Crownguard",
+    "name": "Crownguard",
+    "source_id": "DA_Crownguard",
+    "description": "Combat start: Gain a <bright>20</bright>% max Health Shield for <bright>8</bright> seconds.<br><br>All healing and shielding applied to the holder is increased by <bright>20%</bright>.",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_ChainVest",
+      "DA_Component_NeedlesslyLargeRod"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Category.Tank"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Armor": 20,
+      "Health": 150,
+      "AbilityPower": 0.1,
+      "AP": 0.1,
+      "ShieldDuration": 8,
+      "AbilityPowerOnShieldExpire": 0,
+      "MaxHealthShieldPercent": 20,
+      "HealingShieldingMultiplier": 0.2
+    },
+    "rich_category": "completed"
+  },
+  "DA_CrownguardRadiant": {
+    "id": "DA_CrownguardRadiant",
+    "name": "Prismatic Crownguard",
+    "source_id": "DA_CrownguardRadiant",
+    "description": "Combat start: Gain a <colorradiant>30</colorradiant><colorRadiant>%</colorRadiant> max Health Shield for <bright>8</bright> seconds.<br><br>All healing and shielding applied to the holder is increased by <colorradiant>50%</colorradiant>.",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Category.Tank"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Armor": 20,
+      "Health": 200,
+      "AbilityPower": 0.1,
+      "AP": 0.1,
+      "ShieldDuration": 8,
+      "AbilityPowerOnShieldExpire": 0,
+      "MaxHealthShieldPercent": 30,
+      "HealingShieldingMultiplier": 0.5
+    },
+    "rich_category": "radiant"
+  },
+  "DA_Deathblade": {
+    "id": "DA_Deathblade",
+    "name": "Deathblade",
+    "source_id": "DA_Deathblade",
+    "description": "Gain <bright>15%</bright> additional Attack Damage from all sources.",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_BFSword",
+      "DA_Component_BFSword"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Category.Attack"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "AttackDamage": 0.6,
+      "AD": 0.6,
+      "ADMultiplier": 1.15,
+      "ADMultiplierMinusOne": 0.15
+    },
+    "rich_category": "completed"
+  },
+  "DA_DeathbladeRadiant": {
+    "id": "DA_DeathbladeRadiant",
+    "name": "Radiant Deathblade",
+    "source_id": "DA_DeathbladeRadiant",
+    "description": "Gain <colorradiant>30%</colorradiant> additional Attack Damage from all sources.",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Category.Attack"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "DamageAmp": 0,
+      "AttackDamage": 1,
+      "AD": 1,
+      "ADMultiplier": 1.3,
+      "ADMultiplierMinusOne": 0.3
+    },
+    "rich_category": "radiant"
+  },
+  "DA_DemonVision19_Emblem": {
+    "id": "DA_DemonVision19_Emblem",
+    "name": "Rock Emblem",
+    "source_id": "DA_DemonVision19_Emblem",
+    "description": "The holder gains the Rock trait.",
+    "category_source": "emblem",
+    "components": [
+      "DA_Component_SparringGloves",
+      "DA_Component_Spatula"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Item.Emblem"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "EmblemAD": 0,
+      "EmblemAP": 0,
+      "EmblemAS": 0.15,
+      "EmblemArmor": 0,
+      "EmblemCritChance": 0.2,
+      "EmblemDA": 0,
+      "EmblemDR": 0,
+      "EmblemHealth": 250,
+      "EmblemMR": 0,
+      "EmblemManaRegen": 0,
+      "EmblemOmnivamp": 0,
+      "EmblemTraitContribution": 1,
+      "Health": 250,
+      "AS": 15,
+      "CritChance": 0.2
+    },
+    "rich_category": "emblem"
+  },
+  "DA_DragonsClaw": {
+    "id": "DA_DragonsClaw",
+    "name": "Dragon's Claw",
+    "source_id": "DA_DragonsClaw",
+    "description": "Gain <bright>6%</bright> max Health. Every 2 seconds, heal <bright>2.5%</bright> max Health.",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_NegatronCloak",
+      "DA_Component_NegatronCloak"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Category.Tank"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "MaxHealthMultiplier": 1.06,
+      "MagicResist": 60,
+      "PercentHealthHeal": 0.025,
+      "MaxHealthMultiplierMinusOne": 0.06
+    },
+    "rich_category": "completed"
+  },
+  "DA_DragonsClawRadiant": {
+    "id": "DA_DragonsClawRadiant",
+    "name": "Radiant Dragon's Claw",
+    "source_id": "DA_DragonsClawRadiant",
+    "description": "Gain <colorradiant>28%</colorradiant> max Health.<br><br>Every 2 seconds, heal <colorradiant>5%</colorradiant> max Health.",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Category.Tank"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "MaxHealthMultiplier": 1.28,
+      "MagicResist": 120,
+      "PercentHealthHeal": 0.05,
+      "MaxHealthMultiplierMinusOne": 0.28
+    },
+    "rich_category": "radiant"
+  },
+  "DA_EdgeOfNight": {
+    "id": "DA_EdgeOfNight",
+    "name": "Edge of Night",
+    "source_id": "DA_EdgeOfNight",
+    "description": "At <bright>40%</bright> Health, briefly become untargetable, shed negative effects, and heal <bright>15%</bright> missing health.",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_BFSword",
+      "DA_Component_ChainVest"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Category.Attack"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Armor": 20,
+      "AttackDamage": 0.1,
+      "AD": 0.1,
+      "UntargetableDuration": 1,
+      "HPPercentageToProcAt": 0.4,
+      "AbilityPower": 0.1,
+      "AP": 0.1,
+      "AttackSpeed": 1.15,
+      "AS": 15,
+      "MissingHPHeal": 0.15
+    },
+    "rich_category": "completed"
+  },
+  "DA_EdgeOfNightRadiant": {
+    "id": "DA_EdgeOfNightRadiant",
+    "name": "Radiant Edge of Night",
+    "source_id": "DA_EdgeOfNightRadiant",
+    "description": "At <bright>40%</bright> Health, briefly become untargetable, shed negative effects, and <colorRadiant>heal all missing health</colorRadiant>.",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Category.Attack"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Armor": 40,
+      "AttackDamage": 0.3,
+      "AD": 0.3,
+      "AttackSpeed": 1.3,
+      "AS": 30,
+      "AbilityPower": 0.3,
+      "AP": 0.3,
+      "HPPercentageToProcAt": 0.4
+    },
+    "rich_category": "radiant"
+  },
+  "DA_Evenshroud": {
+    "id": "DA_Evenshroud",
+    "name": "Evenshroud",
+    "source_id": "DA_Evenshroud",
+    "description": "<bright>30</bright>% <Keyword>Sunder</Keyword> enemies within <bright>2</bright> hexes. Gain <bright>15</bright> Armor and Magic Resist for the first <bright>15</bright> seconds of combat.<br><br><Rules>Sunder: Reduce Armor</Rules>",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_GiantsBelt",
+      "DA_Component_NegatronCloak"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Category.Tank"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "MagicResist": 20,
+      "HealthMax": 250,
+      "Health": 250,
+      "OnBattleStartEffectDuration": 15,
+      "SunderPercent": 30,
+      "ArmorOnBattleStart": 15,
+      "MagicResistOnBattleStart": 15,
+      "HexRange": 2
+    },
+    "rich_category": "completed"
+  },
+  "DA_EvenshroudRadiant": {
+    "id": "DA_EvenshroudRadiant",
+    "name": "Radiant Evenshroud",
+    "source_id": "DA_EvenshroudRadiant",
+    "description": "<bright>30</bright>% <Keyword>Sunder</Keyword> enemies within <bright>3</bright> hexes. Gain <colorradiant>50</colorradiant> <colorRadiant>Armor and Magic Resist</colorRadiant> for the first <colorradiant>20</colorradiant> <colorRadiant>seconds</colorRadiant> of combat.<br><br><Rules>Sunder: Reduce Armor</Rules>",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Category.Tank"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "MagicResist": 40,
+      "HealthMax": 500,
+      "Health": 500,
+      "OnBattleStartEffectDuration": 20,
+      "SunderPercent": 30,
+      "ArmorOnBattleStart": 50,
+      "MagicResistOnBattleStart": 50,
+      "HexRange": 3
+    },
+    "rich_category": "radiant"
+  },
+  "DA_Frontman19_Emblem": {
+    "id": "DA_Frontman19_Emblem",
+    "name": "Frontman Emblem",
+    "source_id": "DA_Frontman19_Emblem",
+    "description": "The holder gains the Frontman trait. <br><br>Every <bright>5</bright> seconds, the next attack deals <bright>12%</bright> of the holder's max Health as magic damage.",
+    "category_source": "emblem",
+    "components": [
+      "DA_Component_FryingPan",
+      "DA_Component_GiantsBelt"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Item.Emblem",
+      "Item.Equippable.WeStickTogetherBanned"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "EmblemAD": 0,
+      "EmblemAP": 0,
+      "EmblemAS": 0,
+      "EmblemArmor": 0,
+      "EmblemCritChance": 0,
+      "EmblemCritDamage": 0,
+      "EmblemDA": 0,
+      "EmblemDR": 0,
+      "EmblemHealth": 200,
+      "EmblemMR": 0,
+      "EmblemManaRegen": 0,
+      "EmblemOmnivamp": 0,
+      "EmblemTraitContribution": 1,
+      "EmpoweredAttackCadence": 5,
+      "PercentHealthDamage": 0.12,
+      "Health": 200
+    },
+    "rich_category": "emblem"
+  },
+  "DA_GargoyleStoneplate": {
+    "id": "DA_GargoyleStoneplate",
+    "name": "Gargoyle Stoneplate",
+    "source_id": "DA_GargoyleStoneplate",
+    "description": "Gain <bright>10</bright> Armor and <bright>10</bright> Magic Resist for each enemy targeting the holder.",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_ChainVest",
+      "DA_Component_NegatronCloak"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Category.Tank"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Armor": 25,
+      "MagicResist": 25,
+      "HealthMax": 100,
+      "Health": 100,
+      "ArmorPerTargetingEnemy": 10,
+      "MRPerTargetingEnemy": 10
+    },
+    "rich_category": "completed"
+  },
+  "DA_GargoyleStoneplate_Radiant": {
+    "id": "DA_GargoyleStoneplate_Radiant",
+    "name": "Radiant Gargoyle Stoneplate",
+    "source_id": "DA_GargoyleStoneplate_Radiant",
+    "description": "Gain <colorradiant>20</colorradiant> Armor and <colorradiant>20</colorradiant> Magic Resist for each enemy targeting the holder.",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Category.Tank"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Armor": 50,
+      "MagicResist": 50,
+      "HealthMax": 400,
+      "Health": 400,
+      "MRPerTargetingEnemy": 20,
+      "ArmorPerTargetingEnemy": 20,
+      "MaxHealthHeal": 1.5
+    },
+    "rich_category": "radiant"
+  },
+  "DA_GiantSlayer": {
+    "id": "DA_GiantSlayer",
+    "name": "Giant Slayer",
+    "source_id": "DA_GiantSlayer",
+    "description": "Gain <bright>15%</bright> additional Damage Amp against Tanks.",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_BFSword",
+      "DA_Component_RecurveBow"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Category.Attack",
+      "Item.Equippable.Category.Magic"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "AttackSpeed": 1.15,
+      "AS": 15,
+      "AbilityPower": 0.15,
+      "AP": 0.15,
+      "AttackDamage": 0.15,
+      "AD": 0.15,
+      "OutgoingDamageMultiplier": 0.15,
+      "AmpRatioAgainstTanks": 0.15,
+      "BonusDamage": 0.15
+    },
+    "rich_category": "completed"
+  },
+  "DA_GiantSlayer_Radiant": {
+    "id": "DA_GiantSlayer_Radiant",
+    "name": "Radiant Giant Slayer",
+    "source_id": "DA_GiantSlayer_Radiant",
+    "description": "Gain <colorradiant>30%</colorradiant> additional Damage Amp against Tanks.",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Category.Magic",
+      "Item.Equippable.Category.Attack"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "AttackSpeed": 1.3,
+      "AS": 30,
+      "AbilityPower": 0.3,
+      "AP": 0.3,
+      "AttackDamage": 0.3,
+      "AD": 0.3,
+      "OutgoingDamageMultiplier": 0.3,
+      "AmpRatioAgainstTanks": 0.3,
+      "BonusDamage": 0.3
+    },
+    "rich_category": "radiant"
+  },
+  "DA_GuinsoosRageblade": {
+    "id": "DA_GuinsoosRageblade",
+    "name": "Guinsoo's Rageblade",
+    "source_id": "DA_GuinsoosRageblade",
+    "description": "Gain <bright>7</bright>% stacking Attack Speed every second.",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_NeedlesslyLargeRod",
+      "DA_Component_RecurveBow"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Item.Stacking",
+      "Item.Equippable.Category.Attack"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "BaseAS": 1.1,
+      "BaseAP": 0.1,
+      "AP": 0.1,
+      "ASCounter": 7,
+      "AS": 10
+    },
+    "rich_category": "completed"
+  },
+  "DA_GuinsoosRagebladeRadiant": {
+    "id": "DA_GuinsoosRagebladeRadiant",
+    "name": "Radiant Guinsoo's Rageblade",
+    "source_id": "DA_GuinsoosRagebladeRadiant",
+    "description": "Gain <colorradiant>16</colorradiant><colorRadiant>%</colorRadiant> stacking Attack Speed every second.",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Item.Stacking",
+      "Item.Equippable.Category.Attack"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "BaseAS": 1.25,
+      "BaseAP": 0.2,
+      "AP": 0.2,
+      "ASCounter": 16,
+      "AS": 25
+    },
+    "rich_category": "radiant"
+  },
+  "DA_HandOfJustice": {
+    "id": "DA_HandOfJustice",
+    "name": "Hand Of Justice",
+    "source_id": "DA_HandOfJustice",
+    "description": "Gain 2 effects:<br>• <bright>18%</bright> Attack Damage and <bright>18%</bright> Ability Power.<br>• <bright>12%</bright> Omnivamp.<br><br>While above <bright>50%</bright> health, double the Attack Damage and Ability Power. While below <bright>50%</bright> Health, double the Omnivamp.",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_SparringGloves",
+      "DA_Component_TearOfTheGoddess"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Category.Attack",
+      "Item.Equippable.Category.Magic",
+      "Item.Equippable.Provides.Resource.Mana"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "CritChanceBase": 0.2,
+      "ManaRegenBase": 1,
+      "ManaRegen": 1,
+      "APBase": 0.18,
+      "ADBase": 0.18,
+      "HealthThreshold": 0.5,
+      "OmnivampBase": 0.12,
+      "CritChance": 0.2
+    },
+    "rich_category": "completed"
+  },
+  "DA_HandOfJusticeRadiant": {
+    "id": "DA_HandOfJusticeRadiant",
+    "name": "Radiant Hand of Justice",
+    "source_id": "DA_HandOfJusticeRadiant",
+    "description": "Gain 2 effects:<br>• <colorradiant>35%</colorradiant> Attack Damage and <colorradiant>35%</colorradiant> Ability Power.<br>• <colorradiant>25%</colorradiant> Omnivamp.<br><br>While above <bright>50%</bright> health, double the Attack Damage and Ability Power. While below <bright>50%</bright> Health, double the Omnivamp.",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Category.Attack",
+      "Item.Equippable.Category.Magic",
+      "Item.Equippable.Provides.Resource.Mana"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "CritChanceBase": 0.4,
+      "ManaRegenBase": 2,
+      "ManaRegen": 2,
+      "APBase": 0.35,
+      "ADBase": 0.35,
+      "HealthThreshold": 0.5,
+      "OmnivampBase": 0.25,
+      "CritChance": 0.4
+    },
+    "rich_category": "radiant"
+  },
+  "DA_Heartsteel19_Emblem": {
+    "id": "DA_Heartsteel19_Emblem",
+    "name": "Heartsteel Emblem",
+    "source_id": "DA_Heartsteel19_Emblem",
+    "description": "The holder gains the Heartsteel trait.<br><br>Bias Effect: Gain <bright>125%</bright> of every Heartsteel bonus.",
+    "category_source": "emblem",
+    "components": [
+      "DA_Component_ChainVest",
+      "DA_Component_Spatula"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Item.Emblem",
+      "Item.Equippable.Item.Set19.HeartsteelEmblem"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "BiasStatPercentage": 1.25,
+      "EmblemAD": 0.15,
+      "EmblemAP": 0.15,
+      "EmblemAS": 0,
+      "EmblemArmor": 20,
+      "EmblemCritChance": 0,
+      "EmblemDA": 0,
+      "EmblemDR": 0,
+      "EmblemHealth": 0,
+      "EmblemMR": 20,
+      "EmblemManaRegen": 0,
+      "EmblemOmnivamp": 0,
+      "EmblemTraitContribution": 1,
+      "Armor": 20,
+      "MagicResist": 20,
+      "AD": 0.15,
+      "AP": 0.15
+    },
+    "rich_category": "emblem"
+  },
+  "DA_Heartsteel19_PrismaticQuestItem": {
+    "id": "DA_Heartsteel19_PrismaticQuestItem",
+    "name": "Heartsteel Prismatic Quest",
+    "source_id": "DA_Heartsteel19_PrismaticQuestItem",
+    "description": "Help the Heartsteel members prepare for their next comeback!",
+    "category_source": "misc",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Set19.PrismaticQuestItem",
+      "Item.Equippable.RemovedOnBench"
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Heavenscale19_DangerousItem": {
+    "id": "DA_Heavenscale19_DangerousItem",
+    "name": "Scroll of The Beast",
+    "source_id": "DA_Heavenscale19_DangerousItem",
+    "description": "Immediately gain XP equal to <bright>20%</bright> of your Player Health (0.2 XP). <Keyword>The Beast Who Devours All Song</Keyword> looms over you for the rest of the game. If you lose <bright>2</bright> player combats in a row, <Keyword>The Beast</Keyword> consumes <colorStatReduced>YOU!</colorStatReduced><br><br>When you win player combat, gain <bright>4</bright> XP, increased to <bright>200</bright> at Level 10. Reach Level 11 by gaining <bright>?</bright> XP to enlighten <Keyword>The Beast</Keyword> and obtain <colorRadiant>Heavenly</colorRadiant> power.<br><br><Rules>Only Gu Feng champions can hold this item.</Rules>",
+    "category_source": "misc",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Set19.Heavenscale.DangerousItem",
+      "Item.Equippable.CantReforge"
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Heavenscale19_HeavenlyPrayer": {
+    "id": "DA_Heavenscale19_HeavenlyPrayer",
+    "name": "Scroll of Heavenly Prayer",
+    "source_id": "DA_Heavenscale19_HeavenlyPrayer",
+    "description": "Each round: equip 1 random recommended item. <br><br><Rules>Only Gu Feng champions can hold this item.</Rules>",
+    "category_source": "misc",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Set19.Heavenscale.SafeItem",
+      "Item.Equippable.CantReforge"
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_HextechGunblade": {
+    "id": "DA_HextechGunblade",
+    "name": "Hextech Gunblade",
+    "source_id": "DA_HextechGunblade",
+    "description": "Heal the lowest percent Health ally for <bright>20%</bright> of damage dealt.<br><br>Ally Healing: ?",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_BFSword",
+      "DA_Component_NeedlesslyLargeRod"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Category.Magic"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "BaseAP": 0.2,
+      "AP": 0.2,
+      "BaseAD": 0.2,
+      "AD": 0.2,
+      "DamageToHealRatio": 0.2,
+      "BaseOmnivamp": 0.15,
+      "Omnivamp": 0.15,
+      "BaseManaRegen": 1,
+      "ManaRegen": 1
+    },
+    "rich_category": "completed"
+  },
+  "DA_HextechGunbladeRadiant": {
+    "id": "DA_HextechGunbladeRadiant",
+    "name": "Radiant Hextech Gunblade",
+    "source_id": "DA_HextechGunbladeRadiant",
+    "description": "Heal the lowest percent Health ally for <colorradiant>40%</colorradiant> of damage dealt.<br><br>Ally Healing: ?",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Category.Magic"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "BaseAP": 0.4,
+      "AP": 0.4,
+      "BaseAD": 0.4,
+      "AD": 0.4,
+      "DamageToHealRatio": 0.4,
+      "BaseOmnivamp": 0.3,
+      "Omnivamp": 0.3,
+      "BaseManaRegen": 2,
+      "ManaRegen": 2
+    },
+    "rich_category": "radiant"
+  },
+  "DA_Hitmaker19_Emblem": {
+    "id": "DA_Hitmaker19_Emblem",
+    "name": "Hitmaker Emblem",
+    "source_id": "DA_Hitmaker19_Emblem",
+    "description": "The holder gains the Hitmaker trait.<br><br>Become an additional Big Shot.",
+    "category_source": "emblem",
+    "components": [
+      "DA_Component_BFSword",
+      "DA_Component_FryingPan"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Item.Emblem"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "EmblemAD": 0.25,
+      "EmblemAP": 0,
+      "EmblemAS": 0,
+      "EmblemArmor": 0,
+      "EmblemCritChance": 0,
+      "EmblemDA": 0,
+      "EmblemDR": 0,
+      "EmblemHealth": 0,
+      "EmblemMR": 0,
+      "EmblemManaRegen": 0,
+      "EmblemOmnivamp": 0,
+      "EmblemTraitContribution": 1,
+      "AD": 0.25
+    },
+    "rich_category": "emblem"
+  },
+  "DA_IllBeats19_Emblem": {
+    "id": "DA_IllBeats19_Emblem",
+    "name": "IllBeats Emblem",
+    "source_id": "DA_IllBeats19_Emblem",
+    "description": "The holder gains the IllBeats trait.",
+    "category_source": "emblem",
+    "components": [
+      "DA_Component_GiantsBelt",
+      "DA_Component_Spatula"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Item.Emblem"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "EmblemAD": 0,
+      "EmblemAP": 0,
+      "EmblemAS": 0.2,
+      "EmblemArmor": 0,
+      "EmblemCritChance": 0,
+      "EmblemDA": 0,
+      "EmblemDR": 0,
+      "EmblemHealth": 300,
+      "EmblemMR": 0,
+      "EmblemManaRegen": 0,
+      "EmblemOmnivamp": 0,
+      "EmblemTraitContribution": 1,
+      "Health": 300,
+      "AS": 20
+    },
+    "rich_category": "emblem"
+  },
+  "DA_InfinityEdge": {
+    "id": "DA_InfinityEdge",
+    "name": "Infinity Edge",
+    "source_id": "DA_InfinityEdge",
+    "description": "Gain <Keyword>Precision</Keyword>. <br><br><Rules>Precision: Ability damage can critically strike. Extra Precision grants 10% Critical Strike Damage.</Rules>",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_BFSword",
+      "DA_Component_SparringGloves"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Category.Attack"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "CriticalStrikeChance": 0.35,
+      "CritChance": 0.35,
+      "AttackDamage": 0.35,
+      "AD": 0.35
+    },
+    "rich_category": "completed"
+  },
+  "DA_InfinityEdgeRadiant": {
+    "id": "DA_InfinityEdgeRadiant",
+    "name": "Radiant Infinity Edge",
+    "source_id": "DA_InfinityEdgeRadiant",
+    "description": "Gain <Keyword>Precision</Keyword>. <br><br><Rules>Precision: Ability damage can critically strike. Extra Precision grants 10% Critical Strike Damage.</Rules>",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Category.Attack"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "CriticalStrikeChance": 0.75,
+      "CritChance": 0.75,
+      "AttackDamage": 0.75,
+      "AD": 0.75
+    },
+    "rich_category": "radiant"
+  },
+  "DA_IonicSpark": {
+    "id": "DA_IonicSpark",
+    "name": "Ionic Spark",
+    "source_id": "DA_IonicSpark",
+    "description": "<bright>30%</bright> <Keyword>Shred</Keyword> enemies within <bright>2</bright> hexes. When enemies cast an Ability, deal magic damage equal to <bright>150%</bright> of the Mana spent.<br><br><rules>Shred: Reduce Magic Resist</rules>",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_NeedlesslyLargeRod",
+      "DA_Component_NegatronCloak"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Category.Tank"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Base_MR": 35,
+      "MagicResist": 35,
+      "Base_AP": 0.15,
+      "AP": 0.15,
+      "EnemyCastManaAsDamagePercent": 1.5,
+      "ShredPercent": 0.3,
+      "HexRange": 2,
+      "Base_Health": 350,
+      "Health": 350
+    },
+    "rich_category": "completed"
+  },
+  "DA_IonicSpark19_Emblem": {
+    "id": "DA_IonicSpark19_Emblem",
+    "name": "Ionic Spark Emblem",
+    "source_id": "DA_IonicSpark19_Emblem",
+    "description": "The holder gains the Ionic Spark trait.",
+    "category_source": "emblem",
+    "components": [
+      "DA_Component_NegatronCloak",
+      "DA_Component_Spatula"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Item.Emblem",
+      "Item.Equippable.Item.Set19.IonicSparkEmblem"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "EmblemArmor": 20,
+      "EmblemManaRegen": 0,
+      "EmblemMR": 20,
+      "EmblemAD": 0,
+      "EmblemAP": 0,
+      "EmblemAS": 0.2,
+      "EmblemDA": 0,
+      "EmblemDR": 0,
+      "EmblemOmnivamp": 0,
+      "EmblemHealth": 0,
+      "EmblemCritChance": 0,
+      "EmblemTraitContribution": 1,
+      "Armor": 20,
+      "MagicResist": 20,
+      "AS": 20
+    },
+    "rich_category": "emblem"
+  },
+  "DA_IonicSpark19_GreaterEncore": {
+    "id": "DA_IonicSpark19_GreaterEncore",
+    "name": "Encore",
+    "source_id": "DA_IonicSpark19_GreaterEncore",
+    "description": "Use on an Ionic Spark champion to create a 1-star copy on your bench.<br><br><rules>Consumable: This item disappears when used.</rules>",
+    "category_source": "consumable",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Consumable"
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_IonicSpark19_LargeAPConsumable": {
+    "id": "DA_IonicSpark19_LargeAPConsumable",
+    "name": "Large Hex Mix",
+    "source_id": "DA_IonicSpark19_LargeAPConsumable",
+    "description": "Use on an Ionic Spark unit to give them <bright>50%</bright> Ability Power.<br><br><Rules>Consumable: This item disappears when used.</Rules>",
+    "category_source": "consumable",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Consumable.IonicSparkBoost.Large"
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_IonicSpark19_LargeASConsumable": {
+    "id": "DA_IonicSpark19_LargeASConsumable",
+    "name": "Large Shark Chips",
+    "source_id": "DA_IonicSpark19_LargeASConsumable",
+    "description": "Use on an Ionic Spark unit to give them <bright>50%</bright> Attack Speed.<br><br><Rules>Consumable: This item disappears when used.</Rules>",
+    "category_source": "consumable",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Consumable.IonicSparkBoost.Large"
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_IonicSpark19_LargeCritConsumable": {
+    "id": "DA_IonicSpark19_LargeCritConsumable",
+    "name": "Large Purritos Bag",
+    "source_id": "DA_IonicSpark19_LargeCritConsumable",
+    "description": "Use on an Ionic Spark unit to give them <bright>50%</bright> Critical Strike Chance.<br><br><Rules>Consumable: This item disappears when used.</Rules>",
+    "category_source": "consumable",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Consumable.IonicSparkBoost.Large"
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_IonicSpark19_LargeHPConsumable": {
+    "id": "DA_IonicSpark19_LargeHPConsumable",
+    "name": "Large SHREDDED Celery",
+    "source_id": "DA_IonicSpark19_LargeHPConsumable",
+    "description": "Use on an Ionic Spark unit to give them <bright>50%</bright> max Health.<br><br><Rules>Consumable: This item disappears when used.</Rules>",
+    "category_source": "consumable",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Consumable.IonicSparkBoost.Large"
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_IonicSpark19_LesserEncore": {
+    "id": "DA_IonicSpark19_LesserEncore",
+    "name": "Small Encore",
+    "source_id": "DA_IonicSpark19_LesserEncore",
+    "description": "Use on a 3-cost or less Ionic Spark champion to create a 1-star copy on your bench.<br><br><rules>Consumable: This item disappears when used.</rules>",
+    "category_source": "consumable",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Consumable"
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_IonicSpark19_PrismaticQuestItem": {
+    "id": "DA_IonicSpark19_PrismaticQuestItem",
+    "name": "Ionic Spark Prismatic Quest",
+    "source_id": "DA_IonicSpark19_PrismaticQuestItem",
+    "description": "Become Ionic Spark's #1 fan!",
+    "category_source": "misc",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Set19.PrismaticQuestItem",
+      "Item.Equippable.RemovedOnBench"
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_IonicSpark19_SmallADConsumable": {
+    "id": "DA_IonicSpark19_SmallADConsumable",
+    "name": "Fearless Charm",
+    "source_id": "DA_IonicSpark19_SmallADConsumable",
+    "description": "Use on an Ionic Spark champion to give them <bright>15%</bright> Attack Damage.<br><br><Rules>Consumable: This item disappears when used.</Rules>",
+    "category_source": "consumable",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Consumable.IonicSparkBoost.Small"
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_IonicSpark19_SmallAPConsumable": {
+    "id": "DA_IonicSpark19_SmallAPConsumable",
+    "name": "Passion Charm",
+    "source_id": "DA_IonicSpark19_SmallAPConsumable",
+    "description": "Use on an Ionic Spark champion to give them <bright>15%</bright> Ability Power.<br><br><Rules>Consumable: This item disappears when used.</Rules>",
+    "category_source": "consumable",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Consumable.IonicSparkBoost.Small"
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_IonicSpark19_SmallASConsumable": {
+    "id": "DA_IonicSpark19_SmallASConsumable",
+    "name": "Energetic Charm",
+    "source_id": "DA_IonicSpark19_SmallASConsumable",
+    "description": "Use on an Ionic Spark champion to give them <bright>12%</bright> Attack Speed.<br><br><Rules>Consumable: This item disappears when used.</Rules>",
+    "category_source": "consumable",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Consumable.IonicSparkBoost.Small"
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_IonicSpark19_SmallCritConsumable": {
+    "id": "DA_IonicSpark19_SmallCritConsumable",
+    "name": "Lucky Charm",
+    "source_id": "DA_IonicSpark19_SmallCritConsumable",
+    "description": "Use on an Ionic Spark champion to give them <bright>10%</bright> Critical Strike Chance.<br><br><Rules>Consumable: This item disappears when used.</Rules>",
+    "category_source": "consumable",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Consumable.IonicSparkBoost.Small"
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_IonicSpark19_SmallHPConsumable": {
+    "id": "DA_IonicSpark19_SmallHPConsumable",
+    "name": "Joyous Charm",
+    "source_id": "DA_IonicSpark19_SmallHPConsumable",
+    "description": "Use on an Ionic Spark champion to give them <bright>15%</bright> max Health.<br><br><Rules>Consumable: This item disappears when used.</Rules>",
+    "category_source": "consumable",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Consumable.IonicSparkBoost.Small"
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_IonicSparkRadiant": {
+    "id": "DA_IonicSparkRadiant",
+    "name": "Radiant Ionic Spark",
+    "source_id": "DA_IonicSparkRadiant",
+    "description": "<bright>30%</bright> <Keyword>Shred</Keyword> enemies within <bright>2</bright> hexes. When enemies cast an Ability, deal magic damage equal to <colorradiant>300%</colorradiant> of the Mana spent.<br><br><rules>Shred: Reduce Magic Resist</rules>",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Category.Tank"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Base_MR": 70,
+      "MagicResist": 70,
+      "Base_AP": 0.3,
+      "AP": 0.3,
+      "EnemyCastManaAsDamagePercent": 3,
+      "ShredPercent": 0.3,
+      "HexRange": 2,
+      "Base_Health": 700,
+      "Health": 700
+    },
+    "rich_category": "radiant"
+  },
+  "DA_Item_Artifact_TalismanOfAscension": {
+    "id": "DA_Item_Artifact_TalismanOfAscension",
+    "name": "Talisman of Ascension",
+    "source_id": "DA_Item_Artifact_TalismanOfAscension",
+    "description": "After <bright>22</bright> seconds gain <bright>100%</bright> max Health, <bright>12</bright> Mana Regen, and <bright>120%</bright> Damage Amp for the rest of combat.",
+    "category_source": "artifact",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Artifact"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "APBase": 0.2,
+      "ADBase": 0.2,
+      "HealthBase": 450,
+      "HealthMultiplierBuff": 1,
+      "DamageAmpBuff": 1.2,
+      "DelayBeforeBuff": 22,
+      "ManaGen": 12,
+      "Health": 450,
+      "AD": 0.2,
+      "AP": 0.2
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Jazz19_Emblem": {
+    "id": "DA_Jazz19_Emblem",
+    "name": "Jazz Emblem",
+    "source_id": "DA_Jazz19_Emblem",
+    "description": "The holder gains the Jazz trait.<br><br><Rules>Elusive - Cannot be crafted.</Rules>",
+    "category_source": "emblem",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Emblem.Elusive"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "EmblemAD": 0,
+      "EmblemAP": 0,
+      "EmblemAS": 0.1,
+      "EmblemArmor": 0,
+      "EmblemCritChance": 0,
+      "EmblemDA": 0,
+      "EmblemDR": 0,
+      "EmblemHealth": 100,
+      "EmblemMR": 0,
+      "EmblemManaRegen": 0,
+      "EmblemOmnivamp": 0,
+      "EmblemTraitContribution": 1,
+      "Health": 100,
+      "AS": 10
+    },
+    "rich_category": "emblem"
+  },
+  "DA_JeweledGauntlet": {
+    "id": "DA_JeweledGauntlet",
+    "name": "Jeweled Gauntlet",
+    "source_id": "DA_JeweledGauntlet",
+    "description": "Gain <Keyword>Precision</Keyword>. <br><br><Rules>Precision: Ability damage can critically strike. Extra Precision grants 10% Critical Strike Damage.</Rules>",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_NeedlesslyLargeRod",
+      "DA_Component_SparringGloves"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Category.Magic"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Base_CritChance": 0.35,
+      "CritChance": 0.35,
+      "Base_AP": 0.35,
+      "AP": 0.35
+    },
+    "rich_category": "completed"
+  },
+  "DA_JeweledGauntletRadiant": {
+    "id": "DA_JeweledGauntletRadiant",
+    "name": "Radiant Jeweled Gauntlet",
+    "source_id": "DA_JeweledGauntletRadiant",
+    "description": "Gain <Keyword>Precision</Keyword>. <br><br><Rules>Precision: Ability damage can critically strike. Extra Precision grants 10% Critical Strike Damage.</Rules>",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Category.Magic"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Base_AP": 0.75,
+      "AP": 0.75,
+      "Base_CritChance": 0.75,
+      "CritChance": 0.75
+    },
+    "rich_category": "radiant"
+  },
+  "DA_Juggernaut19_Emblem": {
+    "id": "DA_Juggernaut19_Emblem",
+    "name": "Juggernaut Emblem",
+    "source_id": "DA_Juggernaut19_Emblem",
+    "description": "The holder gains the Juggernaut trait and becomes unstoppable. <br><br>They also gain <bright>5%</bright> Damage Amp per 1,000 max Health.<br><br><Rules>Elusive - Cannot be crafted.</Rules>",
+    "category_source": "emblem",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Emblem.Elusive",
+      "Item.Equippable.WeStickTogetherBanned"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "DamageAmpPer1000Health": 0.05,
+      "EmblemAD": 0,
+      "EmblemAP": 0,
+      "EmblemAS": 0,
+      "EmblemArmor": 0,
+      "EmblemCritChance": 0,
+      "EmblemDA": 0,
+      "EmblemDR": 0,
+      "EmblemHealth": 250,
+      "EmblemMR": 0,
+      "EmblemManaRegen": 0,
+      "EmblemOmnivamp": 0,
+      "EmblemTraitContribution": 1,
+      "UnstoppableDuration": 60,
+      "Health": 250
+    },
+    "rich_category": "emblem"
+  },
+  "DA_KDA19_Emblem": {
+    "id": "DA_KDA19_Emblem",
+    "name": "K/DA Emblem",
+    "source_id": "DA_KDA19_Emblem",
+    "description": "The holder gains the K/DA trait.",
+    "category_source": "emblem",
+    "components": [
+      "DA_Component_NeedlesslyLargeRod",
+      "DA_Component_Spatula"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Item.Emblem",
+      "Item.Equippable.Item.Set19.KDAEmblem"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "EmblemAD": 0.1,
+      "EmblemAP": 0.1,
+      "EmblemAS": 0,
+      "EmblemArmor": 0,
+      "EmblemCritChance": 0,
+      "EmblemDA": 0,
+      "EmblemDR": 0,
+      "EmblemHealth": 100,
+      "EmblemMR": 0,
+      "EmblemManaRegen": 0,
+      "EmblemOmnivamp": 0,
+      "EmblemTraitContribution": 1,
+      "Health": 100,
+      "AD": 0.1,
+      "AP": 0.1
+    },
+    "rich_category": "emblem"
+  },
+  "DA_KDA19_PrismaticQuestItem": {
+    "id": "DA_KDA19_PrismaticQuestItem",
+    "name": "KDA Prismatic Quest",
+    "source_id": "DA_KDA19_PrismaticQuestItem",
+    "description": "Reach <bright>21</bright> K/DA star levels!",
+    "category_source": "misc",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Set19.PrismaticQuestItem",
+      "Item.Equippable.RemovedOnBench"
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_KrakensFury": {
+    "id": "DA_KrakensFury",
+    "name": "Kraken's Fury",
+    "source_id": "DA_KrakensFury",
+    "description": "Attacks grant <bright>3.5</bright>% stacking Attack Damage, up to 15 attacks. After <bright>15</bright> attacks, gain <bright>15%</bright> Attack Speed.",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_NegatronCloak",
+      "DA_Component_RecurveBow"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Item.Stacking",
+      "Item.Equippable.Category.Attack"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "ADCounter": 3.5,
+      "Base_AS": 1.1,
+      "Base_MR": 20,
+      "MagicResist": 20,
+      "Base_AD": 0.1,
+      "AD": 0.1,
+      "StackCounter": 1,
+      "Bonus_AS": 0.15,
+      "MaxStacks": 15,
+      "AS": 10
+    },
+    "rich_category": "completed"
+  },
+  "DA_KrakensFury_Radiant": {
+    "id": "DA_KrakensFury_Radiant",
+    "name": "Radiant Kraken's Fury",
+    "source_id": "DA_KrakensFury_Radiant",
+    "description": "Attacks grant <colorradiant>7</colorradiant><colorRadiant>%</colorRadiant> stacking Attack Damage, up to 15 attacks. After <bright>15</bright> attacks, gain <colorradiant>30%</colorradiant> Attack Speed.",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Item.Stacking",
+      "Item.Equippable.Category.Attack"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Base_AS": 1.2,
+      "Base_MR": 40,
+      "MagicResist": 40,
+      "ADCounter": 7,
+      "Base_AD": 0.2,
+      "AD": 0.2,
+      "MaxStacks": 15,
+      "Bonus_AS": 0.3,
+      "StackCounter": 1,
+      "AS": 20
+    },
+    "rich_category": "radiant"
+  },
+  "DA_LastWhisper": {
+    "id": "DA_LastWhisper",
+    "name": "Last Whisper",
+    "source_id": "DA_LastWhisper",
+    "description": "Attacks and Ability damage <bright>30</bright>% <Keyword>Sunders</Keyword> the target for <bright>3</bright> seconds. This effect does not stack.<br><br><Rules>Sunder: Reduce Armor</Rules>",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_RecurveBow",
+      "DA_Component_SparringGloves"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Category.Attack"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "AttackSpeed": 1.2,
+      "AS": 20,
+      "AttackDamage": 0.15,
+      "AD": 0.15,
+      "CritChance": 0.2,
+      "SunderPercent": 30,
+      "SunderDuration": 3
+    },
+    "rich_category": "completed"
+  },
+  "DA_LastWhisperRadiant": {
+    "id": "DA_LastWhisperRadiant",
+    "name": "Radiant Last Whisper",
+    "source_id": "DA_LastWhisperRadiant",
+    "description": "Attacks and Ability damage <bright>30</bright>% <Keyword>Sunders</Keyword> the target for the <colorRadiant>rest of combat.</colorRadiant> This effect does not stack.<br><br><Rules>Sunder: Reduce Armor</Rules>",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Category.Attack"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "AttackSpeed": 1.4,
+      "AS": 40,
+      "AttackDamage": 0.45,
+      "AD": 0.45,
+      "CritChance": 0.4,
+      "SunderPercent": 30,
+      "SunderDuration": 50
+    },
+    "rich_category": "radiant"
+  },
+  "DA_LuckyItemChest": {
+    "id": "DA_LuckyItemChest",
+    "name": "Lucky Item Chest",
+    "source_id": "DA_LuckyItemChest",
+    "description": "Use on a champion to open an armory of items especially suited for them.<br><br><Rules>These items are based on the champion's recommended items.</Rules>",
+    "category_source": "consumable",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Consumable"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {},
+    "rich_category": "consumable"
+  },
+  "DA_Manager19_Emblem": {
+    "id": "DA_Manager19_Emblem",
+    "name": "Manager Emblem",
+    "source_id": "DA_Manager19_Emblem",
+    "description": "The holder gains the Manager trait.<br><br>On cast, grant the ally in the Spotlight Hex <bright>20%</bright> of Mana spent.<br><br><Rules>Elusive - Cannot be crafted.</Rules>",
+    "category_source": "emblem",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Emblem.Elusive"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "EmblemManaRegen": 2,
+      "EmblemHealth": 250,
+      "EmblemTraitContribution": 1,
+      "EmblemMaxManaPercent": 0.2,
+      "Health": 250,
+      "Mana": 2
+    },
+    "rich_category": "emblem"
+  },
+  "DA_MasterworkUpgrade": {
+    "id": "DA_MasterworkUpgrade",
+    "name": "Masterwork Upgrade",
+    "source_id": "DA_MasterworkUpgrade",
+    "description": "Use on a champion to choose a Radiant version of that champion's craftable completed items. Upgrade the item you choose to its Radiant equivalent and unequip it.",
+    "category_source": "consumable",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Consumable"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {},
+    "rich_category": "consumable"
+  },
+  "DA_Morellonomicon": {
+    "id": "DA_Morellonomicon",
+    "name": "Morellonomicon",
+    "source_id": "DA_Morellonomicon",
+    "description": "Attacks and Abilities deal <bright>1</bright>% <Keyword>Burn</Keyword> and <bright>33</bright>% <Keyword>Wound</Keyword> to enemies for <bright>10</bright> seconds.<br><br><rules>Burn: Deals a percent of the target’s max Health as true damage every second.</rules><br><rules>Wound: Reduces healing received.</rules>",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_GiantsBelt",
+      "DA_Component_NeedlesslyLargeRod"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Category.Magic",
+      "Item.Equippable.Item.Burn"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "BaseManaRegen": 1,
+      "ManaRegen": 1,
+      "BaseHealth": 150,
+      "Health": 150,
+      "BurnPercent": 1,
+      "BaseAP": 0.2,
+      "AP": 0.2,
+      "WoundPercent": 33,
+      "BurnAndWoundDuration": 10
+    },
+    "rich_category": "completed"
+  },
+  "DA_MorellonomiconRadiant": {
+    "id": "DA_MorellonomiconRadiant",
+    "name": "Radiant Morellonomicon",
+    "source_id": "DA_MorellonomiconRadiant",
+    "description": "Attacks and Abilities deal <colorradiant>2</colorradiant><colorRadiant>%</colorRadiant> Burn and <bright>33</bright>% Wound to enemies for <bright>10</bright> seconds.<br><br><rules>Burn: Deals a percent of the target’s max Health as true damage every second.</rules><br><rules>Wound: Reduces healing received.</rules>",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Category.Magic",
+      "Item.Equippable.Item.Burn"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "BaseManaRegen": 2,
+      "ManaRegen": 2,
+      "BaseHealth": 300,
+      "Health": 300,
+      "BurnPercent": 2,
+      "BaseAP": 0.35,
+      "AP": 0.35,
+      "WoundPercent": 33,
+      "BurnAndWoundDuration": 10
+    },
+    "rich_category": "radiant"
+  },
+  "DA_Mosher19_Emblem": {
+    "id": "DA_Mosher19_Emblem",
+    "name": "Slayer Emblem",
+    "source_id": "DA_Mosher19_Emblem",
+    "description": "The holder gains the Slayer trait.<br><br>Deal up to <bright>40%</bright> more damage to enemies based on their missing Health.",
+    "category_source": "emblem",
+    "components": [
+      "DA_Component_FryingPan",
+      "DA_Component_NegatronCloak"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Item.Emblem"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "EmblemArmor": 20,
+      "EmblemManaRegen": 0,
+      "EmblemMR": 20,
+      "EmblemAD": 0,
+      "EmblemAP": 0,
+      "EmblemAS": 0.15,
+      "EmblemDA": 0,
+      "EmblemDR": 0,
+      "EmblemOmnivamp": 0,
+      "EmblemHealth": 0,
+      "EmblemCritChance": 0,
+      "EmblemTraitContribution": 1,
+      "EnemyHealthBasedDamageIncrease": 0.4,
+      "Armor": 20,
+      "MagicResist": 20,
+      "AS": 15
+    },
+    "rich_category": "emblem"
+  },
+  "DA_NashorsTooth": {
+    "id": "DA_NashorsTooth",
+    "name": "Nashor's Tooth",
+    "source_id": "DA_NashorsTooth",
+    "description": "Attacks grant <bright>2</bright> bonus Mana, increased to 4 if they critically strike.",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_GiantsBelt",
+      "DA_Component_RecurveBow"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Category.Magic"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "HealthBase": 150,
+      "AttackSpeedBase": 1.1,
+      "AbilityPowerBase": 0.15,
+      "ManaPerAttack": 2,
+      "ManaPerAttack_BonusOnCrit": 2,
+      "CritChance": 0.2,
+      "Default_CritBonus": 4,
+      "Health": 150,
+      "AP": 0.15,
+      "AS": 10
+    },
+    "rich_category": "completed"
+  },
+  "DA_NashorsToothRadiant": {
+    "id": "DA_NashorsToothRadiant",
+    "name": "Radiant Nashor's Tooth",
+    "source_id": "DA_NashorsToothRadiant",
+    "description": "Attacks grant <colorradiant>4</colorradiant> bonus Mana, increased to <colorradiant>6</colorradiant> if they critically strike.",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Category.Magic"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "HealthBase": 300,
+      "AttackSpeedBase": 1.2,
+      "AbilityPowerBase": 0.3,
+      "ManaPerAttack": 4,
+      "CritChance": 0.4,
+      "ManaPerAttack_BonusCritical": 2,
+      "Default_CritBonus": 6,
+      "Health": 300,
+      "AP": 0.3,
+      "AS": 20
+    },
+    "rich_category": "radiant"
+  },
+  "DA_Oceansong19_Emblem": {
+    "id": "DA_Oceansong19_Emblem",
+    "name": "Beach Pop Emblem",
+    "source_id": "DA_Oceansong19_Emblem",
+    "description": "The holder gains the Beach Pop trait.",
+    "category_source": "emblem",
+    "components": [
+      "DA_Component_Spatula",
+      "DA_Component_TearOfTheGoddess"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Item.Emblem"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "EmblemArmor": 0,
+      "EmblemManaRegen": 2,
+      "EmblemMR": 0,
+      "EmblemAD": 0,
+      "EmblemAP": 0,
+      "EmblemAS": 0,
+      "EmblemDA": 0,
+      "EmblemDR": 0,
+      "EmblemOmnivamp": 0,
+      "EmblemHealth": 250,
+      "EmblemCritChance": 0,
+      "EmblemTraitContribution": 1,
+      "Health": 250,
+      "ManaRegen": 2
+    },
+    "rich_category": "emblem"
+  },
+  "DA_Pentakill19_Emblem": {
+    "id": "DA_Pentakill19_Emblem",
+    "name": "Pentakill Emblem",
+    "source_id": "DA_Pentakill19_Emblem",
+    "description": "The holder gains the Pentakill trait.",
+    "category_source": "emblem",
+    "components": [
+      "DA_Component_BFSword",
+      "DA_Component_Spatula"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Item.Emblem",
+      "Item.Equippable.Item.Set19.PentakillEmblem"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "EmblemAD": 0.15,
+      "EmblemAP": 0.15,
+      "EmblemAS": 0,
+      "EmblemArmor": 0,
+      "EmblemCritChance": 0,
+      "EmblemDA": 0,
+      "EmblemDR": 0,
+      "EmblemHealth": 250,
+      "EmblemMR": 0,
+      "EmblemManaRegen": 0,
+      "EmblemOmnivamp": 0,
+      "EmblemTraitContribution": 1,
+      "Health": 250,
+      "AD": 0.15,
+      "AP": 0.15
+    },
+    "rich_category": "emblem"
+  },
+  "DA_Pentakill19_PrismaticQuestItem": {
+    "id": "DA_Pentakill19_PrismaticQuestItem",
+    "name": "Pentakill Prismatic Quest",
+    "source_id": "DA_Pentakill19_PrismaticQuestItem",
+    "description": "Score a Pentakill!",
+    "category_source": "misc",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Set19.PrismaticQuestItem",
+      "Item.Equippable.RemovedOnBench"
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_ProtectorsVow": {
+    "id": "DA_ProtectorsVow",
+    "name": "Protector's Vow",
+    "source_id": "DA_ProtectorsVow",
+    "description": "Combat Start: Gain <bright>20</bright> Mana.<br><br>At <bright>40%</bright> Health, gain <bright>15</bright> Mana and a Shield equal to <bright>20%</bright> max Health.",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_ChainVest",
+      "DA_Component_TearOfTheGoddess"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Category.Tank",
+      "Item.Equippable.Provides.Resource.Mana"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "MR": 25,
+      "MagicResist": 25,
+      "StartingMana": 20,
+      "ManaRegen": 1,
+      "ProcGainMana": 15,
+      "ProcShield%MaxHealth": 0.2,
+      "Proc%HealthThreshold": 0.4,
+      "Armor": 25
+    },
+    "rich_category": "completed"
+  },
+  "DA_ProtectorsVowRadiant": {
+    "id": "DA_ProtectorsVowRadiant",
+    "name": "Radiant Protector's Vow",
+    "source_id": "DA_ProtectorsVowRadiant",
+    "description": "Combat Start: Gain <colorradiant>40</colorradiant> Mana.<br><br>At <bright>40%</bright> Health, gain <colorradiant>30</colorradiant> <colorRadiant>Mana</colorRadiant> and a Shield equal to <colorradiant>50%</colorradiant> <colorRadiant>max Health</colorRadiant>",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Category.Tank",
+      "Item.Equippable.Provides.Resource.Mana"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "StartingMana": 40,
+      "ManaRegen": 2,
+      "ProcGainMana": 30,
+      "Armor": 50,
+      "ProcShield%MaxHealth": 0.5,
+      "Proc%HealthThreshold": 0.4,
+      "MR": 50,
+      "MagicResist": 50
+    },
+    "rich_category": "radiant"
+  },
+  "DA_Quicksilver": {
+    "id": "DA_Quicksilver",
+    "name": "Quicksilver",
+    "source_id": "DA_Quicksilver",
+    "description": "Become Unstoppable for the first <bright>18</bright> seconds of combat. <br><br>Gain <bright>3%</bright> stacking Attack Speed every second.",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_NegatronCloak",
+      "DA_Component_SparringGloves"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Category.Attack"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Base_MagicResist": 20,
+      "Base_AttackSpeed": 1.15,
+      "AS": 15,
+      "EffectDuration": 18,
+      "StackFrequency": 1,
+      "Base_CritChance": 0.2,
+      "CritChance": 0.2,
+      "StacksToAtkSpd": 1.03,
+      "StacksToAtkSpdMinusOne": 0.03,
+      "MagicResist": 20
+    },
+    "rich_category": "completed"
+  },
+  "DA_QuicksilverRadiant": {
+    "id": "DA_QuicksilverRadiant",
+    "name": "Radiant Quicksilver",
+    "source_id": "DA_QuicksilverRadiant",
+    "description": "Gain Unstoppable for the first <colorradiant>45</colorradiant> seconds of combat. <br><br>Gain <colorradiant>6%</colorradiant> stacking Attack Speed every second.",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Category.Attack"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Base_AttackSpeed": 1.4,
+      "AS": 40,
+      "EffectDuration": 45,
+      "StacksToAtkSpd": 1.06,
+      "StackFrequency": 1,
+      "Base_CritChance": 0.4,
+      "CritChance": 0.4,
+      "Base_MagicResist": 40,
+      "StacksToAtkSpdMinusOne": 0.06,
+      "MagicResist": 40
+    },
+    "rich_category": "radiant"
+  },
+  "DA_RabadonsDeathcap": {
+    "id": "DA_RabadonsDeathcap",
+    "name": "Rabadon's Deathcap",
+    "source_id": "DA_RabadonsDeathcap",
+    "description": "Gain <bright>15%</bright> additional Ability Power from all sources.",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_NeedlesslyLargeRod",
+      "DA_Component_NeedlesslyLargeRod"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Category.Magic"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "AbilityPower": 0.6,
+      "AP": 0.6,
+      "APMultiplier": 1.15,
+      "APMultiplierMinusOne": 0.15
+    },
+    "rich_category": "completed"
+  },
+  "DA_RabadonsDeathcap_Radiant": {
+    "id": "DA_RabadonsDeathcap_Radiant",
+    "name": "Radiant Rabadon's Deathcap",
+    "source_id": "DA_RabadonsDeathcap_Radiant",
+    "description": "Gain <colorradiant>30%</colorradiant> additional Ability Power from all sources.",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Category.Magic"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "AbilityPower": 1.15,
+      "AP": 1.15,
+      "APMultiplier": 1.3,
+      "APMultiplierMinusOne": 0.3
+    },
+    "rich_category": "radiant"
+  },
+  "DA_RadiantLuckyItemChest": {
+    "id": "DA_RadiantLuckyItemChest",
+    "name": "Radiant Lucky Item Chest",
+    "source_id": "DA_RadiantLuckyItemChest",
+    "description": "Use on a champion to open an armory of items especially suited for them.<br><br><Rules>These items are based on the champion's recommended items.</Rules>",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Consumable.Radiant"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {},
+    "rich_category": "consumable"
+  },
+  "DA_RanduinsOmen": {
+    "id": "DA_RanduinsOmen",
+    "name": "Randuin's Omen",
+    "source_id": "DA_RanduinsOmen",
+    "description": "Grant <bright>33</bright> Armor and Magic Resist to the holder and allies within <bright>1</bright> hex.",
+    "category_source": "support",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Support",
+      "Item.Equippable.CantReforge"
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_RedBuff": {
+    "id": "DA_RedBuff",
+    "name": "Red Buff",
+    "source_id": "DA_RedBuff",
+    "description": "Attacks and Abilities <bright>1</bright>% <Keyword>Burn</Keyword> and <bright>33</bright>% <Keyword>Wound</Keyword> enemies for <bright>5</bright> seconds.<br><br><rules>Burn: Deals a percent of the target’s max Health as true damage every second.</rules><br><rules>Wound: Reduces healing received.</rules>",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_RecurveBow",
+      "DA_Component_RecurveBow"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Category.Attack",
+      "Item.Equippable.Item.Burn"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Duration": 5,
+      "Burn": 1,
+      "Wound": 33,
+      "Base_DamageAmp": 0.03,
+      "Base_AttackSpeed": 1.45,
+      "AS": 45,
+      "BonusDamage": 0.03
+    },
+    "rich_category": "completed"
+  },
+  "DA_RedBuffRadiant": {
+    "id": "DA_RedBuffRadiant",
+    "name": "Radiant Red Buff",
+    "source_id": "DA_RedBuffRadiant",
+    "description": "Attacks and Abilities <colorradiant>2</colorradiant><colorRadiant>%</colorRadiant> <Keyword>Burn</Keyword> and <bright>33</bright>% <Keyword>Wound</Keyword> enemies for <bright>5</bright> seconds.<br><br><rules>Burn: Deals a percent of the target’s max Health as true damage every second.</rules><br><rules>Wound: Reduces healing received.</rules>",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Category.Attack",
+      "Item.Equippable.Item.Burn"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Duration": 5,
+      "Burn": 2,
+      "Wound": 33,
+      "Base_DamageAmp": 0.06,
+      "Base_AttackSpeed": 1.8,
+      "AS": 80,
+      "BonusDamage": 0.06
+    },
+    "rich_category": "radiant"
+  },
+  "DA_Reforger": {
+    "id": "DA_Reforger",
+    "name": "Reforger",
+    "source_id": "DA_Reforger",
+    "description": "Unequip all items and randomly transform them into new ones of a similar type and quality.<br><br><Rules>Cannot be used on champions in combat.</Rules><br><Rules>Consumable: This item disappears when used.</Rules>",
+    "category_source": "consumable",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Consumable",
+      "Item.Equippable.Item.Reforger"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {},
+    "rich_category": "consumable"
+  },
+  "DA_Renegade19_Emblem": {
+    "id": "DA_Renegade19_Emblem",
+    "name": "Renegade Emblem",
+    "source_id": "DA_Renegade19_Emblem",
+    "description": "The holder gains the Renegade trait.<br><br>Critical Strikes have a <bright>50%</bright> chance to deal <bright>40%</bright> bonus Critical Strike Damage.",
+    "category_source": "emblem",
+    "components": [
+      "DA_Component_FryingPan",
+      "DA_Component_SparringGloves"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Item.Emblem"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "EmblemArmor": 0,
+      "EmblemManaRegen": 0,
+      "EmblemMR": 0,
+      "EmblemAD": 0,
+      "EmblemAP": 0,
+      "EmblemAS": 0,
+      "EmblemDA": 0,
+      "EmblemDR": 0,
+      "EmblemOmnivamp": 0,
+      "EmblemHealth": 0,
+      "EmblemCritChance": 0.2,
+      "EmblemTraitContribution": 1,
+      "EmblemCritDamage": 0,
+      "EmpoweredCritDamageChance": 0.5,
+      "EmpoweredAdditionalCritDamage": 0.4,
+      "CritChance": 0.2
+    },
+    "rich_category": "emblem"
+  },
+  "DA_ScissorSalvager": {
+    "id": "DA_ScissorSalvager",
+    "name": "Salvager",
+    "source_id": "DA_ScissorSalvager",
+    "description": "Use on a champion to remove all their items and break them down into components.<br> <br><Rules>Tactician's items and Emblems cannot be broken apart.</Rules><br><Rules>Cannot be used on champions in combat.</Rules><br><Rules>Consumable: This item disappears when used.</Rules>",
+    "category_source": "consumable",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Consumable",
+      "Item.Equippable.Item.Salvager"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {},
+    "rich_category": "consumable"
+  },
+  "DA_SpearOfShojin": {
+    "id": "DA_SpearOfShojin",
+    "name": "Spear of Shojin",
+    "source_id": "DA_SpearOfShojin",
+    "description": "Attacks grant <bright>5</bright> bonus Mana.",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_BFSword",
+      "DA_Component_TearOfTheGoddess"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Category.Attack",
+      "Item.Equippable.Category.Magic",
+      "Item.Equippable.Provides.Resource.Mana"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "AbilityPower": 0.18,
+      "AP": 0.18,
+      "ManaPerSecond": 1,
+      "AttackDamage": 0.18,
+      "AD": 0.18,
+      "ManaPerAttack": 5,
+      "ManaRegen": 1
+    },
+    "rich_category": "completed"
+  },
+  "DA_SpearOfShojinRadiant": {
+    "id": "DA_SpearOfShojinRadiant",
+    "name": "Radiant Spear of Shojin",
+    "source_id": "DA_SpearOfShojinRadiant",
+    "description": "Attacks grant <colorradiant>10</colorradiant> <colorRadiant>bonus Mana</colorRadiant>.",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Category.Attack",
+      "Item.Equippable.Category.Magic",
+      "Item.Equippable.Provides.Resource.Mana"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "AbilityPower": 0.35,
+      "AP": 0.35,
+      "ManaPerSecond": 2,
+      "AttackDamage": 0.35,
+      "AD": 0.35,
+      "ManaPerAttack": 10,
+      "ManaRegen": 2
+    },
+    "rich_category": "radiant"
+  },
+  "DA_SpiritVisage": {
+    "id": "DA_SpiritVisage",
+    "name": "Spirit Visage",
+    "source_id": "DA_SpiritVisage",
+    "description": "Regenerate <bright>2</bright>% of missing Health each second.",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_GiantsBelt",
+      "DA_Component_TearOfTheGoddess"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Item.SpiritVisage",
+      "Item.Equippable.Category.Tank",
+      "Item.Equippable.Provides.Resource.Mana"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "BaseHealth": 300,
+      "Health": 300,
+      "BaseManaRegen": 2,
+      "ManaRegen": 2,
+      "MissingHealthRegen": 2,
+      "RegenTickRate": 1,
+      "IncomingDmgMod": 0.9,
+      "Durability": 0.9
+    },
+    "rich_category": "completed"
+  },
+  "DA_SpiritVisage_Radiant": {
+    "id": "DA_SpiritVisage_Radiant",
+    "name": "Radiant Spirit Visage",
+    "source_id": "DA_SpiritVisage_Radiant",
+    "description": "Regenerate <colorradiant>4</colorradiant><colorRadiant>%</colorRadiant> of missing Health each second.",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Item.SpiritVisage",
+      "Item.Equippable.Category.Tank",
+      "Item.Equippable.Provides.Resource.Mana"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "BaseHealth": 700,
+      "Health": 700,
+      "BaseManaRegen": 4,
+      "ManaRegen": 4,
+      "MissingHealthRegen": 4,
+      "RegenTickRate": 1,
+      "IncomingDmgMod": 0.82,
+      "Durability": 0.82
+    },
+    "rich_category": "radiant"
+  },
+  "DA_SteadfastHeart": {
+    "id": "DA_SteadfastHeart",
+    "name": "Steadfast Heart",
+    "source_id": "DA_SteadfastHeart",
+    "description": "Gain <bright>5</bright>% Durability. While above <bright>50%</bright> Health, instead gain <bright>15</bright>% Durability.",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_ChainVest",
+      "DA_Component_SparringGloves"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.SteadfastHeart",
+      "Item.Equippable.Category.Tank"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Base_Health": 250,
+      "LowHealthIncDmgMod": 5,
+      "Base_CritChance": 0.2,
+      "CritChance": 0.2,
+      "MaxHealthThreshold": 0.5,
+      "HighHealthIncomingDmgMod": 15,
+      "Base_Armor": 20,
+      "Armor": 20
+    },
+    "rich_category": "completed"
+  },
+  "DA_SteadfastHeartRadiant": {
+    "id": "DA_SteadfastHeartRadiant",
+    "name": "Radiant Steadfast Heart",
+    "source_id": "DA_SteadfastHeartRadiant",
+    "description": "Gain <colorradiant>10</colorradiant>% Durability. While above <bright>50%</bright> Health, instead gain <colorradiant>30</colorradiant>% Durability.",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.SteadfastHeart",
+      "Item.Equippable.Category.Tank"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Base_CritChance": 0.4,
+      "CritChance": 0.4,
+      "LowHealthIncDmgMod": 10,
+      "MaxHealthThreshold": 0.5,
+      "Base_Health": 500,
+      "HighHealthIncDmgMod": 30,
+      "Base_Armor": 40,
+      "Armor": 40
+    },
+    "rich_category": "radiant"
+  },
+  "DA_SteraksGage": {
+    "id": "DA_SteraksGage",
+    "name": "Sterak's Gage",
+    "source_id": "DA_SteraksGage",
+    "description": "At <bright>60%</bright> Health, gain a Shield equal to <bright>40%</bright> of the wearer's maximum Health that rapidly decays over <bright>4</bright> seconds.",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_BFSword",
+      "DA_Component_GiantsBelt"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Category.Attack"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "BaseAD": 0.45,
+      "AD": 0.45,
+      "BaseHealth": 300,
+      "Health": 300,
+      "ShieldMaxHealthRatio": 0.4,
+      "MaxHealthProcThreshold": 0.6,
+      "Duration": 4
+    },
+    "rich_category": "completed"
+  },
+  "DA_SteraksGageRadiant": {
+    "id": "DA_SteraksGageRadiant",
+    "name": "Radiant Sterak's Gage",
+    "source_id": "DA_SteraksGageRadiant",
+    "description": "At <bright>60%</bright> Health, gain a Shield equal to <colorradiant>80%</colorradiant> of the wearer's maximum Health that rapidly decays over <colorradiant>6</colorradiant> seconds.",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Category.Attack"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "BaseAD": 0.9,
+      "AD": 0.9,
+      "BaseHealth": 600,
+      "Health": 600,
+      "Duration": 6,
+      "ShieldMaxHealthRatio": 0.8,
+      "MaxHealthProcThreshold": 0.6
+    },
+    "rich_category": "radiant"
+  },
+  "DA_StrikersFlail": {
+    "id": "DA_StrikersFlail",
+    "name": "Striker's Flail",
+    "source_id": "DA_StrikersFlail",
+    "description": "Critical Strikes grant <bright>5%</bright> Damage Amp for <bright>5</bright> seconds, stacking up to <bright>4</bright> times.",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_GiantsBelt",
+      "DA_Component_SparringGloves"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Category.Attack",
+      "Item.Equippable.Category.Magic"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Base_CritChance": 0.2,
+      "CritChance": 0.2,
+      "Base_AttackSpeed": 1.1,
+      "AS": 10,
+      "Base_DamageAmp": 0.1,
+      "BuffDuration": 5,
+      "DABuff": 0.05,
+      "MaxStacks": 4,
+      "Base_Health": 150,
+      "Health": 150,
+      "BonusDamage": 0.1
+    },
+    "rich_category": "completed"
+  },
+  "DA_StrikersFlailRadiant": {
+    "id": "DA_StrikersFlailRadiant",
+    "name": "Radiant Striker's Flail",
+    "source_id": "DA_StrikersFlailRadiant",
+    "description": "Critical Strikes grant <colorradiant>10%</colorradiant> Damage Amp for <bright>5</bright> seconds, stacking up to <bright>4</bright> times.",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Category.Attack",
+      "Item.Equippable.Category.Magic"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Base_CritChance": 0.4,
+      "CritChance": 0.4,
+      "Base_AttackSpeed": 1.2,
+      "AS": 20,
+      "Base_DamageAmp": 0.2,
+      "BuffDuration": 5,
+      "DABuff": 0.1,
+      "MaxStacks": 4,
+      "Base_Health": 300,
+      "Health": 300,
+      "BonusDamage": 0.2
+    },
+    "rich_category": "radiant"
+  },
+  "DA_SunfireCape": {
+    "id": "DA_SunfireCape",
+    "name": "Sunfire Cape",
+    "source_id": "DA_SunfireCape",
+    "description": "Gain <bright>8%</bright> max Health.<br><br>Every <bright>2</bright> seconds, deal <bright>1</bright>% <Keyword>Burn</Keyword> and <bright>33</bright>% <Keyword>Wound</Keyword> to an enemy within 2 hexes for <bright>10</bright> seconds.<br><br><Rules>Burn: Deals a percent of the target’s max Health as true damage every second.</Rules><br><Rules>Wound: Reduces healing received.</Rules>",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_ChainVest",
+      "DA_Component_GiantsBelt"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Category.Tank",
+      "Item.Equippable.Item.Burn"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "BurnWoundFrequency": 2,
+      "Armor": 20,
+      "MaxHealth": 150,
+      "BurnWoundDuration": 10,
+      "MaxHealthMultiplier": 1.08,
+      "BurnWoundRange": 2,
+      "BurnPercent": 1,
+      "WoundPercent": 33,
+      "MaxHealthMultiplierMinusOne": 0.08,
+      "Health": 150
+    },
+    "rich_category": "completed"
+  },
+  "DA_SunfireCape_Radiant": {
+    "id": "DA_SunfireCape_Radiant",
+    "name": "Radiant Sunfire Cape",
+    "source_id": "DA_SunfireCape_Radiant",
+    "description": "Gain <colorradiant>16%</colorradiant> max Health.<br><br>Every <bright>2</bright> seconds, deal <colorradiant>2</colorradiant><colorRadiant>%</colorRadiant> <Keyword>Burn</Keyword> and <bright>33</bright>% <Keyword>Wound</Keyword> to an enemy within 2 hexes for <bright>10</bright> seconds.<br><br><Rules>Burn: Deals a percent of the target’s max Health as true damage every second.</Rules><br><Rules>Wound: Reduces healing received.</Rules>",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Category.Tank",
+      "Item.Equippable.Item.Burn"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "BurnWoundFrequency": 2,
+      "Armor": 40,
+      "MaxHealth": 300,
+      "BurnWoundDuration": 10,
+      "MaxHealthMultiplier": 1.16,
+      "BurnWoundRange": 2,
+      "BurnPercent": 2,
+      "WoundPercent": 33,
+      "MaxHealthMultiplierMinusOne": 0.16,
+      "Health": 300
+    },
+    "rich_category": "radiant"
+  },
+  "DA_Swiftstriker19_Emblem": {
+    "id": "DA_Swiftstriker19_Emblem",
+    "name": "Swiftstriker Emblem",
+    "source_id": "DA_Swiftstriker19_Emblem",
+    "description": "The holder gains the Swiftstriker trait.<br><br>Attacks deal ? bonus true damage.<br><br><Rules>Damage increases based on Stage.</Rules>",
+    "category_source": "emblem",
+    "components": [
+      "DA_Component_FryingPan",
+      "DA_Component_RecurveBow"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Item.Emblem"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "EmblemAD": 0,
+      "EmblemAP": 0,
+      "EmblemAS": 0.2,
+      "EmblemArmor": 0,
+      "EmblemCritChance": 0,
+      "EmblemDA": 0,
+      "EmblemDR": 0,
+      "EmblemHealth": 0,
+      "EmblemMR": 0,
+      "EmblemManaRegen": 0,
+      "EmblemOmnivamp": 0,
+      "EmblemTraitContribution": 1,
+      "OnHitTrueDamage": 12,
+      "AS": 20
+    },
+    "rich_category": "emblem"
+  },
+  "DA_TacticiansCape": {
+    "id": "DA_TacticiansCape",
+    "name": "Tactician's Cape",
+    "source_id": "DA_TacticiansCape",
+    "description": "Your team gains +1 maximum team size.<br><br><bright>10%</bright> chance to drop 1 gold after <bright>10</bright> seconds of combat.<br><br><Rules>...and a bit of Luck.</Rules>",
+    "category_source": "spatula",
+    "components": [
+      "DA_Component_FryingPan",
+      "DA_Component_Spatula"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Item.Tacticians"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "%ChanceToDropGold": 0.1,
+      "BonusTeamSize": 1,
+      "DelayToTrigger": 10
+    },
+    "rich_category": "completed"
+  },
+  "DA_TacticiansCrown": {
+    "id": "DA_TacticiansCrown",
+    "name": "Tacticians Crown",
+    "source_id": "DA_TacticiansCrown",
+    "description": "Your team gains +<bright>1</bright> maximum team size.<br><br><bright>10%</bright> chance to drop 1 gold when you win combat.<br><br><rules>...the Heart of a hero...</rules>",
+    "category_source": "spatula",
+    "components": [
+      "DA_Component_Spatula",
+      "DA_Component_Spatula"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Item.Tacticians"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "%ChanceToDropGold": 0.1,
+      "BonusTeamSize": 1
+    },
+    "rich_category": "completed"
+  },
+  "DA_TacticiansShield": {
+    "id": "DA_TacticiansShield",
+    "name": "Tacticians Shield",
+    "source_id": "DA_TacticiansShield",
+    "description": "Your team gains +<bright>1</bright> maximum team size.<br><br><bright>10%</bright> chance to drop 1 gold when the holder dies.<br><br><rules>Imbued with a Philosopher's wisdom...</rules>",
+    "category_source": "spatula",
+    "components": [
+      "DA_Component_FryingPan",
+      "DA_Component_FryingPan"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Item.Tacticians"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "%ChanceToDropGold": 0.1,
+      "BonusTeamSize": 1
+    },
+    "rich_category": "completed"
+  },
+  "DA_ThiefsGloves": {
+    "id": "DA_ThiefsGloves",
+    "name": "Thief's Gloves",
+    "source_id": "DA_ThiefsGloves",
+    "description": "Each round: Equip 2 random items<br><br><Rules>[Consumes 3 item slots.]</Rules>",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_SparringGloves",
+      "DA_Component_SparringGloves"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Item.ThiefsGloves"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Base_CritChance": 0.2,
+      "CritChance": 0.2,
+      "Base_Health": 150,
+      "Health": 150
+    },
+    "rich_category": "completed"
+  },
+  "DA_ThiefsGlovesRadiant": {
+    "id": "DA_ThiefsGlovesRadiant",
+    "name": "Radiant Thief's Gloves",
+    "source_id": "DA_ThiefsGlovesRadiant",
+    "description": "Each round: Equip 2 random <colorRadiant>Radiant</colorRadiant> items<br><br><Rules>[Consumes 3 item slots.]</Rules>",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Item.ThiefsGloves"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Base_CritChance": 0.2,
+      "CritChance": 0.2,
+      "Base_Health": 150,
+      "Health": 150
+    },
+    "rich_category": "radiant"
+  },
+  "DA_TitansResolve": {
+    "id": "DA_TitansResolve",
+    "name": "Titan's Resolve",
+    "source_id": "DA_TitansResolve",
+    "description": "Gain <bright>2%</bright> Attack Damage and Ability Power when attacking or taking damage, stacking up to <bright>25</bright> times.<br><br>At full stacks, gain <bright>15%</bright> max Health and become Unstoppable.",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_ChainVest",
+      "DA_Component_RecurveBow"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Item.Stacking",
+      "Item.Equippable.Category.Attack"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Base_AttackSpeed": 1.1,
+      "AS": 10,
+      "MaxStacks": 25,
+      "ADAPPerStack": 0.02,
+      "DamageAmpFullStacks": 10,
+      "Base_Armor": 20,
+      "Armor": 20,
+      "MaxHPFullStacks": 1.15,
+      "MaxHPFullStacksMinusOne": 0.15
+    },
+    "rich_category": "completed"
+  },
+  "DA_TitansResolve_Radiant": {
+    "id": "DA_TitansResolve_Radiant",
+    "name": "Radiant Titan's Resolve",
+    "source_id": "DA_TitansResolve_Radiant",
+    "description": "Gain <bright>4%</bright> Attack Damage and Ability Power when attacking or taking damage, stacking up to <bright>25</bright> times.<br><br>At full stacks, gain <bright>30%</bright> max Health and become Unstoppable.",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Item.Stacking",
+      "Item.Equippable.Category.Attack"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Base_AttackSpeed": 1.2,
+      "AS": 20,
+      "MaxStacks": 25,
+      "ADAPPerStack": 0.04,
+      "DamageAmpFullStacks": 20,
+      "Base_Armor": 40,
+      "Armor": 40,
+      "MaxHPFullStacks": 1.3,
+      "MaxHPFullStacksMinusOne": 0.3
+    },
+    "rich_category": "radiant"
+  },
+  "DA_TrueDamage19_Emblem": {
+    "id": "DA_TrueDamage19_Emblem",
+    "name": "True Damage Emblem",
+    "source_id": "DA_TrueDamage19_Emblem",
+    "description": "The holder gains the True Damage trait.<br><br><Rules>Elusive - Cannot be crafted.</Rules>",
+    "category_source": "emblem",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Emblem.Elusive",
+      "Item.Equippable.Item.Set19.TrueDamageEmblem"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "EmblemAD": 0.1,
+      "EmblemAP": 0.1,
+      "EmblemAS": 0,
+      "EmblemArmor": 0,
+      "EmblemCritChance": 0,
+      "EmblemCritDamage": 0,
+      "EmblemDA": 0,
+      "EmblemDR": 0,
+      "EmblemHealth": 150,
+      "EmblemMR": 0,
+      "EmblemManaRegen": 0,
+      "EmblemOmnivamp": 0,
+      "EmblemTraitContribution": 1,
+      "Health": 150,
+      "AD": 0.1,
+      "AP": 0.1
+    },
+    "rich_category": "emblem"
+  },
+  "DA_TrueDamage19_PrismaticQuestItem": {
+    "id": "DA_TrueDamage19_PrismaticQuestItem",
+    "name": "True Damage Prismatic Quest",
+    "source_id": "DA_TrueDamage19_PrismaticQuestItem",
+    "description": "Write a True Damage remix!",
+    "category_source": "misc",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Set19.PrismaticQuestItem",
+      "Item.Equippable.RemovedOnBench"
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Virtuosos19_Emblem": {
+    "id": "DA_Virtuosos19_Emblem",
+    "name": "Classical Emblem",
+    "source_id": "DA_Virtuosos19_Emblem",
+    "description": "The holder gains the Classical trait. Enemies hit by their Ability are <keyword>Captivated</keyword> for <bright>3</bright> seconds.<br><br><Rules>Captivated enemies grant bonuses to Classical champions.</Rules>",
+    "category_source": "emblem",
+    "components": [
+      "DA_Component_RecurveBow",
+      "DA_Component_Spatula"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Item.Emblem"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "EmblemArmor": 20,
+      "EmblemManaRegen": 0,
+      "EmblemMR": 20,
+      "EmblemAD": 0,
+      "EmblemAP": 0,
+      "EmblemAS": 0.2,
+      "EmblemDA": 0,
+      "EmblemDR": 0,
+      "EmblemOmnivamp": 0,
+      "EmblemHealth": 0,
+      "EmblemCritChance": 0,
+      "EmblemTraitContribution": 1,
+      "CaptivateDuration": 3,
+      "Armor": 20,
+      "MagicResist": 20,
+      "AS": 20
+    },
+    "rich_category": "emblem"
+  },
+  "DA_VoidStaff": {
+    "id": "DA_VoidStaff",
+    "name": "Void Staff",
+    "source_id": "DA_VoidStaff",
+    "description": "Attacks and Ability damage <bright>30</bright>% <Keyword>Shred</Keyword> the target for <bright>5</bright> seconds. This effect does not stack.<br><br><rules>Shred: Reduce Magic Resist</rules>",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_RecurveBow",
+      "DA_Component_TearOfTheGoddess"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Category.Magic",
+      "Item.Equippable.Provides.Resource.Mana"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Base_ManaPerSecond": 1,
+      "ManaRegen": 1,
+      "Base_AttackSpeed": 1.15,
+      "AS": 15,
+      "ShredDuration": 5,
+      "ShredPercent": 30,
+      "Base_AP": 0.35,
+      "AP": 0.35
+    },
+    "rich_category": "completed"
+  },
+  "DA_VoidStaffRadiant": {
+    "id": "DA_VoidStaffRadiant",
+    "name": "Radiant Void Staff",
+    "source_id": "DA_VoidStaffRadiant",
+    "description": "Attacks and Ability damage <bright>30</bright>% <Keyword>Shred</Keyword> the target for the <colorRadiant>rest of combat.</colorRadiant> This effect does not stack.<br><br><rules>Shred: Reduce Magic Resist</rules>",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Category.Magic",
+      "Item.Equippable.Provides.Resource.Mana"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "Base_AttackSpeed": 1.3,
+      "AS": 30,
+      "ShredPercent": 30,
+      "Base_ManaPerSecond": 2,
+      "ManaRegen": 2,
+      "ShredDuration": 60,
+      "Base_AP": 0.75,
+      "AP": 0.75
+    },
+    "rich_category": "radiant"
+  },
+  "DA_WarmogsArmor": {
+    "id": "DA_WarmogsArmor",
+    "name": "Warmog's Armor",
+    "source_id": "DA_WarmogsArmor",
+    "description": "Gain <bright>18%</bright> max Health.",
+    "category_source": "normal",
+    "components": [
+      "DA_Component_GiantsBelt",
+      "DA_Component_GiantsBelt"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Category.Tank"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "HealthMaxMultiplier": 1.18,
+      "Base_Health": 550,
+      "Health": 550,
+      "HealthMaxMultiplierMinusOne": 0.18
+    },
+    "rich_category": "completed"
+  },
+  "DA_WarmogsArmorRadiant": {
+    "id": "DA_WarmogsArmorRadiant",
+    "name": "Radiant Warmog's Armor",
+    "source_id": "DA_WarmogsArmorRadiant",
+    "description": "Gain <colorradiant>36%</colorradiant> max Health.",
+    "category_source": "radiant",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Radiant",
+      "Item.Equippable.Category.Tank"
+    ],
+    "implementation_status": "unsupported",
+    "effects": {
+      "HealthMaxMultiplier": 1.36,
+      "Base_Health": 1300,
+      "Health": 1300,
+      "HealthMaxMultiplierMinusOne": 0.36
+    },
+    "rich_category": "radiant"
+  },
+  "DA_ZekesHerald": {
+    "id": "DA_ZekesHerald",
+    "name": "Zeke's Herald",
+    "source_id": "DA_ZekesHerald",
+    "description": "Grant <bright>33%</bright> Attack Speed to the holder and allies within <bright>2</bright> hexes in the same row.",
+    "category_source": "support",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Support",
+      "Item.Equippable.CantReforge"
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_ZZRotPortal": {
+    "id": "DA_ZZRotPortal",
+    "name": "Zz'Rot Portal",
+    "source_id": "DA_ZZRotPortal",
+    "description": "Summon a large Voidspawn. Its strength increases with each Stage.",
+    "category_source": "support",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Item.Support",
+      "Item.Equippable.CantReforge"
+    ],
+    "implementation_status": "unsupported"
+  },
+  "TFT_Consumable_ChampionDuplicator_I": {
+    "id": "TFT_Consumable_ChampionDuplicator_I",
+    "name": "Tiny Champion Duplicator",
+    "source_id": "DA_Consumable_TinyChampionDuplicator",
+    "description": "Use on a 1-cost champion to create a 1-star copy on your bench.<br><br><rules>Consumable: This item disappears when used.</rules>",
+    "category_source": "consumable",
+    "components": [],
+    "tags": [
+      "Item.Equippable.Consumable",
+      "Item.Equippable.Item.Duplicator"
+    ],
+    "implementation_status": "unsupported"
+  },
+  "TFT_Emblem_CHANGEME": {
+    "id": "TFT_Emblem_CHANGEME",
+    "name": "Prodigy Emblem",
+    "source_id": "DA_Prodigy19_Emblem",
+    "description": "The holder gains the Prodigy trait.<br><br>On cast, gain <bright>1%</bright> max Health for every <bright>15</bright> Mana spent.",
+    "category_source": "emblem",
+    "components": [
+      "DA_Component_FryingPan",
+      "DA_Component_TearOfTheGoddess"
+    ],
+    "tags": [
+      "Item.Equippable.Item.Craftable",
+      "Item.Equippable.Item.Emblem"
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Artifact_SnipersFocus": {
+    "id": "DA_Artifact_SnipersFocus",
+    "name": "Sniper's Focus",
+    "category_source": "artifact",
+    "description": "Gain @DamageAmpIfFar*100@% Damage Amp against targets @HexesForBuff@ or more hexes away.",
+    "effects": {
+      "AbilityPower": 0.2,
+      "AP": 0.2,
+      "AttackSpeed": 1.2,
+      "AS": 20,
+      "AttackDamage": 0.2,
+      "AD": 0.2,
+      "AttackRange": 0,
+      "HexesForBuff": 4,
+      "ManaRegen": 3,
+      "DamageAmpIfFar": 0.4
+    },
+    "rich_category": "artifact"
+  },
+  "DA_Consumable_TinyChampionDuplicator": {
+    "id": "DA_Consumable_TinyChampionDuplicator",
+    "name": "Tiny Champion Duplicator",
+    "category_source": "consumable",
+    "description": "Use on a 1-cost champion to create a 1-star copy on your bench.<br><br>Consumable: This item disappears when used.",
+    "effects": {},
+    "rich_category": "consumable"
+  },
+  "DA_GlitterBomb19_Emblem": {
+    "id": "DA_GlitterBomb19_Emblem",
+    "name": "Hyperpop Emblem",
+    "category_source": "emblem",
+    "description": "The holder gains the Hyperpop trait.<br><br>Elusive - Cannot be crafted.",
+    "effects": {
+      "EmblemAD": 0,
+      "EmblemAP": 0,
+      "EmblemAS": 0.2,
+      "EmblemArmor": 0,
+      "EmblemCritChance": 0,
+      "EmblemCritDamage": 0,
+      "EmblemDA": 0,
+      "EmblemDR": 0,
+      "EmblemHealth": 250,
+      "EmblemMR": 0,
+      "EmblemManaRegen": 0,
+      "EmblemOmnivamp": 0,
+      "EmblemTraitContribution": 1,
+      "Health": 250,
+      "AS": 20
+    },
+    "rich_category": "emblem"
+  },
+  "DA_Prodigy19_Emblem": {
+    "id": "DA_Prodigy19_Emblem",
+    "name": "Prodigy Emblem",
+    "category_source": "emblem",
+    "description": "The holder gains the Prodigy trait.<br><br>On cast, gain @HealthGainPercent*100@% max Health for every @PerXManaSpent@ Mana spent.",
+    "effects": {
+      "EmblemHealth": 150,
+      "EmblemArmor": 0,
+      "EmblemMR": 0,
+      "EmblemAD": 0,
+      "EmblemAP": 0,
+      "EmblemAS": 0,
+      "EmblemDA": 0,
+      "EmblemDR": 0,
+      "EmblemOmnivamp": 0,
+      "EmblemCritChance": 0,
+      "EmblemCritDamage": 0,
+      "EmblemManaRegen": 1,
+      "EmblemTraitContribution": 1,
+      "PerXManaSpent": 15,
+      "HealthGainPercent": 0.01,
+      "Health": 150,
+      "ManaRegen": 1
+    },
+    "rich_category": "emblem"
+  }
+}

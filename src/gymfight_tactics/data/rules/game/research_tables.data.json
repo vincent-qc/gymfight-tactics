@@ -1,0 +1,2606 @@
+{
+  "set": 19,
+  "target_patch": "19.1c",
+  "stage_loot": {
+    "1": {
+      "normal": [
+        {
+          "weight": 36.0,
+          "tokens": [
+            "3× silver orb",
+            "3× component orb"
+          ]
+        },
+        {
+          "weight": 36.0,
+          "tokens": [
+            "blue orb",
+            "3× component orb"
+          ]
+        },
+        {
+          "weight": 14.0,
+          "tokens": [
+            "3× silver orb",
+            "blue orb",
+            "2× component orb"
+          ]
+        },
+        {
+          "weight": 14.0,
+          "tokens": [
+            "2× blue orb",
+            "2× component orb"
+          ]
+        }
+      ],
+      "high": [
+        {
+          "weight": 25.0,
+          "tokens": [
+            "3× silver orb",
+            "5× component orb"
+          ]
+        },
+        {
+          "weight": 25.0,
+          "tokens": [
+            "blue orb",
+            "5× component orb"
+          ]
+        },
+        {
+          "weight": 20.0,
+          "tokens": [
+            "blue orb",
+            "4× component orb"
+          ]
+        },
+        {
+          "weight": 20.0,
+          "tokens": [
+            "2× blue orb",
+            "3× component orb"
+          ]
+        },
+        {
+          "weight": 10.0,
+          "tokens": [
+            "5× silver orb",
+            "3× component orb"
+          ]
+        }
+      ]
+    },
+    "2": {
+      "normal": [
+        {
+          "weight": 20.0,
+          "tokens": [
+            "blue orb",
+            "2× component orb"
+          ]
+        },
+        {
+          "weight": 20.0,
+          "tokens": [
+            "silver orb",
+            "2× component orb"
+          ]
+        },
+        {
+          "weight": 20.0,
+          "tokens": [
+            "silver orb",
+            "3× component orb"
+          ]
+        },
+        {
+          "weight": 15.0,
+          "tokens": [
+            "2× silver orb",
+            "2× component orb"
+          ]
+        },
+        {
+          "weight": 15.0,
+          "tokens": [
+            "blue orb",
+            "3× component orb"
+          ]
+        },
+        {
+          "weight": 5.0,
+          "tokens": [
+            "silver orb",
+            "blue orb",
+            "2× component orb"
+          ]
+        },
+        {
+          "weight": 5.0,
+          "tokens": [
+            "2× blue orb",
+            "2× component orb"
+          ]
+        }
+      ],
+      "high": [
+        {
+          "weight": 44.0,
+          "tokens": [
+            "3× silver orb",
+            "3× component orb"
+          ]
+        },
+        {
+          "weight": 44.0,
+          "tokens": [
+            "silver orb",
+            "gold orb",
+            "2× component orb"
+          ]
+        },
+        {
+          "weight": 12.0,
+          "tokens": [
+            "blue orb",
+            "gold orb",
+            "2× component orb"
+          ]
+        }
+      ]
+    },
+    "3": {
+      "normal": [
+        {
+          "weight": 20.0,
+          "tokens": [
+            "silver orb",
+            "4× component orb"
+          ]
+        },
+        {
+          "weight": 20.0,
+          "tokens": [
+            "silver orb",
+            "blue orb",
+            "3× component orb"
+          ]
+        },
+        {
+          "weight": 20.0,
+          "tokens": [
+            "2× silver orb",
+            "4× component orb"
+          ]
+        },
+        {
+          "weight": 15.0,
+          "tokens": [
+            "3× silver orb",
+            "3× component orb"
+          ]
+        },
+        {
+          "weight": 15.0,
+          "tokens": [
+            "2× blue orb",
+            "3× component orb"
+          ]
+        },
+        {
+          "weight": 5.0,
+          "tokens": [
+            "2× blue orb",
+            "2× component orb"
+          ]
+        },
+        {
+          "weight": 5.0,
+          "tokens": [
+            "blue orb",
+            "4× component orb"
+          ]
+        }
+      ],
+      "high": [
+        {
+          "weight": 31.0,
+          "tokens": [
+            "silver orb",
+            "gold orb",
+            "3× component orb"
+          ]
+        },
+        {
+          "weight": 29.0,
+          "tokens": [
+            "silver orb",
+            "5× component orb"
+          ]
+        },
+        {
+          "weight": 25.0,
+          "tokens": [
+            "silver orb",
+            "prismatic orb",
+            "3× component orb"
+          ]
+        },
+        {
+          "weight": 13.0,
+          "tokens": [
+            "blue orb",
+            "gold orb",
+            "3× component orb"
+          ]
+        },
+        {
+          "weight": 2.0,
+          "tokens": [
+            "silver orb",
+            "gold orb",
+            "4× component orb"
+          ]
+        }
+      ]
+    },
+    "4": {
+      "normal": [
+        {
+          "weight": 20.0,
+          "tokens": [
+            "silver orb",
+            "blue orb",
+            "3× component orb"
+          ]
+        },
+        {
+          "weight": 20.0,
+          "tokens": [
+            "2× silver orb",
+            "blue orb",
+            "3× component orb"
+          ]
+        },
+        {
+          "weight": 20.0,
+          "tokens": [
+            "2× silver orb",
+            "3× component orb"
+          ]
+        },
+        {
+          "weight": 15.0,
+          "tokens": [
+            "silver orb",
+            "4× component orb"
+          ]
+        },
+        {
+          "weight": 15.0,
+          "tokens": [
+            "3× silver orb",
+            "3× component orb"
+          ]
+        },
+        {
+          "weight": 5.0,
+          "tokens": [
+            "2× blue orb",
+            "2× component orb"
+          ]
+        },
+        {
+          "weight": 5.0,
+          "tokens": [
+            "silver orb",
+            "5× component orb"
+          ]
+        }
+      ],
+      "high": [
+        {
+          "weight": 32.0,
+          "tokens": [
+            "silver orb",
+            "gold orb",
+            "3× component orb"
+          ]
+        },
+        {
+          "weight": 30.0,
+          "tokens": [
+            "silver orb",
+            "blue orb",
+            "4× component orb"
+          ]
+        },
+        {
+          "weight": 27.0,
+          "tokens": [
+            "2× silver orb",
+            "prismatic orb",
+            "2× component orb"
+          ]
+        },
+        {
+          "weight": 8.0,
+          "tokens": [
+            "2× blue orb",
+            "gold orb",
+            "3× component orb"
+          ]
+        },
+        {
+          "weight": 3.0,
+          "tokens": [
+            "gold orb",
+            "prismatic orb",
+            "2× component orb"
+          ]
+        }
+      ]
+    }
+  },
+  "orbs": {
+    "silver_early": [
+      {
+        "weight": 48.0,
+        "tokens": [
+          "2× 1-cost champion"
+        ]
+      },
+      {
+        "weight": 47.0,
+        "tokens": [
+          "2-cost champion"
+        ]
+      },
+      {
+        "weight": 3.0,
+        "tokens": [
+          "2 gold",
+          "Reforger"
+        ]
+      },
+      {
+        "weight": 1.0,
+        "tokens": [
+          "2 gold",
+          "Item Remover"
+        ]
+      },
+      {
+        "weight": 1.0,
+        "tokens": [
+          "Lesser Champion Duplicator"
+        ]
+      }
+    ],
+    "silver_late": [
+      {
+        "weight": 49.0,
+        "tokens": [
+          "3-cost champion"
+        ]
+      },
+      {
+        "weight": 46.0,
+        "tokens": [
+          "1 gold",
+          "2-cost champion"
+        ]
+      },
+      {
+        "weight": 3.0,
+        "tokens": [
+          "3 gold",
+          "Reforger"
+        ]
+      },
+      {
+        "weight": 1.0,
+        "tokens": [
+          "3 gold",
+          "Item Remover"
+        ]
+      },
+      {
+        "weight": 1.0,
+        "tokens": [
+          "Lesser Champion Duplicator"
+        ]
+      }
+    ],
+    "blue_early": [
+      {
+        "weight": 33.0,
+        "tokens": [
+          "2× 3-cost champion"
+        ]
+      },
+      {
+        "weight": 31.0,
+        "tokens": [
+          "3 gold",
+          "3-cost champion"
+        ]
+      },
+      {
+        "weight": 31.0,
+        "tokens": [
+          "3× 2-cost champion"
+        ]
+      },
+      {
+        "weight": 2.0,
+        "tokens": [
+          "Lesser Champion Duplicator",
+          "2× 2-cost champion"
+        ]
+      },
+      {
+        "weight": 2.0,
+        "tokens": [
+          "6 gold",
+          "Reforger"
+        ]
+      },
+      {
+        "weight": 1.0,
+        "tokens": [
+          "Champion Duplicator",
+          "3-cost champion"
+        ]
+      }
+    ],
+    "blue_late": [
+      {
+        "weight": 49.0,
+        "tokens": [
+          "4 gold",
+          "4-cost champion"
+        ]
+      },
+      {
+        "weight": 47.0,
+        "tokens": [
+          "2 gold",
+          "2× 3-cost champion"
+        ]
+      },
+      {
+        "weight": 3.0,
+        "tokens": [
+          "8 gold",
+          "Reforger"
+        ]
+      },
+      {
+        "weight": 1.0,
+        "tokens": [
+          "3 gold",
+          "Champion Duplicator"
+        ]
+      }
+    ],
+    "gold_early": [
+      {
+        "weight": 20.0,
+        "tokens": [
+          "15 gold"
+        ]
+      },
+      {
+        "weight": 18.0,
+        "tokens": [
+          "Completed Item Anvil"
+        ]
+      },
+      {
+        "weight": 15.0,
+        "tokens": [
+          "4 gold",
+          "Spatula or Frying Pan",
+          "Reforger"
+        ]
+      },
+      {
+        "weight": 15.0,
+        "tokens": [
+          "6 gold",
+          "2× 4-cost champion"
+        ]
+      },
+      {
+        "weight": 13.0,
+        "tokens": [
+          "2 gold",
+          "4× 3-cost champion"
+        ]
+      },
+      {
+        "weight": 10.0,
+        "tokens": [
+          "1 gold",
+          "Thief's Gloves"
+        ]
+      },
+      {
+        "weight": 3.0,
+        "tokens": [
+          "6 gold",
+          "Champion Duplicator"
+        ]
+      },
+      {
+        "weight": 3.0,
+        "tokens": [
+          "2 gold",
+          "Champion Duplicator",
+          "Lesser Champion Duplicator"
+        ]
+      },
+      {
+        "weight": 3.0,
+        "tokens": [
+          "5 gold",
+          "3× 3-cost champion"
+        ]
+      }
+    ],
+    "gold_late": [
+      {
+        "weight": 21.0,
+        "tokens": [
+          "13 gold",
+          "5-cost champion"
+        ]
+      },
+      {
+        "weight": 21.0,
+        "tokens": [
+          "2 gold",
+          "2× Component Anvil"
+        ]
+      },
+      {
+        "weight": 16.0,
+        "tokens": [
+          "10 gold",
+          "2× 4-cost champion"
+        ]
+      },
+      {
+        "weight": 16.0,
+        "tokens": [
+          "2 gold",
+          "Completed Item Anvil"
+        ]
+      },
+      {
+        "weight": 11.0,
+        "tokens": [
+          "3 gold",
+          "Thief's Gloves"
+        ]
+      },
+      {
+        "weight": 5.0,
+        "tokens": [
+          "1 gold",
+          "Spatula or Frying Pan",
+          "Reforger",
+          "Component Anvil"
+        ]
+      },
+      {
+        "weight": 5.0,
+        "tokens": [
+          "8 gold",
+          "Champion Duplicator"
+        ]
+      },
+      {
+        "weight": 5.0,
+        "tokens": [
+          "7 gold",
+          "2× 5-cost champion"
+        ]
+      }
+    ],
+    "prismatic": [
+      {
+        "weight": 15.0,
+        "tokens": [
+          "Item Remover",
+          "2× Artifact Anvil"
+        ]
+      },
+      {
+        "weight": 15.0,
+        "tokens": [
+          "Masterwork Upgrade",
+          "Item Remover",
+          "Component Anvil"
+        ]
+      },
+      {
+        "weight": 15.0,
+        "tokens": [
+          "24 gold",
+          "Masterwork Upgrade"
+        ]
+      },
+      {
+        "weight": 15.0,
+        "tokens": [
+          "18 gold",
+          "Reforger",
+          "Completed Item Anvil",
+          "Component Anvil",
+          "Spatula"
+        ]
+      },
+      {
+        "weight": 15.0,
+        "tokens": [
+          "10 gold",
+          "Radiant Lucky Item Chest"
+        ]
+      },
+      {
+        "weight": 15.0,
+        "tokens": [
+          "18 gold",
+          "Reforger",
+          "Completed Item Anvil",
+          "Component Anvil",
+          "Frying Pan"
+        ]
+      },
+      {
+        "weight": 10.0,
+        "tokens": [
+          "25 gold",
+          "Item Remover",
+          "Artifact Anvil"
+        ]
+      }
+    ]
+  },
+  "high_stage_count_weights": [
+    63,
+    30,
+    5.8,
+    1,
+    0.2
+  ],
+  "booster_box": {
+    "2": [
+      {
+        "weight": 13.5,
+        "tokens": [
+          "3x random 3-cost champion",
+          "random 1-cost champion"
+        ]
+      },
+      {
+        "weight": 13.5,
+        "tokens": [
+          "2x random 2-cost champion",
+          "random 3-cost champion",
+          "random 1-cost 2-star champion"
+        ]
+      },
+      {
+        "weight": 13.5,
+        "tokens": [
+          "2x random 1-cost champion",
+          "random 2-cost champion",
+          "2x random 3-cost champion"
+        ]
+      },
+      {
+        "weight": 13.5,
+        "tokens": [
+          "random 1-cost champion",
+          "2x random 3-cost champion",
+          "random 1-cost 2-star champion"
+        ]
+      },
+      {
+        "weight": 13.5,
+        "tokens": [
+          "2x random 1-cost champion",
+          "2x random 3-cost champion",
+          "2x random 2-cost champion"
+        ]
+      },
+      {
+        "weight": 13.5,
+        "tokens": [
+          "2x random 1-cost champion",
+          "random 1-cost 2-star champion",
+          "random 1-cost 2-star champion",
+          "random 2-cost champion"
+        ]
+      },
+      {
+        "weight": 8.0,
+        "tokens": [
+          "random 3-cost champion",
+          "random 1-cost champion",
+          "random 2-cost 2-star champion"
+        ]
+      },
+      {
+        "weight": 8.0,
+        "tokens": [
+          "random 3-cost champion",
+          "random 1-cost champion",
+          "random 2-cost 2-star champion"
+        ]
+      },
+      {
+        "weight": 1.5,
+        "tokens": [
+          "random 1-cost champion",
+          "random 3-cost 2-star champion"
+        ]
+      },
+      {
+        "weight": 1.5,
+        "tokens": [
+          "random 1-cost champion",
+          "random 3-cost champion",
+          "random 4-cost champion",
+          "random 2-cost champion"
+        ]
+      }
+    ],
+    "3": [
+      {
+        "weight": 11.0,
+        "tokens": [
+          "random 2-cost champion",
+          "2x random 4-cost champion",
+          "random 2-cost 2-star champion"
+        ]
+      },
+      {
+        "weight": 11.0,
+        "tokens": [
+          "2x random 3-cost champion",
+          "random 4-cost champion",
+          "random 2-cost 2-star champion"
+        ]
+      },
+      {
+        "weight": 11.0,
+        "tokens": [
+          "random 4-cost champion",
+          "random 1-cost 2-star champion",
+          "random 1-cost 2-star champion",
+          "random 1-cost 2-star champion",
+          "random 1-cost 2-star champion"
+        ]
+      },
+      {
+        "weight": 11.0,
+        "tokens": [
+          "2x random 1-cost champion",
+          "2x random 3-cost champion",
+          "2x random 4-cost champion"
+        ]
+      },
+      {
+        "weight": 11.0,
+        "tokens": [
+          "random 2-cost champion",
+          "2x random 4-cost champion",
+          "random 1-cost 2-star champion",
+          "random 1-cost 2-star champion"
+        ]
+      },
+      {
+        "weight": 11.0,
+        "tokens": [
+          "2x random 3-cost champion",
+          "random 4-cost champion",
+          "random 2-cost 2-star champion"
+        ]
+      },
+      {
+        "weight": 10.0,
+        "tokens": [
+          "random 3-cost champion",
+          "random 4-cost champion",
+          "random 1-cost 3-star champion"
+        ]
+      },
+      {
+        "weight": 8.0,
+        "tokens": [
+          "random 1-cost champion",
+          "random 2-cost champion",
+          "random 4-cost champion",
+          "random 3-cost 2-star champion"
+        ]
+      },
+      {
+        "weight": 8.0,
+        "tokens": [
+          "random 3-cost champion",
+          "random 4-cost champion",
+          "random 3-cost 2-star champion"
+        ]
+      },
+      {
+        "weight": 5.0,
+        "tokens": [
+          "2x random 2-cost champion",
+          "3x random 4-cost champion"
+        ]
+      },
+      {
+        "weight": 3.0,
+        "tokens": [
+          "3x random 3-cost champion",
+          "random 4-cost champion",
+          "random 5-cost champion"
+        ]
+      }
+    ],
+    "4": [
+      {
+        "weight": 12.0,
+        "tokens": [
+          "random 5-cost champion",
+          "random 2-cost 3-star champion"
+        ]
+      },
+      {
+        "weight": 12.0,
+        "tokens": [
+          "2x random 1-cost champion",
+          "2x random 2-cost champion",
+          "random 5-cost champion",
+          "random 3-cost 2-star champion"
+        ]
+      },
+      {
+        "weight": 12.0,
+        "tokens": [
+          "random 5-cost champion",
+          "random 1-cost 2-star champion",
+          "random 1-cost 2-star champion",
+          "random 3-cost 2-star champion"
+        ]
+      },
+      {
+        "weight": 12.0,
+        "tokens": [
+          "random 4-cost champion",
+          "2x random 5-cost champion",
+          "random 2-cost 2-star champion"
+        ]
+      },
+      {
+        "weight": 12.0,
+        "tokens": [
+          "2x random 4-cost champion",
+          "2x random 5-cost champion",
+          "2x random 1-cost champion"
+        ]
+      },
+      {
+        "weight": 12.0,
+        "tokens": [
+          "2x random 4-cost champion",
+          "random 5-cost champion",
+          "random 1-cost champion",
+          "random 2-cost 2-star champion"
+        ]
+      },
+      {
+        "weight": 12.0,
+        "tokens": [
+          "random 1-cost champion",
+          "2x random 5-cost champion",
+          "random 1-cost 3-star champion"
+        ]
+      },
+      {
+        "weight": 4.0,
+        "tokens": [
+          "random 5-cost champion",
+          "random 3-cost champion",
+          "random 4-cost 2-star champion"
+        ]
+      },
+      {
+        "weight": 4.0,
+        "tokens": [
+          "2x random 3-cost champion",
+          "random 5-cost champion",
+          "random 1-cost 3-star champion"
+        ]
+      },
+      {
+        "weight": 4.0,
+        "tokens": [
+          "4x random 5-cost champion"
+        ]
+      },
+      {
+        "weight": 3.0,
+        "tokens": [
+          "random 3-cost champion",
+          "random 5-cost champion",
+          "random 4-cost 2-star champion"
+        ]
+      },
+      {
+        "weight": 1.0,
+        "tokens": [
+          "random 1-cost champion",
+          "random 4-cost champion",
+          "random 5-cost 2-star champion"
+        ]
+      }
+    ]
+  },
+  "carousel": {
+    "2": {
+      "sizes": [
+        {
+          "size": 9,
+          "weight": 85.0
+        },
+        {
+          "size": 11,
+          "weight": 12.0
+        },
+        {
+          "size": 13,
+          "weight": 3.0
+        }
+      ],
+      "champions": [
+        {
+          "name": "Stage 2 Normal",
+          "weight": 92.0,
+          "slots": [
+            1,
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            1,
+            1,
+            1,
+            3
+          ]
+        },
+        {
+          "name": "Twos And Threes",
+          "weight": 5.0,
+          "slots": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            2,
+            3,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "All Threes",
+          "weight": 3.0,
+          "slots": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "name": "All Twos",
+          "weight": 0.0,
+          "slots": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "items": [
+        {
+          "name": "Opening",
+          "weight": 82.0,
+          "slots": [
+            "DA_Component_BFSword",
+            "DA_Component_ChainVest",
+            "DA_Component_GiantsBelt",
+            "DA_Component_NeedlesslyLargeRod",
+            "DA_Component_NegatronCloak",
+            "DA_Component_RecurveBow",
+            "DA_Component_SparringGloves",
+            "DA_Component_TearOfTheGoddess",
+            "Component",
+            "DA_Component_RecurveBow",
+            "DA_Component_BFSword",
+            "DA_Component_NeedlesslyLargeRod",
+            "DA_Component_SparringGloves"
+          ]
+        },
+        {
+          "name": "One Of All",
+          "weight": 15.0,
+          "slots": [
+            "DA_Component_BFSword",
+            "DA_Component_ChainVest",
+            "DA_Component_GiantsBelt",
+            "DA_Component_NeedlesslyLargeRod",
+            "DA_Component_NegatronCloak",
+            "DA_Component_RecurveBow",
+            "DA_Component_SparringGloves",
+            "DA_Component_TearOfTheGoddess",
+            [
+              "Frying Pan",
+              "Spatula"
+            ],
+            "Component",
+            "Component",
+            "Component",
+            [
+              "Frying Pan",
+              "Spatula"
+            ]
+          ]
+        },
+        {
+          "name": "Spats And Random",
+          "weight": 3.0,
+          "slots": [
+            [
+              "Frying Pan",
+              "Spatula"
+            ],
+            "Component",
+            "Component",
+            [
+              "Frying Pan",
+              "Spatula"
+            ],
+            "Component",
+            "Component",
+            [
+              "Frying Pan",
+              "Spatula"
+            ],
+            "Component",
+            "Component",
+            [
+              "Frying Pan",
+              "Spatula"
+            ],
+            "Component",
+            "Component",
+            [
+              "Frying Pan",
+              "Spatula"
+            ]
+          ]
+        }
+      ]
+    },
+    "3": {
+      "sizes": [
+        {
+          "size": 9,
+          "weight": 60.0
+        },
+        {
+          "size": 11,
+          "weight": 37.0
+        },
+        {
+          "size": 13,
+          "weight": 3.0
+        }
+      ],
+      "champions": [
+        {
+          "name": "Stage 3 Normal",
+          "weight": 90.0,
+          "slots": [
+            1,
+            2,
+            2,
+            2,
+            3,
+            3,
+            3,
+            4,
+            4,
+            1,
+            1,
+            4,
+            4
+          ]
+        },
+        {
+          "name": "Threes And Fours",
+          "weight": 10.0,
+          "slots": [
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3,
+            4,
+            3,
+            4
+          ]
+        },
+        {
+          "name": "All Threes",
+          "weight": 0.0,
+          "slots": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        }
+      ],
+      "items": [
+        {
+          "name": "Opening",
+          "weight": 82.0,
+          "slots": [
+            "DA_Component_BFSword",
+            "DA_Component_ChainVest",
+            "DA_Component_GiantsBelt",
+            "DA_Component_NeedlesslyLargeRod",
+            "DA_Component_NegatronCloak",
+            "DA_Component_RecurveBow",
+            "DA_Component_SparringGloves",
+            "DA_Component_TearOfTheGoddess",
+            "Component",
+            "DA_Component_RecurveBow",
+            "DA_Component_BFSword",
+            "DA_Component_NeedlesslyLargeRod",
+            "DA_Component_SparringGloves"
+          ]
+        },
+        {
+          "name": "One Of All",
+          "weight": 15.0,
+          "slots": [
+            "DA_Component_BFSword",
+            "DA_Component_ChainVest",
+            "DA_Component_GiantsBelt",
+            "DA_Component_NeedlesslyLargeRod",
+            "DA_Component_NegatronCloak",
+            "DA_Component_RecurveBow",
+            "DA_Component_SparringGloves",
+            "DA_Component_TearOfTheGoddess",
+            [
+              "Frying Pan",
+              "Spatula"
+            ],
+            "Component",
+            "Component",
+            "Component",
+            [
+              "Frying Pan",
+              "Spatula"
+            ]
+          ]
+        },
+        {
+          "name": "Spats And Random",
+          "weight": 3.0,
+          "slots": [
+            [
+              "Frying Pan",
+              "Spatula"
+            ],
+            "Component",
+            "Component",
+            [
+              "Frying Pan",
+              "Spatula"
+            ],
+            "Component",
+            "Component",
+            [
+              "Frying Pan",
+              "Spatula"
+            ],
+            "Component",
+            "Component",
+            [
+              "Frying Pan",
+              "Spatula"
+            ],
+            "Component",
+            "Component",
+            [
+              "Frying Pan",
+              "Spatula"
+            ]
+          ]
+        }
+      ]
+    },
+    "4": {
+      "sizes": [
+        {
+          "size": 9,
+          "weight": 85.0
+        },
+        {
+          "size": 11,
+          "weight": 12.0
+        },
+        {
+          "size": 13,
+          "weight": 3.0
+        }
+      ],
+      "champions": [
+        {
+          "name": "Stage 4 Normal",
+          "weight": 80.0,
+          "slots": [
+            1,
+            2,
+            2,
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            5,
+            4,
+            3,
+            2
+          ]
+        },
+        {
+          "name": "More Fives",
+          "weight": 10.0,
+          "slots": [
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            5,
+            3,
+            4,
+            5,
+            5
+          ]
+        },
+        {
+          "name": "Fours And Fives",
+          "weight": 5.0,
+          "slots": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            4,
+            5,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "All Fours",
+          "weight": 5.0,
+          "slots": [
+            5,
+            5,
+            4,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            4,
+            4,
+            4,
+            4
+          ]
+        }
+      ],
+      "items": [
+        {
+          "name": "Opening",
+          "weight": 82.0,
+          "slots": [
+            "DA_Component_BFSword",
+            "DA_Component_ChainVest",
+            "DA_Component_GiantsBelt",
+            "DA_Component_NeedlesslyLargeRod",
+            "DA_Component_NegatronCloak",
+            "DA_Component_RecurveBow",
+            "DA_Component_SparringGloves",
+            "DA_Component_TearOfTheGoddess",
+            "Component",
+            "DA_Component_RecurveBow",
+            "DA_Component_BFSword",
+            "DA_Component_NeedlesslyLargeRod",
+            "DA_Component_SparringGloves"
+          ]
+        },
+        {
+          "name": "One Of All",
+          "weight": 15.0,
+          "slots": [
+            "DA_Component_BFSword",
+            "DA_Component_ChainVest",
+            "DA_Component_GiantsBelt",
+            "DA_Component_NeedlesslyLargeRod",
+            "DA_Component_NegatronCloak",
+            "DA_Component_RecurveBow",
+            "DA_Component_SparringGloves",
+            "DA_Component_TearOfTheGoddess",
+            [
+              "Frying Pan",
+              "Spatula"
+            ],
+            "Component",
+            "Component",
+            "Component",
+            [
+              "Frying Pan",
+              "Spatula"
+            ]
+          ]
+        },
+        {
+          "name": "Spats And Random",
+          "weight": 3.0,
+          "slots": [
+            [
+              "Frying Pan",
+              "Spatula"
+            ],
+            "Component",
+            "Component",
+            [
+              "Frying Pan",
+              "Spatula"
+            ],
+            "Component",
+            "Component",
+            [
+              "Frying Pan",
+              "Spatula"
+            ],
+            "Component",
+            "Component",
+            [
+              "Frying Pan",
+              "Spatula"
+            ],
+            "Component",
+            "Component",
+            [
+              "Frying Pan",
+              "Spatula"
+            ]
+          ]
+        }
+      ]
+    },
+    "5": {
+      "sizes": [
+        {
+          "size": 9,
+          "weight": 95.0
+        },
+        {
+          "size": 13,
+          "weight": 5.0
+        }
+      ],
+      "champions": [
+        {
+          "name": "Stage 5 Normal",
+          "weight": 80.0,
+          "slots": [
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            3,
+            4,
+            5,
+            5
+          ]
+        },
+        {
+          "name": "More Fives",
+          "weight": 10.0,
+          "slots": [
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            5,
+            3,
+            4,
+            5,
+            5
+          ]
+        },
+        {
+          "name": "Fours And Fives",
+          "weight": 5.0,
+          "slots": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            4,
+            5,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "All Fours",
+          "weight": 5.0,
+          "slots": [
+            5,
+            5,
+            4,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            4,
+            4,
+            4,
+            4
+          ]
+        }
+      ],
+      "items": [
+        {
+          "name": "All Random Full",
+          "weight": 25.4,
+          "slots": [
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item"
+          ]
+        },
+        {
+          "name": "Completed Unbuilt",
+          "weight": 25.0,
+          "slots": [
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item"
+          ]
+        },
+        {
+          "name": "Completed And 2 Emblems",
+          "weight": 15.0,
+          "slots": [
+            "Completed Item",
+            "Emblem",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Emblem",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item"
+          ]
+        },
+        {
+          "name": "Completed And 3 Emblems",
+          "weight": 10.0,
+          "slots": [
+            "Completed Item",
+            "Emblem",
+            "Completed Item",
+            "Completed Item",
+            "Emblem",
+            "Completed Item",
+            "Completed Item",
+            "Emblem",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item"
+          ]
+        },
+        {
+          "name": "Sword Full",
+          "weight": 3.0,
+          "slots": [
+            "Emblem",
+            "DA_Deathblade",
+            "DA_EdgeOfNight",
+            "DA_SteraksGage",
+            "DA_GiantSlayer",
+            "DA_Bloodthirster",
+            "DA_SpearOfShojin",
+            "DA_InfinityEdge",
+            "DA_HextechGunblade",
+            "DA_Deathblade",
+            "DA_EdgeOfNight",
+            "DA_SteraksGage",
+            "DA_GiantSlayer"
+          ]
+        },
+        {
+          "name": "Vest Full",
+          "weight": 3.0,
+          "slots": [
+            "Emblem",
+            "DA_EdgeOfNight",
+            "DA_BrambleVest",
+            "DA_SunfireCape",
+            "DA_TitansResolve",
+            "DA_GargoyleStoneplate",
+            "DA_ProtectorsVow",
+            "DA_SteadfastHeart",
+            "DA_Crownguard",
+            "DA_EdgeOfNight",
+            "DA_BrambleVest",
+            "DA_SunfireCape",
+            "DA_TitansResolve"
+          ]
+        },
+        {
+          "name": "Belt Full",
+          "weight": 3.0,
+          "slots": [
+            "Emblem",
+            "DA_SteraksGage",
+            "DA_SunfireCape",
+            "DA_WarmogsArmor",
+            "DA_NashorsTooth",
+            "DA_Evenshroud",
+            "DA_SpiritVisage",
+            "DA_StrikersFlail",
+            "DA_Morellonomicon",
+            "DA_SteraksGage",
+            "DA_SunfireCape",
+            "DA_WarmogsArmor",
+            "DA_NashorsTooth"
+          ]
+        },
+        {
+          "name": "Bow Full",
+          "weight": 3.0,
+          "slots": [
+            "Emblem",
+            "DA_GiantSlayer",
+            "DA_TitansResolve",
+            "DA_NashorsTooth",
+            "DA_RedBuff",
+            "DA_KrakensFury",
+            "DA_VoidStaff",
+            "DA_LastWhisper",
+            "DA_GuinsoosRageblade",
+            "DA_GiantSlayer",
+            "DA_TitansResolve",
+            "DA_NashorsTooth",
+            "DA_RedBuff"
+          ]
+        },
+        {
+          "name": "Cloak Full",
+          "weight": 3.0,
+          "slots": [
+            "Emblem",
+            "DA_Bloodthirster",
+            "DA_GargoyleStoneplate",
+            "DA_Evenshroud",
+            "DA_KrakensFury",
+            "DA_DragonsClaw",
+            "DA_AdaptiveHelm",
+            "DA_Quicksilver",
+            "DA_IonicSpark",
+            "DA_Bloodthirster",
+            "DA_GargoyleStoneplate",
+            "DA_Evenshroud",
+            "DA_KrakensFury"
+          ]
+        },
+        {
+          "name": "Tear Full",
+          "weight": 3.0,
+          "slots": [
+            "Emblem",
+            "DA_SpearOfShojin",
+            "DA_ProtectorsVow",
+            "DA_SpiritVisage",
+            "DA_VoidStaff",
+            "DA_AdaptiveHelm",
+            "DA_BlueBuff",
+            "DA_HandOfJustice",
+            "DA_ArchangelsStaff",
+            "DA_SpearOfShojin",
+            "DA_ProtectorsVow",
+            "DA_SpiritVisage",
+            "DA_VoidStaff"
+          ]
+        },
+        {
+          "name": "Gloves Full",
+          "weight": 3.0,
+          "slots": [
+            "Emblem",
+            "DA_InfinityEdge",
+            "DA_SteadfastHeart",
+            "DA_StrikersFlail",
+            "DA_LastWhisper",
+            "DA_Quicksilver",
+            "DA_HandOfJustice",
+            "DA_ThiefsGloves",
+            "DA_JeweledGauntlet",
+            "DA_InfinityEdge",
+            "DA_SteadfastHeart",
+            "DA_StrikersFlail",
+            "DA_LastWhisper"
+          ]
+        },
+        {
+          "name": "Rod Full",
+          "weight": 3.0,
+          "slots": [
+            "Emblem",
+            "DA_HextechGunblade",
+            "DA_Crownguard",
+            "DA_Morellonomicon",
+            "DA_GuinsoosRageblade",
+            "DA_IonicSpark",
+            "DA_ArchangelsStaff",
+            "DA_JeweledGauntlet",
+            "DA_RabadonsDeathcap",
+            "DA_HextechGunblade",
+            "DA_Crownguard",
+            "DA_Morellonomicon",
+            "DA_GuinsoosRageblade"
+          ]
+        },
+        {
+          "name": "All Tactician Items",
+          "weight": 0.6,
+          "slots": [
+            "DA_TacticiansCrown",
+            "DA_TacticiansCape",
+            "DA_TacticiansShield",
+            "DA_TacticiansCrown",
+            "DA_TacticiansCape",
+            "DA_TacticiansShield",
+            "DA_TacticiansCrown",
+            "DA_TacticiansCape",
+            "DA_TacticiansShield",
+            "DA_TacticiansCrown",
+            "DA_TacticiansCape",
+            "DA_TacticiansShield",
+            "DA_TacticiansCrown"
+          ]
+        }
+      ]
+    },
+    "6": {
+      "sizes": [
+        {
+          "size": 9,
+          "weight": 95.0
+        },
+        {
+          "size": 13,
+          "weight": 5.0
+        }
+      ],
+      "champions": [
+        {
+          "name": "Stage 5 Normal",
+          "weight": 80.0,
+          "slots": [
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            3,
+            4,
+            5,
+            5
+          ]
+        },
+        {
+          "name": "More Fives",
+          "weight": 10.0,
+          "slots": [
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            5,
+            3,
+            4,
+            5,
+            5
+          ]
+        },
+        {
+          "name": "Fours And Fives",
+          "weight": 5.0,
+          "slots": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            4,
+            5,
+            4,
+            5
+          ]
+        },
+        {
+          "name": "All Fours",
+          "weight": 5.0,
+          "slots": [
+            5,
+            5,
+            4,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            4,
+            4,
+            4,
+            4
+          ]
+        }
+      ],
+      "items": [
+        {
+          "name": "Half Full Half Comp",
+          "weight": 50.0,
+          "slots": [
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Component",
+            "Component",
+            "Component",
+            "Component",
+            "Completed Item",
+            "Component",
+            "Completed Item",
+            "Component"
+          ]
+        },
+        {
+          "name": "Completed Unbuilt",
+          "weight": 25.0,
+          "slots": [
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item"
+          ]
+        },
+        {
+          "name": "Completed And 2 Emblems",
+          "weight": 15.0,
+          "slots": [
+            "Completed Item",
+            "Emblem",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Emblem",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item"
+          ]
+        },
+        {
+          "name": "Completed And 3 Emblems",
+          "weight": 10.0,
+          "slots": [
+            "Completed Item",
+            "Emblem",
+            "Completed Item",
+            "Completed Item",
+            "Emblem",
+            "Completed Item",
+            "Completed Item",
+            "Emblem",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item"
+          ]
+        }
+      ]
+    },
+    "7": {
+      "sizes": [
+        {
+          "size": 9,
+          "weight": 100.0
+        }
+      ],
+      "champions": [
+        {
+          "name": "Stage 5 Normal",
+          "weight": 80.0,
+          "slots": [
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "name": "More Fives",
+          "weight": 10.0,
+          "slots": [
+            3,
+            3,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "name": "Fours And Fives",
+          "weight": 5.0,
+          "slots": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5,
+            5,
+            5
+          ]
+        },
+        {
+          "name": "All Fours",
+          "weight": 5.0,
+          "slots": [
+            5,
+            5,
+            4,
+            4,
+            4,
+            4,
+            4,
+            5,
+            5
+          ]
+        }
+      ],
+      "items": [
+        {
+          "name": "Half Full Half Comp",
+          "weight": 50.0,
+          "slots": [
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Component",
+            "Component",
+            "Component",
+            "Component"
+          ]
+        },
+        {
+          "name": "Completed Unbuilt",
+          "weight": 25.0,
+          "slots": [
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item"
+          ]
+        },
+        {
+          "name": "Completed And 2 Emblems",
+          "weight": 15.0,
+          "slots": [
+            "Completed Item",
+            "Emblem",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Completed Item",
+            "Emblem",
+            "Completed Item"
+          ]
+        },
+        {
+          "name": "Completed And 3 Emblems",
+          "weight": 10.0,
+          "slots": [
+            "Completed Item",
+            "Emblem",
+            "Completed Item",
+            "Completed Item",
+            "Emblem",
+            "Completed Item",
+            "Completed Item",
+            "Emblem",
+            "Completed Item"
+          ]
+        }
+      ]
+    }
+  },
+  "golden_egg": [
+    {
+      "weight": 15.0,
+      "tokens": [
+        "88 gold",
+        "Tacticians Crown"
+      ]
+    },
+    {
+      "weight": 15.0,
+      "tokens": [
+        "30 gold",
+        "2× Tacticians Crown",
+        "Thief's Gloves"
+      ]
+    },
+    {
+      "weight": 15.0,
+      "tokens": [
+        "25 gold",
+        "Tacticians Crown",
+        "Radiant Thief's Gloves",
+        "Thief's Gloves"
+      ]
+    },
+    {
+      "weight": 15.0,
+      "tokens": [
+        "10 gold",
+        "2× radiant item",
+        "Tacticians Crown"
+      ]
+    },
+    {
+      "weight": 10.0,
+      "tokens": [
+        "25 gold",
+        "Infinity Force",
+        "Zhonya's Paradox",
+        "The Indomitable",
+        "Champion Duplicator",
+        "2× Item Remover"
+      ]
+    },
+    {
+      "weight": 10.0,
+      "tokens": [
+        "10 gold",
+        "completed item",
+        "artifact",
+        "Item Remover",
+        "Tacticians Crown",
+        "radiant item"
+      ]
+    },
+    {
+      "weight": 10.0,
+      "tokens": [
+        "30 gold",
+        "Tacticians Crown",
+        "2× Champion Duplicator",
+        "4× 5-cost champion"
+      ]
+    },
+    {
+      "weight": 10.0,
+      "tokens": [
+        "10 gold",
+        "Infinity Edge",
+        "Jeweled Gauntlet",
+        "Striker's Flail",
+        "Tacticians Crown",
+        "Hand Of Justice",
+        "Quicksilver",
+        "Item Remover"
+      ]
+    }
+  ],
+  "booster_packs": {
+    "0": [
+      {
+        "weight": 27.0,
+        "tokens": [
+          "2× 1-cost champion",
+          "2× 2-cost champion",
+          "2× 3-cost champion"
+        ]
+      },
+      {
+        "weight": 16.0,
+        "tokens": [
+          "1-cost champion",
+          "4× 2-cost champion",
+          "3-cost champion"
+        ]
+      },
+      {
+        "weight": 15.0,
+        "tokens": [
+          "1-cost champion",
+          "2-cost champion",
+          "3× 3-cost champion"
+        ]
+      },
+      {
+        "weight": 14.0,
+        "tokens": [
+          "5× 1-cost champion",
+          "2× 2-cost champion",
+          "3-cost champion"
+        ]
+      },
+      {
+        "weight": 14.0,
+        "tokens": [
+          "6× 1-cost champion",
+          "2× 3-cost champion"
+        ]
+      },
+      {
+        "weight": 14.0,
+        "tokens": [
+          "7× 1-cost champion",
+          "2-cost champion",
+          "3-cost champion"
+        ]
+      },
+      {
+        "weight": 2.0,
+        "tokens": [
+          "3× 1-cost champion",
+          "2-cost champion",
+          "3-cost champion",
+          "4-cost champion"
+        ]
+      }
+    ],
+    "1": [
+      {
+        "weight": 22.0,
+        "tokens": [
+          "4× 2-cost champion",
+          "2× 3-cost champion",
+          "4-cost champion"
+        ]
+      },
+      {
+        "weight": 11.0,
+        "tokens": [
+          "5× 2-cost champion",
+          "2× 4-cost champion"
+        ]
+      },
+      {
+        "weight": 11.0,
+        "tokens": [
+          "12× 1-cost champion",
+          "2-cost champion",
+          "4-cost champion"
+        ]
+      },
+      {
+        "weight": 11.0,
+        "tokens": [
+          "1-cost champion",
+          "3× 3-cost champion",
+          "2× 4-cost champion"
+        ]
+      },
+      {
+        "weight": 11.0,
+        "tokens": [
+          "6× 1-cost champion",
+          "2× 2-cost champion",
+          "2× 4-cost champion"
+        ]
+      },
+      {
+        "weight": 10.0,
+        "tokens": [
+          "9× 1-cost champion",
+          "2-cost champion",
+          "3-cost champion",
+          "4-cost champion"
+        ]
+      },
+      {
+        "weight": 8.0,
+        "tokens": [
+          "1-cost champion",
+          "2× 2-cost champion",
+          "3× 3-cost champion",
+          "4-cost champion"
+        ]
+      },
+      {
+        "weight": 8.0,
+        "tokens": [
+          "2-cost champion",
+          "4× 3-cost champion",
+          "4-cost champion"
+        ]
+      },
+      {
+        "weight": 5.0,
+        "tokens": [
+          "3× 2-cost champion",
+          "3× 4-cost champion"
+        ]
+      },
+      {
+        "weight": 3.0,
+        "tokens": [
+          "3× 3-cost champion",
+          "4-cost champion",
+          "5-cost champion"
+        ]
+      }
+    ],
+    "2": [
+      {
+        "weight": 12.0,
+        "tokens": [
+          "9× 2-cost champion",
+          "3-cost champion",
+          "5-cost champion"
+        ]
+      },
+      {
+        "weight": 12.0,
+        "tokens": [
+          "1-cost champion",
+          "2-cost champion",
+          "6× 3-cost champion",
+          "5-cost champion"
+        ]
+      },
+      {
+        "weight": 12.0,
+        "tokens": [
+          "6× 1-cost champion",
+          "3× 2-cost champion",
+          "3× 3-cost champion",
+          "5-cost champion"
+        ]
+      },
+      {
+        "weight": 12.0,
+        "tokens": [
+          "6× 2-cost champion",
+          "4-cost champion",
+          "2× 5-cost champion"
+        ]
+      },
+      {
+        "weight": 12.0,
+        "tokens": [
+          "4× 4-cost champion",
+          "2× 5-cost champion"
+        ]
+      },
+      {
+        "weight": 12.0,
+        "tokens": [
+          "3× 1-cost champion",
+          "3× 2-cost champion",
+          "3× 4-cost champion",
+          "5-cost champion"
+        ]
+      },
+      {
+        "weight": 12.0,
+        "tokens": [
+          "10× 1-cost champion",
+          "2× 3-cost champion",
+          "2× 5-cost champion"
+        ]
+      },
+      {
+        "weight": 4.0,
+        "tokens": [
+          "3× 3-cost champion",
+          "3× 4-cost champion",
+          "5-cost champion"
+        ]
+      },
+      {
+        "weight": 4.0,
+        "tokens": [
+          "18× 1-cost champion",
+          "2-cost champion",
+          "3-cost champion",
+          "5-cost champion"
+        ]
+      },
+      {
+        "weight": 4.0,
+        "tokens": [
+          "2× 3-cost champion",
+          "4× 5-cost champion"
+        ]
+      },
+      {
+        "weight": 3.0,
+        "tokens": [
+          "3× 2-cost champion",
+          "3-cost champion",
+          "3× 4-cost champion",
+          "5-cost champion"
+        ]
+      },
+      {
+        "weight": 1.0,
+        "tokens": [
+          "1-cost champion",
+          "2× 3-cost champion",
+          "4-cost champion",
+          "3× 5-cost champion"
+        ]
+      }
+    ]
+  },
+  "academy": {
+    "booster-box": {
+      "Booster Box (Stage 2)": [
+        "8%: random 3-cost champion, random 1-cost champion, 3 random 2-cost champions",
+        "8%: random 3-cost champion, random 1-cost champion, 3 random 2-cost champions",
+        "1.5%: random 1-cost champion, 3 random 3-cost champions",
+        "1.5%: random 1-cost champion, random 3-cost champion, random 4-cost champion, random 2-cost champion",
+        "13.5%: 3 random 3-cost champions, random 1-cost champion",
+        "13.5%: 2 random 2-cost champions, random 3-cost champion, 3 random 1-cost champions",
+        "13.5%: 2 random 1-cost champions, random 2-cost champion, 2 random 3-cost champions",
+        "13.5%: 4 random 1-cost champions, 2 random 3-cost champions",
+        "13.5%: 2 random 1-cost champions, 2 random 3-cost champions, 2 random 2-cost champions",
+        "13.5%: 8 random 1-cost champions, random 2-cost champion"
+      ],
+      "Booster Box (Stage 3)": [
+        "8%: random 1-cost champion, random 2-cost champion, random 4-cost champion, 3 random 3-cost champions",
+        "8%: 4 random 3-cost champions, random 4-cost champion",
+        "3%: 3 random 3-cost champions, random 4-cost champion, random 5-cost champion",
+        "5%: 2 random 2-cost champions, 3 random 4-cost champions",
+        "11%: 4 random 2-cost champions, 2 random 4-cost champions",
+        "11%: 2 random 3-cost champions, random 4-cost champion, 3 random 2-cost champions",
+        "11%: random 4-cost champion, 12 random 1-cost champions",
+        "11%: 2 random 1-cost champions, 2 random 3-cost champions, 2 random 4-cost champions",
+        "11%: random 2-cost champion, 2 random 4-cost champions, 6 random 1-cost champions",
+        "11%: 2 random 3-cost champions, random 4-cost champion, 3 random 2-cost champions",
+        "10%: random 3-cost champion, random 4-cost champion, 9 random 1-cost champions"
+      ],
+      "Booster Box (Stage 4)": [
+        "4%: random 5-cost champion, random 3-cost champion, 3 random 4-cost champions",
+        "3%: random 3-cost champion, random 5-cost champion, 3 random 4-cost champions",
+        "1%: random 1-cost champion, random 4-cost champion, 3 random 5-cost champions",
+        "4%: 2 random 3-cost champions, random 5-cost champion, 9 random 1-cost champions",
+        "4%: 4 random 5-cost champions",
+        "12%: random 5-cost champion, 9 random 2-cost champions",
+        "12%: 2 random 1-cost champions, 2 random 2-cost champions, random 5-cost champion, 3 random 3-cost champions",
+        "12%: random 5-cost champion, 6 random 1-cost champions, 3 random 3-cost champions",
+        "12%: random 4-cost champion, 2 random 5-cost champions, 3 random 2-cost champions",
+        "12%: 2 random 4-cost champions, 2 random 5-cost champions, 2 random 1-cost champions",
+        "12%: 2 random 4-cost champions, random 5-cost champion, random 1-cost champion, 3 random 2-cost champions",
+        "12%: 10 random 1-cost champions, 2 random 5-cost champions"
+      ]
+    },
+    "trait-ladder": {
+      "2 traits": [
+        "100%: 1 gold, Reforger"
+      ],
+      "3 traits": [
+        "100%: 3 gold"
+      ],
+      "4 traits": [
+        "100%: 5 gold"
+      ],
+      "5 traits": [
+        "100%: random component"
+      ],
+      "6 traits": [
+        "50%: 7 gold",
+        "50%: 2 random 3-cost champions"
+      ],
+      "7 traits": [
+        "100%: Component Anvil, 2 gold"
+      ],
+      "8 traits": [
+        "42.86%: Completed Item Anvil",
+        "57.14%: 2 random components"
+      ],
+      "9 traits": [
+        "100%: 2 random 5-cost champions, 10 gold, Lucky Item Chest"
+      ],
+      "13 traits": [
+        "100%: 15 gold, Item Remover, Radiant Thief's Gloves, Champion Duplicator"
+      ],
+      "14 traits": [
+        "100%: Masterwork Upgrade, 10 gold"
+      ]
+    },
+    "cheat-code": {
+      "Cheat Code": [
+        "100%: random component",
+        "100%: 4 gold, 2 random 3-cost champions",
+        "100%: 5 gold, 2 random 4-cost champions",
+        "100%: 12 gold, 2 random 5-cost champions",
+        "100%: 20 gold"
+      ],
+      "Cheat Code II": [
+        "100%: random component, 3 gold",
+        "100%: 3 gold, 3 random 3-cost champions",
+        "100%: 4 gold, 3 random 4-cost champions",
+        "100%: 10 gold, 3 random 5-cost champions",
+        "100%: 23 gold"
+      ],
+      "Cheat Code III": [
+        "100%: random component, 6 gold",
+        "100%: 3 random 3-cost champions, 6 gold",
+        "100%: 5 random 4-cost champions",
+        "100%: 10 gold, 4 random 5-cost champions",
+        "100%: 28 gold"
+      ]
+    },
+    "expedition": {
+      "Now": [
+        "100%: random 3-cost champion"
+      ],
+      "After losing 33 gold of champions": [
+        "100%: 15 gold, Component Anvil, Masterwork Upgrade, 2 random 5-cost champions"
+      ]
+    },
+    "warpath": {
+      "Now": [
+        "100%: 3 copies of one random 2-cost champion"
+      ],
+      "After dealing 80 player damage": [
+        "100%: 3 random 5-cost champions, 2x Completed Item Anvil, 3 copies of one random 4-cost champion"
+      ]
+    },
+    "magic-roll": {
+      "Roll 1": [
+        "16.67%: 6 free rerolls"
+      ],
+      "Roll 2": [
+        "16.67%: 10 gold"
+      ],
+      "Roll 3": [
+        "16.67%: 3 gold, 3 copies of one random 2-cost champion"
+      ],
+      "Roll 4": [
+        "16.67%: random completed item, Reforger"
+      ],
+      "Roll 5": [
+        "16.67%: Hugeify"
+      ],
+      "Roll 6": [
+        "16.67%: random emblem"
+      ],
+      "Your champions grow larger and gain Health": [
+        "100%: Your champions grow larger and gain Health"
+      ],
+      "A Pile of Champions": [
+        "100%: 3 copies of one random 1-cost champion, 3 copies of one random 3-cost champion, 3 copies of one random 2-cost champion, 3 copies of one random 2-cost champion"
+      ],
+      "Four copies of a component": [
+        "100%: 4 copies of one random component, Reforger"
+      ],
+      "A Frying Pan and components": [
+        "100%: Frying Pan, 2 random components"
+      ],
+      "3 Lesser Duplicators and gold": [
+        "100%: 3x Lesser Champion Duplicator"
+      ],
+      "Tactician's Cape": [
+        "100%: Tactician's Cape"
+      ],
+      "An egg with amazing rewards": [
+        "100%: 5 gold, 2 random 5-cost champions, Tactician's Crown"
+      ]
+    },
+    "expected-unexpectedness": {
+      "Reward 1": [
+        "100%: 9 gold",
+        "100%: 15 gold",
+        "100%: 18 gold"
+      ],
+      "Reward 2": [
+        "100%: 2 random 4-cost champions",
+        "100%: 2x Lesser Champion Duplicator, 5 gold",
+        "100%: 2 random 5-cost champions, 3 gold"
+      ],
+      "Reward 3": [
+        "100%: 2x Component Anvil, 3x Reforger",
+        "100%: Completed Item Anvil, 3 gold",
+        "100%: Lucky Item Chest, 5 gold"
+      ],
+      "Reward 4": [
+        "100%: Artifact Item Anvil",
+        "100%: 3 random components",
+        "100%: 2 random components, random completed item"
+      ],
+      "Jackpot": [
+        "100%: Tactician's Crown",
+        "100%: 2 random emblems",
+        "100%: 3 random 5-cost champions, Champion Duplicator"
+      ]
+    }
+  }
+}

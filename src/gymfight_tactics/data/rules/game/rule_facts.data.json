@@ -1,0 +1,190 @@
+{
+  "stat_boosters": {
+    "stat_hp": {
+      "max_hp": 100
+    },
+    "stat_regen": {
+      "mana_regen": 1
+    },
+    "stat_armor": {
+      "armor": 10,
+      "mr": 10
+    },
+    "stat_ap": {
+      "ap": 8
+    },
+    "stat_ad": {
+      "ad_pct": 0.08
+    },
+    "stat_as": {
+      "as_pct": 0.08
+    }
+  },
+  "cheat_codes": {
+    "2": [
+      [
+        "buy",
+        "buy_xp",
+        "reroll",
+        "sell"
+      ]
+    ],
+    "3": [
+      [
+        "reroll",
+        "buy",
+        "reroll",
+        "buy",
+        "reroll",
+        "reroll",
+        "sell"
+      ],
+      [
+        "buy_xp",
+        "buy",
+        "reroll",
+        "sell",
+        "buy_xp",
+        "buy",
+        "reroll"
+      ],
+      [
+        "buy_xp",
+        "reroll",
+        "buy",
+        "buy",
+        "buy",
+        "buy",
+        "buy"
+      ]
+    ],
+    "4": [
+      [
+        "buy",
+        "reroll",
+        "sell",
+        "buy",
+        "buy",
+        "reroll",
+        "sell"
+      ],
+      [
+        "buy",
+        "buy",
+        "buy_xp",
+        "buy_xp",
+        "sell",
+        "sell",
+        "reroll"
+      ]
+    ],
+    "5": [
+      [
+        "buy_xp",
+        "buy_xp",
+        "reroll",
+        "reroll",
+        "buy",
+        "sell",
+        "buy",
+        "sell",
+        "buy_xp",
+        "reroll"
+      ],
+      [
+        "buy",
+        "buy_xp",
+        "sell",
+        "buy",
+        "buy_xp",
+        "reroll",
+        "buy",
+        "buy_xp",
+        "sell",
+        "buy",
+        "buy_xp",
+        "reroll"
+      ]
+    ],
+    "6": [
+      [
+        "reroll",
+        "sell",
+        "sell",
+        "sell",
+        "sell",
+        "buy",
+        "buy",
+        "buy",
+        "buy",
+        "buy_xp"
+      ],
+      [
+        "buy",
+        "sell",
+        "buy",
+        "sell",
+        "buy_xp",
+        "buy_xp",
+        "buy_xp",
+        "reroll",
+        "buy",
+        "sell"
+      ]
+    ]
+  },
+  "heartsteel_quest": {
+    "physical_damage": 125000,
+    "magic_damage": 75000,
+    "mitigated": 130000,
+    "healed": 32000,
+    "minimum_units": 7
+  },
+  "prismatic_initial_champions": {
+    "Heartsteel": [
+      "DA_Kayn19",
+      "DA_Sett19",
+      "DA_Ezreal19"
+    ],
+    "HeartsteelPlus": [
+      "DA_Ezreal19",
+      "DA_Sett19",
+      "DA_KSante19"
+    ],
+    "IonicSpark": [
+      "DA_Yunara19",
+      "DA_Elise19",
+      "DA_Annie19"
+    ],
+    "IonicSparkPlus": [
+      "DA_Annie19",
+      "DA_Lux19",
+      "DA_Briar19"
+    ],
+    "KDA": [
+      "DA_Lillia19",
+      "DA_Neeko19",
+      "DA_Gragas19"
+    ],
+    "KDAPlus": [
+      "DA_Lillia19",
+      "DA_Neeko19",
+      "DA_Gragas19"
+    ],
+    "Pentakill": [
+      "DA_Olaf19",
+      "DA_Gnar19",
+      "DA_Karthus19"
+    ],
+    "PentakillPlus": [
+      "DA_Olaf19",
+      "DA_Gnar19",
+      "DA_Viego19"
+    ],
+    "TrueDamage": [
+      "DA_Kennen19",
+      "DA_Qiyana19",
+      "DA_Ekko19"
+    ]
+  }
+}

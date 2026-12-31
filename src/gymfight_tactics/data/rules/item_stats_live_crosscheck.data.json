@@ -1,0 +1,879 @@
+{
+  "entities": {
+    "DA_TacticiansCrown": {
+      "stats": {}
+    },
+    "DA_Arcanist19_Emblem": {
+      "stats": {
+        "ability_power": 25.0
+      }
+    },
+    "DA_Artifact_HellfireHatchet": {
+      "stats": {
+        "health": 400,
+        "omnivamp": 0.2
+      }
+    },
+    "DA_LuckyItemChest": {
+      "stats": {}
+    },
+    "DA_Quicksilver": {
+      "stats": {
+        "magic_resist": 20,
+        "attack_speed_pct": 0.15,
+        "crit_chance": 0.2
+      }
+    },
+    "DA_Reforger": {
+      "stats": {}
+    },
+    "DA_IonicSpark": {
+      "stats": {
+        "health": 350,
+        "ability_power": 15.0,
+        "magic_resist": 35
+      }
+    },
+    "DA_Manager19_Emblem": {
+      "stats": {
+        "health": 250,
+        "mana": 2
+      }
+    },
+    "DA_Artifact_RapidFireCannon": {
+      "stats": {
+        "attack_speed_pct": 0.55,
+        "damage_amp": 1.05
+      }
+    },
+    "DA_HandOfJustice": {
+      "stats": {
+        "crit_chance": 0.2,
+        "mana_regen": 1
+      }
+    },
+    "DA_Bodyguard19_Emblem": {
+      "stats": {
+        "armor": 30,
+        "magic_resist": 30
+      }
+    },
+    "DA_WarmogsArmorRadiant": {
+      "stats": {
+        "health": 1300
+      }
+    },
+    "DA_NashorsToothRadiant": {
+      "stats": {
+        "health": 300,
+        "ability_power": 30.0,
+        "attack_speed_pct": 0.2,
+        "crit_chance": 0.4
+      }
+    },
+    "DA_Artifact_HorizonFocus": {
+      "stats": {
+        "health": 250,
+        "armor": 20,
+        "magic_resist": 20,
+        "mana_regen": 2
+      }
+    },
+    "DA_LastWhisper": {
+      "stats": {
+        "attack_damage_pct": 0.15,
+        "attack_speed_pct": 0.2,
+        "crit_chance": 0.2
+      }
+    },
+    "DA_Artifact_BlightingJewel": {
+      "stats": {
+        "ability_power": 20.0,
+        "mana_regen": 2
+      }
+    },
+    "DA_IllBeats19_Emblem": {
+      "stats": {
+        "health": 300,
+        "attack_speed_pct": 0.2
+      }
+    },
+    "DA_Artifact_Hullcrusher": {
+      "stats": {
+        "armor": 60,
+        "magic_resist": 60
+      }
+    },
+    "DA_Virtuosos19_Emblem": {
+      "stats": {
+        "armor": 20,
+        "magic_resist": 20,
+        "attack_speed_pct": 0.2
+      }
+    },
+    "DA_BrambleVest": {
+      "stats": {
+        "armor": 50
+      }
+    },
+    "DA_Mosher19_Emblem": {
+      "stats": {
+        "armor": 20,
+        "magic_resist": 20,
+        "attack_speed_pct": 0.15
+      }
+    },
+    "DA_SunfireCape": {
+      "stats": {
+        "health": 150,
+        "armor": 20
+      }
+    },
+    "DA_GiantSlayer_Radiant": {
+      "stats": {
+        "attack_damage_pct": 0.3,
+        "ability_power": 30.0,
+        "attack_speed_pct": 0.3,
+        "damage_amp": 0.3
+      }
+    },
+    "DA_CrownguardRadiant": {
+      "stats": {
+        "health": 200,
+        "ability_power": 10.0,
+        "armor": 20
+      }
+    },
+    "DA_SpiritVisage": {
+      "stats": {
+        "health": 300,
+        "durability": 0.09999999999999998,
+        "mana_regen": 2
+      }
+    },
+    "DA_RadiantLuckyItemChest": {
+      "stats": {}
+    },
+    "DA_ScissorSalvager": {
+      "stats": {}
+    },
+    "DA_RedBuffRadiant": {
+      "stats": {
+        "attack_speed_pct": 0.8,
+        "damage_amp": 0.06
+      }
+    },
+    "DA_Artifact_Dawncore": {
+      "stats": {
+        "attack_damage_pct": 0.2,
+        "ability_power": 20.0,
+        "mana_regen": 1
+      }
+    },
+    "DA_ProtectorsVowRadiant": {
+      "stats": {
+        "armor": 50,
+        "magic_resist": 50,
+        "mana_regen": 2
+      }
+    },
+    "DA_Artifact_Fishbones": {
+      "stats": {
+        "attack_damage_pct": 0.35,
+        "attack_speed_pct": 0.25
+      }
+    },
+    "DA_Consumable_GoldenItemRemover": {
+      "stats": {}
+    },
+    "DA_EdgeOfNight": {
+      "stats": {
+        "attack_damage_pct": 0.1,
+        "ability_power": 10.0,
+        "armor": 20,
+        "attack_speed_pct": 0.15
+      }
+    },
+    "DA_DeathbladeRadiant": {
+      "stats": {
+        "attack_damage_pct": 1
+      }
+    },
+    "DA_Choreographer19_Emblem": {
+      "stats": {
+        "health": 200,
+        "mana_regen": 1
+      }
+    },
+    "DA_BrambleVestRadiant": {
+      "stats": {
+        "armor": 100
+      }
+    },
+    "DA_TitansResolve_Radiant": {
+      "stats": {
+        "armor": 40,
+        "attack_speed_pct": 0.2
+      }
+    },
+    "DA_Consumable_ChampionDuplicator": {
+      "stats": {}
+    },
+    "DA_MasterworkUpgrade": {
+      "stats": {}
+    },
+    "DA_Artifact_GamblersBlade": {
+      "stats": {
+        "attack_speed_pct": 0.55
+      }
+    },
+    "DA_Artifact_Mittens": {
+      "stats": {
+        "attack_speed_pct": 0.65,
+        "damage_amp": 0.15
+      }
+    },
+    "DA_Crownguard": {
+      "stats": {
+        "health": 150,
+        "ability_power": 10.0,
+        "armor": 20
+      }
+    },
+    "DA_Component_NeedlesslyLargeRod": {
+      "stats": {
+        "ability_power": 10.0
+      }
+    },
+    "DA_Artifact_TheIndomitable": {
+      "stats": {
+        "health": 500,
+        "magic_resist": 20
+      }
+    },
+    "DA_GuinsoosRageblade": {
+      "stats": {
+        "ability_power": 10.0,
+        "attack_speed_pct": 0.1
+      }
+    },
+    "DA_RabadonsDeathcap_Radiant": {
+      "stats": {
+        "ability_power": 114.99999999999999
+      }
+    },
+    "DA_Component_GiantsBelt": {
+      "stats": {
+        "health": 150
+      }
+    },
+    "DA_Artifact_InfinityForce": {
+      "stats": {
+        "health": 300,
+        "attack_damage_pct": 0.3,
+        "ability_power": 30.0,
+        "armor": 30,
+        "magic_resist": 30,
+        "attack_speed_pct": 0.3
+      }
+    },
+    "DA_Artifact_NavoriFlickerblade": {
+      "stats": {
+        "ability_power": 10.0,
+        "attack_speed_pct": 0.2
+      }
+    },
+    "DA_Artifact_ForbiddenIdol": {
+      "stats": {
+        "health": 500,
+        "mana_regen": 2
+      }
+    },
+    "DA_StrikersFlailRadiant": {
+      "stats": {
+        "health": 300,
+        "attack_speed_pct": 0.2,
+        "crit_chance": 0.4,
+        "damage_amp": 0.2
+      }
+    },
+    "DA_Consumable_ItemRemover": {
+      "stats": {}
+    },
+    "DA_SpearOfShojin": {
+      "stats": {
+        "attack_damage_pct": 0.18,
+        "ability_power": 18.0,
+        "mana_regen": 1
+      }
+    },
+    "DA_Heartsteel19_Emblem": {
+      "stats": {
+        "armor": 20,
+        "magic_resist": 20,
+        "attack_damage_pct": 0.15,
+        "ability_power": 15.0
+      }
+    },
+    "DA_StrikersFlail": {
+      "stats": {
+        "health": 150,
+        "attack_speed_pct": 0.1,
+        "crit_chance": 0.2,
+        "damage_amp": 0.1
+      }
+    },
+    "DA_KDA19_Emblem": {
+      "stats": {
+        "health": 100,
+        "attack_damage_pct": 0.1,
+        "ability_power": 10.0
+      }
+    },
+    "DA_AdaptiveHelm": {
+      "stats": {
+        "magic_resist": 20,
+        "mana_regen": 3
+      }
+    },
+    "DA_Component_TearOfTheGoddess": {
+      "stats": {
+        "mana_regen": 1
+      }
+    },
+    "DA_HandOfJusticeRadiant": {
+      "stats": {
+        "crit_chance": 0.4,
+        "mana_regen": 2
+      }
+    },
+    "DA_IonicSpark19_Emblem": {
+      "stats": {
+        "armor": 20,
+        "magic_resist": 20,
+        "attack_speed_pct": 0.2
+      }
+    },
+    "DA_Oceansong19_Emblem": {
+      "stats": {
+        "health": 250,
+        "mana_regen": 2
+      }
+    },
+    "DA_RedBuff": {
+      "stats": {
+        "attack_speed_pct": 0.45,
+        "damage_amp": 0.03
+      }
+    },
+    "DA_GuinsoosRagebladeRadiant": {
+      "stats": {
+        "ability_power": 20.0,
+        "attack_speed_pct": 0.25
+      }
+    },
+    "DA_BlueBuffRadiant": {
+      "stats": {
+        "attack_damage_pct": 0.4,
+        "ability_power": 40.0,
+        "mana_regen": 12
+      }
+    },
+    "DA_Artifact_SeekersArmguard": {
+      "stats": {
+        "ability_power": 25.0,
+        "armor": 10,
+        "magic_resist": 10,
+        "omnivamp": 0.2
+      }
+    },
+    "DA_InfinityEdgeRadiant": {
+      "stats": {
+        "attack_damage_pct": 0.75,
+        "crit_chance": 0.75
+      }
+    },
+    "DA_AdaptiveHelm_Radiant": {
+      "stats": {
+        "magic_resist": 40,
+        "mana_regen": 6
+      }
+    },
+    "DA_RabadonsDeathcap": {
+      "stats": {
+        "ability_power": 60.0
+      }
+    },
+    "DA_Juggernaut19_Emblem": {
+      "stats": {
+        "health": 250
+      }
+    },
+    "DA_EdgeOfNightRadiant": {
+      "stats": {
+        "attack_damage_pct": 0.3,
+        "ability_power": 30.0,
+        "armor": 40,
+        "attack_speed_pct": 0.3
+      }
+    },
+    "DA_SpearOfShojinRadiant": {
+      "stats": {
+        "attack_damage_pct": 0.35,
+        "ability_power": 35.0,
+        "mana_regen": 2
+      }
+    },
+    "DA_Artifact_AegisOfDusk": {
+      "stats": {
+        "health": 400,
+        "magic_resist": 70
+      }
+    },
+    "DA_SteraksGageRadiant": {
+      "stats": {
+        "health": 600,
+        "attack_damage_pct": 0.9
+      }
+    },
+    "DA_Component_SparringGloves": {
+      "stats": {
+        "crit_chance": 0.2
+      }
+    },
+    "DA_Artifact_GoldCollector": {
+      "stats": {
+        "attack_damage_pct": 0.35,
+        "crit_chance": 0.2
+      }
+    },
+    "DA_SunfireCape_Radiant": {
+      "stats": {
+        "health": 300,
+        "armor": 40
+      }
+    },
+    "DA_Artifact_ZhonyasParadox": {
+      "stats": {
+        "ability_power": 25.0,
+        "armor": 25,
+        "magic_resist": 25
+      }
+    },
+    "DA_SteraksGage": {
+      "stats": {
+        "health": 300,
+        "attack_damage_pct": 0.45
+      }
+    },
+    "DA_DragonsClaw": {
+      "stats": {
+        "magic_resist": 60
+      }
+    },
+    "DA_Swiftstriker19_Emblem": {
+      "stats": {}
+    },
+    "DA_Artifact_EternalPact": {
+      "stats": {
+        "ability_power": 35.0,
+        "mana_regen": 1
+      }
+    },
+    "DA_TacticiansCape": {
+      "stats": {}
+    },
+    "DA_VoidStaffRadiant": {
+      "stats": {
+        "ability_power": 75.0,
+        "attack_speed_pct": 0.3,
+        "mana_regen": 2
+      }
+    },
+    "DA_Artifact_LudensTempest": {
+      "stats": {
+        "attack_damage_pct": 0.55,
+        "ability_power": 55.00000000000001
+      }
+    },
+    "DA_HextechGunbladeRadiant": {
+      "stats": {
+        "attack_damage_pct": 0.4,
+        "ability_power": 40.0,
+        "omnivamp": 0.3,
+        "mana_regen": 2
+      }
+    },
+    "DA_TacticiansShield": {
+      "stats": {}
+    },
+    "DA_ArchangelsStaffRadiant": {
+      "stats": {
+        "ability_power": 60.0,
+        "mana_regen": 2
+      }
+    },
+    "DA_Morellonomicon": {
+      "stats": {
+        "health": 150,
+        "ability_power": 20.0,
+        "mana_regen": 1
+      }
+    },
+    "DA_DragonsClawRadiant": {
+      "stats": {
+        "magic_resist": 120
+      }
+    },
+    "DA_VoidStaff": {
+      "stats": {
+        "ability_power": 35.0,
+        "attack_speed_pct": 0.15,
+        "mana_regen": 1
+      }
+    },
+    "DA_Component_RecurveBow": {
+      "stats": {
+        "attack_speed_pct": 0.1
+      }
+    },
+    "DA_IonicSparkRadiant": {
+      "stats": {
+        "health": 700,
+        "ability_power": 30.0,
+        "magic_resist": 70
+      }
+    },
+    "DA_WarmogsArmor": {
+      "stats": {
+        "health": 550
+      }
+    },
+    "DA_TrueDamage19_Emblem": {
+      "stats": {
+        "health": 150,
+        "attack_damage_pct": 0.1,
+        "ability_power": 10.0
+      }
+    },
+    "DA_Artifact_SilvermereDawn": {
+      "stats": {
+        "attack_damage_pct": 1.5,
+        "armor": 30,
+        "magic_resist": 30,
+        "omnivamp": 0.3
+      }
+    },
+    "DA_GiantSlayer": {
+      "stats": {
+        "attack_damage_pct": 0.15,
+        "ability_power": 15.0,
+        "attack_speed_pct": 0.15,
+        "damage_amp": 0.15
+      }
+    },
+    "DA_JeweledGauntlet": {
+      "stats": {
+        "ability_power": 35.0,
+        "crit_chance": 0.35
+      }
+    },
+    "DA_Artifact_Manazane": {
+      "stats": {
+        "attack_damage_pct": 0.15,
+        "ability_power": 15.0,
+        "mana_regen": 1
+      }
+    },
+    "DA_KrakensFury": {
+      "stats": {
+        "attack_damage_pct": 0.1,
+        "magic_resist": 20,
+        "attack_speed_pct": 0.1
+      }
+    },
+    "DA_Jazz19_Emblem": {
+      "stats": {
+        "health": 100,
+        "attack_speed_pct": 0.1
+      }
+    },
+    "DA_Item_Artifact_TalismanOfAscension": {
+      "stats": {
+        "health": 450,
+        "attack_damage_pct": 0.2,
+        "ability_power": 20.0
+      }
+    },
+    "DA_Artifact_VoidGauntlet": {
+      "stats": {
+        "health": 300,
+        "durability": 0.09999999999999998
+      }
+    },
+    "DA_Artifact_DeathsDefiance": {
+      "stats": {
+        "attack_damage_pct": 0.25,
+        "armor": 40,
+        "attack_speed_pct": 0.15,
+        "omnivamp": 0.25
+      }
+    },
+    "DA_Artifact_MogulsMail": {
+      "stats": {
+        "health": 300
+      }
+    },
+    "DA_TitansResolve": {
+      "stats": {
+        "armor": 20,
+        "attack_speed_pct": 0.1
+      }
+    },
+    "DA_Consumable_LesserChampionDuplicator": {
+      "stats": {}
+    },
+    "DA_Artifact_TitanicHydra": {
+      "stats": {
+        "health": 300,
+        "attack_damage_pct": 0.2,
+        "attack_speed_pct": 0.2
+      }
+    },
+    "DA_QuicksilverRadiant": {
+      "stats": {
+        "magic_resist": 40,
+        "attack_speed_pct": 0.4,
+        "crit_chance": 0.4
+      }
+    },
+    "DA_Artifact_WitsEnd": {
+      "stats": {}
+    },
+    "DA_Component_FryingPan": {
+      "stats": {}
+    },
+    "DA_BloodthirsterRadiant": {
+      "stats": {
+        "attack_damage_pct": 0.3,
+        "ability_power": 30.0,
+        "magic_resist": 40,
+        "omnivamp": 0.4
+      }
+    },
+    "DA_Deathblade": {
+      "stats": {
+        "attack_damage_pct": 0.6
+      }
+    },
+    "DA_ThiefsGloves": {
+      "stats": {
+        "health": 150,
+        "crit_chance": 0.2
+      }
+    },
+    "DA_Artifact_LichBane": {
+      "stats": {}
+    },
+    "DA_Component_BFSword": {
+      "stats": {
+        "attack_damage_pct": 0.1
+      }
+    },
+    "DA_Component_ChainVest": {
+      "stats": {
+        "armor": 20
+      }
+    },
+    "DA_Component_Spatula": {
+      "stats": {}
+    },
+    "DA_BlueBuff": {
+      "stats": {
+        "attack_damage_pct": 0.15,
+        "ability_power": 15.0,
+        "mana_regen": 6
+      }
+    },
+    "DA_Renegade19_Emblem": {
+      "stats": {
+        "crit_chance": 0.2
+      }
+    },
+    "DA_GargoyleStoneplate": {
+      "stats": {
+        "health": 100,
+        "armor": 25,
+        "magic_resist": 25
+      }
+    },
+    "DA_ThiefsGlovesRadiant": {
+      "stats": {
+        "health": 150,
+        "crit_chance": 0.2
+      }
+    },
+    "DA_GargoyleStoneplate_Radiant": {
+      "stats": {
+        "health": 400,
+        "armor": 50,
+        "magic_resist": 50
+      }
+    },
+    "DA_LastWhisperRadiant": {
+      "stats": {
+        "attack_damage_pct": 0.45,
+        "attack_speed_pct": 0.4,
+        "crit_chance": 0.4
+      }
+    },
+    "DA_ProtectorsVow": {
+      "stats": {
+        "armor": 25,
+        "magic_resist": 25,
+        "mana_regen": 1
+      }
+    },
+    "DA_EvenshroudRadiant": {
+      "stats": {
+        "health": 500,
+        "magic_resist": 40
+      }
+    },
+    "DA_DemonVision19_Emblem": {
+      "stats": {
+        "health": 250,
+        "attack_speed_pct": 0.15,
+        "crit_chance": 0.2
+      }
+    },
+    "DA_InfinityEdge": {
+      "stats": {
+        "attack_damage_pct": 0.35,
+        "crit_chance": 0.35
+      }
+    },
+    "DA_Artifact_LightshieldCrest": {
+      "stats": {
+        "armor": 55,
+        "magic_resist": 55
+      }
+    },
+    "DA_Frontman19_Emblem": {
+      "stats": {
+        "health": 200
+      }
+    },
+    "DA_Evenshroud": {
+      "stats": {
+        "magic_resist": 20,
+        "health": 250
+      }
+    },
+    "DA_Artifact_AegisOfDawn": {
+      "stats": {
+        "health": 400,
+        "armor": 50
+      }
+    },
+    "DA_Artifact_CappaJuice": {
+      "stats": {
+        "attack_damage_pct": 0.25,
+        "ability_power": 25.0,
+        "attack_speed_pct": 0.25
+      }
+    },
+    "DA_Component_NegatronCloak": {
+      "stats": {
+        "magic_resist": 20
+      }
+    },
+    "DA_MorellonomiconRadiant": {
+      "stats": {
+        "health": 300,
+        "ability_power": 35.0,
+        "mana_regen": 2
+      }
+    },
+    "DA_SpiritVisage_Radiant": {
+      "stats": {
+        "health": 700,
+        "durability": 0.18000000000000005,
+        "mana_regen": 4
+      }
+    },
+    "DA_SteadfastHeart": {
+      "stats": {
+        "armor": 20,
+        "crit_chance": 0.2
+      }
+    },
+    "DA_HextechGunblade": {
+      "stats": {
+        "attack_damage_pct": 0.2,
+        "ability_power": 20.0,
+        "omnivamp": 0.15,
+        "mana_regen": 1
+      }
+    },
+    "DA_Pentakill19_Emblem": {
+      "stats": {
+        "health": 250,
+        "attack_damage_pct": 0.15,
+        "ability_power": 15.0
+      }
+    },
+    "DA_ArchangelsStaff": {
+      "stats": {
+        "ability_power": 30.0,
+        "mana_regen": 1
+      }
+    },
+    "DA_Hitmaker19_Emblem": {
+      "stats": {
+        "attack_damage_pct": 0.25
+      }
+    },
+    "DA_NashorsTooth": {
+      "stats": {
+        "health": 150,
+        "ability_power": 15.0,
+        "attack_speed_pct": 0.1,
+        "crit_chance": 0.2
+      }
+    },
+    "DA_Artifact_StatikkShiv": {
+      "stats": {
+        "ability_power": 25.0,
+        "attack_speed_pct": 0.4
+      }
+    },
+    "DA_KrakensFury_Radiant": {
+      "stats": {
+        "attack_damage_pct": 0.2,
+        "magic_resist": 40,
+        "attack_speed_pct": 0.2
+      }
+    },
+    "DA_SteadfastHeartRadiant": {
+      "stats": {
+        "armor": 40,
+        "crit_chance": 0.4
+      }
+    },
+    "DA_JeweledGauntletRadiant": {
+      "stats": {
+        "ability_power": 75.0,
+        "crit_chance": 0.75
+      }
+    },
+    "DA_Bloodthirster": {
+      "stats": {
+        "attack_damage_pct": 0.15,
+        "ability_power": 15.0,
+        "magic_resist": 20,
+        "omnivamp": 0.2
+      }
+    }
+  }
+}

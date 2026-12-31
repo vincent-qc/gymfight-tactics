@@ -1,0 +1,2191 @@
+{
+  "DA_Akali_TrueDamage19_UniqueTrait": {
+    "name": "Freestyle",
+    "unique": true,
+    "description_template": "Akali gains a different passive on each side of the True Damage record. A-Side prints gold. B-Side restores player health.<br><row>(@MinUnits@) </row>",
+    "effects": [
+      {
+        "maxUnits": 25000,
+        "minUnits": 1,
+        "style": 4,
+        "variables": {}
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Alistar19_UniqueTrait": {
+    "name": "Country",
+    "unique": true,
+    "description_template": "Combat start: If your strongest Alistar has over @Country_HealthThreshold@ bonus Health, he gains @Country_Durability*100@% Durability.<br><row>(@MinUnits@) </row>",
+    "effects": [
+      {
+        "maxUnits": 25000,
+        "minUnits": 1,
+        "style": 4,
+        "variables": {
+          "AutoAttackDamage": 60,
+          "HexRange": 3,
+          "HealAP": 285,
+          "HealingIncreaseBasedOnMissingHealthMax": 1,
+          "Damage": 100,
+          "StunDuration": 1.5,
+          "Country_HealthThreshold": 450,
+          "Country_Durability": 0.15
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Amumu19_UniqueTrait": {
+    "name": "Emo",
+    "unique": true,
+    "description_template": "Amumu gains @BonusArmorMR@/@BonusArmorMRCol2@/@BonusArmorMRCol3@ Armor and Magic Resist if he starts combat with no adjacent allies.<br><row>(@MinUnits@) </row>",
+    "effects": [
+      {
+        "maxUnits": 25000,
+        "minUnits": 1,
+        "style": 4,
+        "variables": {
+          "AutoAttackDamage": 50,
+          "SpellDamageAP": 100,
+          "HealAP": 450,
+          "StunDuration": 1.25,
+          "TossHexRange": 0,
+          "AOEHexRange": 0,
+          "BonusArmorMR": 25,
+          "NoAlliesWithinHexRangeTOOLTIPONLY": 1,
+          "NumTargets": 4,
+          "BonusArmorMRCol2": 40,
+          "BonusArmorMRCol3": 55
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Arcanist19": {
+    "name": "Arcanist",
+    "unique": false,
+    "description_template": "Your team gains Ability Power, Arcanists gain more.<br><row>(@MinUnits@) @NonArcanistAP*100@% %i:scaleAP%, @ArcanistAP*100@% %i:scaleAP% for Arcanists</row><br><row>(@MinUnits@) @NonArcanistAP*100@% %i:scaleAP%, @ArcanistAP*100@% %i:scaleAP% for Arcanists</row><br><row>(@MinUnits@) @NonArcanistAP*100@% %i:scaleAP%, @ArcanistAP*100@% %i:scaleAP% for Arcanists</row>",
+    "effects": [
+      {
+        "maxUnits": 3,
+        "minUnits": 2,
+        "style": 1,
+        "variables": {
+          "ArcanistAP": 0.25,
+          "NonArcanistAP": 0.12
+        }
+      },
+      {
+        "maxUnits": 5,
+        "minUnits": 4,
+        "style": 3,
+        "variables": {
+          "ArcanistAP": 0.5,
+          "NonArcanistAP": 0.18
+        }
+      },
+      {
+        "maxUnits": 25000,
+        "minUnits": 6,
+        "style": 5,
+        "variables": {
+          "ArcanistAP": 0.75,
+          "NonArcanistAP": 0.3
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_BaronNashor19_UniqueTrait": {
+    "name": "One Monster Band",
+    "unique": true,
+    "description_template": "Baron Nashor takes up 2 team slots and is unstoppable. <br><br>After the first time Baron Nashor casts, he envelops the board in song, stealing @UniqueTrait_StatSteal*100@% Attack Damage, Ability Power, Attack Speed, and Critical Strike Chance from all enemies.<br><row>(@MinUnits@) </row>",
+    "effects": [
+      {
+        "maxUnits": 25000,
+        "minUnits": 1,
+        "style": 4,
+        "variables": {
+          "AutoAttackDamage": 140,
+          "NumEnemiesToTarget": 4,
+          "APDamage": 650,
+          "ADDamage": 550,
+          "ADDamagePerSummonAttack": 35,
+          "NumAttacksPerSummon": 4,
+          "UniqueTrait_StatSteal": 0.05,
+          "BenchPercentScaleDecrease": 0.9,
+          "KnockupDuration": 1
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Bodyguard19": {
+    "name": "Bodyguard",
+    "unique": false,
+    "description_template": "While at least one Bodyguard is alive, your team gains @NonBodyguardDefenses@ Armor and Magic Resist. Bodyguards gain more.<br><row>(@MinUnits@) @TooltipBodyguardExtraDefenses@ %i:scaleArmor%%i:scaleMR%</row><br><row>(@MinUnits@) @TooltipBodyguardExtraDefenses@ %i:scaleArmor%%i:scaleMR%</row><br><row>(@MinUnits@) @TooltipBodyguardExtraDefenses@ %i:scaleArmor%%i:scaleMR%</row>",
+    "effects": [
+      {
+        "maxUnits": 3,
+        "minUnits": 2,
+        "style": 1,
+        "variables": {
+          "BodyguardDefensees": 37,
+          "NonBodyguardDefenses": 15,
+          "TooltipBodyguardExtraDefenses": 22
+        }
+      },
+      {
+        "maxUnits": 5,
+        "minUnits": 4,
+        "style": 3,
+        "variables": {
+          "BodyguardDefensees": 70,
+          "NonBodyguardDefenses": 15,
+          "TooltipBodyguardExtraDefenses": 55
+        }
+      },
+      {
+        "maxUnits": 25000,
+        "minUnits": 6,
+        "style": 5,
+        "variables": {
+          "BodyguardDefensees": 120,
+          "NonBodyguardDefenses": 15,
+          "TooltipBodyguardExtraDefenses": 105
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Choreographer19": {
+    "name": "Choreographer",
+    "unique": false,
+    "description_template": "Allies who start in the front 2 rows gain Shield. All other allies gain Damage Amp. Choreographers gain double.<br><row>(@MinUnits@) @Shield@ Shield; @DamageAmp*100@% %i:scaleDamageAmp%</row><br><row>(@MinUnits@) @Shield@ Shield; @DamageAmp*100@% %i:scaleDamageAmp%</row><br><row>(@MinUnits@) @Shield@ Shield; @DamageAmp*100@% %i:scaleDamageAmp%</row><br><row>(@MinUnits@) @Shield@ Shield; @DamageAmp*100@% %i:scaleDamageAmp%</row>",
+    "effects": [
+      {
+        "maxUnits": 2,
+        "minUnits": 2,
+        "style": 1,
+        "variables": {
+          "Shield": 150,
+          "DamageAmp": 0.06,
+          "ChoreographerPercentMult": 2,
+          "DashPercentHealthTriger": 0
+        }
+      },
+      {
+        "maxUnits": 3,
+        "minUnits": 3,
+        "style": 3,
+        "variables": {
+          "Shield": 225,
+          "DamageAmp": 0.09,
+          "ChoreographerPercentMult": 2,
+          "DashPercentHealthTriger": 0
+        }
+      },
+      {
+        "maxUnits": 4,
+        "minUnits": 4,
+        "style": 3,
+        "variables": {
+          "Shield": 375,
+          "DamageAmp": 0.13,
+          "ChoreographerPercentMult": 2,
+          "DashPercentHealthTriger": 0
+        }
+      },
+      {
+        "maxUnits": 25000,
+        "minUnits": 5,
+        "style": 5,
+        "variables": {
+          "Shield": 550,
+          "DamageAmp": 0.18,
+          "ChoreographerPercentMult": 2,
+          "DashPercentHealthTriger": 0.5
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Collab19": {
+    "name": "Collab",
+    "unique": false,
+    "description_template": "Collab champions become inspired after taking or dealing damage @CollabDamageInstancesToTrigger@ times, gaining Attack Damage and Ability Power.<br><br>Every @CollabInspirationToCashNum@ inspirations during player combat, gain copies of Collab champions.<br><row>(@MinUnits@) @CollabInspiredADAP*100@% %i:scaleAD%%i:scaleAP%</row><br><row>(@MinUnits@) @CollabInspiredADAP*100@% %i:scaleAD%%i:scaleAP%</row>",
+    "effects": [
+      {
+        "maxUnits": 4,
+        "minUnits": 3,
+        "style": 1,
+        "variables": {
+          "CollabDamageInstancesToTrigger": 8,
+          "CollabInspirationToCashNum": 7,
+          "CollabInspiredADAP": 0.12,
+          "CollabInspiredPercentStatBonus": 1
+        }
+      },
+      {
+        "maxUnits": 25000,
+        "minUnits": 5,
+        "style": 5,
+        "variables": {
+          "CollabDamageInstancesToTrigger": 8,
+          "CollabInspirationToCashNum": 7,
+          "CollabInspiredADAP": 0.22,
+          "CollabInspiredPercentStatBonus": 1
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_DemonVision19": {
+    "name": "Rock",
+    "unique": false,
+    "description_template": "The Infernal Idol grows stronger based on the star level of your Rock champions.<br><row>(@MinUnits@) Summon the Infernal Idol.</row><br><row>(@MinUnits@) He heals for @HealPercent*100@% of damage dealt by Rock champions.</row><br><row>(@MinUnits@) On cast, he fires a massive blast through the most enemies!</row><br><row>(@MinUnits@) Every @DamageRepeatDuration@ seconds he lives, @DamageRepeatNumTargets@ bolts blast nearby enemies, repeating @DamageRepeatPercent*100@% of damage dealt by Rock champions as magic damage.</row>",
+    "effects": [
+      {
+        "maxUnits": 3,
+        "minUnits": 3,
+        "style": 1,
+        "variables": {
+          "DamageRepeatPercent": 0.18,
+          "DamageRepeatNumTargets": 2,
+          "DamageRepeatDuration": 3,
+          "HealPercent": 0.1
+        }
+      },
+      {
+        "maxUnits": 4,
+        "minUnits": 4,
+        "style": 3,
+        "variables": {
+          "DamageRepeatPercent": 0.18,
+          "DamageRepeatNumTargets": 2,
+          "DamageRepeatDuration": 3,
+          "HealPercent": 0.1
+        }
+      },
+      {
+        "maxUnits": 6,
+        "minUnits": 5,
+        "style": 3,
+        "variables": {
+          "DamageRepeatPercent": 0.18,
+          "DamageRepeatNumTargets": 2,
+          "DamageRepeatDuration": 3,
+          "HealPercent": 0.1
+        }
+      },
+      {
+        "maxUnits": 25000,
+        "minUnits": 7,
+        "style": 5,
+        "variables": {
+          "DamageRepeatPercent": 0.18,
+          "DamageRepeatNumTargets": 2,
+          "DamageRepeatDuration": 3,
+          "HealPercent": 0.1
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_DrMundo19_UniqueTrait": {
+    "name": "Record Mogul",
+    "unique": true,
+    "description_template": "Gain a Record Contract now and every @NumRounds@ rounds. Contracted champions gain @HeadlinerDA*100@% Damage Amp and their kills grant Dr. Mundo @PermanentHealth@ permanent Health. <br><br>The Record Contract is returned when the Recording Artist is sold or benched.<br><row>(@MinUnits@) </row>",
+    "effects": [
+      {
+        "maxUnits": 25000,
+        "minUnits": 1,
+        "style": 4,
+        "variables": {
+          "PermanentHealth": 25,
+          "HeadlinerDA": 0.05,
+          "BaseNumContracts": 1,
+          "NumRounds": 4
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_EDM19": {
+    "name": "EDM",
+    "unique": false,
+    "description_template": "<row>(@MinUnits@) EDM Abilities become harder, better, faster, and stronger.</row>",
+    "effects": [
+      {
+        "maxUnits": 25000,
+        "minUnits": 2,
+        "style": 5,
+        "variables": {
+          "UpgradeAbility": 1
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Encore19": {
+    "name": "Encore",
+    "unique": false,
+    "description_template": "When Encore champions fire projectiles with their Abilities, they fire an extra one with reduced effectiveness.<br><row>(@MinUnits@) @RecastEffectiveness*100@% effectiveness</row><br><row>(@MinUnits@) @RecastEffectiveness*100@% effectiveness</row>",
+    "effects": [
+      {
+        "maxUnits": 3,
+        "minUnits": 2,
+        "style": 1,
+        "variables": {
+          "RecastEffectiveness": 0.25
+        }
+      },
+      {
+        "maxUnits": 25000,
+        "minUnits": 4,
+        "style": 5,
+        "variables": {
+          "RecastEffectiveness": 0.5
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Frontman19": {
+    "name": "Frontman",
+    "unique": false,
+    "description_template": "Your team gains @AllyMaxHealth@ Health. Frontmen gain more, which increases after the first time they cast.<br><row>(@MinUnits@) @TitanPreCast*100@% %i:scaleHealth%, increased to @TitanPostCast*100@% %i:scaleHealth%</row><br><row>(@MinUnits@) @TitanPreCast*100@% %i:scaleHealth%, increased to @TitanPostCast*100@% %i:scaleHealth%</row><br><row>(@MinUnits@) @TitanPreCast*100@% %i:scaleHealth%, increased to @TitanPostCast*100@% %i:scaleHealth%</row>",
+    "effects": [
+      {
+        "maxUnits": 3,
+        "minUnits": 2,
+        "style": 1,
+        "variables": {
+          "AllyMaxHealth": 100,
+          "TitanPreCast": 0.15,
+          "TitanPostCast": 0.25
+        }
+      },
+      {
+        "maxUnits": 5,
+        "minUnits": 4,
+        "style": 3,
+        "variables": {
+          "AllyMaxHealth": 100,
+          "TitanPreCast": 0.22,
+          "TitanPostCast": 0.4
+        }
+      },
+      {
+        "maxUnits": 25000,
+        "minUnits": 6,
+        "style": 5,
+        "variables": {
+          "AllyMaxHealth": 100,
+          "TitanPreCast": 0.35,
+          "TitanPostCast": 0.6
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Garen19_UniqueTrait": {
+    "name": "Synthwave",
+    "unique": true,
+    "description_template": "At @UniqueTrait_HealthThreshold*100@% Health, gain Shield for @UniqueTrait_ShieldDuration@ seconds equal to @UniqueTrait_PercentHealShieldRepeat*100@% of Healing and Shielding received this combat.<br><row>(@MinUnits@) </row>",
+    "effects": [
+      {
+        "maxUnits": 25000,
+        "minUnits": 1,
+        "style": 4,
+        "variables": {
+          "AutoAttackDamage": 60,
+          "HexRange": 10,
+          "HealAP": 375,
+          "HealPercentHealth": 0.12,
+          "Damage": 70,
+          "WeakenPercent": 10,
+          "WeakenDuration": 4,
+          "PercentHealUpFront": 0.3,
+          "HealOverSeconds": 0.9,
+          "UniqueTrait_ShieldDuration": 4,
+          "UniqueTrait_HealthThreshold": 0.35,
+          "UniqueTrait_PercentHealShieldRepeat": 0.4
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_GlitterBomb19": {
+    "name": "Hyperpop",
+    "unique": false,
+    "description_template": "Hyperpop champions gain Health and Attack Speed. After player combat, they generate @1StarPoints@/@2StarPoints@/@3StarPoints@/@4StarPoints@ Hype based on their star level + @KillsPerPoint@ Hype per takedown.<br><br>Each time you hit a new Hype Level, gain special rewards! At higher trait tiers, gain more Hype!<br><row>(@MinUnits@) @BaseHealth@ %i:scaleHealth%, @BaseAttackSpeed*100@% %i:scaleAS%</row><br><row>(@MinUnits@) @BaseHealth@ %i:scaleHealth%, @BaseAttackSpeed*100@% %i:scaleAS%, @HypeMult@x Hype</row><br><row>(@MinUnits@) @BaseHealth@ %i:scaleHealth%, @BaseAttackSpeed*100@% %i:scaleAS%, @HypeMult@x Hype</row><br><row>(@MinUnits@) @BaseHealth@ %i:scaleHealth%, @BaseAttackSpeed*100@% %i:scaleAS%, @HypeMult@x Hype</row>",
+    "effects": [
+      {
+        "maxUnits": 2,
+        "minUnits": 2,
+        "style": 1,
+        "variables": {
+          "AttackSpeedPerHypeLevel": 0.03,
+          "TakedownTimer": 0.5,
+          "FlatHealthPerHypeLevel": 30,
+          "BaseAttackSpeed": 0.1,
+          "BaseHealth": 100,
+          "PercentIncreasePerLevel": 0,
+          "HypeMult": 1,
+          "1StarPoints": 3,
+          "2StarPoints": 6,
+          "3StarPoints": 12,
+          "4StarPoints": 40,
+          "KillsPerPoint": 1
+        }
+      },
+      {
+        "maxUnits": 3,
+        "minUnits": 3,
+        "style": 3,
+        "variables": {
+          "AttackSpeedPerHypeLevel": 0.04,
+          "TakedownTimer": 0.5,
+          "FlatHealthPerHypeLevel": 40,
+          "BaseAttackSpeed": 0.15,
+          "BaseHealth": 150,
+          "PercentIncreasePerLevel": 0,
+          "HypeMult": 1.5,
+          "1StarPoints": 3,
+          "2StarPoints": 6,
+          "3StarPoints": 12,
+          "4StarPoints": 40,
+          "KillsPerPoint": 1
+        }
+      },
+      {
+        "maxUnits": 4,
+        "minUnits": 4,
+        "style": 3,
+        "variables": {
+          "AttackSpeedPerHypeLevel": 0.05,
+          "TakedownTimer": 0.5,
+          "FlatHealthPerHypeLevel": 50,
+          "BaseAttackSpeed": 0.2,
+          "BaseHealth": 200,
+          "PercentIncreasePerLevel": 0,
+          "HypeMult": 2.5,
+          "1StarPoints": 3,
+          "2StarPoints": 6,
+          "3StarPoints": 12,
+          "4StarPoints": 40,
+          "KillsPerPoint": 1
+        }
+      },
+      {
+        "maxUnits": 25000,
+        "minUnits": 5,
+        "style": 5,
+        "variables": {
+          "AttackSpeedPerHypeLevel": 0.06,
+          "TakedownTimer": 0.5,
+          "FlatHealthPerHypeLevel": 60,
+          "BaseAttackSpeed": 0.33,
+          "BaseHealth": 350,
+          "PercentIncreasePerLevel": 0,
+          "HypeMult": 3,
+          "1StarPoints": 3,
+          "2StarPoints": 6,
+          "3StarPoints": 12,
+          "4StarPoints": 40,
+          "KillsPerPoint": 1
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Gwen19_UniqueTrait": {
+    "name": "Melodic Heart",
+    "unique": true,
+    "description_template": "For the first @UniqueTraitSeconds@ seconds of combat, your strongest Gwen is surrounded by Mist and cannot be targeted by attacks. Allies gain @UniqueTraitDR*100@% Durability while within the Mist.<br><row>(@MinUnits@) </row>",
+    "effects": [
+      {
+        "maxUnits": 25000,
+        "minUnits": 1,
+        "style": 4,
+        "variables": {
+          "AutoAttackDamage": 10,
+          "BonusAutoDamageAP": 60,
+          "BonusConeDamageAP": 22,
+          "RowDamageAP": 90,
+          "SplitDamageAP": 870,
+          "RecastEffectiveness": 0,
+          "UniqueTraitHexRange": 1,
+          "UniqueTraitDR": 0.1,
+          "UniqueTraitSeconds": 12,
+          "RefundManaAmount": 50,
+          "RefundManaNumEnemies": 1,
+          "ConeOnHitEffectiveness": 0.3
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Heartsteel19": {
+    "name": "Heartsteel",
+    "unique": false,
+    "description_template": "Sett: @SettHealth@ %i:scaleHealth%<br>Kayn: @KaynAD*100@% %i:scaleAD%<br>Ezreal: @EzrealCritChance*100@% %i:scaleCrit%<br>K'Sante: @KSanteArmorMR@ %i:scaleArmor%%i:scaleMR%<br>Alune: @AluneAP*100@% %i:scaleAP%<br>Yone: @YoneOmnivamp*100@% %i:scaleOmnivamp%<br>Aphelios: @ApheliosAS*100@% %i:scaleAS%<br>Emblem: @EmblemDurability*100@%<br>Sona: @SonaHealShieldPower*100@% increased Healing/Shielding<br><row>(@MinUnits@) Heartsteel members grant your team bonuses.</row><br><row>(@MinUnits@) Choose a Bias, empowering their Ability.</row><br><row>(@MinUnits@) Choose a 2nd Bias.</row><br><row>(@MinUnits@) Heartsteel champions gain an additional @StanIncreaseTooltip1*100@% of active Heartsteel bonuses.</row><br><row>(@MinUnits@) Heartsteel champions gain an additional @StanIncreaseTooltip1*100@% of active Heartsteel bonuses.<br><colorRadiant>Prismatic: Buckle up—HEARTSTEEL IS BACK!</row>",
+    "effects": [
+      {
+        "maxUnits": 2,
+        "minUnits": 1,
+        "style": 1,
+        "variables": {
+          "KaynAD": 0.07,
+          "KSanteArmorMR": 8,
+          "SettHealth": 75,
+          "AluneAP": 0.07,
+          "YoneOmnivamp": 0.05,
+          "ApheliosAS": 0.06,
+          "StanIncreaseTooltip1": 1.2,
+          "StanPercentIncrease": 0,
+          "EmblemDurability": 0.03,
+          "NumBiases": 0,
+          "SonaHealShieldPower": 0.05,
+          "PrismaticCarHitMaxHealthDamage": 0.4,
+          "PrismaticBonusADAP": 0.75,
+          "PrismaticBonusARMR": 75,
+          "PrismaticBonusAS": 1.5,
+          "EzrealCritChance": 0.1
+        }
+      },
+      {
+        "maxUnits": 4,
+        "minUnits": 3,
+        "style": 3,
+        "variables": {
+          "KaynAD": 0.07,
+          "KSanteArmorMR": 8,
+          "SettHealth": 75,
+          "AluneAP": 0.07,
+          "YoneOmnivamp": 0.05,
+          "ApheliosAS": 0.06,
+          "StanIncreaseTooltip1": 1.2,
+          "StanPercentIncrease": 0,
+          "EmblemDurability": 0.03,
+          "NumBiases": 1,
+          "SonaHealShieldPower": 0.05,
+          "PrismaticCarHitMaxHealthDamage": 0.4,
+          "PrismaticBonusADAP": 0.75,
+          "PrismaticBonusARMR": 75,
+          "PrismaticBonusAS": 1.5,
+          "EzrealCritChance": 0.1
+        }
+      },
+      {
+        "maxUnits": 6,
+        "minUnits": 5,
+        "style": 3,
+        "variables": {
+          "KaynAD": 0.07,
+          "KSanteArmorMR": 8,
+          "SettHealth": 75,
+          "AluneAP": 0.07,
+          "YoneOmnivamp": 0.05,
+          "ApheliosAS": 0.06,
+          "StanIncreaseTooltip1": 1.2,
+          "StanPercentIncrease": 0,
+          "EmblemDurability": 0.03,
+          "NumBiases": 2,
+          "SonaHealShieldPower": 0.05,
+          "PrismaticCarHitMaxHealthDamage": 0.4,
+          "PrismaticBonusADAP": 0.75,
+          "PrismaticBonusARMR": 75,
+          "PrismaticBonusAS": 1.5,
+          "EzrealCritChance": 0.1
+        }
+      },
+      {
+        "maxUnits": 6,
+        "minUnits": 7,
+        "style": 5,
+        "variables": {
+          "KaynAD": 0.07,
+          "KSanteArmorMR": 8,
+          "SettHealth": 75,
+          "AluneAP": 0.07,
+          "YoneOmnivamp": 0.05,
+          "ApheliosAS": 0.06,
+          "StanIncreaseTooltip1": 1.2,
+          "StanPercentIncrease": 1.2,
+          "EmblemDurability": 0.03,
+          "NumBiases": 2,
+          "SonaHealShieldPower": 0.05,
+          "PrismaticCarHitMaxHealthDamage": 0.4,
+          "PrismaticBonusADAP": 0.75,
+          "PrismaticBonusARMR": 75,
+          "PrismaticBonusAS": 1.5,
+          "EzrealCritChance": 0.1
+        }
+      },
+      {
+        "maxUnits": 25000,
+        "minUnits": 7,
+        "style": 6,
+        "variables": {
+          "KaynAD": 0.07,
+          "KSanteArmorMR": 8,
+          "SettHealth": 75,
+          "AluneAP": 0.07,
+          "YoneOmnivamp": 0.05,
+          "ApheliosAS": 0.06,
+          "StanIncreaseTooltip1": 1.2,
+          "StanPercentIncrease": 1.2,
+          "EmblemDurability": 0.03,
+          "NumBiases": 2,
+          "SonaHealShieldPower": 0.05,
+          "PrismaticCarHitMaxHealthDamage": 0.4,
+          "PrismaticBonusADAP": 0.75,
+          "PrismaticBonusARMR": 75,
+          "PrismaticBonusAS": 1.5,
+          "EzrealCritChance": 0.1
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Heavenscale19": {
+    "name": "Gu Feng",
+    "unique": false,
+    "description_template": "Gu Feng champions gain stats, scaling with your player level.<br><row>(@MinUnits@) @HeavenscaleStats@% %i:scaleAD%%i:scaleAP% and @HeavenscaleStats@ %i:scaleArmor%%i:scaleMR% per level.</row><br><row>(@MinUnits@) and @HeavenscaleHPPercent*100@% %i:scaleHealth% per level.</row><br><row>(@MinUnits@) Choose between two Scrolls that can be equipped by Gu Feng champions. One of the Scrolls opens a dangerous path to Level 11.</row>",
+    "effects": [
+      {
+        "maxUnits": 2,
+        "minUnits": 2,
+        "style": 1,
+        "variables": {
+          "HeavenscaleStats": 2,
+          "HeavenscaleUnitsBonusPercent": 0,
+          "XPPerStage": 0,
+          "Level11XP": 999,
+          "TimeLeftInPhaseToOpenUltimatum": 3,
+          "HeavenscaleHPPercent": 0,
+          "FinaleXayahFeatherDamage": 500
+        }
+      },
+      {
+        "maxUnits": 3,
+        "minUnits": 3,
+        "style": 3,
+        "variables": {
+          "HeavenscaleStats": 2,
+          "HeavenscaleUnitsBonusPercent": 0,
+          "XPPerStage": 0,
+          "Level11XP": 999,
+          "TimeLeftInPhaseToOpenUltimatum": 3,
+          "HeavenscaleHPPercent": 0.02,
+          "FinaleXayahFeatherDamage": 500
+        }
+      },
+      {
+        "maxUnits": 25000,
+        "minUnits": 4,
+        "style": 5,
+        "variables": {
+          "HeavenscaleStats": 2,
+          "HeavenscaleUnitsBonusPercent": 0,
+          "XPPerStage": 0,
+          "Level11XP": 999,
+          "TimeLeftInPhaseToOpenUltimatum": 3,
+          "HeavenscaleHPPercent": 0.02,
+          "FinaleXayahFeatherDamage": 500
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Hitmaker19": {
+    "name": "Hitmaker",
+    "unique": false,
+    "description_template": "Hitmakers gain @BaseAD*100@% Attack Damage. The Hitmakers with the most items become Big Shots, gaining even more Attack Damage.<br><row>(@MinUnits@) @NumHitmakers@ Big Shot, @BonusAD*100@% %i:scaleAD%</row><br><row>(@MinUnits@) @NumHitmakers@ Big Shots, @BonusAD*100@% %i:scaleAD%</row>",
+    "effects": [
+      {
+        "maxUnits": 3,
+        "minUnits": 2,
+        "style": 1,
+        "variables": {
+          "BaseAD": 0.12,
+          "BonusAD": 0.2,
+          "TopHitMakerPercentScaleIncrease": 1.1,
+          "NumHitmakers": 1
+        }
+      },
+      {
+        "maxUnits": 25000,
+        "minUnits": 4,
+        "style": 5,
+        "variables": {
+          "BaseAD": 0.12,
+          "BonusAD": 0.4,
+          "TopHitMakerPercentScaleIncrease": 1.1,
+          "NumHitmakers": 2
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Illbeats19": {
+    "name": "Illbeats",
+    "unique": false,
+    "description_template": "Open the Illbeats Mixer to allocate Decibels. Illbeats champions receive different stats based on your mix. Your team gains @SelflessStatMult*100@% of the mix.<br><row>(@MinUnits@) @Remix@ Decibels</row><br><row>(@MinUnits@) @Remix@ Decibels</row><br><row>(@MinUnits@) @Remix@ Decibels. The mix is @StatMultMinusOne*100@% stronger.</row>",
+    "effects": [
+      {
+        "maxUnits": 2,
+        "minUnits": 2,
+        "style": 1,
+        "variables": {
+          "MaxRemixPerChannel": 10,
+          "Remix": 10,
+          "SelflessStatMult": 0.5,
+          "StacksPerSliderTick": 1,
+          "StatMult": 1,
+          "StatMultMinusOne": 0
+        }
+      },
+      {
+        "maxUnits": 3,
+        "minUnits": 3,
+        "style": 3,
+        "variables": {
+          "MaxRemixPerChannel": 10,
+          "Remix": 16,
+          "SelflessStatMult": 0.5,
+          "StacksPerSliderTick": 1,
+          "StatMult": 1,
+          "StatMultMinusOne": 0
+        }
+      },
+      {
+        "maxUnits": 25000,
+        "minUnits": 4,
+        "style": 5,
+        "variables": {
+          "MaxRemixPerChannel": 10,
+          "Remix": 18,
+          "SelflessStatMult": 0.5,
+          "StacksPerSliderTick": 1,
+          "StatMult": 1.5,
+          "StatMultMinusOne": 0.5
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_IonicSpark19": {
+    "name": "Ionic Spark",
+    "unique": false,
+    "description_template": "Fans cheer on Ionic Spark members with gifts every @LetterFrequency@ seconds. Ionic Spark members gain Health.<br><row>(@MinUnits@) @BonusHealth@ %i:scaleHealth%; Letters that restore @LetterHealPercent*100@% Health and grant @LetterASGain*100@% %i:scaleAS%</row><br><row>(@MinUnits@) @BonusHealth@ %i:scaleHealth%; Personalized gifts that grant @PersonalGiftAD*100@% %i:scaleAD% or @PersonalGiftAP*100@% %i:scaleAP%</row><br><row>(@MinUnits@) @BonusHealthCol3@ %i:scaleHealth%; Every @PerformanceNumRounds@ player combats, gain gold and a consumable!</row><br><row>(@MinUnits@) Fans rush the stage!</row>",
+    "effects": [
+      {
+        "maxUnits": 4,
+        "minUnits": 3,
+        "style": 1,
+        "variables": {
+          "LetterASGain": 0.07,
+          "LetterFrequency": 4,
+          "LetterHealPercent": 0.02,
+          "GoldPercent": 0.1,
+          "BonusHealth": 100,
+          "PersonalGiftAD": 0.25,
+          "PersonalGiftAP": 0.25,
+          "PerformanceNumRounds": 2,
+          "FanGroupsVisible": 1,
+          "EasterEggFanLetterSpeedMultiplier": 4,
+          "BonusHealthCol3": 400
+        }
+      },
+      {
+        "maxUnits": 6,
+        "minUnits": 5,
+        "style": 3,
+        "variables": {
+          "LetterASGain": 0.07,
+          "LetterFrequency": 4,
+          "LetterHealPercent": 0.02,
+          "GoldPercent": 0.1,
+          "BonusHealth": 225,
+          "PersonalGiftAD": 0.25,
+          "PersonalGiftAP": 0.25,
+          "PerformanceNumRounds": 2,
+          "FanGroupsVisible": 2,
+          "EasterEggFanLetterSpeedMultiplier": 4,
+          "BonusHealthCol3": 400
+        }
+      },
+      {
+        "maxUnits": 9,
+        "minUnits": 7,
+        "style": 5,
+        "variables": {
+          "LetterASGain": 0.07,
+          "LetterFrequency": 4,
+          "LetterHealPercent": 0.02,
+          "GoldPercent": 0.1,
+          "BonusHealth": 400,
+          "PersonalGiftAD": 0.25,
+          "PersonalGiftAP": 0.25,
+          "PerformanceNumRounds": 2,
+          "FanGroupsVisible": 3,
+          "EasterEggFanLetterSpeedMultiplier": 4,
+          "BonusHealthCol3": 400
+        }
+      },
+      {
+        "maxUnits": 25000,
+        "minUnits": 10,
+        "style": 6,
+        "variables": {
+          "LetterASGain": 0.07,
+          "LetterFrequency": 4,
+          "LetterHealPercent": 0.02,
+          "GoldPercent": 0.1,
+          "BonusHealth": 1200,
+          "PersonalGiftAD": 0.25,
+          "PersonalGiftAP": 0.25,
+          "PerformanceNumRounds": 2,
+          "FanGroupsVisible": 3,
+          "EasterEggFanLetterSpeedMultiplier": 4,
+          "BonusHealthCol3": 400
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Janna19_UniqueTrait": {
+    "name": "Windblessed",
+    "unique": true,
+    "description_template": "Combat Start: Your strongest Janna releases a tornado that travels forward, knocking up enemies in its path for @UniqueKnockupDuration@/@UniqueKnockupDurationCol2@/@UniqueKnockupDurationCol3@ seconds.<br><row>(@MinUnits@) </row>",
+    "effects": [
+      {
+        "maxUnits": 25000,
+        "minUnits": 1,
+        "style": 4,
+        "variables": {
+          "AutoAttackDamage": 35,
+          "StormDamageAP": 1950,
+          "NumCastsForStorm": 4,
+          "StormDuration": 45,
+          "StormTickRate": 0.5,
+          "NumMissiles": 3,
+          "MissileDamageAP": 155,
+          "MissileHexRange": 2,
+          "UniqueKnockupDuration": 1.25,
+          "UniqueKnockupDurationCol2": 1.75,
+          "UniqueKnockupDurationCol3": 99
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Jazz19": {
+    "name": "Jazz",
+    "unique": false,
+    "description_template": "For each active trait (except uniques), your team gains bonus Health and Damage Amp.<br><row>(@MinUnits@) @JazzHealthPercent*100@% %i:scaleHealth%, @JazzDamageAmp*100@% %i:scaleDamageAmp%</row><br><row>(@MinUnits@) @JazzHealthPercent*100@% %i:scaleHealth%, @JazzDamageAmp*100@% %i:scaleDamageAmp%</row><br><row>(@MinUnits@) @JazzHealthPercent*100@% %i:scaleHealth%, @JazzDamageAmp*100@% %i:scaleDamageAmp%</row>",
+    "effects": [
+      {
+        "maxUnits": 2,
+        "minUnits": 2,
+        "style": 1,
+        "variables": {
+          "JazzHealthPercent": 0.01,
+          "JazzDamageAmp": 0.01
+        }
+      },
+      {
+        "maxUnits": 3,
+        "minUnits": 3,
+        "style": 3,
+        "variables": {
+          "JazzHealthPercent": 0.015,
+          "JazzDamageAmp": 0.015
+        }
+      },
+      {
+        "maxUnits": 25000,
+        "minUnits": 4,
+        "style": 5,
+        "variables": {
+          "JazzHealthPercent": 0.02,
+          "JazzDamageAmp": 0.0175
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Juggernaut19": {
+    "name": "Juggernaut",
+    "unique": false,
+    "description_template": "Juggernauts gain Durability, increasing based on their missing Health.<br><row>(@MinUnits@) @MinFrontmanDurability*100@% to @MaxFrontmanDurability*100@%</row><br><row>(@MinUnits@) @MinFrontmanDurability*100@% to @MaxFrontmanDurability*100@%</row><br><row>(@MinUnits@) @MinFrontmanDurability*100@% to @MaxFrontmanDurability*100@%</row>",
+    "effects": [
+      {
+        "maxUnits": 3,
+        "minUnits": 2,
+        "style": 1,
+        "variables": {
+          "BonusDurabilityFromTargettingUnits": 0.05,
+          "AllyDurability": 0,
+          "FrontmanDurability": 0.2,
+          "MinFrontmanDurability": 0.18,
+          "MaxFrontmanDurability": 0.25
+        }
+      },
+      {
+        "maxUnits": 5,
+        "minUnits": 4,
+        "style": 3,
+        "variables": {
+          "BonusDurabilityFromTargettingUnits": 0.05,
+          "AllyDurability": 0,
+          "FrontmanDurability": 0.25,
+          "MinFrontmanDurability": 0.28,
+          "MaxFrontmanDurability": 0.35
+        }
+      },
+      {
+        "maxUnits": 25000,
+        "minUnits": 6,
+        "style": 5,
+        "variables": {
+          "BonusDurabilityFromTargettingUnits": 0.05,
+          "AllyDurability": 0,
+          "FrontmanDurability": 0.3,
+          "MinFrontmanDurability": 0.35,
+          "MaxFrontmanDurability": 0.48
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_KDA19": {
+    "name": "K/DA",
+    "unique": false,
+    "description_template": "K/DA champions release new songs based on their total star level. At combat start and after @MidCombatTrigger@ seconds, they gain power for each of their songs.<br><row>(@MinUnits@) POP/STARS: Abilities cost @ManaReduction*100@% less Mana.</row><br><row>(@MinUnits@) DRUM GO DUM: @MaxHealthShield*100@% %i:scaleHealth% Shield for @ShieldDuration@ seconds.</row><br><row>(@MinUnits@) VILLAIN: @DecayingAS*100@% %i:scaleAS% that decays over @ASDuration@ seconds.</row><br><row>(@MinUnits@) I'LL SHOW YOU: Boost all previous effects by @PreviousTraitBoost@.</row><br><row>(@MinUnits@) WATCH ME: Stun all enemies for @StunDuration@ second.</row><br><row>(@MinUnits@) FIRESTARTER: Enemies take @PercentMaxHealthDamage*100@% max Health magic damage over @DamageOverSeconds@ seconds.</row><br><row>(@MinUnits@) GIRLS: K/DA members ascend to 4-star.</row>",
+    "effects": [
+      {
+        "maxUnits": 4,
+        "minUnits": 3,
+        "style": 1,
+        "variables": {
+          "DecayingAS": 0.45,
+          "MaxHealthShield": 0.12,
+          "ASDuration": 8,
+          "ManaReduction": 0.08,
+          "PreviousTraitBoost": 1.25,
+          "PermanentADAP": 0.04,
+          "TriggerOnCombatStart": 1,
+          "MidCombatTrigger": 8,
+          "PrismaticActive": 1,
+          "PercentMaxHealthDamage": 0.08,
+          "DamageOverSeconds": 8,
+          "StunDuration": 0.8,
+          "ShieldDuration": 8,
+          "RequiredStarLevels": 21
+        }
+      },
+      {
+        "maxUnits": 6,
+        "minUnits": 5,
+        "style": 3,
+        "variables": {
+          "DecayingAS": 0.45,
+          "MaxHealthShield": 0.12,
+          "ASDuration": 8,
+          "ManaReduction": 0.08,
+          "PreviousTraitBoost": 1.25,
+          "PermanentADAP": 0.04,
+          "TriggerOnCombatStart": 1,
+          "MidCombatTrigger": 8,
+          "PrismaticActive": 1,
+          "PercentMaxHealthDamage": 0.08,
+          "DamageOverSeconds": 8,
+          "StunDuration": 0.8,
+          "ShieldDuration": 8,
+          "RequiredStarLevels": 21
+        }
+      },
+      {
+        "maxUnits": 9,
+        "minUnits": 7,
+        "style": 3,
+        "variables": {
+          "DecayingAS": 0.45,
+          "MaxHealthShield": 0.12,
+          "ASDuration": 8,
+          "ManaReduction": 0.08,
+          "PreviousTraitBoost": 1.25,
+          "PermanentADAP": 0.04,
+          "TriggerOnCombatStart": 1,
+          "MidCombatTrigger": 8,
+          "PrismaticActive": 1,
+          "PercentMaxHealthDamage": 0.08,
+          "DamageOverSeconds": 8,
+          "StunDuration": 0.8,
+          "ShieldDuration": 8,
+          "RequiredStarLevels": 21
+        }
+      },
+      {
+        "maxUnits": 12,
+        "minUnits": 10,
+        "style": 3,
+        "variables": {
+          "DecayingAS": 0.45,
+          "MaxHealthShield": 0.12,
+          "ASDuration": 8,
+          "ManaReduction": 0.08,
+          "PreviousTraitBoost": 1.25,
+          "PermanentADAP": 0.04,
+          "TriggerOnCombatStart": 1,
+          "MidCombatTrigger": 8,
+          "PrismaticActive": 1,
+          "PercentMaxHealthDamage": 0.08,
+          "DamageOverSeconds": 8,
+          "StunDuration": 0.8,
+          "ShieldDuration": 8,
+          "RequiredStarLevels": 21
+        }
+      },
+      {
+        "maxUnits": 14,
+        "minUnits": 13,
+        "style": 3,
+        "variables": {
+          "DecayingAS": 0.45,
+          "MaxHealthShield": 0.12,
+          "ASDuration": 8,
+          "ManaReduction": 0.08,
+          "PreviousTraitBoost": 1.25,
+          "PermanentADAP": 0.04,
+          "TriggerOnCombatStart": 1,
+          "MidCombatTrigger": 8,
+          "PrismaticActive": 1,
+          "PercentMaxHealthDamage": 0.08,
+          "DamageOverSeconds": 8,
+          "StunDuration": 0.8,
+          "ShieldDuration": 8,
+          "RequiredStarLevels": 21
+        }
+      },
+      {
+        "maxUnits": 20,
+        "minUnits": 15,
+        "style": 5,
+        "variables": {
+          "DecayingAS": 0.45,
+          "MaxHealthShield": 0.12,
+          "ASDuration": 8,
+          "ManaReduction": 0.08,
+          "PreviousTraitBoost": 1.25,
+          "PermanentADAP": 0.04,
+          "TriggerOnCombatStart": 1,
+          "MidCombatTrigger": 8,
+          "PrismaticActive": 1,
+          "PercentMaxHealthDamage": 0.08,
+          "DamageOverSeconds": 8,
+          "StunDuration": 0.8,
+          "ShieldDuration": 8,
+          "RequiredStarLevels": 21
+        }
+      },
+      {
+        "maxUnits": 25000,
+        "minUnits": 21,
+        "style": 6,
+        "variables": {
+          "DecayingAS": 0.45,
+          "MaxHealthShield": 0.12,
+          "ASDuration": 8,
+          "ManaReduction": 0.08,
+          "PreviousTraitBoost": 1.25,
+          "PermanentADAP": 0.04,
+          "TriggerOnCombatStart": 1,
+          "MidCombatTrigger": 8,
+          "PrismaticActive": 1,
+          "PercentMaxHealthDamage": 0.08,
+          "DamageOverSeconds": 8,
+          "StunDuration": 0.8,
+          "ShieldDuration": 8,
+          "RequiredStarLevels": 21
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Malzahar19_UniqueTrait": {
+    "name": "Composer",
+    "unique": true,
+    "description_template": "Mystical Instruments can appear in your Shop. There is one of each rarity. <br><br>For each one you have, your team gains @UniqueTrait_APPerInstrument*100@% Ability Power. Malzahar gains double.<br><br>If he has dealt @UniqueTrait_DamageDealt_TOOLTIPONLYEDITUNLOCKCONDITION@ damage and you have all 5 instruments, Malzahar writes his masterpiece, unlocking Baron Nashor.<br><row>(@MinUnits@) </row>",
+    "effects": [
+      {
+        "maxUnits": 25000,
+        "minUnits": 1,
+        "style": 4,
+        "variables": {
+          "AutoAttackDamage": 35,
+          "SecondaryDamageAP": 36,
+          "DamageOverSecondsDONTCHANGE": 2,
+          "ShredPercent": 30,
+          "ShredDuration": 4,
+          "UniqueTrait_GLP_NumShops": 10,
+          "UniqueTrait_GLP_NumInstruments": 2,
+          "UniqueTrait_DamageDealt_TOOLTIPONLYEDITUNLOCKCONDITION": 60000,
+          "DamageAP": 275,
+          "PrimaryTickRate": 0.25,
+          "AOEHexRange": 1,
+          "UniqueTrait_APPerInstrument": 0.03,
+          "UniqueTrait_MalzaharBonusAPPercent": 1
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Manager19": {
+    "name": "Manager",
+    "unique": false,
+    "description_template": "Gain a spotlight hex. The ally standing in it gains bonuses at combat start and every @Interval@ seconds.<br><row>(@MinUnits@) @ADAP*100@% %i:scaleAD%%i:scaleAP%</row><br><row>(@MinUnits@) AND @Mana@ Mana</row><br><row>(@MinUnits@) AND they drop @Gold@ Gold!</row>",
+    "effects": [
+      {
+        "maxUnits": 2,
+        "minUnits": 2,
+        "style": 1,
+        "variables": {
+          "NumHexes": 1,
+          "HealthPercent": 0.15,
+          "Mana": 0,
+          "Interval": 5,
+          "ADAP": 0.06,
+          "Gold": 0,
+          "HexStatMultiplier": 1
+        }
+      },
+      {
+        "maxUnits": 3,
+        "minUnits": 3,
+        "style": 5,
+        "variables": {
+          "NumHexes": 1,
+          "HealthPercent": 0.2,
+          "Mana": 8,
+          "Interval": 5,
+          "ADAP": 0.06,
+          "Gold": 0,
+          "HexStatMultiplier": 1
+        }
+      },
+      {
+        "maxUnits": 25000,
+        "minUnits": 4,
+        "style": 5,
+        "variables": {
+          "NumHexes": 1,
+          "HealthPercent": 0.25,
+          "Mana": 8,
+          "Interval": 5,
+          "ADAP": 0.06,
+          "Gold": 1,
+          "HexStatMultiplier": 1
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_MissFortune19_UniqueTrait": {
+    "name": "8-Bit",
+    "unique": true,
+    "description_template": "Keep score of your team's damage dealt, with Miss Fortune’s damage contributing triple. When you beat a high score, get a prize.<br><br>High Scores:<br> @BreakpointToPoints@<br> @BreakpointToPointsCol2@<br> @BreakpointToPointsCol3@<br> @BreakpointToPointsCol4@<br> @BreakpointToPointsCol5@<br> @BreakpointToPointsCol6@<br> @BreakpointToPointsCol7@<br> @BreakpointToPointsCol8@<br><row>(@MinUnits@) </row>",
+    "effects": [
+      {
+        "maxUnits": 25000,
+        "minUnits": 1,
+        "style": 4,
+        "variables": {
+          "BreakpointToPoints": 50000,
+          "BreakpointToPointsCol2": 80000,
+          "BreakpointToPointsCol3": 125000,
+          "BreakpointToPointsCol4": 175000,
+          "BreakpointToPointsCol5": 275000,
+          "BreakpointToPointsCol6": 500000,
+          "BreakpointToPointsCol7": 700000,
+          "BreakpointToPointsCol8": 1000000
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Mosher19": {
+    "name": "Slayer",
+    "unique": false,
+    "description_template": "Slayers gain Attack Speed and Omnivamp, which increases up to @IncreaseMaxBasedOnMissingHealth*100@%, based on their missing Health.<br><row>(@MinUnits@) @AttackSpeed*100@% %i:scaleAS%, @Omnivamp*100@% %i:scaleOmnivamp%</row><br><row>(@MinUnits@) @AttackSpeed*100@% %i:scaleAS%, @Omnivamp*100@% %i:scaleOmnivamp%</row><br><row>(@MinUnits@) @AttackSpeed*100@% %i:scaleAS%, @Omnivamp*100@% %i:scaleOmnivamp%</row>",
+    "effects": [
+      {
+        "maxUnits": 3,
+        "minUnits": 2,
+        "style": 1,
+        "variables": {
+          "IncreaseMaxBasedOnMissingHealth": 1,
+          "AttackSpeed": 0.2,
+          "Omnivamp": 0.08
+        }
+      },
+      {
+        "maxUnits": 5,
+        "minUnits": 4,
+        "style": 3,
+        "variables": {
+          "IncreaseMaxBasedOnMissingHealth": 1,
+          "AttackSpeed": 0.35,
+          "Omnivamp": 0.1
+        }
+      },
+      {
+        "maxUnits": 25000,
+        "minUnits": 6,
+        "style": 5,
+        "variables": {
+          "IncreaseMaxBasedOnMissingHealth": 1,
+          "AttackSpeed": 0.55,
+          "Omnivamp": 0.12
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_MysticInstrument19": {
+    "name": "Mystical Instrument",
+    "unique": true,
+    "description_template": "Collect all five Mystical instruments to write Malzahar’s masterpiece and unlock Baron Nashor! <br><br>Cannot be fielded in combat.<br><row>(@MinUnits@) </row>",
+    "effects": [
+      {
+        "maxUnits": 25000,
+        "minUnits": 0,
+        "style": 1,
+        "variables": {}
+      }
+    ],
+    "innate_sets": [
+      {
+        "constants": []
+      }
+    ],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Nidalee19_UniqueTrait": {
+    "name": "Mariachi",
+    "unique": true,
+    "description_template": "When Nidalee casts her Ability while above @HealthThresholdCougar*100@% Health, she transforms into Cougar Form and casts Pounce Party. Otherwise, she casts Dance of Life. <br><br>Whenever she drops below @HealthThresholdHuman*100@% Health, she leaps away and transforms back to Human form.<br><row>(@MinUnits@) </row>",
+    "effects": [
+      {
+        "maxUnits": 25000,
+        "minUnits": 1,
+        "style": 4,
+        "variables": {
+          "AutoAttackDamage": 50,
+          "ExtraDamagePercentPerPounce": 0.4,
+          "SpearDamageAP": 360,
+          "PounceDamageAP": 150,
+          "FlowerDamageAP": 80,
+          "AOEHexRange": 1,
+          "HealAP": 350,
+          "NumPounces": 4,
+          "PounceSearchRadius": 2,
+          "UniqueHumanDurability": 0,
+          "UniqueCougarDA": 0,
+          "HealthThresholdCougar": 0.75,
+          "HealthThresholdHuman": 0.5,
+          "WeakenLevel": 0,
+          "WeakenDuration": 0,
+          "NumFlowers": 3,
+          "HealPercentWeaken": 0,
+          "CougarManaReduction": 15,
+          "3Star5CostMaxHealthRegen": 0
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Nunu19_UniqueTrait": {
+    "name": "Disco",
+    "unique": true,
+    "description_template": "Your team heals for @PercentHealthPerSecond*100@% max Health per second. <br><br>Enter Disco Fever after casting @CastRequirement@ times, granting your team @PercentAttackSpeed*100@% Attack Speed.<br><row>(@MinUnits@) </row>",
+    "effects": [
+      {
+        "maxUnits": 25000,
+        "minUnits": 1,
+        "style": 4,
+        "variables": {
+          "PercentAttackSpeed": 1.25,
+          "PercentHealthPerSecond": 0.008,
+          "PercentHealthTickRate": 1,
+          "CastRequirement": 6
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_OceanSong19": {
+    "name": "Beach Pop",
+    "unique": false,
+    "description_template": "Gain placeable instruments that empower adjacent allies. Empowered allies regenerate @HPRegen*100@% Health every @RegenEveryXSeconds@ seconds.<br><br>Empowered Beach Pop champions gain Attack Speed and also regenerate Mana every @RegenEveryXSeconds@ seconds.<br><row>(@MinUnits@) 1 Instrument; @AttackSpeed*100@% %i:scaleAS%, @ManaRegen@ %i:scaleMana%</row><br><row>(@MinUnits@) 2 Instruments; @AttackSpeed*100@% %i:scaleAS%, @ManaRegen@ %i:scaleMana%</row><br><row>(@MinUnits@) AND every @OceanBreezeAfterXSeconds@ seconds, an ocean breeze heals Beach Pop champions for @OceanBreezeHealing*100@% %i:scaleHealth% and grants them @OceanBreezeMana@ %i:scaleMana%</row>",
+    "effects": [
+      {
+        "maxUnits": 4,
+        "minUnits": 3,
+        "style": 1,
+        "variables": {
+          "HPRegen": 0.02,
+          "AttackSpeed": 0.25,
+          "ArmorMR": 0,
+          "TraitLevelMultiplier": 1,
+          "ManaRegen": 5,
+          "OceansongMultiplier": 1,
+          "DamageAmp": 0,
+          "MaxHealth": 0,
+          "RainstickUniqueOverDuration": 3,
+          "MaracasUniqueGoldPercent": 0.04,
+          "RainstickUniquePercentManaGain": 0.15,
+          "RainstickUniquePercentIncrease": 0.05,
+          "SteelDrumsUniqueDecayDuration": 15,
+          "BongoUniqueKnockupDuration": 1,
+          "PanFluteUniqueStartNumItems": 1,
+          "PanFluteUniqueEveryXSeconds": 5,
+          "PanFluteUniqueTriggerNumItems": 1,
+          "UkeleleUniqueHexRange": 2,
+          "UkeleleUniquePercentMaxHealth": 0.2,
+          "UkeleleUniqueOverDuration": 4,
+          "SteelDrumsUniqueStartARMRGain": 200,
+          "RainstickUniqueEveryXSeconds": 5,
+          "BongoUniqueEveryXSeconds": 8,
+          "ADAP": 0,
+          "RegenEveryXSeconds": 3,
+          "EmpowerEveryXSeconds": 0,
+          "NumEmpoweredAttacks": 0,
+          "EmpoweredAttackDamageAP": 0,
+          "OceanBreezeAfterXSeconds": 10,
+          "OceanBreezeHealing": 0,
+          "OceanBreezeMana": 0
+        }
+      },
+      {
+        "maxUnits": 6,
+        "minUnits": 5,
+        "style": 3,
+        "variables": {
+          "HPRegen": 0.02,
+          "AttackSpeed": 0.45,
+          "ArmorMR": 0,
+          "TraitLevelMultiplier": 1,
+          "ManaRegen": 9,
+          "OceansongMultiplier": 1,
+          "DamageAmp": 0,
+          "MaxHealth": 0,
+          "RainstickUniqueOverDuration": 3,
+          "MaracasUniqueGoldPercent": 0.04,
+          "RainstickUniquePercentManaGain": 0.15,
+          "RainstickUniquePercentIncrease": 0.05,
+          "SteelDrumsUniqueDecayDuration": 15,
+          "BongoUniqueKnockupDuration": 1,
+          "PanFluteUniqueStartNumItems": 1,
+          "PanFluteUniqueEveryXSeconds": 5,
+          "PanFluteUniqueTriggerNumItems": 1,
+          "UkeleleUniqueHexRange": 2,
+          "UkeleleUniquePercentMaxHealth": 0.2,
+          "UkeleleUniqueOverDuration": 4,
+          "SteelDrumsUniqueStartARMRGain": 200,
+          "RainstickUniqueEveryXSeconds": 5,
+          "BongoUniqueEveryXSeconds": 8,
+          "ADAP": 0,
+          "RegenEveryXSeconds": 3,
+          "EmpowerEveryXSeconds": 0,
+          "NumEmpoweredAttacks": 0,
+          "EmpoweredAttackDamageAP": 0,
+          "OceanBreezeAfterXSeconds": 10,
+          "OceanBreezeHealing": 0,
+          "OceanBreezeMana": 0
+        }
+      },
+      {
+        "maxUnits": 25000,
+        "minUnits": 7,
+        "style": 5,
+        "variables": {
+          "HPRegen": 0.02,
+          "AttackSpeed": 0.45,
+          "ArmorMR": 0,
+          "TraitLevelMultiplier": 1,
+          "ManaRegen": 9,
+          "OceansongMultiplier": 1,
+          "DamageAmp": 0,
+          "MaxHealth": 0,
+          "RainstickUniqueOverDuration": 3,
+          "MaracasUniqueGoldPercent": 0.04,
+          "RainstickUniquePercentManaGain": 0.15,
+          "RainstickUniquePercentIncrease": 0.05,
+          "SteelDrumsUniqueDecayDuration": 15,
+          "BongoUniqueKnockupDuration": 1,
+          "PanFluteUniqueStartNumItems": 1,
+          "PanFluteUniqueEveryXSeconds": 5,
+          "PanFluteUniqueTriggerNumItems": 1,
+          "UkeleleUniqueHexRange": 2,
+          "UkeleleUniquePercentMaxHealth": 0.2,
+          "UkeleleUniqueOverDuration": 4,
+          "SteelDrumsUniqueStartARMRGain": 200,
+          "RainstickUniqueEveryXSeconds": 5,
+          "BongoUniqueEveryXSeconds": 8,
+          "ADAP": 0,
+          "RegenEveryXSeconds": 3,
+          "EmpowerEveryXSeconds": 0,
+          "NumEmpoweredAttacks": 0,
+          "EmpoweredAttackDamageAP": 0,
+          "OceanBreezeAfterXSeconds": 10,
+          "OceanBreezeHealing": 0.2,
+          "OceanBreezeMana": 30
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Pentakill19": {
+    "name": "Pentakill",
+    "unique": false,
+    "description_template": "Pentakill members gain Attack Damage and Ability Power. <br><br>The first few enemies to drop below @ExecuteThreshold*100@% Health are executed and summon an allied ghoul in their place.<br><row>(@MinUnits@) @ADAP*100@% %i:scaleAD%%i:scaleAP%, @NumGhouls@ enemies</row><br><row>(@MinUnits@) @ADAP*100@% %i:scaleAD%%i:scaleAP%, @NumGhouls@ enemies</row><br><row>(@MinUnits@) @ADAP*100@% %i:scaleAD%%i:scaleAP%, @NumGhouls@ enemies. The first enemy to die summons the Iron Maiden instead.</row><br><row>(@MinUnits@) @ADAP*100@% %i:scaleAD%%i:scaleAP%. MOSH PIT!!!!!!!</row>",
+    "effects": [
+      {
+        "maxUnits": 4,
+        "minUnits": 3,
+        "style": 1,
+        "variables": {
+          "ExecuteThreshold": 0.1,
+          "NumGhouls": 2,
+          "ADAP": 0.15,
+          "PrismaticMaxHealthDamagePerSecond": 0.1,
+          "PrismaticMaxHealthHealPerSecond": 0.1
+        }
+      },
+      {
+        "maxUnits": 6,
+        "minUnits": 5,
+        "style": 3,
+        "variables": {
+          "ExecuteThreshold": 0.1,
+          "NumGhouls": 3,
+          "ADAP": 0.35,
+          "PrismaticMaxHealthDamagePerSecond": 0.1,
+          "PrismaticMaxHealthHealPerSecond": 0.1
+        }
+      },
+      {
+        "maxUnits": 6,
+        "minUnits": 7,
+        "style": 5,
+        "variables": {
+          "ExecuteThreshold": 0.1,
+          "NumGhouls": 4,
+          "ADAP": 0.4,
+          "PrismaticMaxHealthDamagePerSecond": 0.1,
+          "PrismaticMaxHealthHealPerSecond": 0.1
+        }
+      },
+      {
+        "maxUnits": 25000,
+        "minUnits": 7,
+        "style": 6,
+        "variables": {
+          "ExecuteThreshold": 0.1,
+          "NumGhouls": 4,
+          "ADAP": 0.4,
+          "PrismaticMaxHealthDamagePerSecond": 0.1,
+          "PrismaticMaxHealthHealPerSecond": 0.1
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Prodigy19": {
+    "name": "Prodigy",
+    "unique": false,
+    "description_template": "Your team gains @AllyBonusManaRegen@ Mana Regen. Prodigies gain more.<br><row>(@MinUnits@) @ProdigyBonusManaRegen@ %i:scaleManaRegen%</row><br><row>(@MinUnits@) @ProdigyBonusManaRegen@ %i:scaleManaRegen%</row><br><row>(@MinUnits@) @ProdigyBonusManaRegen@ %i:scaleManaRegen%</row><br><row>(@MinUnits@) @ProdigyBonusManaRegen@ %i:scaleManaRegen%; The lowest Health ally heals for @PercentDamageAllyHeal*100@% of damage dealt by Prodigies' abilties.</row>",
+    "effects": [
+      {
+        "maxUnits": 2,
+        "minUnits": 2,
+        "style": 1,
+        "variables": {
+          "AllyBonusManaRegen": 1,
+          "ProdigyBonusManaRegen": 2,
+          "PercentDamageAllyHeal": 0
+        }
+      },
+      {
+        "maxUnits": 3,
+        "minUnits": 3,
+        "style": 3,
+        "variables": {
+          "AllyBonusManaRegen": 1,
+          "ProdigyBonusManaRegen": 3,
+          "PercentDamageAllyHeal": 0
+        }
+      },
+      {
+        "maxUnits": 4,
+        "minUnits": 4,
+        "style": 3,
+        "variables": {
+          "AllyBonusManaRegen": 1,
+          "ProdigyBonusManaRegen": 5,
+          "PercentDamageAllyHeal": 0
+        }
+      },
+      {
+        "maxUnits": 25000,
+        "minUnits": 5,
+        "style": 5,
+        "variables": {
+          "AllyBonusManaRegen": 1,
+          "ProdigyBonusManaRegen": 6,
+          "PercentDamageAllyHeal": 0.1
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Rakan19_UniqueTrait": {
+    "name": "Boy Band",
+    "unique": true,
+    "description_template": "Rakan is accompanied by @NumClones@ placeable clones that have @CloneHealthMulitiplier*100@% of his max Health, deal @CloneDamageMultiplier*100@% damage, and copy his completed, Radiant, and Emblem items.<br><row>(@MinUnits@) </row>",
+    "effects": [
+      {
+        "maxUnits": 25000,
+        "minUnits": 1,
+        "style": 4,
+        "variables": {
+          "AutoAttackDamage": 65,
+          "NumFeathers": 8,
+          "APDamage": 125,
+          "NumRepeatsBase": 0,
+          "NumRepeatsPerKill": 0,
+          "KnockupDuration": 0.75,
+          "CloneHealthMulitiplier": 0.5,
+          "CloneDamageMultiplier": 0.3,
+          "NumClones": 2
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Rell19_UniqueTrait": {
+    "name": "Beat Master",
+    "unique": true,
+    "description_template": "At @Trait_PercentHealthTransform*100@% Health, Rell mounts up and fully heals over @Trait_ReviveTime@ seconds.<br><row>(@MinUnits@) </row>",
+    "effects": [
+      {
+        "maxUnits": 25000,
+        "minUnits": 1,
+        "style": 4,
+        "variables": {
+          "AutoAttackDamage": 50,
+          "PercentArmorMRSpeakerDamage": 0.8,
+          "ShieldDuration": 4,
+          "ShieldAmount": 650,
+          "SpeakerAttackSpeed": 0,
+          "SlamDamageMultOfConeDamage": 1.8,
+          "Trait_PercentHealthTransform": 0.5,
+          "Trait_ReviveTime": 1.5,
+          "Trait_MaxManaReduction": 45,
+          "Trait_LineDamagePercentArmorMR_Level1": 0.7,
+          "Trait_LineDamagePercentArmorMR_Level2": 1.05,
+          "Trait_LineDamagePercentArmorMR_Level3": 5,
+          "SlamSingleTargetDamageMultOfConeDamage": 1.2
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Renegade19": {
+    "name": "Renegade",
+    "unique": false,
+    "description_template": "Renegades gain Precision, Critical Strike Chance, and Critical Strike Damage.<br><row>(@MinUnits@) @CritChance*100@% %i:scaleCrit%, @CritDamage*100@%</row><br><row>(@MinUnits@) @CritChance*100@% %i:scaleCrit%, @CritDamage*100@%</row><br><row>(@MinUnits@) @CritChance*100@% %i:scaleCrit%, @CritDamage*100@%</row><br><row>(@MinUnits@) @CritChance*100@% %i:scaleCrit%, @CritDamage*100@% Additionally, Renegades gain @Durability*100@% Durability.</row>",
+    "effects": [
+      {
+        "maxUnits": 2,
+        "minUnits": 2,
+        "style": 1,
+        "variables": {
+          "CritChance": 0.15,
+          "CritDamage": 0.12,
+          "Durability": 0
+        }
+      },
+      {
+        "maxUnits": 3,
+        "minUnits": 3,
+        "style": 3,
+        "variables": {
+          "CritChance": 0.2,
+          "CritDamage": 0.16,
+          "Durability": 0
+        }
+      },
+      {
+        "maxUnits": 4,
+        "minUnits": 4,
+        "style": 3,
+        "variables": {
+          "CritChance": 0.25,
+          "CritDamage": 0.2,
+          "Durability": 0
+        }
+      },
+      {
+        "maxUnits": 25000,
+        "minUnits": 5,
+        "style": 5,
+        "variables": {
+          "CritChance": 0.35,
+          "CritDamage": 0.22,
+          "Durability": 0.1
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_RnB19": {
+    "name": "R&B",
+    "unique": false,
+    "description_template": "<row>(@MinUnits@) Your team takes @AbilityDamageBlocked*100@% less damage from Abilities.</row><br><row>(@MinUnits@) Your strongest Mel and Rell are soul-linked. @DamageRedirection*100@% of damage Mel takes is redirected to Rell. Rell heals for @MelGunblade*100@% of damage dealt by Mel.</row>",
+    "effects": [
+      {
+        "maxUnits": 1,
+        "minUnits": 1,
+        "style": 1,
+        "variables": {
+          "Level": 1,
+          "DamageRedirection": 0.7,
+          "AbilityDamageBlocked": 0.06,
+          "MelGunblade": 0.25
+        }
+      },
+      {
+        "maxUnits": 25000,
+        "minUnits": 2,
+        "style": 5,
+        "variables": {
+          "Level": 2,
+          "DamageRedirection": 0.7,
+          "AbilityDamageBlocked": 0.06,
+          "MelGunblade": 0.25
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Seraphine19_IndieTrait": {
+    "name": "Indie",
+    "unique": true,
+    "description_template": "After combat, Seraphine attracts new followers, granting you a random champion. <br> <br>When you 3-star a champion, she becomes a Rising Star, upgrading her Ability and granting you a special subscriber reward. <br><br>After 3-starring @RewardsForSecondUpgrade@ champions, she becomes a Superstar!<br><row>(@MinUnits@) </row>",
+    "effects": [
+      {
+        "maxUnits": 25000,
+        "minUnits": 1,
+        "style": 4,
+        "variables": {
+          "AutoAttackDamage": 30,
+          "ShieldAmount": 0,
+          "DamageAP": 550,
+          "HealRadius": 0,
+          "HealAmount": 0,
+          "ShieldDuration": 0,
+          "RewardsForFirstUpgrade": 1,
+          "PopularityPerFreeReroll": 1,
+          "PopularityPerPaidReroll": 2,
+          "RewardsForSecondUpgrade": 4,
+          "PopularityForReward": 20,
+          "HighNoteDamageAP": 45,
+          "ExtraNoteDamageAP": 20,
+          "RisingStarExtraNotes": 6
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Seraphine19_RisingStarTrait": {
+    "name": "Rising Star",
+    "unique": true,
+    "description_template": "After combat, Seraphine attracts new followers, granting you a random champion. <br> <br>When you 3-star a champion, she becomes a Rising Star, upgrading her Ability and granting you a special subscriber reward. <br><br>After 3-starring @RewardsForSecondUpgrade@ champions, she becomes a Superstar!<br><row>(@MinUnits@) </row>",
+    "effects": [
+      {
+        "maxUnits": 25000,
+        "minUnits": 1,
+        "style": 4,
+        "variables": {
+          "AutoAttackDamage": 30,
+          "ShieldAmount": 0,
+          "DamageAP": 550,
+          "HealRadius": 0,
+          "HealAmount": 0,
+          "ShieldDuration": 0,
+          "RewardsForFirstUpgrade": 1,
+          "PopularityPerFreeReroll": 1,
+          "PopularityPerPaidReroll": 2,
+          "RewardsForSecondUpgrade": 4,
+          "PopularityForReward": 20,
+          "HighNoteDamageAP": 45,
+          "ExtraNoteDamageAP": 20,
+          "RisingStarExtraNotes": 6
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Seraphine19_SuperstarTrait": {
+    "name": "Superstar",
+    "unique": true,
+    "description_template": "After combat, Seraphine attracts new followers, granting you a random champion. <br> <br>When you 3-star a champion, she becomes a Rising Star, upgrading her Ability and granting you a special subscriber reward. <br><br>After 3-starring @RewardsForSecondUpgrade@ champions, she becomes a Superstar!<br><row>(@MinUnits@) </row>",
+    "effects": [
+      {
+        "maxUnits": 25000,
+        "minUnits": 1,
+        "style": 4,
+        "variables": {
+          "AutoAttackDamage": 30,
+          "ShieldAmount": 0,
+          "DamageAP": 550,
+          "HealRadius": 0,
+          "HealAmount": 0,
+          "ShieldDuration": 0,
+          "RewardsForFirstUpgrade": 1,
+          "PopularityPerFreeReroll": 1,
+          "PopularityPerPaidReroll": 2,
+          "RewardsForSecondUpgrade": 4,
+          "PopularityForReward": 20,
+          "HighNoteDamageAP": 45,
+          "ExtraNoteDamageAP": 20,
+          "RisingStarExtraNotes": 6
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Sona19_UniqueTrait": {
+    "name": "Producer",
+    "unique": true,
+    "description_template": "When Sona is fielded, choose a band to feature, gaining their trait.<br><br>Sona converts all bonus Attack Damage and Attack Speed into Ability Power.<br><row>(@MinUnits@) </row>",
+    "effects": [
+      {
+        "maxUnits": 25000,
+        "minUnits": 1,
+        "style": 4,
+        "variables": {
+          "KDAPercentHealthPerMissile": 0.01,
+          "KDAFrequency": 4,
+          "KDAMultiplier": 1,
+          "PentakillScreamADAPBoost": 0.1,
+          "PentakillNumItems": 1,
+          "TrueDamageFrequency": 3,
+          "TrueDamageDamageDealtPerBling": 10000000000,
+          "TrueDamagePercentDamageRepeat": 0.2,
+          "IonicSparkPresentIncrease": 0.2,
+          "IonicSparkPostCombatConsumables": 1,
+          "HeartsteelGoldOnKill": 2,
+          "IonicSparkHealAmount": 300,
+          "IonicSparkHealFrequency": 4,
+          "IonicSparkNumUnits": 2,
+          "HeartsteelKillBuffer": 0.2,
+          "KDA_ManaRegen": 3,
+          "IonicSpark_AttackSpeed": 0.3,
+          "Heartsteel_ADAP": 15,
+          "Pentakill_Health": 200,
+          "TrueDamage_PercentTrueDamage": 0.1
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Swiftstriker19": {
+    "name": "Swiftstriker",
+    "unique": false,
+    "description_template": "Your team gains @TeamAS*100@% Attack Speed. <br><br>Swiftstrikers gain more every @Period@ seconds, up to @Stacks@ times.<br><row>(@MinUnits@) @SwiftieAS*100@% %i:scaleAS% per stack</row><br><row>(@MinUnits@) @SwiftieAS*100@% %i:scaleAS% per stack</row><br><row>(@MinUnits@) @SwiftieAS*100@% %i:scaleAS% per stack</row><br><row>(@MinUnits@) @SwiftieAS*100@% %i:scaleAS% per stack</row>",
+    "effects": [
+      {
+        "maxUnits": 2,
+        "minUnits": 2,
+        "style": 1,
+        "variables": {
+          "TeamAS": 0.1,
+          "SwiftieAS": 0.05,
+          "Period": 2,
+          "Stacks": 5
+        }
+      },
+      {
+        "maxUnits": 3,
+        "minUnits": 3,
+        "style": 3,
+        "variables": {
+          "TeamAS": 0.1,
+          "SwiftieAS": 0.08,
+          "Period": 2,
+          "Stacks": 5
+        }
+      },
+      {
+        "maxUnits": 4,
+        "minUnits": 4,
+        "style": 3,
+        "variables": {
+          "TeamAS": 0.1,
+          "SwiftieAS": 0.15,
+          "Period": 2,
+          "Stacks": 5
+        }
+      },
+      {
+        "maxUnits": 25000,
+        "minUnits": 5,
+        "style": 5,
+        "variables": {
+          "TeamAS": 0.1,
+          "SwiftieAS": 0.22,
+          "Period": 2,
+          "Stacks": 5
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Teemo19_UniqueTrait": {
+    "name": "Hype Man",
+    "unique": true,
+    "description_template": "Whenever a Hyperpop champion deals @DamageDealtPerHype@ damage or takes @DamageTakenPerHype@ damage, store an extra Hyperpop Hype.",
+    "effects": [
+      {
+        "maxUnits": 25000,
+        "minUnits": 1,
+        "style": 4,
+        "variables": {
+          "DamageDealtPerHype": 2500,
+          "DamageTakenPerHype": 2500
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Trickshot19": {
+    "name": "Trickshot",
+    "unique": false,
+    "description_template": "Trickshots' attacks and Abilities ricochet. Each ricochet deals a percentage of the previous bounce's damage.<br><row>(@MinUnits@) @NumRichochets@ richochet; @RichochetDamage*100@% of previous damage</row><br><row>(@MinUnits@) @NumRichochets@ richochet; @RichochetDamage*100@% of previous damage</row><br><row>(@MinUnits@) @NumRichochets@ richochets; @RichochetDamage*100@% of previous damage</row>",
+    "effects": [
+      {
+        "maxUnits": 2,
+        "minUnits": 2,
+        "style": 1,
+        "variables": {
+          "NumRichochets": 1,
+          "RichochetDamage": 0.22
+        }
+      },
+      {
+        "maxUnits": 3,
+        "minUnits": 3,
+        "style": 3,
+        "variables": {
+          "NumRichochets": 1,
+          "RichochetDamage": 0.3
+        }
+      },
+      {
+        "maxUnits": 25000,
+        "minUnits": 4,
+        "style": 5,
+        "variables": {
+          "NumRichochets": 2,
+          "RichochetDamage": 0.3
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_TrueDamage19": {
+    "name": "True Damage",
+    "unique": false,
+    "description_template": "While on the A-Side, earn Bling for winning player combat. On the B-Side, earn Bling for losing.<br><br>Every @RoundsBetweenCashouts@ rounds, choose to convert Bling into rewards or Keep Rising.<br><row>(@MinUnits@) <br>A-Side: Win<br>True Damage members deal @SideB_BonusTDPercent*100@% bonus true damage. Gain @SideB_BlingGainOnKill@ Bling on kill + @SideB_BlingGainOnWin@ if you win combat.</row><br><row>(@MinUnits@) @SideB_BonusTDPercent*100@% true damage. @SideB_BlingGainOnKill@ Bling on kill + @SideB_BlingGainOnWin@ if you win combat.</row><br><row>(@MinUnits@) @SideB_BonusTDPercent*100@% true damage. @SideB_BlingGainOnKill@ Bling on kill + @SideB_BlingGainOnWin@ if you win combat.<br><colorRadiant>Prismatic: KNOW MY NAME blasts from the record player! <br>True Damage members deal 99% bonus true damage and earn double the bling.</row><br><row>(@MinUnits@) <br>B-Side: Lose<br>After losing, gain @SideA_BlingGainOnLoss@ Bling + @SideA_RepGainOnLoss@ per consecutive loss on the B-Side. If you win, lose @SideA_BlingPercentLossOnWin*100@% of your Bling.</row><br><row>(@MinUnits@) Each round after combat, heal @SideA_HealEachRound@ player Health and gain @SideA_XPGainEachRound@ XP.</row><br><row>(@MinUnits@) Each round after combat, heal @SideA_HealEachRound@ player Health and gain @SideA_XPGainEachRound@ XP. <br><colorRadiant>Prismatic: GIANTS blasts from the record player! <br>True Damage members deal 99% bonus true damage and drop gold on kill.</row>",
+    "effects": [
+      {
+        "maxUnits": 4,
+        "minUnits": 3,
+        "style": 1,
+        "variables": {
+          "RoundsBetweenCashouts": 4,
+          "SideA_RepGainOnLoss": 4,
+          "SideA_BlingGainOnLoss": 20,
+          "SideA_HealEachRound": 0,
+          "SideA_XPGainEachRound": 0,
+          "SideB_BonusTDPercent": 0.18,
+          "SideB_BlingGainOnKill": 2,
+          "SideB_BlingGainOnWin": 15,
+          "SideB_ExecuteThreshold": 0,
+          "SideB_Omnivamp": 0,
+          "SideA_BlingPercentLossOnWin": 0.2
+        }
+      },
+      {
+        "maxUnits": 4,
+        "minUnits": 5,
+        "style": 5,
+        "variables": {
+          "RoundsBetweenCashouts": 4,
+          "SideA_RepGainOnLoss": 4,
+          "SideA_BlingGainOnLoss": 20,
+          "SideA_HealEachRound": 2,
+          "SideA_XPGainEachRound": 2,
+          "SideB_BonusTDPercent": 0.6700000166893005,
+          "SideB_BlingGainOnKill": 10,
+          "SideB_BlingGainOnWin": 30,
+          "SideB_ExecuteThreshold": 0,
+          "SideB_Omnivamp": 0,
+          "SideA_BlingPercentLossOnWin": 0.2
+        }
+      },
+      {
+        "maxUnits": 2,
+        "minUnits": 5,
+        "style": 6,
+        "variables": {
+          "RoundsBetweenCashouts": 4,
+          "SideA_RepGainOnLoss": 4,
+          "SideA_BlingGainOnLoss": 20,
+          "SideA_HealEachRound": 2,
+          "SideA_XPGainEachRound": 2,
+          "SideB_BonusTDPercent": 0.67,
+          "SideB_BlingGainOnKill": 10,
+          "SideB_BlingGainOnWin": 30,
+          "SideB_ExecuteThreshold": 0,
+          "SideB_Omnivamp": 0,
+          "SideA_BlingPercentLossOnWin": 0.2
+        }
+      },
+      {
+        "maxUnits": 4,
+        "minUnits": 3,
+        "style": 1,
+        "variables": {
+          "RoundsBetweenCashouts": 4,
+          "SideA_RepGainOnLoss": 4,
+          "SideA_BlingGainOnLoss": 20,
+          "SideA_HealEachRound": 2,
+          "SideA_XPGainEachRound": 2,
+          "SideB_BonusTDPercent": 0.30000001192092896,
+          "SideB_BlingGainOnKill": 4,
+          "SideB_BlingGainOnWin": 20,
+          "SideB_ExecuteThreshold": 0,
+          "SideB_Omnivamp": 0,
+          "SideA_BlingPercentLossOnWin": 0.2
+        }
+      },
+      {
+        "maxUnits": 4,
+        "minUnits": 5,
+        "style": 5,
+        "variables": {
+          "RoundsBetweenCashouts": 4,
+          "SideA_RepGainOnLoss": 4,
+          "SideA_BlingGainOnLoss": 20,
+          "SideA_HealEachRound": 2,
+          "SideA_XPGainEachRound": 2,
+          "SideB_BonusTDPercent": 0.67,
+          "SideB_BlingGainOnKill": 10,
+          "SideB_BlingGainOnWin": 30,
+          "SideB_ExecuteThreshold": 0,
+          "SideB_Omnivamp": 0,
+          "SideA_BlingPercentLossOnWin": 0.2
+        }
+      },
+      {
+        "maxUnits": 25000,
+        "minUnits": 5,
+        "style": 6,
+        "variables": {
+          "RoundsBetweenCashouts": 4,
+          "SideA_RepGainOnLoss": 4,
+          "SideA_BlingGainOnLoss": 20,
+          "SideA_HealEachRound": 2,
+          "SideA_XPGainEachRound": 2,
+          "SideB_BonusTDPercent": 0.67,
+          "SideB_BlingGainOnKill": 10,
+          "SideB_BlingGainOnWin": 30,
+          "SideB_ExecuteThreshold": 0,
+          "SideB_Omnivamp": 0,
+          "SideA_BlingPercentLossOnWin": 0.2
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_TwistedFate19_UniqueTrait": {
+    "name": "Tango",
+    "unique": true,
+    "description_template": "Twisted Fate marks the nearest ally as his Tango Partner. They ignite with passion, gaining @TraitAttackSpeed*100@% Attack Speed. Their damage @BurnPercent@% Burns and @WoundPercent@% Wounds enemies for @Duration@ seconds.<br><row>(@MinUnits@) </row>",
+    "effects": [
+      {
+        "maxUnits": 25000,
+        "minUnits": 1,
+        "style": 4,
+        "variables": {
+          "1MatchGold": 1,
+          "2MatchGold": 1,
+          "APDamage": 30,
+          "AttackSpeed": 1,
+          "AutoAttackDamage": 30,
+          "BurnPercent": 1,
+          "Duration": 3,
+          "LootChance": 0.1,
+          "ManaGrant": 8,
+          "PercentDamagePerCost": 0.18,
+          "PrimaryTargetDamage": 110,
+          "SecondaryOnHitEffectiveness": 0.3,
+          "TraitAttackSpeed": 0.15,
+          "UniqueTrait_MaxHealthDamage": 0.2,
+          "WoundPercent": 33,
+          "3Star5CostDamage": 100
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Virtuosos19": {
+    "name": "Classical",
+    "unique": false,
+    "description_template": "Classical champions Captivate enemies in unique ways. They gain Damage Amp, increased by @DAFromCaptivating*100@% every @SecondsPerDA@ seconds an enemy is Captivated.<br><row>(@MinUnits@) @VirtuosoDA*100@% %i:scaleDamageAmp%; the Captivated deal @CaptivateDamageReduction*100@% reduced damage.</row><br><row>(@MinUnits@) @VirtuosoDA*100@% %i:scaleDamageAmp%; the Captivated throw roses on death, healing a Classical champion for @VirtuosoHeal*100@% %i:scaleHealth%</row><br><row>(@MinUnits@) @VirtuosoDA*100@% %i:scaleDamageAmp%; the Captivated have a @PercentCaptivateToBench*100@% chance to join your bench on death.</row>",
+    "effects": [
+      {
+        "maxUnits": 3,
+        "minUnits": 2,
+        "style": 1,
+        "variables": {
+          "VirtuosoDA": 0.08,
+          "NumVirtuososToHeal": 0,
+          "PercentCaptivateToBench": 0,
+          "SecondsPerDA": 6,
+          "DATickCheckRate": 0.25,
+          "DAFromCaptivating": 0.01,
+          "CaptivateDamageReduction": 0.1,
+          "VirtuosoHeal": 0,
+          "BLPIncreasePerMiss": 0.03
+        }
+      },
+      {
+        "maxUnits": 5,
+        "minUnits": 4,
+        "style": 3,
+        "variables": {
+          "VirtuosoDA": 0.2,
+          "NumVirtuososToHeal": 1,
+          "PercentCaptivateToBench": 0,
+          "SecondsPerDA": 6,
+          "DATickCheckRate": 0.25,
+          "DAFromCaptivating": 0.01,
+          "CaptivateDamageReduction": 0.1,
+          "VirtuosoHeal": 0.1,
+          "BLPIncreasePerMiss": 0.03
+        }
+      },
+      {
+        "maxUnits": 25000,
+        "minUnits": 6,
+        "style": 5,
+        "variables": {
+          "VirtuosoDA": 0.35,
+          "NumVirtuososToHeal": 1,
+          "PercentCaptivateToBench": 0.15,
+          "SecondsPerDA": 6,
+          "DATickCheckRate": 0.25,
+          "DAFromCaptivating": 0.01,
+          "CaptivateDamageReduction": 0.1,
+          "VirtuosoHeal": 0.1,
+          "BLPIncreasePerMiss": 0.03
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  },
+  "DA_Zeri19_UniqueTrait": {
+    "name": "Goth",
+    "unique": true,
+    "description_template": "The first time your strongest Zeri damages an enemy each combat, vampiric bats steal @UniqueTraitADSteal*100@% Attack Damage from them, bringing it back to her.<br><row>(@MinUnits@) </row>",
+    "effects": [
+      {
+        "maxUnits": 25000,
+        "minUnits": 1,
+        "style": 4,
+        "variables": {
+          "AutoAttackDamage": 60,
+          "LaserDamageAP": 30,
+          "LaserDamageAD": 125,
+          "NumLasers": 6,
+          "BonusTankDamage": 0,
+          "BonusFighterDamage": 0,
+          "UniqueTraitHealthThreshold": 0,
+          "ArmorPen": 0.35,
+          "UniqueTraitADSteal": 0.08,
+          "SimulateAutoEveryXLasers": 2
+        }
+      }
+    ],
+    "innate_sets": [],
+    "status": "pending_implementation_and_client_verification"
+  }
+}

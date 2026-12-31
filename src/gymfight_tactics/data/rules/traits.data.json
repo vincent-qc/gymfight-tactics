@@ -1,0 +1,1204 @@
+{
+  "DA_Akali_TrueDamage19_UniqueTrait": {
+    "id": "DA_Akali_TrueDamage19_UniqueTrait",
+    "name": "Freestyle",
+    "source_id": "DA_Akali_TrueDamage19_UniqueTrait",
+    "category": "origin",
+    "description": "",
+    "bonuses": [
+      {
+        "effect": "Akali gains a different passive on each side of the True Damage record. A-Side prints gold. B-Side restores player health.",
+        "max": null,
+        "needed": 1,
+        "style": 3
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Alistar19_UniqueTrait": {
+    "id": "DA_Alistar19_UniqueTrait",
+    "name": "Country",
+    "source_id": "DA_Alistar19_UniqueTrait",
+    "category": "origin",
+    "description": "",
+    "bonuses": [
+      {
+        "effect": "Combat start: If your strongest Alistar has over <bright>450</bright> bonus Health, he gains <bright>15%</bright> Durability.<br><br><Rules>Current:</Rules> <rules>?</rules> <Rules>Bonus</Rules> %i:scaleHealth%",
+        "max": null,
+        "needed": 1,
+        "style": 3
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Amumu19_UniqueTrait": {
+    "id": "DA_Amumu19_UniqueTrait",
+    "name": "Emo",
+    "source_id": "DA_Amumu19_UniqueTrait",
+    "category": "origin",
+    "description": "",
+    "bonuses": [
+      {
+        "effect": "Amumu gains <bright>25</bright>/<bright>40</bright>/<bright>55</bright> Armor and Magic Resist if he starts combat with no adjacent allies.",
+        "max": null,
+        "needed": 1,
+        "style": 3
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Arcanist19": {
+    "id": "DA_Arcanist19",
+    "name": "Arcanist",
+    "source_id": "DA_Arcanist19",
+    "category": "class",
+    "description": "Your team gains Ability Power, Arcanists gain more.",
+    "bonuses": [
+      {
+        "effect": "<bright> %i:scaleAP%12%</bright>, <bright> %i:scaleAP%25%</bright> for Arcanists",
+        "max": 3,
+        "needed": 2,
+        "style": 1
+      },
+      {
+        "effect": "<bright> %i:scaleAP%18%</bright>, <bright> %i:scaleAP%50%</bright> for Arcanists",
+        "max": 5,
+        "needed": 4,
+        "style": 2
+      },
+      {
+        "effect": "<bright> %i:scaleAP%30%</bright>, <bright> %i:scaleAP%75%</bright> for Arcanists",
+        "max": null,
+        "needed": 6,
+        "style": 4
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_BaronNashor19_UniqueTrait": {
+    "id": "DA_BaronNashor19_UniqueTrait",
+    "name": "One Monster Band",
+    "source_id": "DA_BaronNashor19_UniqueTrait",
+    "category": "origin",
+    "description": "",
+    "bonuses": [
+      {
+        "effect": "Baron Nashor takes up 2 team slots and is unstoppable. <br><br>After the first time Baron Nashor casts, he envelops the board in song, stealing <bright>5%</bright> Attack Damage, Ability Power, Attack Speed, and Critical Strike Chance from all enemies.",
+        "max": null,
+        "needed": 1,
+        "style": 3
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Bodyguard19": {
+    "id": "DA_Bodyguard19",
+    "name": "Bodyguard",
+    "source_id": "DA_Bodyguard19",
+    "category": "class",
+    "description": "While at least one Bodyguard is alive, your team gains <bright>15</bright> Armor and Magic Resist. Bodyguards gain more.",
+    "bonuses": [
+      {
+        "effect": "<bright> %i:scaleArmor%%i:scaleMR%22</bright>",
+        "max": 3,
+        "needed": 2,
+        "style": 1
+      },
+      {
+        "effect": "<bright> %i:scaleArmor%%i:scaleMR%55</bright>",
+        "max": 5,
+        "needed": 4,
+        "style": 2
+      },
+      {
+        "effect": "<bright> %i:scaleArmor%%i:scaleMR%105</bright>",
+        "max": null,
+        "needed": 6,
+        "style": 4
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Choreographer19": {
+    "id": "DA_Choreographer19",
+    "name": "Choreographer",
+    "source_id": "DA_Choreographer19",
+    "category": "class",
+    "description": "Allies who start in the front 2 rows gain Shield. All other allies gain Damage Amp. Choreographers gain double.",
+    "bonuses": [
+      {
+        "effect": "<bright>150</bright> Shield; <bright> %i:scaleDA%6%</bright>",
+        "max": 2,
+        "needed": 2,
+        "style": 1
+      },
+      {
+        "effect": "<bright>225</bright> Shield; <bright> %i:scaleDA%9%</bright>",
+        "max": 3,
+        "needed": 3,
+        "style": 2
+      },
+      {
+        "effect": "<bright>375</bright> Shield; <bright> %i:scaleDA%13%</bright>",
+        "max": 4,
+        "needed": 4,
+        "style": 2
+      },
+      {
+        "effect": "<bright>550</bright> Shield; <bright> %i:scaleDA%18%</bright>",
+        "max": null,
+        "needed": 5,
+        "style": 4
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Collab19": {
+    "id": "DA_Collab19",
+    "name": "Collab",
+    "source_id": "DA_Collab19",
+    "category": "class",
+    "description": "Collab champions become inspired after taking or dealing damage <bright>8</bright> times, gaining Attack Damage and Ability Power.<br><br>Every <bright>7</bright> inspirations during player combat, gain copies of Collab champions. (?/<bright>7</bright>)<br><br><rules>Each game a different set of champions gain the Collab trait!</rules>",
+    "bonuses": [
+      {
+        "effect": "<bright> %i:scaleAD%%i:scaleAP%12%</bright>",
+        "max": 4,
+        "needed": 3,
+        "style": 1
+      },
+      {
+        "effect": "<bright> %i:scaleAD%%i:scaleAP%22%</bright>",
+        "max": null,
+        "needed": 5,
+        "style": 4
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_DemonVision19": {
+    "id": "DA_DemonVision19",
+    "name": "Rock",
+    "source_id": "DA_DemonVision19",
+    "category": "origin",
+    "description": "<rules>The Infernal Idol grows stronger based on the star level of your Rock champions.</rules>",
+    "bonuses": [
+      {
+        "effect": "Summon the Infernal Idol.",
+        "max": 3,
+        "needed": 3,
+        "style": 1
+      },
+      {
+        "effect": "He heals for <bright>10%</bright> of damage dealt by Rock champions.",
+        "max": 4,
+        "needed": 4,
+        "style": 2
+      },
+      {
+        "effect": "On cast, he fires a massive blast through the most enemies!",
+        "max": 6,
+        "needed": 5,
+        "style": 2
+      },
+      {
+        "effect": "Every <bright>3</bright> seconds he lives, <bright>2</bright> bolts blast nearby enemies, repeating <bright>18%</bright> of damage dealt by Rock champions as magic damage.",
+        "max": null,
+        "needed": 7,
+        "style": 4
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_DrMundo19_UniqueTrait": {
+    "id": "DA_DrMundo19_UniqueTrait",
+    "name": "Record Mogul",
+    "source_id": "DA_DrMundo19_UniqueTrait",
+    "category": "origin",
+    "description": "",
+    "bonuses": [
+      {
+        "effect": "Gain a Record Contract now and every <bright>4</bright> rounds. Contracted champions gain <bright>5%</bright> Damage Amp and their kills grant Dr. Mundo <bright>25</bright> permanent Health. <br><br><rules>Total Health:</rules> <rules>25</rules><rules></rules><br><rules>Next Contract:</rules> <rules>?</rules><rules>/</rules><rules>4</rules><br><br><Rules>The Record Contract is returned when the Recording Artist is sold or benched.</Rules>",
+        "max": null,
+        "needed": 1,
+        "style": 3
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_EDM19": {
+    "id": "DA_EDM19",
+    "name": "EDM",
+    "source_id": "DA_EDM19",
+    "category": "origin",
+    "description": "",
+    "bonuses": [
+      {
+        "effect": "EDM Abilities become harder, better, faster, and stronger.",
+        "max": null,
+        "needed": 2,
+        "style": 4
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Encore19": {
+    "id": "DA_Encore19",
+    "name": "Encore",
+    "source_id": "DA_Encore19",
+    "category": "class",
+    "description": "When Encore champions fire projectiles with their Abilities, they fire an extra one with reduced effectiveness.",
+    "bonuses": [
+      {
+        "effect": "<bright>25%</bright> effectiveness",
+        "max": 3,
+        "needed": 2,
+        "style": 1
+      },
+      {
+        "effect": "<bright>50%</bright> effectiveness",
+        "max": null,
+        "needed": 4,
+        "style": 4
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Frontman19": {
+    "id": "DA_Frontman19",
+    "name": "Frontman",
+    "source_id": "DA_Frontman19",
+    "category": "class",
+    "description": "Your team gains <bright>100</bright> Health. Frontmen gain more, which increases after the first time they cast.",
+    "bonuses": [
+      {
+        "effect": "<bright> %i:scaleHealth%15%</bright>, increased to <bright> %i:scaleHealth%25%</bright>",
+        "max": 3,
+        "needed": 2,
+        "style": 1
+      },
+      {
+        "effect": "<bright> %i:scaleHealth%22%</bright>, increased to <bright> %i:scaleHealth%40%</bright>",
+        "max": 5,
+        "needed": 4,
+        "style": 2
+      },
+      {
+        "effect": "<bright> %i:scaleHealth%35%</bright>, increased to <bright> %i:scaleHealth%60%</bright>",
+        "max": null,
+        "needed": 6,
+        "style": 4
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Garen19_UniqueTrait": {
+    "id": "DA_Garen19_UniqueTrait",
+    "name": "Synthwave",
+    "source_id": "DA_Garen19_UniqueTrait",
+    "category": "origin",
+    "description": "",
+    "bonuses": [
+      {
+        "effect": "At <bright>35%</bright> Health, gain Shield for <bright>4</bright> seconds equal to <bright>40%</bright> of Healing and Shielding received this combat.",
+        "max": null,
+        "needed": 1,
+        "style": 3
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_GlitterBomb19": {
+    "id": "DA_GlitterBomb19",
+    "name": "Hyperpop",
+    "source_id": "DA_GlitterBomb19",
+    "category": "origin",
+    "description": "Hyperpop champions gain Health and Attack Speed. After player combat, they generate <bright>3</bright>/<bright>6</bright>/<bright>12</bright>/<bright>40</bright> Hype based on their star level + <bright>1</bright> Hype per takedown.<br><br>Each time you hit a new Hype Level, gain special rewards! At higher trait tiers, gain more Hype!",
+    "bonuses": [
+      {
+        "effect": "<bright> %i:scaleHealth%100</bright>, <bright> %i:scaleAS%10%</bright>",
+        "max": 2,
+        "needed": 2,
+        "style": 1
+      },
+      {
+        "effect": "<bright> %i:scaleHealth%150</bright>, <bright> %i:scaleAS%15%</bright>, <bright>1.5</bright>x Hype",
+        "max": 3,
+        "needed": 3,
+        "style": 2
+      },
+      {
+        "effect": "<bright> %i:scaleHealth%200</bright>, <bright> %i:scaleAS%20%</bright>, <bright>2.5</bright>x Hype",
+        "max": 4,
+        "needed": 4,
+        "style": 2
+      },
+      {
+        "effect": "<bright> %i:scaleHealth%350</bright>, <bright> %i:scaleAS%33%</bright>, <bright>3</bright>x Hype",
+        "max": null,
+        "needed": 5,
+        "style": 4
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Gwen19_UniqueTrait": {
+    "id": "DA_Gwen19_UniqueTrait",
+    "name": "Melodic Heart",
+    "source_id": "DA_Gwen19_UniqueTrait",
+    "category": "origin",
+    "description": "",
+    "bonuses": [
+      {
+        "effect": "For the first <bright>12</bright> seconds of combat, your strongest Gwen is surrounded by Mist and cannot be targeted by attacks. Allies gain <bright>10%</bright> Durability while within the Mist.",
+        "max": null,
+        "needed": 1,
+        "style": 3
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Heartsteel19": {
+    "id": "DA_Heartsteel19",
+    "name": "Heartsteel",
+    "source_id": "DA_Heartsteel19",
+    "category": "origin",
+    "description": "<TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.SettActive\" activeStyle=\"TooltipBody\" inactiveStyle=\"dim\">Sett: %i:scaleHealth%75</TFTConditionalStyle><br><TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.KaynActive\" activeStyle=\"TooltipBody\" inactiveStyle=\"dim\">Kayn: %i:scaleAD%7%</TFTConditionalStyle><br><TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.EzrealActive\" activeStyle=\"TooltipBody\" inactiveStyle=\"dim\">Ezreal: %i:scaleCrit%10%</TFTConditionalStyle><br><TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.KSanteActive\" activeStyle=\"TooltipBody\" inactiveStyle=\"dim\">K'Sante: %i:scaleArmor%%i:scaleMR%8</TFTConditionalStyle><br><TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.AluneActive\" activeStyle=\"TooltipBody\" inactiveStyle=\"dim\">Alune: %i:scaleAP%7%</TFTConditionalStyle><br><TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.YoneActive\" activeStyle=\"TooltipBody\" inactiveStyle=\"dim\">Yone: %i:scaleSV%5%</TFTConditionalStyle><br><TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.ApheliosActive\" activeStyle=\"TooltipBody\" inactiveStyle=\"dim\">Aphelios: %i:scaleAS%6%</TFTConditionalStyle><br><TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.EmblemActive\" activeStyle=\"TooltipBody\" inactiveStyle=\"dim\">Emblem: %i:scaleDR%3%</TFTConditionalStyle><br><TFTConditionalStyle tag=\"Set19.Trait.Heartsteel.SonaActive\" activeStyle=\"TooltipBody\" inactiveStyle=\"dim\">Sona: 5% increased Healing/Shielding</TFTConditionalStyle>",
+    "bonuses": [
+      {
+        "effect": "Heartsteel members grant your team bonuses.",
+        "max": 2,
+        "needed": 1,
+        "style": 1
+      },
+      {
+        "effect": "Choose a Bias, empowering their Ability.",
+        "max": 4,
+        "needed": 3,
+        "style": 2
+      },
+      {
+        "effect": "Choose a 2nd Bias.",
+        "max": 6,
+        "needed": 5,
+        "style": 2
+      },
+      {
+        "effect": "Heartsteel champions gain an additional <bright>120%</bright> of active Heartsteel bonuses.",
+        "max": null,
+        "needed": 7,
+        "style": 4
+      },
+      {
+        "effect": "Heartsteel champions gain an additional <bright>120%</bright> of active Heartsteel bonuses.<br><colorRadiant>Prismatic:</colorRadiant> Buckle up—HEARTSTEEL IS BACK!",
+        "max": null,
+        "needed": 7,
+        "style": 5
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Heavenscale19": {
+    "id": "DA_Heavenscale19",
+    "name": "Gu Feng",
+    "source_id": "DA_Heavenscale19",
+    "category": "origin",
+    "description": "Gu Feng champions gain stats, scaling with your player level.",
+    "bonuses": [
+      {
+        "effect": "<bright>2</bright>% %i:scaleAD% %i:scaleAP% and <bright>2</bright> %i:scaleArmor% %i:scaleMR% per level.",
+        "max": 2,
+        "needed": 2,
+        "style": 1
+      },
+      {
+        "effect": "and <bright>2%</bright> %i:scaleHealth% per level.",
+        "max": 3,
+        "needed": 3,
+        "style": 2
+      },
+      {
+        "effect": "Choose between two Scrolls that can be equipped by Gu Feng champions. One of the Scrolls opens a <colorStatReduced>dangerous</colorStatReduced> path to Level 11.",
+        "max": null,
+        "needed": 4,
+        "style": 4
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Hitmaker19": {
+    "id": "DA_Hitmaker19",
+    "name": "Hitmaker",
+    "source_id": "DA_Hitmaker19",
+    "category": "class",
+    "description": "Hitmakers gain <bright>12%</bright> Attack Damage. The Hitmakers with the most items become Big Shots, gaining even more Attack Damage.",
+    "bonuses": [
+      {
+        "effect": "<bright>1</bright> Big Shot, <bright> %i:scaleAD%20%</bright>",
+        "max": 3,
+        "needed": 2,
+        "style": 1
+      },
+      {
+        "effect": "<bright>2</bright> Big Shots, <bright> %i:scaleAD%40%</bright>",
+        "max": null,
+        "needed": 4,
+        "style": 4
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Illbeats19": {
+    "id": "DA_Illbeats19",
+    "name": "Illbeats",
+    "source_id": "DA_Illbeats19",
+    "category": "origin",
+    "description": "Open the Illbeats Mixer to allocate Decibels. Illbeats champions receive different stats based on your mix. Your team gains <bright>50%</bright> of the mix.",
+    "bonuses": [
+      {
+        "effect": "<bright>10</bright> Decibels",
+        "max": 2,
+        "needed": 2,
+        "style": 1
+      },
+      {
+        "effect": "<bright>16</bright> Decibels",
+        "max": 3,
+        "needed": 3,
+        "style": 2
+      },
+      {
+        "effect": "<bright>18</bright> Decibels. The mix is <bright>50%</bright> stronger.",
+        "max": null,
+        "needed": 4,
+        "style": 4
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_IonicSpark19": {
+    "id": "DA_IonicSpark19",
+    "name": "Ionic Spark",
+    "source_id": "DA_IonicSpark19",
+    "category": "origin",
+    "description": "Fans cheer on Ionic Spark members with gifts every <bright>4</bright> seconds. Ionic Spark members gain Health.<br><br><TFTConditionalStyle attributeId=\"TFTLevelAttributes.Level\" value=\"3, 4, 5\" activeStyle=\"rules\" inactiveStyle=\"hide\">Next Delivery: 0 player combat<TFTConditionalStyle attributeId=\"TFTCalculationAttributes.GenericCalc2\" value=\"1\" activeStyle=\"hide\">s</TFTConditionalStyle></TFTConditionalStyle>",
+    "bonuses": [
+      {
+        "effect": "<bright> %i:scaleHealth%100</bright>; Letters that restore <bright>2%</bright> Health and grant <bright> %i:scaleAS%7%</bright>",
+        "max": 4,
+        "needed": 3,
+        "style": 1
+      },
+      {
+        "effect": "<bright> %i:scaleHealth%225</bright>; Personalized gifts that grant <bright> %i:scaleAD%25%</bright> or <bright> %i:scaleAP%25%</bright>",
+        "max": 6,
+        "needed": 5,
+        "style": 2
+      },
+      {
+        "effect": "<bright> %i:scaleHealth%400</bright>; Every <bright>2</bright> player combats, gain gold and a consumable!",
+        "max": 9,
+        "needed": 7,
+        "style": 4
+      },
+      {
+        "effect": "Fans rush the stage!",
+        "max": null,
+        "needed": 10,
+        "style": 5
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Janna19_UniqueTrait": {
+    "id": "DA_Janna19_UniqueTrait",
+    "name": "Windblessed",
+    "source_id": "DA_Janna19_UniqueTrait",
+    "category": "origin",
+    "description": "",
+    "bonuses": [
+      {
+        "effect": "Combat Start: Your strongest Janna releases a tornado that travels forward, knocking up enemies in its path for <bright>1.25</bright>/<bright>1.75</bright>/<bright>99</bright> seconds.",
+        "max": null,
+        "needed": 1,
+        "style": 3
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Jazz19": {
+    "id": "DA_Jazz19",
+    "name": "Jazz",
+    "source_id": "DA_Jazz19",
+    "category": "origin",
+    "description": "For each active trait (except uniques), your team gains bonus Health and Damage Amp.",
+    "bonuses": [
+      {
+        "effect": "<bright>1%</bright> %i:scaleHealth%, <bright>1%</bright> %i:scaleDA%",
+        "max": 2,
+        "needed": 2,
+        "style": 1
+      },
+      {
+        "effect": "<bright>1.5%</bright> %i:scaleHealth%, <bright>1.5%</bright> %i:scaleDA%",
+        "max": 3,
+        "needed": 3,
+        "style": 2
+      },
+      {
+        "effect": "<bright>2%</bright> %i:scaleHealth%, <bright>1.75%</bright> %i:scaleDA%",
+        "max": null,
+        "needed": 4,
+        "style": 4
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Juggernaut19": {
+    "id": "DA_Juggernaut19",
+    "name": "Juggernaut",
+    "source_id": "DA_Juggernaut19",
+    "category": "class",
+    "description": "Juggernauts gain Durability, increasing based on their missing Health.",
+    "bonuses": [
+      {
+        "effect": "<bright> %i:scaleDR%18%</bright> to <bright> %i:scaleDR%25%</bright>",
+        "max": 3,
+        "needed": 2,
+        "style": 1
+      },
+      {
+        "effect": "<bright> %i:scaleDR%28%</bright> to <bright> %i:scaleDR%35%</bright>",
+        "max": 5,
+        "needed": 4,
+        "style": 2
+      },
+      {
+        "effect": "<bright> %i:scaleDR%35%</bright> to <bright> %i:scaleDR%48%</bright>",
+        "max": null,
+        "needed": 6,
+        "style": 4
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_KDA19": {
+    "id": "DA_KDA19",
+    "name": "K/DA",
+    "source_id": "DA_KDA19",
+    "category": "origin",
+    "description": "K/DA champions release new songs based on their total star level. At combat start and after <bright>8</bright> seconds, they gain power for each of their songs.",
+    "bonuses": [
+      {
+        "effect": "POP/STARS: Abilities cost <bright>8%</bright> less Mana.",
+        "max": 4,
+        "needed": 3,
+        "style": 1
+      },
+      {
+        "effect": "DRUM GO DUM: <bright>12%</bright> %i:scaleHealth% Shield for <bright>8</bright> seconds.",
+        "max": 6,
+        "needed": 5,
+        "style": 2
+      },
+      {
+        "effect": "VILLAIN: <bright>45%</bright> %i:scaleAS% that decays over <bright>8</bright> seconds.",
+        "max": 9,
+        "needed": 7,
+        "style": 2
+      },
+      {
+        "effect": "I'LL SHOW YOU: Boost all previous effects by <bright>1.25</bright>.",
+        "max": 12,
+        "needed": 10,
+        "style": 2
+      },
+      {
+        "effect": "WATCH ME: Stun all enemies for <bright>0.8</bright> second.",
+        "max": 14,
+        "needed": 13,
+        "style": 2
+      },
+      {
+        "effect": "FIRESTARTER: Enemies take <bright>8%</bright> max Health magic damage over <bright>8</bright> seconds.",
+        "max": 20,
+        "needed": 15,
+        "style": 4
+      },
+      {
+        "effect": "GIRLS: K/DA members ascend to 4-star.",
+        "max": null,
+        "needed": 21,
+        "style": 5
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Malzahar19_UniqueTrait": {
+    "id": "DA_Malzahar19_UniqueTrait",
+    "name": "Composer",
+    "source_id": "DA_Malzahar19_UniqueTrait",
+    "category": "origin",
+    "description": "",
+    "bonuses": [
+      {
+        "effect": "Mystical Instruments can appear in your Shop. There is one of each rarity. <br><br>For each one you have, your team gains <bright>3%</bright> Ability Power. Malzahar gains double.<br><br>If he has dealt <bright>60000</bright> damage and you have all 5 instruments, Malzahar writes his masterpiece, unlocking Baron Nashor.",
+        "max": null,
+        "needed": 1,
+        "style": 3
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Manager19": {
+    "id": "DA_Manager19",
+    "name": "Manager",
+    "source_id": "DA_Manager19",
+    "category": "class",
+    "description": "Gain a spotlight hex. The ally standing in it gains bonuses at combat start and every <bright>5</bright> seconds.",
+    "bonuses": [
+      {
+        "effect": "<bright> %i:scaleAD%%i:scaleAP%6%</bright>",
+        "max": 2,
+        "needed": 2,
+        "style": 1
+      },
+      {
+        "effect": "AND <bright>8</bright> Mana",
+        "max": 3,
+        "needed": 3,
+        "style": 4
+      },
+      {
+        "effect": "AND they drop <bright>1</bright> Gold!<TFTConditionalStyle attributeId=\"TFTTraitAttributes.Stack\" value=\"0\" activeStyle=\"hide\" inactiveStyle=\"Rules\"> (Total: ?)</TFTConditionalStyle>",
+        "max": null,
+        "needed": 4,
+        "style": 4
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_MissFortune19_UniqueTrait": {
+    "id": "DA_MissFortune19_UniqueTrait",
+    "name": "8-Bit",
+    "source_id": "DA_MissFortune19_UniqueTrait",
+    "category": "origin",
+    "description": "",
+    "bonuses": [
+      {
+        "effect": "Keep score of your team's damage dealt, with Miss Fortune’s damage contributing triple. When you beat a high score, get a prize.<br><br>Current Score: ?<br><br><br><colorStat>High Scores:</colorStat><br> <bright>50000</bright><br> <bright>80000</bright><br> <bright>125000</bright><br> <bright>175000</bright><br> <bright>275000</bright><br> <bright>500000</bright><br> <bright>700000</bright><br> <bright>1000000</bright>",
+        "max": null,
+        "needed": 1,
+        "style": 3
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Mosher19": {
+    "id": "DA_Mosher19",
+    "name": "Slayer",
+    "source_id": "DA_Mosher19",
+    "category": "class",
+    "description": "Slayers gain Attack Speed and Omnivamp, which increases up to <bright>100%</bright>, based on their missing Health.",
+    "bonuses": [
+      {
+        "effect": "<bright> %i:scaleAS%20%</bright>, <bright> %i:scaleSV%8%</bright>",
+        "max": 3,
+        "needed": 2,
+        "style": 1
+      },
+      {
+        "effect": "<bright> %i:scaleAS%35%</bright>, <bright> %i:scaleSV%10%</bright>",
+        "max": 5,
+        "needed": 4,
+        "style": 2
+      },
+      {
+        "effect": "<bright> %i:scaleAS%55%</bright>, <bright> %i:scaleSV%12%</bright>",
+        "max": null,
+        "needed": 6,
+        "style": 4
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_MysticInstrument19": {
+    "id": "DA_MysticInstrument19",
+    "name": "Mystical Instrument",
+    "source_id": "DA_MysticInstrument19",
+    "category": "class",
+    "description": "",
+    "bonuses": [
+      {
+        "effect": "Collect all five Mystical instruments to write Malzahar’s masterpiece and unlock Baron Nashor! <br><br>Cannot be fielded in combat.",
+        "max": null,
+        "needed": 0,
+        "style": 1
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Nidalee19_UniqueTrait": {
+    "id": "DA_Nidalee19_UniqueTrait",
+    "name": "Mariachi",
+    "source_id": "DA_Nidalee19_UniqueTrait",
+    "category": "origin",
+    "description": "",
+    "bonuses": [
+      {
+        "effect": "When Nidalee casts her Ability while above <bright>75%</bright> Health, she transforms into Cougar Form and casts Pounce Party. Otherwise, she casts Dance of Life. <br><br>Whenever she drops below <bright>50%</bright> Health, she leaps away and transforms back to Human form.",
+        "max": null,
+        "needed": 1,
+        "style": 3
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Nunu19_UniqueTrait": {
+    "id": "DA_Nunu19_UniqueTrait",
+    "name": "Disco",
+    "source_id": "DA_Nunu19_UniqueTrait",
+    "category": "origin",
+    "description": "",
+    "bonuses": [
+      {
+        "effect": "Your team heals for <bright>0.8%</bright> max Health per second. <br><br>Enter Disco Fever after casting <bright>6</bright> times, granting your team <bright>125%</bright> Attack Speed.",
+        "max": null,
+        "needed": 1,
+        "style": 3
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_OceanSong19": {
+    "id": "DA_OceanSong19",
+    "name": "Beach Pop",
+    "source_id": "DA_OceanSong19",
+    "category": "origin",
+    "description": "Gain placeable instruments that empower adjacent allies. Empowered allies regenerate <bright>2%</bright> Health every <bright>3</bright> seconds.<br><br>Empowered Beach Pop champions gain Attack Speed and also regenerate Mana every <bright>3</bright> seconds.",
+    "bonuses": [
+      {
+        "effect": "1 Instrument; <bright> %i:scaleAS%25%</bright>, <bright> %i:scaleMana%5</bright>",
+        "max": 4,
+        "needed": 3,
+        "style": 1
+      },
+      {
+        "effect": "2 Instruments; <bright> %i:scaleAS%45%</bright>, <bright> %i:scaleMana%9</bright>",
+        "max": 6,
+        "needed": 5,
+        "style": 2
+      },
+      {
+        "effect": "AND every <bright>10</bright> seconds, an ocean breeze heals Beach Pop champions for <bright> %i:scaleHealth%20%</bright> and grants them <bright> %i:scaleMana%30</bright>",
+        "max": null,
+        "needed": 7,
+        "style": 4
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Pentakill19": {
+    "id": "DA_Pentakill19",
+    "name": "Pentakill",
+    "source_id": "DA_Pentakill19",
+    "category": "origin",
+    "description": "Pentakill members gain Attack Damage and Ability Power. <br><br>The first few enemies to drop below <bright>10%</bright> Health are executed and summon an allied ghoul in their place.",
+    "bonuses": [
+      {
+        "effect": "<bright>15%</bright> %i:scaleAD% %i:scaleAP%, <bright>2</bright> enemies",
+        "max": 4,
+        "needed": 3,
+        "style": 1
+      },
+      {
+        "effect": "<bright>35%</bright> %i:scaleAD% %i:scaleAP%, <bright>3</bright> enemies",
+        "max": 6,
+        "needed": 5,
+        "style": 2
+      },
+      {
+        "effect": "<bright>40%</bright> %i:scaleAD% %i:scaleAP%, <bright>4</bright> enemies. The first enemy to die summons the Iron Maiden instead.",
+        "max": null,
+        "needed": 7,
+        "style": 4
+      },
+      {
+        "effect": "<bright>40%</bright> %i:scaleAD% %i:scaleAP%. MOSH PIT!!!!!!!",
+        "max": null,
+        "needed": 7,
+        "style": 5
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Prodigy19": {
+    "id": "DA_Prodigy19",
+    "name": "Prodigy",
+    "source_id": "DA_Prodigy19",
+    "category": "class",
+    "description": "Your team gains <bright>1</bright> Mana Regen. Prodigies gain more.",
+    "bonuses": [
+      {
+        "effect": "<bright> %i:TFTManaRegen%2</bright>",
+        "max": 2,
+        "needed": 2,
+        "style": 1
+      },
+      {
+        "effect": "<bright> %i:TFTManaRegen%3</bright>",
+        "max": 3,
+        "needed": 3,
+        "style": 2
+      },
+      {
+        "effect": "<bright> %i:TFTManaRegen%5</bright>",
+        "max": 4,
+        "needed": 4,
+        "style": 2
+      },
+      {
+        "effect": "<bright> %i:TFTManaRegen%6</bright>; The lowest Health ally heals for <bright>10%</bright> of damage dealt by Prodigies' abilties.",
+        "max": null,
+        "needed": 5,
+        "style": 4
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Rakan19_UniqueTrait": {
+    "id": "DA_Rakan19_UniqueTrait",
+    "name": "Boy Band",
+    "source_id": "DA_Rakan19_UniqueTrait",
+    "category": "origin",
+    "description": "",
+    "bonuses": [
+      {
+        "effect": "Rakan is accompanied by <bright>2</bright> placeable clones that have <bright>50%</bright> of his max Health, deal <bright>30%</bright> damage, and copy his completed, Radiant, and Emblem items.",
+        "max": null,
+        "needed": 1,
+        "style": 3
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Rell19_UniqueTrait": {
+    "id": "DA_Rell19_UniqueTrait",
+    "name": "Beat Master",
+    "source_id": "DA_Rell19_UniqueTrait",
+    "category": "origin",
+    "description": "",
+    "bonuses": [
+      {
+        "effect": "At <bright>50%</bright> Health, Rell mounts up and fully heals over <bright>1.5</bright> seconds.<br><br>While mounted, her max Mana is reduced by <bright>45</bright> and every 3rd attack deals 70/105/<bright>500%</bright> of her total Armor and Magic Resist as magic damage in a line.",
+        "max": null,
+        "needed": 1,
+        "style": 3
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Renegade19": {
+    "id": "DA_Renegade19",
+    "name": "Renegade",
+    "source_id": "DA_Renegade19",
+    "category": "class",
+    "description": "Renegades gain <Keyword>Precision</Keyword>, Critical Strike Chance, and Critical Strike Damage.",
+    "bonuses": [
+      {
+        "effect": "<bright> %i:scaleCrit%15%</bright>, <bright> %i:scaleCritMult%12%</bright>",
+        "max": 2,
+        "needed": 2,
+        "style": 1
+      },
+      {
+        "effect": "<bright> %i:scaleCrit%20%</bright>, <bright> %i:scaleCritMult%16%</bright>",
+        "max": 3,
+        "needed": 3,
+        "style": 2
+      },
+      {
+        "effect": "<bright> %i:scaleCrit%25%</bright>, <bright> %i:scaleCritMult%20%</bright>",
+        "max": 4,
+        "needed": 4,
+        "style": 2
+      },
+      {
+        "effect": "<bright> %i:scaleCrit%35%</bright>, <bright> %i:scaleCritMult%22%</bright> Additionally, Renegades gain <bright>10%</bright> Durability.",
+        "max": null,
+        "needed": 5,
+        "style": 4
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_RnB19": {
+    "id": "DA_RnB19",
+    "name": "R&B",
+    "source_id": "DA_RnB19",
+    "category": "origin",
+    "description": "",
+    "bonuses": [
+      {
+        "effect": "Your team takes <bright>6%</bright> less damage from Abilities.",
+        "max": 1,
+        "needed": 1,
+        "style": 1
+      },
+      {
+        "effect": "Your strongest Mel and Rell are soul-linked. <bright>70%</bright> of damage Mel takes is redirected to Rell. Rell heals for <bright>25%</bright> of damage dealt by Mel.",
+        "max": null,
+        "needed": 2,
+        "style": 4
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Seraphine19_IndieTrait": {
+    "id": "DA_Seraphine19_IndieTrait",
+    "name": "Indie",
+    "source_id": "DA_Seraphine19_IndieTrait",
+    "category": "origin",
+    "description": "",
+    "bonuses": [
+      {
+        "effect": "After combat, Seraphine attracts new followers, granting you a random champion. <br> <br>When you 3-star a champion, she becomes a Rising Star, upgrading her Ability and granting you a special subscriber reward. <br><br>After 3-starring <bright>4</bright> champions, she becomes a Superstar!",
+        "max": null,
+        "needed": 1,
+        "style": 3
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Seraphine19_RisingStarTrait": {
+    "id": "DA_Seraphine19_RisingStarTrait",
+    "name": "Rising Star",
+    "source_id": "DA_Seraphine19_RisingStarTrait",
+    "category": "origin",
+    "description": "",
+    "bonuses": [
+      {
+        "effect": "After combat, Seraphine attracts new followers, granting you a random champion. <br> <br>When you 3-star a champion, she becomes a Rising Star, upgrading her Ability and granting you a special subscriber reward. <br><br>After 3-starring <bright>4</bright> champions, she becomes a Superstar!",
+        "max": null,
+        "needed": 1,
+        "style": 3
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Seraphine19_SuperstarTrait": {
+    "id": "DA_Seraphine19_SuperstarTrait",
+    "name": "Superstar",
+    "source_id": "DA_Seraphine19_SuperstarTrait",
+    "category": "origin",
+    "description": "",
+    "bonuses": [
+      {
+        "effect": "After combat, Seraphine attracts new followers, granting you a random champion. <br> <br>When you 3-star a champion, she becomes a Rising Star, upgrading her Ability and granting you a special subscriber reward. <br><br>After 3-starring <bright>4</bright> champions, she becomes a Superstar!",
+        "max": null,
+        "needed": 1,
+        "style": 3
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Sona19_UniqueTrait": {
+    "id": "DA_Sona19_UniqueTrait",
+    "name": "Producer",
+    "source_id": "DA_Sona19_UniqueTrait",
+    "category": "origin",
+    "description": "",
+    "bonuses": [
+      {
+        "effect": "When Sona is fielded, choose a band to feature, gaining their trait.<br><br>Sona converts all bonus Attack Damage and Attack Speed into Ability Power.",
+        "max": null,
+        "needed": 1,
+        "style": 3
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Swiftstriker19": {
+    "id": "DA_Swiftstriker19",
+    "name": "Swiftstriker",
+    "source_id": "DA_Swiftstriker19",
+    "category": "class",
+    "description": "Your team gains <bright>10%</bright> Attack Speed. <br><br>Swiftstrikers gain more every <bright>2</bright> seconds, up to <bright>5</bright> times.",
+    "bonuses": [
+      {
+        "effect": "<bright> %i:scaleAS%5%</bright> per stack",
+        "max": 2,
+        "needed": 2,
+        "style": 1
+      },
+      {
+        "effect": "<bright> %i:scaleAS%8%</bright> per stack",
+        "max": 3,
+        "needed": 3,
+        "style": 2
+      },
+      {
+        "effect": "<bright> %i:scaleAS%15%</bright> per stack",
+        "max": 4,
+        "needed": 4,
+        "style": 2
+      },
+      {
+        "effect": "<bright> %i:scaleAS%22%</bright> per stack",
+        "max": null,
+        "needed": 5,
+        "style": 4
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Teemo19_UniqueTrait": {
+    "id": "DA_Teemo19_UniqueTrait",
+    "name": "Hype Man",
+    "source_id": "DA_Teemo19_UniqueTrait",
+    "category": "origin",
+    "description": "",
+    "bonuses": [
+      {
+        "effect": "Whenever a Hyperpop champion deals <bright>2500</bright> damage or takes <bright>2500</bright> damage, store an extra Hyperpop Hype.<br><br><Rules>Hype Stored This Combat:</Rules> <rules>?</rules>",
+        "max": null,
+        "needed": 1,
+        "style": 3
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Trickshot19": {
+    "id": "DA_Trickshot19",
+    "name": "Trickshot",
+    "source_id": "DA_Trickshot19",
+    "category": "class",
+    "description": "Trickshots' attacks and Abilities ricochet. Each ricochet deals a percentage of the previous bounce's damage.",
+    "bonuses": [
+      {
+        "effect": "<bright>1</bright> richochet; <bright>22%</bright> of previous damage",
+        "max": 2,
+        "needed": 2,
+        "style": 1
+      },
+      {
+        "effect": "<bright>1</bright> richochet; <bright>30%</bright> of previous damage",
+        "max": 3,
+        "needed": 3,
+        "style": 2
+      },
+      {
+        "effect": "<bright>2</bright> richochets; <bright>30%</bright> of previous damage",
+        "max": null,
+        "needed": 4,
+        "style": 4
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_TrueDamage19": {
+    "id": "DA_TrueDamage19",
+    "name": "True Damage",
+    "source_id": "DA_TrueDamage19",
+    "category": "origin",
+    "description": "While on the A-Side, earn Bling for winning player combat. On the B-Side, earn Bling for losing.<br><br>Every <bright>4</bright> rounds, choose to convert Bling into rewards or Keep Rising.",
+    "bonuses": [
+      {
+        "effect": "<br><Bright>A-Side: Win</Bright><br>True Damage members deal <bright>18%</bright> bonus true damage. Gain <bright>2</bright> Bling on kill + <bright>15</bright> if you win combat.",
+        "max": 4,
+        "needed": 3,
+        "style": 1
+      },
+      {
+        "effect": "<bright>30%</bright> true damage. <bright>4</bright> Bling on kill + <bright>20</bright> if you win combat.",
+        "max": null,
+        "needed": 5,
+        "style": 4
+      },
+      {
+        "effect": "<bright>67%</bright> true damage. <bright>10</bright> Bling on kill + <bright>30</bright> if you win combat.<br><colorRadiant>Prismatic:</colorRadiant> KNOW MY NAME blasts from the record player! <br><rules>True Damage members deal 99% bonus true damage and earn double the bling.</rules>",
+        "max": null,
+        "needed": 5,
+        "style": 5
+      },
+      {
+        "effect": "<br><Bright>B-Side: Lose</Bright><br>After losing, gain <bright>20</bright> Bling + <bright>4</bright> per consecutive loss on the B-Side. If you win, lose <bright>20%</bright> of your Bling.",
+        "max": 4,
+        "needed": 3,
+        "style": 1
+      },
+      {
+        "effect": "Each round after combat, heal <bright>2</bright> player Health and gain <bright>2</bright> XP.",
+        "max": null,
+        "needed": 5,
+        "style": 4
+      },
+      {
+        "effect": "Each round after combat, heal <bright>2</bright> player Health and gain <bright>2</bright> XP. <br><colorRadiant>Prismatic:</colorRadiant> GIANTS blasts from the record player! <br><rules>True Damage members deal 99% bonus true damage and drop gold on kill.</rules>",
+        "max": null,
+        "needed": 5,
+        "style": 5
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_TwistedFate19_UniqueTrait": {
+    "id": "DA_TwistedFate19_UniqueTrait",
+    "name": "Tango",
+    "source_id": "DA_TwistedFate19_UniqueTrait",
+    "category": "origin",
+    "description": "",
+    "bonuses": [
+      {
+        "effect": "Twisted Fate marks the nearest ally as his Tango Partner. They ignite with passion, gaining <bright>15%</bright> Attack Speed. Their damage <bright>1</bright>% <keyword>Burns</keyword> and <bright>33</bright>% <keyword>Wounds</keyword> enemies for <bright>3</bright> seconds.<br><br><rules>Burn: Deals a percent of the target’s max Health as true damage every second.</rules><br><rules>Wound: Reduces healing received.</rules>",
+        "max": null,
+        "needed": 1,
+        "style": 3
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Virtuosos19": {
+    "id": "DA_Virtuosos19",
+    "name": "Classical",
+    "source_id": "DA_Virtuosos19",
+    "category": "origin",
+    "description": "Classical champions <keyword>Captivate</keyword> enemies in unique ways. They gain Damage Amp, increased by <bright>1%</bright> every <bright>6</bright> seconds an enemy is Captivated.",
+    "bonuses": [
+      {
+        "effect": "<bright> %i:scaleDA%8%</bright>; the Captivated deal <bright>10%</bright> reduced damage.",
+        "max": 3,
+        "needed": 2,
+        "style": 1
+      },
+      {
+        "effect": "<bright> %i:scaleDA%20%</bright>; the Captivated throw roses on death, healing a Classical champion for <bright> %i:scaleHealth%10%</bright>",
+        "max": 5,
+        "needed": 4,
+        "style": 2
+      },
+      {
+        "effect": "<bright> %i:scaleDA%35%</bright>; the Captivated have a <bright>15%</bright> chance to join your bench on death.",
+        "max": null,
+        "needed": 6,
+        "style": 4
+      }
+    ],
+    "implementation_status": "unsupported"
+  },
+  "DA_Zeri19_UniqueTrait": {
+    "id": "DA_Zeri19_UniqueTrait",
+    "name": "Goth",
+    "source_id": "DA_Zeri19_UniqueTrait",
+    "category": "origin",
+    "description": "",
+    "bonuses": [
+      {
+        "effect": "The first time your strongest Zeri damages an enemy each combat, vampiric bats steal <bright>8%</bright> Attack Damage from them, bringing it back to her.",
+        "max": null,
+        "needed": 1,
+        "style": 3
+      }
+    ],
+    "implementation_status": "unsupported"
+  }
+}
