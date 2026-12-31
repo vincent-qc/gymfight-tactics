@@ -1,6 +1,7 @@
 """Vayne: source equations and explicit local combat behavior. See audit_second.data.json."""
 from env.combat.champions import on_start, on_attack, on_tick, modify_incoming_damage, on_death, on_kill
 from env.combat.engine import distance
+from env.lib.hex import to_local
 from env.combat.behavior import ability_ad_multiplier
 CHAMPION_ID = 'DA_Vayne19'
 PLAN = {'cast': [],
@@ -38,8 +39,8 @@ def _dash(sim,u,center):
     def score(p):
         reach=max(0,distance(p,focus)-u.stat('range'))
         safety=min(distance(p,v.pos) for v in enemies)
-        depth=p[0] if u.team==0 else 7-p[0]
-        return reach,-safety,depth,-distance(u.pos,p)
+        row,col=to_local(u.team,p)
+        return reach,-safety,-row,-distance(u.pos,p),col
     old=u.pos
     u.pos=min(choices,key=score)
     sim.emit('move',u,position=list(u.pos),previous=list(old))
