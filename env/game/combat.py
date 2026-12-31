@@ -4,6 +4,7 @@ from types import SimpleNamespace
 from env.game.state import CHAMPIONS, ITEMS, SOURCE_TO_ID, AUGMENTS
 from env.combat.engine import Combat
 from env.combat.augments import CATALOG
+from env.combat.traits import SERAPHINE
 
 PERSISTENT=('permanent_ap_percent','permanent_health','fame','platinum','hype_level','hype','bling','permanent_swords','takedowns')
 
@@ -41,6 +42,10 @@ class CombatAdapter:
         result=[]
         for slot,u in p.board:
             state=deepcopy(u.state);state['gold']=p.gold
+            if u.champion == SERAPHINE:
+                state['three_star_count'] = len(self.three_star_champions(p))
+            if 'DA_Heavenscale19' in CHAMPIONS[u.champion]['traits']:
+                state['player_level'] = p.level
             state['hype_level']=p.progress.get('hype_level',0)
             state['hyperpop_hype']=p.progress.get('hype',0)
             if p.progress.get('team_permanent_hp'):
@@ -108,6 +113,10 @@ class CombatAdapter:
             result.append({'id':cid,'state':ctx})
         return result
     def fight(self,a,b,ghost=False):
+        if not ghost:
+            for player,opponent in ((a,b),(b,a)):
+                if player.progress.get('pyramid_level',0)>=2:
+                    self.spread_pyramid(player,opponent)
         boards=[self.combat_board(a),self.combat_board(b)]
         config={'seed':self.rng.randrange(2**32),'stage':min(10,self.stage),'augments':[self.combat_augments(a,0),self.combat_augments(b,1)],'snapshot_interval':self.snapshot_interval,'domain_randomization':self.domain_randomization}
         replay=self.combat_backend(boards,**config)

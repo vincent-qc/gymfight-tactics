@@ -19,12 +19,8 @@ TEAMS = (
 )
 POSITIONS = ((0, 1), (0, 3), (0, 5), (1, 2), (1, 4), (3, 0), (3, 3), (3, 6))
 
-# No champion or emblem grants these IDs in the combat roster.
-UNAVAILABLE = {
-    'DA_MysticInstrument19',
-    'DA_Seraphine19_RisingStarTrait',
-    'DA_Seraphine19_SuperstarTrait',
-}
+# Unfieldable in the 19.2 export.
+UNAVAILABLE = {'DA_MysticInstrument19'}
 
 
 def board(names):
@@ -47,6 +43,11 @@ class TeamTraitTests(unittest.TestCase):
             player.slots[player.slots.index(unit)] = None
             player.slots[slot] = unit
         teams.extend([game.combat_board(player), board(TEAMS[0])])
+        for count in (1, 4):
+            lineup = board("Olaf Taric Lillia Gragas Jax Seraphine Neeko Zoe")
+            for slot in (0, 1, 6, 7)[:count]:
+                lineup[slot]['star'] = 3
+            teams.append(lineup)
 
         covered = set()
         for i in range(0, len(teams), 2):

@@ -24,7 +24,12 @@ SPELLS = {
     'DA_Gragas19': {'HealAP': ([55,60,65], (0,1))},
     'DA_Jax19': {'APDamage': ([190,285,450], (0,)), 'EDMAPDamage': ([42,63,100], (1,))},
     'DA_RenataGlasc19': {'ToxinDamageAP': ([175,260,600],)},
-    'DA_Seraphine19_Indie': {'DamageAP': ([520,780,1150],)},
+    'DA_Seraphine19_Indie': {
+        'DamageAP': ([520,780,1150],),
+        'ExtraNoteDamageAP': ([20,30,45],),
+        'HighNoteDamageAP': ([45,68,100],),
+        'RisingStarExtraNotes': ([6,6,6],),
+    },
     'DA_Tristana19': {'ADDamage': ([140,210,315],)},
     'DA_Briar19': {'DamageFrenzyAD': ([83,125,210], (2,))},
     'DA_KSante19': {'APShield': ([600,700,850], (0,))},

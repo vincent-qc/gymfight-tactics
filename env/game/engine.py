@@ -12,8 +12,9 @@ from env.game.unlocks import Unlocks, UNLOCKS
 from env.game.augments import GameAugments, SUPPORTED
 from env.game.combat import CombatAdapter
 from env.game.traits import GameTraits
+from env.game.followers import grant_follower
 from env.combat.engine import simulate
-from env.combat.traits import RESEARCH, EMBLEMS, CATALOG as TRAIT_CATALOG
+from env.combat.traits import RESEARCH, EMBLEMS, CATALOG as TRAIT_CATALOG, INDIE, seraphine_form
 
 class Match(Inventory,Unlocks,GameAugments,CombatAdapter,GameTraits,Loot,Carousel):
     def __init__(self,seed=0,combat_backend=None,snapshot_interval=5.,domain_randomization=True):
@@ -44,6 +45,8 @@ class Match(Inventory,Unlocks,GameAugments,CombatAdapter,GameTraits,Loot,Carouse
             for u in members:
                 for item in u.items:traits.update(EMBLEMS.get(item,()))
             for tid in traits:counts[tid]+=max(u.star for u in members if tid in self.unit_traits(u))if tid=='DA_KDA19'else 1
+        if INDIE in counts:
+            counts[seraphine_form(len(self.three_star_champions(p)))] = counts.pop(INDIE)
         return {tid:n for tid,n in counts.items()if tid in RESEARCH and any(e['minUnits']<=n for e in RESEARCH[tid]['effects'])and(not nonunique or not RESEARCH[tid].get('unique'))}
     def gain_xp(self,p,n):
         if n<=0 or p.level>=10:return
@@ -157,6 +160,8 @@ class Match(Inventory,Unlocks,GameAugments,CombatAdapter,GameTraits,Loot,Carouse
                         mapping=p.augment_state[cid].setdefault('interest_by_unit',{})
                         for u in p.units:mapping[u.uid]=mapping.get(u.uid,0)+interest
                 if not initial:self.round_augments(p,new_stage)
+                if p.progress.pop('seraphine_gift_pending', False):
+                    grant_follower(self, p)
                 if not self.shop_disabled(p):self.pool.refresh(self,p)
             self.check_unlocks(p)
         if self.stage>=2 and self.round==4:self.setup_carousel();return
@@ -210,6 +215,7 @@ class Match(Inventory,Unlocks,GameAugments,CombatAdapter,GameTraits,Loot,Carouse
             target=self.free_board_slot(p)
             if target is None:break
             p.slots[target],p.slots[slot]=u,None
+        self.settle_seraphine(p)
     def setup_carousel(self):
         self.phase='carousel';self.carousel=[]
         order=self.living_players[:];self.rng.shuffle(order)

@@ -4,11 +4,37 @@ from pathlib import Path
 import json,re
 from env.game.state import CHAMPIONS, ITEMS, COMPONENTS, COMPLETED, RADIANT, EMBLEMS, SOURCE_TO_ID
 from env.game.augments import NAME_ITEMS, NAME_CHAMPS, norm
-from env.combat.traits import RESEARCH
+from env.combat.traits import RESEARCH, SERAPHINE, INDIE, SUPERSTAR, seraphine_form
 from env.combat.items import REGISTRY
 TABLES=json.loads((ASSETS / 'game/loot_tables.data.json').read_text())
 
 class GameTraits:
+    @staticmethod
+    def three_star_champions(p):
+        # Count each champion once, preserving milestones through sales and bench moves.
+        return set(p.progress.get('three_star_champions', ())) | {
+            u.champion for u in p.units if u.star == 3
+        }
+
+    def settle_seraphine(self, p):
+        stars = self.three_star_champions(p)
+        if not stars:
+            return
+        p.progress['three_star_champions'] = sorted(stars)
+        if not any(u.champion == SERAPHINE for _, u in p.board):
+            return
+        previous = p.progress.get('seraphine_form', INDIE)
+        form = seraphine_form(len(stars))
+        if previous == form:
+            return
+        if previous == INDIE:
+            self.grant_reward_token(p, 'Lesser Champion Duplicator')
+        if form == SUPERSTAR:
+            self.offer_anvil(p, 'component')
+            p.gold += 5
+        p.progress['seraphine_form'] = form
+        self.emit('seraphine_upgrade', player=p.index, form=form)
+
     def trait_effect_index(self,p,tid):
         count=self.active_traits(p).get(tid,0);effects=RESEARCH[tid]['effects'];allowed=[]
         for i,row in enumerate(effects):
@@ -74,6 +100,8 @@ class GameTraits:
         self.grant_reward(p,max(rows,key=lambda row:row['threshold']));p.progress['bling']=0
     def trait_progression(self,p,replay,side,won):
         members={f'{side}:{i}':u for i,(_,u)in enumerate(p.board)}
+        if any(u.champion == SERAPHINE for u in members.values()):
+            p.progress['seraphine_gift_pending'] = True
         final=replay['snapshots'][-1]['units'];byid={u['id']:u for u in final};active=self.active_traits(p)
         # Counters emitted by the combat trait modules avoid inventing per-attack gift rates.
         gifts=0;inspirations=0

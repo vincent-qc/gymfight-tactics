@@ -83,9 +83,14 @@ class GameAugments(SpecialAugments):
         # also be inferred from later clauses of the displayed description.
         if cid in ('DA_BirthdayPresent','DA_HardBargain','DA_CaretakersFavor',
                    'DA_Hustler','DA_Epoch','DA_EpochPlus','DA_SoloLeveling',
+                   'DA_ExplosiveGrowth','DA_ExplosiveGrowthPlus',
+                   'DA_BundleOShroomsSilver','DA_BundleOShroomsGold',
                    'DA_UpwardMobility','DA_LateGameScaling','DA_ComponentQuest',
                    'DA_Glitterbomb19_RerollExe','DA_BacklineBlueprint',
                    'DA_FrontlineFoundation','DA_StarOfTheShow'):return
+        if cid == 'DA_GoingLong':
+            p.gold += 10  # XP is awarded only by after_fight_augments.
+            return
         if cid == 'DA_WeStickTogether':
             self.offer_anvil(p,'completed')
             return  # The stick handler picks and records the matching emblem.
@@ -255,6 +260,7 @@ class GameAugments(SpecialAugments):
         for cid in('DA_ForgeAFriend','DA_ConstructACompanion'):
             if cid in p.augments and u.cost==1 and not p.augment_state[cid].get('used'):
                 u.star=3;p.augment_state[cid]['used']=True;self.emit('augment_upgrade',player=p.index,unit=u.uid,star=3)
+                self.settle_seraphine(p)
     def on_merge(self,p,u):self.special_merge(p,u)
     def on_craft(self,p,item):
         if 'DA_CraftedCrafting'in p.augments:p.free_rerolls+=2

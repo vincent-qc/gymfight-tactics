@@ -9,8 +9,7 @@ PLAN = {'cast': [],
  'effect_seconds': 0.257,
  'source_lock_seconds': 0.914,
  'estimate': True,
- 'limitations': ['RisingStar/Superstar upgrade note values/ownership not exported; disabled '
-                 'ratherthan fullbasepacketstoallenemies'],
+ 'limitations': ['Bonus note timing, target distribution and retention at Superstar are estimated.'],
  'mana_lock_seconds': 0.914,
  'source_cast_seconds': 0.914,
  'channel_seconds': 0,
@@ -18,7 +17,6 @@ PLAN = {'cast': [],
 SOURCE_VARIABLES = {}
 apply_spell(CHAMPION_ID, SOURCE_VARIABLES, PLAN)
 BASE_STATS_OVERRIDES = {}
-SOURCE_DESCRIPTION = 'Indie:  Release a stream of notes at the target while posing for the fans, dealing   550/825/1160  magic damage over 2.5 seconds.   Rising Star: Release bonus notes at nearby enemies.    Superstar: Toss high notes at every enemy.'
 
 def _n(u,key):
     return SOURCE_VARIABLES[key][u.star]
@@ -39,4 +37,25 @@ def on_start(sim,u):
     sim.buff(u,'mana_regen',2)
 
 def on_cast(sim,u,target):
+    from env.combat.traits import RISING_STAR, SUPERSTAR
+
     for i in range(5):_after(sim,u,(i+1)*.5,lambda: _hit(sim,u,target,_ap(u,'DamageAP')/5,'magic'))
+    forms = u.definition['traits']
+    if RISING_STAR not in forms and SUPERSTAR not in forms:
+        return
+
+    # Estimated distribution: cycle through nearby enemies during the channel.
+    # Recheck targetability on each note. Superstar retains the earlier upgrade.
+    def bonus(index):
+        enemies = sim.nearest(u)
+        if enemies:
+            _hit(sim, u, enemies[index % len(enemies)], _ap(u, 'ExtraNoteDamageAP'))
+
+    notes = _n(u, 'RisingStarExtraNotes')
+    for i in range(notes):
+        _after(sim, u, (i + 1) * 2.5 / notes, lambda i=i: bonus(i))
+    if SUPERSTAR in forms:
+        def finale():
+            for enemy in sim.nearest(u):
+                _hit(sim, u, enemy, _ap(u, 'HighNoteDamageAP'))
+        _after(sim, u, 2.5, finale)

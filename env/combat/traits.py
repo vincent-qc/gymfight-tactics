@@ -11,6 +11,38 @@ apply_patch(RESEARCH)
 EMBLEMS=json.loads((ROOT.parent / 'data/rules/emblem_traits.data.json').read_text())
 MODULES={tid:import_module(f'{__package__}.trait.{module}') for tid,module in REGISTRY.items()}
 
+SERAPHINE = 'DA_Seraphine19_Indie'
+INDIE, RISING_STAR, SUPERSTAR = (
+    f'DA_Seraphine19_{form}Trait' for form in ('Indie', 'RisingStar', 'Superstar')
+)
+
+
+def seraphine_form(three_stars):
+    limits = RESEARCH[INDIE]['effects'][0]['variables']
+    if three_stars >= limits['RewardsForSecondUpgrade']:
+        return SUPERSTAR
+    if three_stars >= limits['RewardsForFirstUpgrade']:
+        return RISING_STAR
+    return INDIE
+
+
+def prepare_seraphine(allies):
+    singers = [u for u in allies if u.cid == SERAPHINE]
+    if not singers:
+        return
+    # A standalone board may omit prior upgrades on the bench or sold units.
+    count = len({u.cid for u in allies if u.star == 3})
+    for u in singers:
+        prior = u.initial_state.get('three_star_count', 0)
+        if type(prior) is not int or prior < 0:
+            raise ValueError('three_star_count must be a nonnegative integer')
+        count = max(count, prior)
+    form = seraphine_form(count)
+    for u in singers:
+        other = set(u.definition['traits']) - {INDIE, RISING_STAR, SUPERSTAR}
+        u.definition['traits'] = sorted(other | {form})
+
+
 def unit_traits(u):
     result=set(u.definition['traits'])
     for cid in u.items:result.update(EMBLEMS.get(cid,()))
@@ -20,6 +52,7 @@ def apply_traits(sim):
     sim.active_traits=[{},{}]
     for team in (0,1):
         allies=sim.living(team);counts={}
+        prepare_seraphine(allies)
         for cid in {u.cid for u in allies}:
             for tid in set().union(*(unit_traits(u) for u in allies if u.cid==cid)):
                 counts[tid]=counts.get(tid,0)+1

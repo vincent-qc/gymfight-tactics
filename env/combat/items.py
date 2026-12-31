@@ -77,6 +77,9 @@ def effect(u, name, default):
 _PRODIGY_IDS = {'DA_Prodigy19_Emblem', 'TFT_Emblem_CHANGEME'}
 
 
+GU_FENG_SCROLLS = {'DA_Heavenscale19_HeavenlyPrayer', 'DA_Heavenscale19_DangerousItem'}
+
+
 def unique_conflict(cid, equipped):
     if cid in _PRODIGY_IDS:
         return not _PRODIGY_IDS.isdisjoint(equipped)
@@ -318,6 +321,9 @@ def equip(sim, u, event):
         primary(sim, u, _Copy(cid, after[cid]) if after[cid] > 1 else cid, old_max)
     if not before and not u.kernel_state.get('summon'):
         from env.combat import augments
+        for bonus, params, _ in augments.selections(sim, u.team, 'makeshift'):
+            with sim.rule(f'augments.{bonus}.equip'):
+                augments.boost(sim, u, armor=-params['resists'], mr=-params['resists'])
         for bonus, params, _ in augments.selections(sim, u.team, 'cybernetic'):
             with sim.rule(f'augments.{bonus}.equip'):
                 augments.apply_cybernetic(sim, u, params)
@@ -329,6 +335,10 @@ def equip(sim, u, event):
 
 
 def start(sim,u):
+    if not GU_FENG_SCROLLS.isdisjoint(u.items):
+        from env.combat.traits import unit_traits
+        if 'DA_Heavenscale19' not in unit_traits(u):
+            raise ValueError('Only Gu Feng champions can hold Gu Feng scrolls')
     original_hp=u.stat('max_hp')
     # Preserve original order: stats + primary hook for each permanent item,
     # then secondary hooks (including generated children), then HP reset.

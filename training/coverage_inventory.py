@@ -50,6 +50,11 @@ def generate():
         'A generic route may only parse grants. The test column counts literal ID presence in test source, '
         'so parameterized tests can be missed and a mention alone proves no behavior.',
         '',
+        'For executable coverage, run the loadout and team tests in `env/tests`. They check board participation, '
+        'equipment and trait activation. Active Solo Leveling uses a one-champion board. '
+        '`test_offer_coverage.py` exercises selection, replacement, resource conservation and exclusions. '
+        'Exact payouts and combat effects require separate assertions.',
+        '',
         'Historical flags come from `data/rules/item/audit.data.json`, `trait/audit.data.json` and '
         '`augments.data.json`. They are review prompts from 19.1 and may already be resolved by 19.2 changes. '
         'The active registries include patch overlays. This inventory cannot detect entities absent from every local catalog.',
@@ -111,6 +116,8 @@ def generate():
         flag = ' '.join(ia.get(key, {}).get('unresolved', []))
         if key in {'DA_Artifact_Fishbones','DA_Artifact_TheIndomitable'}:
             flag = 'Check targeting cadence and range against footage.'
+        elif key == 'DA_Heavenscale19_HeavenlyPrayer':
+            flag = 'Role pools approximate recommended items. Verify champion lists and roll timing.'
         elif key in {'DA_Artifact_WitsEnd','DA_Artifact_LichBane','DA_Artifact_TitanicHydra','DA_Artifact_HellfireHatchet'}:
             flag = 'Compare stage boundaries and on-hit order against client.'
         return row['name'], route, flag or 'Check stats, stacking and acquisition.'
@@ -121,7 +128,14 @@ def generate():
         route = ', '.join(hooks(module)) if module else 'missing module'
         if row.get('unique'):
             route += ' / review champion delegation'
-        return row['name'], route, ' '.join(ta.get(key, {}).get('unresolved', [])) or 'Check tiers and event timing.'
+        flag = ' '.join(ta.get(key, {}).get('unresolved', []))
+        if key == 'DA_Heavenscale19':
+            flag = 'Level scaling implemented. Verify scroll choice and progression at four members.'
+        elif key == 'DA_MysticInstrument19':
+            flag = 'No champion or emblem grants this trait in the pinned roster.'
+        elif key in {traits.INDIE, traits.RISING_STAR, traits.SUPERSTAR}:
+            flag = 'Check follower draw weights, note targeting, timing and retained upgrades.'
+        return row['name'], route, flag or 'Check tiers and event timing.'
 
     def augment(key):
         row = augments.CATALOG[key]

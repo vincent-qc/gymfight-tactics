@@ -153,10 +153,19 @@ class SpecialAugments(ResearchRules):
             elif cid=='DA_LuxurySubscription'and s.get('stages',0)<2:
                 s['stages']=s.get('stages',0)+1;self.grant_random_champion(p,5);self.grant_random_champion(p,1,2);p.gold+=5
             elif cid.startswith('DA_CheatCode'):self.set_cheat_code(p,cid)
+    def spread_pyramid(self,p,opponent):
+        # A frozen ghost shares the real player's index but has no economy of its own.
+        if self.players[opponent.index] is not opponent or opponent.progress.get('pyramid_level'):
+            return
+        # Pinned GoldToSteal is 1 even for level 7's unresolved display placeholder.
+        amount=min(opponent.gold,1)
+        opponent.gold-=amount
+        p.gold+=amount
+        opponent.progress['pyramid_level']=min(8,p.progress['pyramid_level']+1)
+
     def special_after_fight(self,p,won,pvp,opponent):
-        level=p.progress.get('pyramid_level',0)
-        if pvp and opponent and level and not opponent.progress.get('pyramid_level',0):
-            amount=min(opponent.gold,1);opponent.gold-=amount;p.gold+=amount;opponent.progress['pyramid_level']=min(8,level+1)
+        if pvp and opponent and p.progress.get('pyramid_level')==1:
+            self.spread_pyramid(p,opponent)
         for cid in p.augments:
             s=p.augment_state[cid];age=p.rounds_fought-s['selected_fights']
             if cid=='DA_GoldenEgg':

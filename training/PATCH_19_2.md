@@ -12,7 +12,7 @@ python -m training.coverage_inventory
 python -m unittest env.tests.test_patch19_2 env.tests.test_traits_19_2 env.tests.test_items_19_2 env.tests.test_monte_carlo
 ```
 
-Regenerate the champion report by omitting `--check`. The [champion inventory](../CHAMPIONS.md) checks 11 configuration fields per unit and 260 selected spell arrays. Four units lack source HP (Locke, Shyvana, Sona and Tibbers). Their local values remain provisional. Use purchase price for Baron Nashor, Rakan, Smeech and Sona, which have cost tier 5 and price 7. Timing profiles report cast and mana lock for all 94 units, first effects for 68 and attack fractions for 91. The accepted profiles predate this patch.
+Regenerate the champion report by omitting `--check`. The [champion inventory](../CHAMPIONS.md) checks 11 configuration fields per unit and 263 selected spell arrays. Four units lack source HP (Locke, Shyvana, Sona and Tibbers). Their local values remain provisional. Use purchase price for Baron Nashor, Rakan, Smeech and Sona, which have cost tier 5 and price 7. Timing profiles report cast and mana lock for all 94 units, first effects for 68 and attack fractions for 91. The accepted profiles predate this patch.
 
 ## Interpret the runtime
 
@@ -20,3 +20,8 @@ Regenerate the champion report by omitting `--check`. The [champion inventory](.
 - [Trait overlay](../env/combat/trait/patch_19_2.py) and individual hooks apply breakpoint and quest changes. Ionic targeting, cadence and ramp, Pentakill attribution and Illbeats default split need footage. Encore assumes immediate same-target copies without duplicating CC or movement.
 - [Artifact and augment checklist](../MECHANICS.md) separates registration from validation. Fishbones rolls among reachable enemies when an attack starts. Indomitable attempts a pull once per acquired target. Verify cadence, blocked hexes and immunity in client fights. Aegis stage scaling, shop-card loot for Twisted Fate, Mel missile reassignment, and several augment rewards and offer weights remain open.
 - Combat-only scenarios cannot establish shop, inventory or multi-round reward behavior. Test those in the game environment. Original training snapshots and patch-specific fit scores are historical evidence.
+
+## Replaying boards with progression
+
+- Seraphine upgrades at one and four distinct three-star champions. In a match the count includes benched and previously sold champions. For standalone fights, set `state.three_star_count` on Seraphine to include prior upgrades. The fielded count is a lower bound. The export supplies the number and damage of the extra notes. Their timing, nearby target order and retention at Superstar are estimates. Follower draws sample uniformly among eligible champions within the chosen group.
+- Gu Feng uses the player's level in matches. Set `state.player_level` on a Gu Feng member in a standalone fight. Otherwise the simulator estimates level from team size, capped at ten. Heavenly Prayer approximates recommended items by role. Scroll selection, Beast XP and level 11 progression still need verification.

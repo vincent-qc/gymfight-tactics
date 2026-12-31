@@ -9,6 +9,10 @@ from training.matchups import board
 
 
 def team_and_slot(cid, spec):
+    if cid in items.GU_FENG_SCROLLS:
+        team = board("K/DA")
+        team[-1]["champion"] = "Janna"
+        return team, len(team) - 1
     if cid == "DA_Bard19_UniqueItem":
         team = board("Illbeats")
         return team, next(i for i, u in enumerate(team) if u["champion"] == "Bard")

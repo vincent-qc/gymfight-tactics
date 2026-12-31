@@ -1,7 +1,7 @@
 """Run with python -m unittest env.tests.test_combat. No third-party dependencies."""
 import json,math,unittest
 from env.combat.engine import Combat, CHAMPIONS, simulate, distance, neighbors
-from env.combat.items import CATALOG, base_stats, CONSUMABLE_IDS
+from env.combat.items import CATALOG, base_stats, CONSUMABLE_IDS, GU_FENG_SCROLLS
 
 def spec(cid='DA_Sett19',star=1,items=None,pos=None):return {'champion':cid,'star':star,'items':items or [],'position':pos or [0,3]}
 
@@ -37,7 +37,9 @@ class CombatTests(unittest.TestCase):
                 if category=='consumable' or cid in CONSUMABLE_IDS:
                     with self.assertRaises(ValueError):Combat([[spec(items=[cid])],[spec()]])
                 else:
-                    sim=Combat([[spec('DA_Bard19' if cid=='DA_Bard19_UniqueItem' else 'DA_Sett19',items=[cid])],[spec('DA_Alistar19',3)]],max_time=4)
+                    holder='DA_Bard19' if cid=='DA_Bard19_UniqueItem' else 'DA_Sett19'
+                    if cid in GU_FENG_SCROLLS:holder='DA_Janna19'
+                    sim=Combat([[spec(holder,items=[cid])],[spec('DA_Alistar19',3)]],max_time=4)
                     sim.units[0].mana=sim.units[0].stat('max_mana');sim.run()
                     self.assertTrue(all(math.isfinite(u.hp) for u in sim.units))
     def test_invalid_input(self):

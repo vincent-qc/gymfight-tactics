@@ -70,7 +70,7 @@ Configuration covers HP, armor, MR, AD, attack speed, range, starting and maximu
 | DA_Renekton19 | 2 ADTank | Beach Pop, Frontman | 11/11 | 2/2 | 1.212 / 0.453 / 1.212 | 0.307 | 0 |
 | DA_Samira19 | 2 ADCaster | Classical, Renegade, Trickshot | 11/11 | 2/2 | 1.311 / 0.196 / 1.311 | 0.096 | 0 |
 | DA_Senna19 | 3 ADCaster | True Damage, Hitmaker | 11/11 | 2/2 | 1.199 / 1.199 / 1.199 | 0.212 | 1 |
-| DA_Seraphine19_Indie | 2 APCaster | Indie | 11/11 | 1/1 | 0.914 / 0.257 / 0.914 | 0.164 | 0 |
+| DA_Seraphine19_Indie | 2 APCaster | Indie | 11/11 | 4/4 | 0.914 / 0.257 / 0.914 | 0.164 | 0 |
 | DA_Sett19 | 1 ADTank | Heartsteel, Frontman | 11/11 | 1/1 | 1.2 / 0.282 / 1.2 | 0.129 | 0 |
 | DA_Shyvana19 | 4 APTank | Ionic Spark, Frontman | 10/11 | 5/5 | 0 / 0 / 0 | 0.149 | 2 |
 | DA_Smeech19 | 7 ADSpecialist | Jazz, Slayer | 11/11 | 7/7 | 1.088 / 0.229 / 1.088 | 0.092 | 0 |
@@ -487,9 +487,9 @@ Configuration covers HP, armor, MR, AD, attack speed, range, starting and maximu
 
 ### DA_Seraphine19_Indie
 
-- Matched spell fields — DamageAP
+- Matched spell fields — DamageAP, ExtraNoteDamageAP, HighNoteDamageAP, RisingStarExtraNotes
 - Review — no direct mismatches
-- Other source fields — autoattackdamage, extranotedamageap, genericcalc1, healamount, healradius, healthcalc1, highnotedamageap, magicdamagecalc1, magicdamagecalc2, magicdamagecalc3, popularityforreward, popularityperfreereroll, popularityperpaidreroll, rewardsforfirstupgrade, rewardsforsecondupgrade, risingstarextranotes, shieldamount, shieldcalc1, shieldduration
+- Other source fields — autoattackdamage, genericcalc1, healamount, healradius, healthcalc1, magicdamagecalc1, magicdamagecalc2, magicdamagecalc3, popularityforreward, popularityperfreereroll, popularityperpaidreroll, rewardsforfirstupgrade, rewardsforsecondupgrade, shieldamount, shieldcalc1, shieldduration
 
 ### DA_Sett19
 

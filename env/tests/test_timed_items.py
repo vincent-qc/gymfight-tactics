@@ -19,6 +19,21 @@ class TimedItemsTests(unittest.TestCase):
     def setUp(self):
         self.boards = [[spec("DA_Senna19")], [spec("DA_Jax19")]]
 
+    def test_first_timed_item_removes_makeshift_once(self):
+        base = Combat(self.boards, traits=False).units[0]
+        for bonus, resists in (("DA_MakeshiftArmorI", 30), ("DA_MakeshiftArmorII", 55)):
+            with self.subTest(bonus=bonus):
+                events = [event(.05, ROD), event(.10, BELT, [ROD])]
+                events[1]["after"] = [ROD, BELT]
+                sim = Combat(self.boards, traits=False, augments=[[bonus], []], item_events=events)
+                unit = sim.units[0]
+                for stat in ("armor", "mr"):
+                    self.assertEqual(unit.stat(stat), base.stat(stat) + resists)
+                for _ in events:
+                    sim.step()
+                    for stat in ("armor", "mr"):
+                        self.assertEqual(unit.stat(stat), base.stat(stat))
+
     def test_first_timed_item_activates_cybernetics_once(self):
         for bonus, stat in (("DA_CyberneticImplants_Gold", "ad"),
                             ("DA_CyberneticUplink_Gold", "mana_regen")):

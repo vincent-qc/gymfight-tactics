@@ -1,5 +1,5 @@
 """Atomic buy, merge, movement and item settlement; no animation intermediate states."""
-from env.combat.items import unique_conflict
+from env.combat.items import GU_FENG_SCROLLS, unique_conflict
 from env.game.state import Piece, IllegalAction, CHAMPIONS, ITEMS, RECIPES, COMPONENTS, COMPLETED, RADIANT, ARTIFACTS, EMBLEMS
 
 class Inventory:
@@ -31,6 +31,7 @@ class Inventory:
         (p.items if len(p.items)<20 else p.overflow_items).append(item)
     def can_equip(self,u,item):
         if not u or ITEMS[item].get('category_source')=='consumable':return False
+        if item in GU_FENG_SCROLLS and 'DA_Heavenscale19' not in CHAMPIONS[u.champion]['traits']:return False
         if unique_conflict(item, u.items):return False
         if any('ThiefsGloves'in x for x in u.items):return False
         if 'ThiefsGloves'in item:return not u.items
@@ -98,6 +99,7 @@ class Inventory:
             if free is None:break
             p.slots[free] = p.overflow_units.pop(0)
             tracked = self.settle(p, tracked)
+        self.settle_seraphine(p)
         return tracked
     def buy(self,p,index):
         if not self.can_buy(p,index):raise IllegalAction('Shop purchase cannot settle onto the bench')
