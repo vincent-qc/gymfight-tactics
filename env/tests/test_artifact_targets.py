@@ -1,6 +1,7 @@
 import unittest
 from unittest.mock import patch
 from env.combat.engine import Combat, distance
+from env.lib.hex import to_local
 from env.tests.test_combat import spec
 
 
@@ -15,6 +16,18 @@ def fight(item):
 
 
 class ArtifactTargets(unittest.TestCase):
+    def test_indomitable_pull_rotates_with_holder(self):
+        boards = [[spec('DA_Taric19', pos=[0, 3], items=['The Indomitable'])],
+                  [spec(pos=[1, 3])]]
+        landings = []
+        for side in (0, 1):
+            sim = Combat(boards if side == 0 else boards[::-1], traits=False)
+            holder, target = sim.units[side], sim.units[1-side]
+            sim.pull_on_acquisition(holder, target)
+            self.assertEqual(distance(holder.pos, target.pos), 1)
+            landings.append(to_local(side, target.pos))
+        self.assertEqual(landings[0], landings[1])
+
     def test_fishbones_filters_then_rolls_at_attack_start(self):
         s, u, a, b, c = fight('Fishbones')
         with patch.object(s.rng, 'choice', side_effect=lambda options: options[-1]) as roll, \

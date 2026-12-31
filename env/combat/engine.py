@@ -23,7 +23,7 @@ for _cid, _stats in STATS.items():
 OFFICIAL_RULES = json.loads((ROOT.parent / 'data/rules/official_rules.data.json').read_text())
 
 
-from env.lib.hex import cube, distance, neighbors, to_global
+from env.lib.hex import cube, distance, landing_key, neighbors, to_global
 
 
 from env.combat import items, traits as trait_rules
@@ -488,7 +488,7 @@ class Combat:
         free = set(neighbors(u.pos)) - occupied
         if free:
             old = target.pos
-            target.pos = min(free, key=lambda cell: (distance(cell, old), cell))
+            target.pos = min(free, key=lambda cell: landing_key(u.team, old, cell))
             self.emit('move', target, position=list(target.pos), previous=list(old),
                       reason='indomitable', pulled_by=u.uid)
 

@@ -43,3 +43,9 @@ def to_global(team, position):
 def to_local(team, position):
     row, column = position
     return (3 - row, column) if team == 0 else (row - 4, 6 - column)
+
+
+def landing_key(team, origin, cell):
+    """Prefer closer cells, breaking ties in the acting team's frame."""
+    row, col = to_local(team, cell)
+    return distance(origin, cell), -row, col

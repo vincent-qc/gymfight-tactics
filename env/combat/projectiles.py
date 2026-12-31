@@ -78,16 +78,11 @@ def relocate(sim, unit, pos, reason):
 
 
 def dash_to_target(sim, unit, target, reason):
-    from env.lib.hex import distance, neighbors, to_local
+    from env.lib.hex import distance, landing_key, neighbors
     if distance(unit.pos, target.pos) <= 1 or unit.status.get('root', 0) > sim.t:
         return
 
-    def landing_key(pos):
-        # Resolve equal distances from the caster's side, preserving team zero's order.
-        row, col = to_local(unit.team, pos)
-        return distance(unit.pos, pos), -row, col
-
-    for pos in sorted(neighbors(target.pos), key=landing_key):
+    for pos in sorted(neighbors(target.pos), key=lambda p: landing_key(unit.team, unit.pos, p)):
         if relocate(sim, unit, pos, reason):
             return
 
