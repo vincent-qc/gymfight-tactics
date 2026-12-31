@@ -4,7 +4,8 @@
 def local_hooks(add):
     # Keep Kennen's one-second cadence, radius, damage and AP coefficient fixed.
     add('DA_Kennen19', 'proc_stacking', 'zap_order', 'current_target_first',
-        'for v in sim.enemies(u):', 'for v in sorted(sim.enemies(u), key=lambda v: v.uid != u.target):')
+        'for v in sim.enemies_in_radius(u, 1):',
+        'for v in sorted(sim.enemies_in_radius(u, 1), key=lambda v: v.uid != u.target):')
     # The speed bonus is fixed. Does reviving start a new attack cycle?
     add('DA_Olaf19', 'interruption', 'revive_cycle', 'reset',
         "sim.buff(u,'as',_base_as(u));sim.emit('revive',u);return True",

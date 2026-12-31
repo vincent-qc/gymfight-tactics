@@ -241,8 +241,15 @@ class Combat:
     def living(self,team):return [u for u in self.units if u.team==team and u.alive]
     def enemies(self,u):return self.living(1-u.team)
     def allies(self,u):return self.living(u.team)
+
+    def enemies_in_radius(self, u, radius):
+        """Select one pulse's victims before a takedown can move the caster."""
+        return [v for v in self.enemies(u) if distance(u.pos, v.pos) <= radius]
+
     def nearest(self,u,for_attack=False,role_priority=False):
-        candidates=[v for v in self.enemies(u) if v.status.get('untargetable',0)<=self.t and (not for_attack or v.status.get('attack_untargetable',0)<=self.t)]
+        # Lethal hits can trigger another targeting decision before death resolves.
+        candidates = [v for v in self.enemies(u) if v.hp > 0 and v.status.get('untargetable', 0) <= self.t
+                      and (not for_attack or v.status.get('attack_untargetable', 0) <= self.t)]
         def key(v):
             if not role_priority or not reference_rules.POLICY['rules']['role_target_priority']:
                 return distance(u.pos,v.pos),domain.target_key(self,v)
@@ -519,7 +526,7 @@ class Combat:
             self.later(i * interval, pulse)
 
     def damage(self,source,target,value,kind='physical',proc=True,label='ability',resist_ignore=0.,armor_ignore=0.,mr_ignore=0.,can_crit=None):
-        if not target.alive:return 0.
+        if not target.alive or target.hp <= 0:return 0.
         owners={id(u):u for u in (source,target)}
         keys=('last_damage_kind','last_damage_label','last_attack_critical','fatal_overkill','ricochet_base')
         saved={key:{k:u.kernel_state[k] for k in keys if k in u.kernel_state} for key,u in owners.items()}

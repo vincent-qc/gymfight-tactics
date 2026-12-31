@@ -1,7 +1,6 @@
 """Dr. Mundo: editable initial combat hypothesis, not client-certified."""
 from env.combat.champions import modify_incoming_damage, on_death, on_kill
 from env.combat.patch19_2 import apply_spell
-from env.combat.behavior import distance
 CHAMPION_ID = 'DA_DrMundo19'
 PLAN = {'cast': [{'kind': 'heal',
            'values': [555.0, 605.0, 4300.0],
@@ -84,9 +83,8 @@ def on_cast(sim, u, target):
             if not u.alive:
                 return
             _packet(sim, u, u, 0, .6 * seconds / duration)
-            for v in sim.enemies(u):
-                if distance(u.pos, v.pos) <= radius:
-                    _packet(sim, u, v, 1, seconds)
+            for v in sim.enemies_in_radius(u, radius):
+                _packet(sim, u, v, 1, seconds)
         sim.later(min(tick + 1, duration), pulse)
 
 
