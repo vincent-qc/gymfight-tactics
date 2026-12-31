@@ -64,6 +64,18 @@ def generate():
         'For payout boundaries see `test_champion_grants.py`, `test_item_grants.py`, '
         '`test_delayed_rewards.py` and `test_augment_payouts.py`.',
         '',
+        '`test_hero_edges.py` adds five focused regressions per hero. For every other combat augment, '
+        '`test_augment_deltas.py` or `test_augment_triggers.py` checks a stat change or effect, and '
+        '`test_shared_augments.py` checks opposing teams using the same pick. '
+        '`test_economy_edges.py` checks offer rerolls and loss-to-win progression with scripted outcomes.',
+        '',
+        'The artifact tests cover component bonuses, individual effects, selected artifact interactions, '
+        'completed and radiant builds, and mid-fight equips with augments. `test_artifact_pairs.py` '
+        'also checks starting stats and four seconds of combat for all distinct pairs in both slot orders. '
+        'The 33 focused pairs have separate interaction checks. Same-hit ordering follows equipment slots '
+        'in these tests. Item health gains cannot revive a holder at zero HP. Both assumptions need '
+        'independent validation.',
+        '',
         'For the 22 consumable IDs, see `test_duplicators.py`, `test_item_chests.py`, '
         '`test_ionic_consumables.py` and `test_removers.py`. The two Tiny Duplicator IDs share a charge. '
         'The six Stats on Stats actions are separate and covered in `test_boosters.py`. '

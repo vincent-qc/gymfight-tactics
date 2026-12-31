@@ -5,9 +5,13 @@ def on_damaged_primary(sim,u,cid,source,amount):
     def trigger():
         value=u.stat('max_hp')*effect(cid,'ShieldMaxHealthRatio');duration=effect(cid,'Duration')
         sim.shield(u,value,duration)
-        shield=u.shields[-1] if u.shields else None
+        if not u.shields:return
+        shield=u.shields[-1]
+        # Conversion and received-shield modifiers change the amount that must decay.
+        decrement=shield[1]*.05/duration
         def decay():
-            if shield is not None and shield in u.shields:shield[1]=max(0,shield[1]-value*.05/duration)
-            if shield is not None and shield in u.shields:sim.later(.05,decay)
+            if not any(s is shield for s in u.shields):return
+            shield[1]=max(0,shield[1]-decrement)
+            if shield[1]>0:sim.later(.05,decay)
         sim.later(.05,decay)
     once_threshold(sim,u,cid,effect(cid,'MaxHealthProcThreshold'),trigger)

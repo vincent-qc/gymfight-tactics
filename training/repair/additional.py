@@ -93,7 +93,7 @@ def contextual(add, owners):
                 'item/protectorsvow.py')
     if 'DA_SteraksGage' in owners:
         add('DA_SteraksGage', 'proc_stacking', 'decay', 'exponential',
-            'shield[1]-value*.05/duration', 'shield[1]*.05**(.05/duration)', 'item/steraksgage.py')
+            'shield[1]-decrement', 'shield[1]*.05**(.05/duration)', 'item/steraksgage.py')
     if 'DA_SunfireCape' in owners:
         add('DA_SunfireCape', 'proc_stacking', 'burn_tie', 'unburned',
             "if targets:burn(sim,u,cid,targets[0],",

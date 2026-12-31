@@ -10,6 +10,10 @@ Each unchecked row needs independent validation against a same-patch client figh
 
 For executable coverage, run the loadout and team tests in `env/tests`. They check board participation, equipment and trait activation. Every champion, nonhero combat augment and equippable item has at least three configurations, including quest markers in `test_quest_items.py`. Each hero augment has five team scenarios plus two fights that transfer an artifact between copies in `test_hero_history.py`. Active Solo Leveling uses a one-champion board. The 49 fieldable traits are checked in three matchup settings. Mystical Instrument is a shop collectible covered by `test_composer.py`. These counts describe scenarios, not verified effect accuracy. `test_offer_coverage.py` checks each of 247 eligible noncombat offers on a starter board, a team saving gold and a team with a full bench. It exercises selection, replacement, resource conservation and exclusions. For payout boundaries see `test_champion_grants.py`, `test_item_grants.py`, `test_delayed_rewards.py` and `test_augment_payouts.py`.
 
+`test_hero_edges.py` adds five focused regressions per hero. For every other combat augment, `test_augment_deltas.py` or `test_augment_triggers.py` checks a stat change or effect, and `test_shared_augments.py` checks opposing teams using the same pick. `test_economy_edges.py` checks offer rerolls and loss-to-win progression with scripted outcomes.
+
+The artifact tests cover component bonuses, individual effects, selected artifact interactions, completed and radiant builds, and mid-fight equips with augments. `test_artifact_pairs.py` also checks starting stats and four seconds of combat for all distinct pairs in both slot orders. The 33 focused pairs have separate interaction checks. Same-hit ordering follows equipment slots in these tests. Item health gains cannot revive a holder at zero HP. Both assumptions need independent validation.
+
 For the 22 consumable IDs, see `test_duplicators.py`, `test_item_chests.py`, `test_ionic_consumables.py` and `test_removers.py`. The two Tiny Duplicator IDs share a charge. The six Stats on Stats actions are separate and covered in `test_boosters.py`. Consumable tests exercise planning actions, including rejected targets, overflow and stacking.
 
 Historical flags come from `data/rules/item/audit.data.json`, `trait/audit.data.json` and `augments.data.json`. They are review prompts from 19.1 and may already be resolved by 19.2 changes. The active registries include patch overlays. This inventory cannot detect entities absent from every local catalog.
@@ -212,7 +216,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_SteadfastHeart` | Steadfast Heart | steadfastheart / modify_incoming_damage | yes | Durability added with existing durability before cap; exact cap remains kernel rule. |
 | [ ] | `DA_SteadfastHeartRadiant` | Radiant Steadfast Heart | steadfastheart / modify_incoming_damage | yes | Durability added with existing durability before cap; exact cap remains kernel rule. |
 | [ ] | `DA_SteraksGage` | Sterak's Gage | steraksgage / on_damaged_primary | yes | Rapid decay modeled linearly over sourced4/6s. Source does not specify exact decay curve. |
-| [ ] | `DA_SteraksGageRadiant` | Radiant Sterak's Gage | steraksgage / on_damaged_primary | — | Rapid decay modeled linearly over sourced4/6s. Source does not specify exact decay curve. |
+| [ ] | `DA_SteraksGageRadiant` | Radiant Sterak's Gage | steraksgage / on_damaged_primary | yes | Rapid decay modeled linearly over sourced4/6s. Source does not specify exact decay curve. |
 | [ ] | `DA_StrikersFlail` | Striker's Flail | strikersflail / on_critical | — | Check stats, stacking and acquisition. |
 | [ ] | `DA_StrikersFlailRadiant` | Radiant Striker's Flail | strikersflail / on_critical | — | Check stats, stacking and acquisition. |
 | [ ] | `DA_SunfireCape` | Sunfire Cape | sunfirecape / start_primary | yes | Strongest global burn/nonstacking logic delegated kernel. Target tie selection not independently sourced. |
@@ -224,7 +228,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_ThiefsGloves` | Thief's Gloves | thiefsgloves / start_primary | yes | Actual random-item drop table not supplied; retains explicit existing craftable/radiant pool, including source-only team-size entries. |
 | [ ] | `DA_ThiefsGlovesRadiant` | Radiant Thief's Gloves | thiefsgloves / start_primary | yes | Actual random-item drop table not supplied; retains explicit existing craftable/radiant pool, including source-only team-size entries. |
 | [ ] | `DA_TitansResolve` | Titan's Resolve | titansresolve / on_attack_primary, on_damaged_primary, stack | yes | Duplicate copies currently share per-ID state; exact per-copy stack ownership needs slot identities. |
-| [ ] | `DA_TitansResolve_Radiant` | Radiant Titan's Resolve | titansresolve / on_attack_primary, on_damaged_primary, stack | — | Duplicate copies currently share per-ID state; exact per-copy stack ownership needs slot identities. |
+| [ ] | `DA_TitansResolve_Radiant` | Radiant Titan's Resolve | titansresolve / on_attack_primary, on_damaged_primary, stack | yes | Duplicate copies currently share per-ID state; exact per-copy stack ownership needs slot identities. |
 | [ ] | `DA_TrueDamage19_Emblem` | True Damage Emblem | stats_only / no local hook / DA_TrueDamage19 | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
 | [ ] | `DA_TrueDamage19_PrismaticQuestItem` | True Damage Prismatic Quest | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
 | [ ] | `DA_Virtuosos19_Emblem` | Classical Emblem | emblems / modify_outgoing_damage, on_attack_primary, on_cast_primary, on_damage_primary, on_kill_secondary, start_primary, tick_continuous / DA_Virtuosos19 | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
@@ -323,7 +327,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_BattleOfTheBands` | Battle of the Bands | bands | — | bands_membership |
 | [ ] | `DA_BeltOverflow` | Belt Overflow | component | — | Check combat triggers. |
 | [ ] | `DA_BodyguardTraining` | Bodyguard Training | bodyguard | — | inputs — level |
-| [ ] | `DA_BoxingLessons` | Boxing Lessons | boxing | — | Check combat triggers. |
+| [ ] | `DA_BoxingLessons` | Boxing Lessons | boxing | yes | Check combat triggers. |
 | [ ] | `DA_BronzeForLifeI` | Bronze For Life | bronze | — | Check combat triggers. |
 | [ ] | `DA_BronzeForLifeII` | Bronze For Life II | bronze | — | Check combat triggers. |
 | [ ] | `DA_CelestialBlessingI` | Celestial Blessing | celestial | — | temporary_shield_lifetime |
@@ -335,7 +339,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_ComebackStory` | Comeback Story | comeback | — | inputs — player_health |
 | [ ] | `DA_CookingPot` | Cooking Pot | cooking | yes | inputs — permanent_health_by_unit |
 | [ ] | `DA_Corrosion` | Corrosion | corrosion | — | corrosion_position_scope |
-| [ ] | `DA_CritQuintessence` | Crit Rune | stats | — | Check combat triggers. |
+| [ ] | `DA_CritQuintessence` | Crit Rune | stats | yes | Check combat triggers. |
 | [ ] | `DA_CritQuintessencePlus` | Crit Rune+ | stats | — | Check combat triggers. |
 | [ ] | `DA_CryMeARiver` | Cry Me A River | river | — | Check combat triggers. |
 | [ ] | `DA_CyberneticImplants_Gold` | Cybernetic Implants | cybernetic | yes | Check combat triggers. |
@@ -348,9 +352,9 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_Dummify` | Dummify | dummy | — | dummify_creation, inputs — dummy_health |
 | [ ] | `DA_EarlyLearnings` | Early Learnings | early | yes | inputs — rounds_fought |
 | [ ] | `DA_ElectrochargeI` | Electrocharge | electro | yes | nearby_electro_geometry |
-| [ ] | `DA_ElectrochargeII` | Electrocharge II | electro | — | nearby_electro_geometry |
-| [ ] | `DA_FighterFlight` | Fighter Flight | fighter_flight | — | fighter_flight_movement_conversion |
-| [ ] | `DA_FighterFlightII` | Fighter Flight II | fighter_flight | — | fighter_flight_movement_conversion |
+| [ ] | `DA_ElectrochargeII` | Electrocharge II | electro | yes | nearby_electro_geometry |
+| [ ] | `DA_FighterFlight` | Fighter Flight | fighter_flight | yes | fighter_flight_movement_conversion |
+| [ ] | `DA_FighterFlightII` | Fighter Flight II | fighter_flight | yes | fighter_flight_movement_conversion |
 | [ ] | `DA_FindYourCenter` | Find Your Center | center | — | Check combat triggers. |
 | [ ] | `DA_Flexible` | Flexible | flexible | — | Check combat triggers. |
 | [ ] | `DA_FocusedFire` | Focused Fire | growing_ad | yes | Check combat triggers. |
@@ -360,11 +364,11 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_GlassCannon_Silver` | Glass Cannon | glass | — | Check combat triggers. |
 | [ ] | `DA_GroupHugI` | Group Hug | group_hug | — | Check combat triggers. |
 | [ ] | `DA_GroupHugII` | Group Hug II | group_hug | — | Check combat triggers. |
-| [ ] | `DA_HealingOrbsI` | Healing Orbs | orbs | — | orb_selection |
-| [ ] | `DA_HealingOrbsII` | Healing Orbs II | orbs | — | orb_selection |
+| [ ] | `DA_HealingOrbsI` | Healing Orbs | orbs | yes | orb_selection |
+| [ ] | `DA_HealingOrbsII` | Healing Orbs II | orbs | yes | orb_selection |
 | [ ] | `DA_HeartOfSteel` | Heart of Steel | heart | yes | permanent_stat_credit, inputs — permanent_health_by_unit |
 | [ ] | `DA_HoldTheLine` | Hold the Line | hold_line | — | Check combat triggers. |
-| [ ] | `DA_InfinityProtection` | Infinity Protection | infinity_shield | — | temporary_shield_lifetime |
+| [ ] | `DA_InfinityProtection` | Infinity Protection | infinity_shield | yes | temporary_shield_lifetime |
 | [ ] | `DA_InvestmentStrategy` | Investment Strategy II | investment | yes | inputs — interest_earned |
 | [ ] | `DA_InvestmentStrategyI` | Investment Strategy | investment | yes | inputs — interest_earned |
 | [ ] | `DA_IonicSpark19_ForeverBurningBrighter` | Forever Burning Brighter | gifts | — | inputs — gifts |
@@ -374,18 +378,18 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_Jazz19_DigOnThis` | Dig on This | boost_trait | — | Check combat triggers. |
 | [ ] | `DA_JeweledLotus_I` | Jeweled Lotus | precision | — | Check combat triggers. |
 | [ ] | `DA_JeweledLotus_II` | Jeweled Lotus II | precision | — | Check combat triggers. |
-| [ ] | `DA_KDA19_RunningWild` | Running Wild | running | — | recommended_item_pools |
+| [ ] | `DA_KDA19_RunningWild` | Running Wild | running | yes | recommended_item_pools |
 | [ ] | `DA_KnowYourEnemy` | Know Your Enemy | know_enemy | yes | Check combat triggers. |
 | [ ] | `DA_LateGameScaling` | Late Game Scaling | five_cost | — | Check combat triggers. |
 | [ ] | `DA_LegionOfThrees` | Legion Of Threes | legion | — | Check combat triggers. |
 | [ ] | `DA_LuckyGloves` | Lucky Gloves | lucky_gloves | — | recommended_item_pools |
 | [ ] | `DA_LuckyGlovesPlus` | Lucky Gloves+ | lucky_gloves | — | recommended_item_pools |
-| [ ] | `DA_MadScience` | Mad Science | mad | — | mad_science_probability |
+| [ ] | `DA_MadScience` | Mad Science | mad | yes | mad_science_probability |
 | [ ] | `DA_MakeshiftArmorI` | Makeshift Armor | makeshift | yes | Check combat triggers. |
 | [ ] | `DA_MakeshiftArmorII` | Makeshift Armor II | makeshift | yes | Check combat triggers. |
 | [ ] | `DA_NoScoutNoPivot` | NO SCOUT NO PIVOT | history_growth | yes | inputs — combats_fought_by_unit |
-| [ ] | `DA_Omelas` | Sacrificial Dummy | dummy | — | redirect_order |
-| [ ] | `DA_PartialAscension` | Partial Ascension | ascension | — | Check combat triggers. |
+| [ ] | `DA_Omelas` | Sacrificial Dummy | dummy | yes | redirect_order |
+| [ ] | `DA_PartialAscension` | Partial Ascension | ascension | yes | Check combat triggers. |
 | [ ] | `DA_Pentakill19_GatheringStorm` | Gathering Storm | gathering | yes | permanent_stat_credit, inputs — executions |
 | [ ] | `DA_Pinata` | Piñata | dummy | yes | Check combat triggers. |
 | [ ] | `DA_PlotArmor` | Plot Armor | plot | — | Check combat triggers. |
@@ -404,11 +408,11 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_SweetTreats` | Sweet Treats | sweet | — | Check combat triggers. |
 | [ ] | `DA_SwordOverflow` | Sword Overflow | component | — | Check combat triggers. |
 | [ ] | `DA_ThatsThatEspresso` | Espresso | espresso | — | Check combat triggers. |
-| [ ] | `DA_TheDrop` | The Drop | drop | — | Check combat triggers. |
-| [ ] | `DA_TheDropGold` | The Drop II | drop | — | Check combat triggers. |
+| [ ] | `DA_TheDrop` | The Drop | drop | yes | Check combat triggers. |
+| [ ] | `DA_TheDropGold` | The Drop II | drop | yes | Check combat triggers. |
 | [ ] | `DA_TheGoldenDragon` | The Golden Dragon | dragon | — | Check combat triggers. |
 | [ ] | `DA_TheTower` | The Tower | dummy | — | Check combat triggers. |
-| [ ] | `DA_TonsOfStatsI` | Tons of Stats! | stats | — | Check combat triggers. |
+| [ ] | `DA_TonsOfStatsI` | Tons of Stats! | stats | yes | Check combat triggers. |
 | [ ] | `DA_TonsOfStatsII` | TONS of Stats! | stats | — | Check combat triggers. |
 | [ ] | `DA_TrueDamage19_PainIntoPassion` | Pain into Passion | bling | — | inputs — bling, side |
 | [ ] | `DA_TwinGuardians` | Twin Guardians | twin | — | Check combat triggers. |

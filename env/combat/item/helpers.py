@@ -20,10 +20,16 @@ def recur(sim,u,cid,period,fn,delay=None):
             fn()
             sim.later(period,execute)
     sim.later(period if delay is None else delay,execute)
+
+def grant_current_hp(u,amount):
+    # Damage callbacks run before death resolution. A max HP gain cannot revive a unit.
+    if u.hp > 0:
+        u.hp += amount
+
 def percent_hp(sim,u,fraction):
     before=u.stat('max_hp')
     u.items_state['hp_multiplier']=u.items_state.get('hp_multiplier',1)+fraction
-    u.hp+=max(0,u.stat('max_hp')-before)
+    grant_current_hp(u,max(0,u.stat('max_hp')-before))
 
 def once_threshold(sim,u,cid,threshold,fn):
     s=state(u,cid)

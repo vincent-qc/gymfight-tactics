@@ -2,5 +2,7 @@
 from env.combat.item.helpers import *
 
 def modify_shield(sim,u,cid,value,duration):
-    convert=value*effect(cid,'ShieldConversionPercent');sim.buff(u,'max_hp',convert);u.hp+=convert
+    convert=value*effect(cid,'ShieldConversionPercent')
+    sim.buff(u,'max_hp',convert)
+    grant_current_hp(u,convert)
     return value-convert
