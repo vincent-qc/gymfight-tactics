@@ -93,6 +93,29 @@ class ItemCopiesTests(unittest.TestCase):
         items.tick(sim, u, .05)
         self.assertEqual(u.stat('armor'), before)
 
+    def test_gargoyle_mitigation_tracks_targets_between_ticks(self):
+        normal = 'DA_GargoyleStoneplate'
+        radiant = normal + '_Radiant'
+        for gear, gain in (([normal], 10), ([radiant], 20), ([normal, normal], 20), ([normal, radiant], 30)):
+            for kind, stat in (('physical', 'armor'), ('magic', 'mr')):
+                with self.subTest(gear=gear, kind=kind):
+                    sim = Combat([[spec('DA_Taric19', items=gear)],
+                                  [spec('DA_Ashe19'), spec('DA_Ashe19', pos=[0, 1])]], traits=False)
+                    holder, first, second = sim.units
+                    base = holder.stat(stat)
+
+                    def check(count):
+                        lost = sim.damage(first, holder, 100, kind, can_crit=False)
+                        self.assertAlmostEqual(lost, 10000 / (100 + base + count * gain))
+
+                    check(2)
+                    second.target = None
+                    check(1)
+                    second.target = holder.uid
+                    check(2)
+                    sim.die(second, holder)
+                    check(1)
+
     def test_lich_bane_charges_per_copy(self):
         sim, u, enemy = duel('DA_Artifact_LichBane')
         items.on_cast(sim, u)

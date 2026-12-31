@@ -536,6 +536,19 @@ def challenger(sim,u,cid,p,dash=False):
     record=(sim.t+p['duration'],'as',u.base_as*p['as']);u.buffs.append(record);state(u,cid)['buff']=record
 
 
+def before_regeneration(sim, u):
+    if not u.items or not sim.augments[u.team] or u.kernel_state.get('summon'):
+        return
+    for cid, p, _ in selections(sim, u.team, 'seraphim'):
+        s = state(u, cid)
+        active = family_items(u, 'archangelsstaff') and u.stat('ap') >= p['threshold']
+        desired = p['mana_regen'] if active else 0
+        delta = desired - s.get('regen', 0)
+        if delta:
+            sim.buff(u, 'mana_regen', delta)
+            s['regen'] = desired
+
+
 def tick(sim,u):
     if u.kernel_state.get('summon'):return
     for cid,p,ctx in selections(sim,u.team):
@@ -549,10 +562,6 @@ def tick(sim,u):
             s['move']=p['move_bonus']*mult;u.items_state['move_speed_multiplier']=base+s['move']
         elif kind=='plot'and not s.get('triggered')and u.hp<u.stat('max_hp')*p['threshold']:
             s['triggered']=True;boost(sim,u,armor=p['after']-p['initial'],mr=p['after']-p['initial'])
-        elif kind=='seraphim'and family_items(u,'archangelsstaff'):
-            desired=p['mana_regen']if u.stat('ap')>=p['threshold']else 0
-            if abs(desired-s.get('regen',0))>1e-9:sim.buff(u,'mana_regen',desired-s.get('regen',0))
-            s['regen']=desired
         elif kind=='pit':
             in_pit=u.pos[0]in (2,3,4,5)
             s['elapsed']=s.get('elapsed',0)+(sim.dt if in_pit else 0)

@@ -7,3 +7,6 @@ def tick_primary(sim,u,cid):
     dynamic(sim,u,cid,'mr',count*effect(cid,'MRPerTargetingEnemy'))
 
 def tick_continuous(sim,u,cid,dt):tick_primary(sim,u,cid)
+
+# Target changes and deaths can occur between the holder's turns.
+before_damage = tick_primary
