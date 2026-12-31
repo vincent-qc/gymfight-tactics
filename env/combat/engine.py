@@ -143,6 +143,8 @@ class Combat:
                 if isinstance(mana,bool) or not isinstance(mana,(int,float)) or not math.isfinite(mana) or not 0<=mana<=u.stat('max_mana'):raise ValueError('state.mana outside valid range')
                 u.mana=mana
         for u in self.units:
+            if u.alive and u.items:
+                items.dispatch('on_team_ready', self, u)
             if u.alive and u.target is None:
                 candidates=self.nearest(u,role_priority=True)
                 if candidates:u.target=candidates[0].uid
@@ -446,7 +448,14 @@ class Combat:
         with self.rule('kernel.death',death_event):
             with self.rule('traits.DA_Virtuosos19.on_enemy_death', death_event):
                 classical.on_enemy_death(self, u)
-            augment_rules.on_death(self,u,killer)
+            # Use the same damage-credit proxy for item and augment takedowns.
+            contributors = u.kernel_state.get('damage_contributors', {})
+            credited = [v for v in self.enemies(u) if not v.kernel_state.get('summon')
+                        and (v is killer or v.uid in contributors)]
+            augment_rules.on_death(self,u,killer,credited)
+            for v in credited:
+                if v.items:
+                    items.dispatch('on_takedown', self, v, u)
             if killer is not None:
                 items.on_kill(self,killer,u)
                 self.invoke(killer,'on_kill',u)

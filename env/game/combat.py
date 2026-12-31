@@ -4,8 +4,10 @@ from types import SimpleNamespace
 from env.game.state import CHAMPIONS, ITEMS, SOURCE_TO_ID, AUGMENTS
 from env.combat.engine import Combat
 from env.combat.augments import CATALOG
+from env.combat.items import copies
 from env.combat.traits import SERAPHINE
 
+CAPPA = 'DA_Artifact_CappaJuice'
 PERSISTENT=('permanent_ap_percent','permanent_health','fame','platinum','hype_level','hype','bling','permanent_swords','takedowns')
 
 def captivate_time(replay, side):
@@ -42,6 +44,9 @@ class CombatAdapter:
         result=[]
         for slot,u in p.board:
             state=deepcopy(u.state);state['gold']=p.gold
+            hats = state.pop('cappa_hats', None)
+            if hats and CAPPA in u.items:
+                state.setdefault('mechanics', {}).setdefault('items', {}).setdefault('rules', {}).update(hats)
             if u.champion == SERAPHINE:
                 state['three_star_count'] = len(self.three_star_champions(p))
             if 'DA_Heavenscale19' in CHAMPIONS[u.champion]['traits']:
@@ -131,6 +136,11 @@ class CombatAdapter:
             u=actors.get(record['id'])
             if not u:continue
             mechanics=record.get('mechanics',{});champion=mechanics.get('champion',{})
+            if CAPPA in u.items:
+                # Only keep hats from permanent copies, after the death penalty.
+                rules = mechanics.get('items', {}).get('rules', {})
+                keys = (getattr(item, 'state_key', item) for item in copies(u) if item == CAPPA)
+                u.state['cappa_hats'] = {k: {'hats': rules[k]['hats']} for k in keys if k in rules}
             # Combat counters start at zero each fight; collect actual generated gold once.
             p.gold+=int(mechanics.get('items',{}).get('gold_estimate',0)+mechanics.get('traits',{}).get('gold_estimate',0)+champion.get('gold_estimate',0)+champion.get('gold_generated',0))
             for key in PERSISTENT:
@@ -177,8 +187,9 @@ class CombatAdapter:
                         if cid=='DA_Renegade19_HighRolling'and 'DA_Renegade19'in self.unit_traits(u)and self.rng.random()<.1625:p.gold+=2 if self.rng.random()<.25 else 1
                 if p.augment_state.get('DA_SoloLeveling',{}).get('combats_remaining',0)>0:self.gain_xp(p,1)
                 if 'DA_GlitterBomb19'in active:p.add_progress('hyperpop_kills',1)
-                for cid in p.augments:
-                    s=p.augment_state[cid];counts=s.setdefault('takedowns_by_unit',{});counts[u.uid]=counts.get(u.uid,0)+1
+            elif event['kind'] == 'augment_takedown' and u:
+                counts = p.augment_state[event['augment']].setdefault('takedowns_by_unit', {})
+                counts[u.uid] = counts.get(u.uid, 0) + 1
             elif pvp and event['kind']=='classical_recruit' and event['team']==side:
                 self.acquire(p, event['champion'], grant=True)
         seconds = captivate_time(replay, side)

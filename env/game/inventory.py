@@ -175,6 +175,7 @@ class Inventory:
             if not u or not u.items or p.consumables.get(kind,0)<=0:raise IllegalAction('Remover needs an equipped unit')
             if kind!='golden_remover':p.consumables[kind]-=1
             for item in u.items:self.add_item(p,item)
+            u.state.pop('cappa_hats', None)
             u.items=[];self.settle(p)
         elif kind=='reforger':
             if not 0<=slot<len(p.items)or p.consumables.get(kind,0)<=0:raise IllegalAction('Reforger needs an item')

@@ -3,6 +3,7 @@ import unittest
 
 from env.combat import items
 from env.combat.engine import Combat
+from env.game.engine import Match
 from env.game.inventory import Inventory
 from env.game.state import Piece
 from env.tests.test_combat import spec
@@ -15,6 +16,41 @@ def duel(cid):
 
 
 class ItemCopiesTests(unittest.TestCase):
+    def test_cappa_keeps_earned_hats_per_equipped_copy(self):
+        game = Match(7)
+        p = game.players[0]
+        item = 'DA_Artifact_CappaJuice'
+
+        def equip():
+            game.add_item(p, item)
+            game.equip(p, p.items.index(item), 3)
+
+        def start():
+            return Combat([game.combat_board(p), [spec()]], traits=False)
+
+        def finish(win):
+            sim = start()
+            source, target = sim.units if win else sim.units[::-1]
+            sim.later(sim.dt, lambda: sim.damage(source, target, 5000, 'true'))
+            game.consume_combat(p, sim.run(), 0)
+
+        equip()
+        for _ in range(4):
+            finish(True)
+        equip()
+        self.assertEqual(start().units[0].stat('ap'), 154)
+        finish(True)
+        self.assertEqual(start().units[0].stat('ap'), 156)
+        finish(False)
+        holder = start().units[0]
+        rules = holder.items_state['rules']
+        self.assertEqual([rules[key]['hats'] for key in (item, item+'#2')], [4, 0])
+        self.assertEqual(holder.stat('ap'), 154)
+        p.consumables['remover'] = 1
+        game.use_consumable(p, 'remover', 3)
+        game.equip(p, p.items.index(item), 3)
+        self.assertEqual(start().units[0].stat('ap'), 125)
+
     def test_all_unique_artifacts_rejected_in_both_paths(self):
         unique = [cid for cid, row in items.CATALOG.items()
                   if 'Unique - only 1 per champion' in row.get('description', '')]

@@ -116,6 +116,14 @@ def generate():
         flag = ' '.join(ia.get(key, {}).get('unresolved', []))
         if key in {'DA_Artifact_Fishbones','DA_Artifact_TheIndomitable'}:
             flag = 'Check targeting cadence and range against footage.'
+        elif key == 'DA_Artifact_EternalPact':
+            flag = 'Binding uses final starting health. Verify equal-health ties and six-second shield duration.'
+        elif key == 'DA_Artifact_Manazane':
+            flag = 'Check whether mana gained during a cast lock is lost, deferred or applied.'
+        elif key in {'DA_Artifact_CappaJuice', 'DA_Artifact_SeekersArmguard'}:
+            flag = 'Credits living damage contributors. Verify assist window and non-damage assists.'
+            if key == 'DA_Artifact_CappaJuice':
+                flag += ' Hats persist on equipped copies. Verify removal, transfers and death rounding.'
         elif key == 'DA_Heavenscale19_HeavenlyPrayer':
             flag = 'Role pools approximate recommended items. Verify champion lists and roll timing.'
         elif key in {'DA_Artifact_WitsEnd','DA_Artifact_LichBane','DA_Artifact_TitanicHydra','DA_Artifact_HellfireHatchet'}:

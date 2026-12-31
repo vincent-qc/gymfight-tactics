@@ -1,0 +1,99 @@
+"""Defensive artifact triggers using the pinned 19.2 CommunityDragon values."""
+import unittest
+
+from env.combat.engine import Combat
+from env.tests.test_combat import spec
+
+
+def formation(artifact=None, adjacent=False):
+    items = [artifact] if artifact else []
+    team = [spec('DA_Taric19', items=items, pos=[0, 3]),
+            spec('DA_Janna19', star=2, pos=[3, 1]),
+            spec('DA_Ashe19', pos=[0, 4] if adjacent else [3, 5])]
+    sim = Combat([team, [spec('DA_Sett19', pos=[0, 3])]], traits=False)
+    for u in sim.units:
+        u.next_action = sim.max_time  # isolate hits while the combat clock runs
+    return sim
+
+
+def advance(sim, seconds):
+    for _ in range(round(seconds / sim.dt)):
+        sim.step()
+
+
+class ArtifactDefenseTests(unittest.TestCase):
+    def test_deaths_defiance_defers_half_over_four_seconds_without_killing(self):
+        sim = formation('DA_Artifact_DeathsDefiance')
+        tank, _, _, enemy = sim.units
+        start = tank.hp
+        sim.damage(enemy, tank, 320, 'true')
+        self.assertEqual(tank.hp, start - 160)
+        advance(sim, 2)
+        self.assertEqual(tank.hp, start - 240)
+        advance(sim, 2)
+        self.assertEqual(tank.hp, start - 320)
+        sim.damage(enemy, tank, (tank.hp - 10) * 2, 'true')
+        advance(sim, 4)
+        self.assertEqual(tank.hp, 1)
+        self.assertTrue(tank.alive)
+
+    def test_hullcrusher_checks_adjacent_allies_at_start(self):
+        base = formation().units[0]
+        for adjacent in (True, False):
+            with self.subTest(adjacent=adjacent):
+                tank = formation('DA_Artifact_Hullcrusher', adjacent).units[0]
+                self.assertEqual(tank.hp, base.hp + (0 if adjacent else 500))
+                self.assertAlmostEqual(tank.stat('ad'), base.base_ad * (1 if adjacent else 1.15))
+                self.assertEqual(tank.stat('ap'), base.stat('ap') + (0 if adjacent else 15))
+                for stat in ('armor', 'mr'):
+                    self.assertEqual(tank.stat(stat), base.stat(stat) + 60)
+
+    def test_lightshield_targets_lowest_fraction_then_all_survivors_on_death(self):
+        sim = formation('DA_Artifact_LightshieldCrest')
+        tank, caster, carry, enemy = sim.units
+        caster.hp *= .5
+        carry.hp *= .65
+        self.assertGreater(caster.hp, carry.hp)
+        amount = .7 * (tank.stat('armor') + tank.stat('mr'))
+        advance(sim, 2.95)
+        self.assertFalse(caster.shields)
+        sim.step()
+        self.assertEqual(caster.shields, [[8, amount]])
+        self.assertFalse(carry.shields)
+        advance(sim, 1)
+        sim.damage(enemy, tank, tank.hp, 'true')
+        self.assertEqual(caster.shields, [[8, amount], [9, amount]])
+        self.assertEqual(carry.shields, [[9, amount]])
+        advance(sim, 5)
+        self.assertFalse(caster.shields or carry.shields)
+
+    def test_moguls_mail_caps_at_35_and_pays_every_eleven_seconds(self):
+        sim = formation('DA_Artifact_MogulsMail')
+        tank, _, _, enemy = sim.units
+        base = formation().units[0]
+        for n in range(1, 37):
+            sim.damage(enemy, tank, 5, 'true')
+            stacks = min(n, 35)
+            self.assertEqual(tank.stat('max_hp'), base.hp + 300 + 3 * stacks)
+            for stat in ('armor', 'mr'):
+                self.assertEqual(tank.stat(stat), base.stat(stat) + stacks)
+            self.assertEqual(tank.items_state.get('gold_estimate', 0), int(n >= 35))
+        advance(sim, 10.95)
+        self.assertEqual(tank.items_state['gold_estimate'], 1)
+        sim.step()
+        self.assertEqual(tank.items_state['gold_estimate'], 2)
+
+    def test_zhonyas_threshold_protection_expires_and_does_not_rearm(self):
+        sim = formation('DA_Artifact_ZhonyasParadox')
+        tank, _, _, enemy = sim.units
+        sim.damage(enemy, tank, tank.hp * .6 - 1, 'true')
+        self.assertIn(tank, sim.nearest(enemy))
+        sim.damage(enemy, tank, 1, 'true')
+        advance(sim, 2.95)
+        self.assertNotIn(tank, sim.nearest(enemy))
+        self.assertFalse(sim.cc(tank, 'stun', 1, enemy))
+        self.assertEqual(sim.damage(enemy, tank, 10, 'true'), 0)
+        sim.step()
+        self.assertEqual(sim.damage(enemy, tank, 10, 'true'), 10)
+        self.assertIn(tank, sim.nearest(enemy))
+        self.assertTrue(sim.cc(tank, 'stun', 1, enemy))

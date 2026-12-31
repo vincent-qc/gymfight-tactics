@@ -2,6 +2,7 @@
 import unittest
 from unittest.mock import patch
 
+from env.combat.engine import Combat
 from env.game.engine import Match
 from env.game.loot import BASIC_COMPONENTS
 from env.game.state import Piece
@@ -19,6 +20,35 @@ class AugmentPayouts(unittest.TestCase):
     def choose(self, name):
         self.p.augment_offers = ['DA_' + name]
         self.game.select_augment(self.p, 0)
+
+    def test_deadlier_items_remember_assists_and_ignore_unequipped_killers(self):
+        self.choose('DeadlierBlades')
+        self.choose('DeadlierCaps')
+        game, p = self.game, self.p
+        p.level = 3
+        for slot, champion in ((1, 'DA_Ashe19'), (5, 'DA_Lux19')):
+            piece = game.acquire(p, champion)
+            game.move_piece(p, p.slots.index(piece), slot)
+            game.equip(p, 0, slot)
+
+        def fight():
+            return Combat([game.combat_board(game.players[1]), game.combat_board(p)],
+                          traits=False, augments=[[], game.combat_augments(p, 1)])
+
+        sim = fight()
+        target, blade, killer, cap = sim.units
+        ad, ap = blade.stat('ad'), cap.stat('ap')
+        for holder in (blade, blade, cap):
+            sim.damage(holder, target, 10, 'true')
+        sim.damage(killer, target, 5000, 'true')
+        game.consume_combat(p, sim.run(), 1)
+        first, second = game.combat_augments(p, 1)
+        self.assertEqual(first['state']['takedowns_by_unit'], {'1:0': 1, '1:1': 0, '1:2': 0})
+        self.assertEqual(second['state']['takedowns_by_unit'], {'1:0': 0, '1:1': 0, '1:2': 1})
+        _, blade, _, cap = fight().units
+        # Both items amplify their respective stat gains by 15%.
+        self.assertAlmostEqual(blade.stat('ad'), ad + .01 * blade.base_ad * 1.15)
+        self.assertAlmostEqual(cap.stat('ap'), ap + 1.15)
 
     def test_fourcing_tracks_only_the_granted_unit(self):
         p, game = self.p, self.game

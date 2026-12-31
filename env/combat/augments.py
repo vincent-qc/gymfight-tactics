@@ -598,7 +598,7 @@ def apply_deathbringer(sim,team,cid,p,takedowns):
     runtime['takedowns']=takedowns
 
 
-def on_death(sim,victim,killer):
+def on_death(sim,victim,killer,credited):
     if victim.kernel_state.get('augment_statue'):
         for v in sim.enemies(victim):
             if distance(victim.pos,v.pos)<=1:sim.cc(v,'captivated',4,source=victim);sim.cc(v,'stun',4,source=victim)
@@ -607,15 +607,17 @@ def on_death(sim,victim,killer):
         nearby=[u for u in all_allies if distance(u.pos,victim.pos)<=p['radius']]
         chosen=min(nearby,key=lambda u:(u.hp/max(1,u.stat('max_hp')),distance(u.pos,victim.pos),u.uid))if nearby else min(all_allies,key=lambda u:(distance(u.pos,victim.pos),u.uid),default=None)
         if chosen:sim.heal(chosen,p['heal'])
-    credited=set(victim.kernel_state.get('damage_contributors',{}))
-    if killer is not None:credited.add(killer.uid)
-    for u in units(sim,1-victim.team):
-        if u.uid not in credited:continue
+    for u in credited:
         for cid,p,ctx in selections(sim,u.team):
             kind=CATALOG[cid]['rule']['kind']
             if kind=='challenger':challenger(sim,u,cid,p,dash=True)
-            elif kind=='deadlier_blade'and family_items(u,'deathblade'):boost(sim,u,ad_pct=p['gain']*len(family_items(u,'deathblade')))
-            elif kind=='deadlier_cap'and family_items(u,'rabadonsdeathcap'):boost(sim,u,ap=p['gain']*len(family_items(u,'rabadonsdeathcap')))
+            elif kind in ('deadlier_blade', 'deadlier_cap'):
+                family, stat = ('deathblade', 'ad_pct') if kind == 'deadlier_blade' else ('rabadonsdeathcap', 'ap')
+                count = len(family_items(u, family))
+                if count:
+                    with sim.rule(f'augments.{cid}.takedown'):
+                        boost(sim, u, **{stat: p['gain'] * count})
+                        sim.emit('augment_takedown', u, victim, augment=cid)
         if u is killer:hero_kill(sim,u,victim)
     if killer is not None and killer.team!=victim.team:
         for cid,p,ctx in selections(sim,killer.team,'deathbringer'):

@@ -57,36 +57,36 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_Artifact_AegisOfDawn` | Aegis of Dawn | aegisofdawn / start_primary | yes | Healing amount is ? in pinned tooltip and absent from effects. Stage healing formula unverified. Tooltip contains unresolved placeholders; do not treat missing numbers as known zeros. |
 | [ ] | `DA_Artifact_AegisOfDusk` | Aegis of Dusk | aegisofdusk / start_primary | yes | Stage-scaling formula is not supplied; implements documented base18%MR damage and theft only. |
 | [ ] | `DA_Artifact_BlightingJewel` | Blighting Jewel | blightingjewel / on_damage_primary | yes | Check stats, stacking and acquisition. |
-| [ ] | `DA_Artifact_CappaJuice` | Cappa Juice | cappajuice / on_death, on_kill_secondary, start_primary | yes | Kill takedowns implemented; assist attribution not available. Hat persistence/death rounding needs verification. Tooltip contains unresolved placeholders; do not treat missing numbers as known zeros. |
+| [ ] | `DA_Artifact_CappaJuice` | Cappa Juice | cappajuice / on_death, on_takedown, start_primary | yes | Credits living damage contributors. Verify assist window and non-damage assists. Hats persist on equipped copies. Verify removal, transfers and death rounding. |
 | [ ] | `DA_Artifact_Dawncore` | Dawncore | dawncore / discount, on_cast_secondary, start_primary | yes | Check stats, stacking and acquisition. |
-| [ ] | `DA_Artifact_DeathsDefiance` | Death's Defiance | deathsdefiance / modify_incoming_damage | — | Uses quarter-second deferred nonlethal ticks; source gives4s total but not tick granularity. |
-| [ ] | `DA_Artifact_EternalPact` | Eternal Pact | eternalpact / on_ally_cast, on_ally_death, start_primary | — | Ally shield duration omitted by source; currently6s matching frequency, not source-certified. Binding needs final start-of-combat maximum-health ordering. |
+| [ ] | `DA_Artifact_DeathsDefiance` | Death's Defiance | deathsdefiance / modify_incoming_damage | yes | Uses quarter-second deferred nonlethal ticks; source gives4s total but not tick granularity. |
+| [ ] | `DA_Artifact_EternalPact` | Eternal Pact | eternalpact / on_ally_cast, on_ally_death, on_team_ready | yes | Binding uses final starting health. Verify equal-health ties and six-second shield duration. |
 | [ ] | `DA_Artifact_Fishbones` | Fishbones | fishbones / start_primary | yes | Check targeting cadence and range against footage. |
 | [ ] | `DA_Artifact_ForbiddenIdol` | Forbidden Idol | forbiddenidol / modify_shield | yes | Order relative to incoming shield amplification and overtime needs verification. |
 | [ ] | `DA_Artifact_GamblersBlade` | Gambler's Blade | gamblersblade / on_attack_primary, start_primary, tick_continuous | yes | Initial gold must be supplied in unit state. Live gold-bank rescaling after drops not yet implemented. Tooltip contains unresolved placeholders; do not treat missing numbers as known zeros. |
-| [ ] | `DA_Artifact_GoldCollector` | Gold Collector | goldcollector / on_damage_primary, on_kill_holder | — | Tooltip contains unresolved placeholders; do not treat missing numbers as known zeros. |
+| [ ] | `DA_Artifact_GoldCollector` | Gold Collector | goldcollector / on_damage_primary, on_kill_holder | yes | Tooltip contains unresolved placeholders; do not treat missing numbers as known zeros. |
 | [ ] | `DA_Artifact_HellfireHatchet` | Hellfire Hatchet | hellfirehatchet / on_attack_primary, on_damaged_primary, tick_continuous, tick_primary, update | yes | Compare stage boundaries and on-hit order against client. |
-| [ ] | `DA_Artifact_HorizonFocus` | Horizon Focus | horizonfocus / on_stun | — | Requires source attribution of a successfully applied stun in kernel; mere animation does not suffice. |
-| [ ] | `DA_Artifact_Hullcrusher` | Hullcrusher | hullcrusher / start_primary | — | Check stats, stacking and acquisition. |
-| [ ] | `DA_Artifact_InfinityForce` | Infinity Force | infinityforce / no local hook | — | Check stats, stacking and acquisition. |
+| [ ] | `DA_Artifact_HorizonFocus` | Horizon Focus | horizonfocus / on_stun | yes | Requires source attribution of a successfully applied stun in kernel; mere animation does not suffice. |
+| [ ] | `DA_Artifact_Hullcrusher` | Hullcrusher | hullcrusher / start_primary | yes | Check stats, stacking and acquisition. |
+| [ ] | `DA_Artifact_InfinityForce` | Infinity Force | infinityforce / no local hook | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_Artifact_LichBane` | Lich Bane | lichbane / on_attack_primary, on_cast_primary | yes | Compare stage boundaries and on-hit order against client. |
-| [ ] | `DA_Artifact_LightshieldCrest` | Lightshield Crest | lightshieldcrest / on_death, shield, start_primary | — | Check stats, stacking and acquisition. |
+| [ ] | `DA_Artifact_LightshieldCrest` | Lightshield Crest | lightshieldcrest / on_death, shield, start_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_Artifact_LudensTempest` | Luden's Tempest | ludenstempest / on_kill_secondary | yes | Depends on fatal_overkill metadata and exact kill/overkill ordering supplied by kernel. |
-| [ ] | `DA_Artifact_Manazane` | Manazane | manazane / on_cast_primary | — | Check stats, stacking and acquisition. |
+| [ ] | `DA_Artifact_Manazane` | Manazane | manazane / on_cast_primary | yes | Check whether mana gained during a cast lock is lost, deferred or applied. |
 | [ ] | `DA_Artifact_Mittens` | Mittens | mittens / filter_status, start_primary | yes | Movement-speed conversion assumes ordinary500 base MS; hex-duration conversion remains kernel approximation. |
-| [ ] | `DA_Artifact_MogulsMail` | Mogul's Mail | mogulsmail / on_damaged_primary | — | Taking-damage vs shield absorption trigger semantics need client verification. Tooltip contains unresolved placeholders; do not treat missing numbers as known zeros. |
-| [ ] | `DA_Artifact_NavoriFlickerblade` | Flickerblades | flickerblades / on_attack_primary | — | Check stats, stacking and acquisition. |
+| [ ] | `DA_Artifact_MogulsMail` | Mogul's Mail | mogulsmail / on_damaged_primary | yes | Taking-damage vs shield absorption trigger semantics need client verification. Tooltip contains unresolved placeholders; do not treat missing numbers as known zeros. |
+| [ ] | `DA_Artifact_NavoriFlickerblade` | Flickerblades | flickerblades / on_attack_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_Artifact_RapidFireCannon` | Rapid Firecannon | rapidfirecannon / on_kill_secondary, start_primary | yes | Pinned stat crosscheck damage_amp1.05 may encode a1.05multiplier rather than105%amp; preserved protected facts and flag source conflict. |
-| [ ] | `DA_Artifact_SeekersArmguard` | Seeker's Armguard | seekersarmguard / on_kill_secondary | yes | Kill branch implemented; assists require a sourced takedown attribution rule. |
-| [ ] | `DA_Artifact_SilvermereDawn` | Silvermere Dawn | silvermeredawn / filter_status, on_attack_primary, start_primary | — | Fixed0.5AS is set before global overtime multiplier; interaction requires client verification. |
-| [ ] | `DA_Artifact_SnipersFocus` | Sniper's Focus | snipersfocus / modify_outgoing_damage | — | Check stats, stacking and acquisition. |
-| [ ] | `DA_Artifact_StatikkShiv` | Statikk Shiv | statikkshiv / on_attack_primary | — | Check stats, stacking and acquisition. |
+| [ ] | `DA_Artifact_SeekersArmguard` | Seeker's Armguard | seekersarmguard / on_takedown | yes | Credits living damage contributors. Verify assist window and non-damage assists. |
+| [ ] | `DA_Artifact_SilvermereDawn` | Silvermere Dawn | silvermeredawn / filter_status, on_attack_primary, start_primary | yes | Fixed0.5AS is set before global overtime multiplier; interaction requires client verification. |
+| [ ] | `DA_Artifact_SnipersFocus` | Sniper's Focus | snipersfocus / modify_outgoing_damage | yes | Check stats, stacking and acquisition. |
+| [ ] | `DA_Artifact_StatikkShiv` | Statikk Shiv | statikkshiv / on_attack_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_Artifact_TheIndomitable` | The Indomitable | theindomitable / start_primary | yes | Check targeting cadence and range against footage. |
 | [ ] | `DA_Artifact_TitanicHydra` | Titanic Hydra | titanichydra / on_attack_primary | yes | Compare stage boundaries and on-hit order against client. |
-| [ ] | `DA_Artifact_VoidGauntlet` | Void Gauntlet | voidgauntlet / on_death | — | Uses source MaxTime24 counter cap; tooltip does not mention that cap. Death order and split eligibility need client verification. |
+| [ ] | `DA_Artifact_VoidGauntlet` | Void Gauntlet | voidgauntlet / on_death | yes | Uses source MaxTime24 counter cap; tooltip does not mention that cap. Death order and split eligibility need client verification. |
 | [ ] | `DA_Artifact_WitsEnd` | Wit's End | witsend / on_attack_primary, on_damage_primary | yes | Compare stage boundaries and on-hit order against client. |
-| [ ] | `DA_Artifact_ZhonyasParadox` | Zhonya's Paradox | zhonyasparadox / on_damaged_primary | — | Lethal threshold crossing/proc order needs client verification. |
-| [ ] | `DA_Item_Artifact_TalismanOfAscension` | Talisman of Ascension | talismanofascension / start_primary | — | MaxHP growth/current-health adjustment interaction and startup order require verification. |
+| [ ] | `DA_Artifact_ZhonyasParadox` | Zhonya's Paradox | zhonyasparadox / on_damaged_primary | yes | Lethal threshold crossing/proc order needs client verification. |
+| [ ] | `DA_Item_Artifact_TalismanOfAscension` | Talisman of Ascension | talismanofascension / start_primary | yes | MaxHP growth/current-health adjustment interaction and startup order require verification. |
 
 ## Other items, consumables and emblems (142)
 

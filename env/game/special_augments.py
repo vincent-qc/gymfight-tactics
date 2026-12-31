@@ -66,7 +66,9 @@ class SpecialAugments(ResearchRules):
             self.transform_board(p)
             if cid=='DA_PandorasBox':
                 p.items=[self.rng.choice(COMPONENTS if i in COMPONENTS else COMPLETED)for i in p.items]
-                for u in p.units:u.items=[self.rng.choice(COMPONENTS if i in COMPONENTS else COMPLETED)for i in u.items]
+                for u in p.units:
+                    u.state.pop('cappa_hats', None)
+                    u.items=[self.rng.choice(COMPONENTS if i in COMPONENTS else COMPLETED)for i in u.items]
                 self.add_item(p,self.rng.choice(COMPLETED));return self.replace_with_random_augment(p,cid,2)
         elif cid in('DA_ReunionShowI','DA_ReunionShowII'):
             traits=[tid for tid in self.trait_catalog if any(row['cost']==1 and tid in row['traits']for row in CHAMPIONS.values())]
