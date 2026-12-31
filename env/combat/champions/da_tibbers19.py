@@ -52,5 +52,7 @@ def on_tick(sim,u,dt):
     annies=[v for v in sim.units if v.team==u.team and v.cid=='DA_Annie19']
     strongest=max(annies,key=lambda v:(v.star,v.stat('max_hp'))) if annies else None
     if not u.champion_state.get('enraged') and (u.hp/u.stat('max_hp')<=.3 or strongest is not None and not strongest.alive):
-        u.champion_state['enraged']=True;n=_n(u,'EnrageHealth')
-        sim.buff(u,'max_hp',n);sim.heal(u,n,u);sim.buff(u,'ad',u.base_ad);_enrage_speed(sim,u)
+        u.champion_state['enraged'] = True
+        sim.grant_max_health(u, _n(u, 'EnrageHealth'))
+        sim.buff(u, 'ad', u.base_ad)
+        _enrage_speed(sim, u)

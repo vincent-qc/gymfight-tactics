@@ -34,8 +34,8 @@ PULSE_SECONDS = .5
 
 def on_cast(sim,u,target):
     if not u.champion_state.get('swain_demon'):
-        u.champion_state['swain_demon']=True;n=_ap(u,'MaxHealthGainAP')
-        sim.buff(u,'max_hp',n);sim.heal(u,n,u)
+        u.champion_state['swain_demon'] = True
+        sim.grant_max_health(u, _ap(u, 'MaxHealthGainAP'))
         u.champion_state['swain_bonus_damage']=0
         u.champion_state['swain_pulse'] = sim.t + PULSE_SECONDS
     else:

@@ -32,6 +32,64 @@ def drain(sim):
 
 
 class ChampionScalingTests(unittest.TestCase):
+    def test_health_grants_preserve_missing_hp_without_healing(self):
+        for name, base in (("Swain", 220), ("Elise", 280), ("Renekton", 180),
+                           ("Shyvana", 250), ("Tibbers", 300), ("Lulu", 175)):
+            for mode in ("wound", "overtime", "amplified"):
+                with self.subTest(name=name, mode=mode):
+                    gear = ["DA_Crownguard", "DA_WarmogsArmor"] if mode == "amplified" else []
+                    sim = Combat([[spec("DA_" + name + "19", items=gear)], [spec()]], traits=False)
+                    u, enemy = sim.units
+                    if mode == "wound":
+                        sim.cc(u, "wound", 5, enemy)
+                    if mode == "overtime":
+                        sim.t = 37
+                    before = u.stat("max_hp")
+                    u.hp = before * .2
+                    if name in ("Shyvana", "Tibbers"):
+                        sim.invoke(u, "on_tick", sim.dt)
+                    else:
+                        u.casts = 2 if name == "Lulu" else 1
+                        sim.invoke(u, "on_cast", enemy)
+                    scale = 1 if name in ("Shyvana", "Tibbers") else u.stat("ap") / 100
+                    gain = base * scale * u.health_multiplier()
+                    self.assertAlmostEqual(u.stat("max_hp"), before + gain)
+                    self.assertAlmostEqual(u.hp, before * .2 + gain)
+                    self.assertEqual(u.kernel_state.get("healing_received", 0), 0)
+                    self.assertFalse(any(e["kind"] == "heal" for e in sim.events))
+
+    def test_wild_growth_scales_on_the_recipient_and_expires_at_five_seconds(self):
+        team = [spec("DA_Lulu19", pos=[3, 3]), spec("DA_Sett19")]
+        sim = Combat([team, [spec()]], traits=False, augments=[["DA_GiantAndMighty"], []])
+        lulu, sett, enemy = sim.units
+        for unit in sim.units:
+            unit.next_action = 10
+        before = sett.stat("max_hp")
+        sett.hp -= 10
+        sim.cc(sett, "wound", 6, enemy)
+        lulu.casts = 2
+        sim.invoke(lulu, "on_cast", enemy)
+        gain = 175 * 1.10 * 1.30
+        self.assertAlmostEqual(sett.hp, before - 10 + gain)
+        advance(sim, 4.95)
+        self.assertAlmostEqual(sett.stat("max_hp"), before + gain)
+        advance(sim, 5)
+        self.assertAlmostEqual(sett.stat("max_hp"), before)
+        self.assertAlmostEqual(sett.hp, before)
+
+    def test_recasts_after_transformation_still_receive_wound_penalty(self):
+        for name, heal in (("Swain", 275), ("Elise", 230)):
+            with self.subTest(name=name):
+                sim, u, enemy = duel(name)
+                u.hp = 1
+                sim.cc(u, "wound", 5, enemy)
+                sim.invoke(u, "on_cast", enemy)
+                hp, cap = u.hp, u.stat("max_hp")
+                sim.invoke(u, "on_cast", enemy)
+                self.assertEqual(u.stat("max_hp"), cap)
+                self.assertAlmostEqual(u.hp - hp, heal * 1.5 * .67)
+                self.assertAlmostEqual(u.kernel_state["healing_received"], u.hp - hp)
+
     def test_whimsy_decays_at_elapsed_seconds_even_on_coarse_steps(self):
         for dt in (.05, .08, .24):
             with self.subTest(dt=dt):

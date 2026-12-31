@@ -54,7 +54,8 @@ def on_attack(sim, u, target):
 def on_cast(sim, u, target):
     if not u.champion_state.get('spider_form'):
         from env.combat.behavior import value
-        gain=value(u,PLAN['cast'][0]);sim.buff(u,'max_hp',gain);sim.heal(u,gain,u);u.champion_state['spider_form']=True
+        sim.grant_max_health(u, value(u, PLAN['cast'][0]))
+        u.champion_state['spider_form'] = True
     else:_packet(sim,u,u,2)
     aimed=max(sim.enemies(u),key=lambda x:(x.damage,x.uid),default=None)
     if aimed is None:return
