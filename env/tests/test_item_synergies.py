@@ -16,6 +16,57 @@ def duel(*gear):
 
 
 class ItemSynergyTests(unittest.TestCase):
+    def test_crownguard_shields_use_all_opening_health_and_receiving_bonuses(self):
+        for extra in ('DA_WarmogsArmor', 'DA_BrambleVest', 'DA_Artifact_TheIndomitable',
+                      'DA_DragonsClaw', 'DA_CrownguardRadiant'):
+            gear = ['DA_Crownguard', extra]
+            for order in (gear, gear[::-1]):
+                with self.subTest(order=order):
+                    sim = Combat([[spec('DA_Senna19', items=order)], [spec()]], traits=False)
+                    holder = sim.units[0]
+                    fractions = [.2, .3] if extra == 'DA_CrownguardRadiant' else [.2]
+                    multiplier = 1.7 if len(fractions) == 2 else 1.2
+                    self.assertEqual(len(holder.shields), len(fractions))
+                    for (end, shield), fraction in zip(sorted(holder.shields), fractions):
+                        self.assertEqual(end, 8)
+                        self.assertAlmostEqual(shield, holder.hp * fraction * multiplier)
+
+    def test_conditional_amp_adds_to_existing_amp_and_weakening(self):
+        for gear, base, tank, far in (
+            (['DA_GiantSlayer'] * 2, .30, .30, 0),
+            (['DA_GiantSlayer', 'DA_Artifact_SnipersFocus'], .15, .15, .40),
+            (['DA_GiantSlayer_Radiant', 'DA_GiantSlayer', 'DA_Artifact_SnipersFocus'], .45, .45, .40),
+        ):
+            for enemy in ('DA_Taric19', 'DA_Ashe19'):
+                sim = Combat([[spec('DA_Ashe19', items=gear)], [spec(enemy, 3)]], traits=False)
+                source, target = sim.units
+                source.pos = (3, 0)
+                for weakened in (False, True):
+                    if weakened:
+                        sim.cc(source, 'weaken_amp', 5)
+                    for distance in (3, 4):
+                        with self.subTest(gear=gear, enemy=enemy, weakened=weakened, distance=distance):
+                            target.pos = (3, distance)
+                            bonus = (tank if enemy == 'DA_Taric19' else 0) + (far if distance >= 4 else 0)
+                            dealt = sim.damage(source, target, 100, 'true', can_crit=False)
+                            self.assertAlmostEqual(dealt, 100 * (1 + base + bonus - .1 * weakened))
+
+    def test_flail_accepts_new_crit_on_stack_expiry(self):
+        for suffix, gain in (('', .05), ('Radiant', .1)):
+            with self.subTest(tier=suffix):
+                sim, source, target = duel('DA_StrikersFlail' + suffix)
+                initial = source.stat('amp')
+                source.stats['crit'] = 1
+                sim.t = .56
+                for _ in range(5):
+                    sim.damage(source, target, 1, 'true', label='attack')
+                self.assertAlmostEqual(source.stat('amp'), initial + 4 * gain)
+                sim.t = 5.56 - sim.dt
+                sim.step()
+                self.assertAlmostEqual(source.stat('amp'), initial)
+                sim.damage(source, target, 1, 'true', label='attack')
+                self.assertAlmostEqual(source.stat('amp'), initial + gain)
+
     def test_overlapping_burns_keep_tick_deadlines_and_source(self):
         for dt in (.05, .03, .15, .24):
             with self.subTest(dt=dt):

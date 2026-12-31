@@ -6,4 +6,7 @@ def on_equip(sim,u,cid):
 
 def start_primary(sim,u,cid,original_hp):
     on_equip(sim,u,cid)
+
+def combat_start(sim, u, cid):
+    # All opening health and shield modifiers must be active before sizing the shield.
     sim.shield(u,u.stat('max_hp')*effect(cid,'MaxHealthShieldPercent')/100,effect(cid,'ShieldDuration'))

@@ -6,3 +6,5 @@ def on_damaged_primary(sim,u,cid,source,amount):
         duration=effect(cid,'InvulnerableDuration')
         sim.cc(u,'untargetable',duration);sim.cc(u,'immune',duration);sim.cc(u,'invulnerable',duration)
     once_threshold(sim,u,cid,effect(cid,'HealthRatioThreshold'),trigger)
+
+on_deferred_damage = on_damaged_primary

@@ -11,3 +11,5 @@ def on_damaged_primary(sim,u,cid,source,amount):update(sim,u,cid)
 def tick_primary(sim,u,cid):update(sim,u,cid)
 
 def tick_continuous(sim,u,cid,dt):tick_primary(sim,u,cid)
+
+on_deferred_damage = on_damaged_primary
