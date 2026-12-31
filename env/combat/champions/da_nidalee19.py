@@ -1,7 +1,8 @@
 """Nidalee: source equations and explicit local combat behavior. See audit_second.data.json."""
 from env.combat.champions import on_start, on_attack, on_tick, modify_incoming_damage, on_death, on_kill
 from env.combat.patch19_2 import apply_spell
-from env.combat.engine import distance, neighbors
+from env.combat.projectiles import dash_to_target
+from env.lib.hex import distance
 CHAMPION_ID = 'DA_Nidalee19'
 PLAN = {'cast': [],
  'passive': None,
@@ -36,11 +37,6 @@ def _ap(u,key):
 def _area(sim,u,center,radius):
     return [v for v in sim.enemies(u) if distance(v.pos,center)<=radius]
 
-def _dash(sim,u,center):
-    occupied={v.pos for v in sim.units if v.alive and v is not u}
-    choices=[p for p in neighbors(center) if p not in occupied]
-    if choices:
-        old=u.pos;u.pos=min(choices,key=lambda p:(distance(u.pos,p),p));sim.emit('move',u,position=list(u.pos),previous=list(old))
 
 def _hit(sim,u,target,n,kind='magic',**kwargs):
     if u.alive and target.alive:return sim.damage(u,target,n,kind,**kwargs)
@@ -61,7 +57,8 @@ def on_cast(sim,u,target):
             def pounce(i=i):
                 choices=sim.nearest(u)
                 if not choices:return
-                v=choices[0];_dash(sim,u,v.pos)
+                v = choices[0]
+                dash_to_target(sim, u, v, 'nidalee_dash')
                 sim.damage(u,v,_ap(u,'PounceDamageAP')*(1+_n(u,'ExtraDamagePercentPerPounce')/100*i),'magic')
             _after(sim,u,i*_spacing(count),pounce)
     else:

@@ -61,6 +61,30 @@ class HeroAugmentTests(unittest.TestCase):
         raw=[e['calculation']['raw']for e in s.events if e['kind']=='damage'and e['source']==u.uid and e['target']==other.uid]
         self.assertAlmostEqual(raw[0],250*1.4*.7)
 
+    def test_elise_recast_preserves_longer_zhonyas_protection(self):
+        for proc_first in (True, False):
+            with self.subTest(proc_first=proc_first):
+                hero = spec('DA_Elise19', items=['DA_Artifact_ZhonyasParadox'])
+                enemies = [spec('DA_Ashe19'), spec('DA_Ashe19', pos=[0, 4])]
+                sim = Combat([[hero], enemies], traits=False, augments=[['Bite Marks'], []])
+                elise, first, other = sim.units
+                for unit in sim.units:
+                    unit.next_action = 5
+                first.hp = 1
+                if proc_first:
+                    sim.damage(other, elise, .8 * elise.hp, 'true')
+                sim.invoke(elise, 'on_cast', first)
+                if not proc_first:
+                    sim.step()
+                    sim.damage(other, elise, .8 * elise.hp, 'true')
+                expiry = sim.t + 3
+                self.assertEqual(elise.status['untargetable'], expiry)
+                self.advance(sim, .9 - sim.t)
+                self.assertLess(other.hp, other.stat('max_hp'))
+                self.assertNotIn(elise, sim.nearest(other))
+                self.advance(sim, expiry - sim.t)
+                self.assertIn(elise, sim.nearest(other))
+
     def test_kennen_has_cast_storm_and_permanent_two_true_damage_per_kill(self):
         s,u=self.make('DA_Kennen19',"He's Electric",state={'kills_before':3});enemy=s.units[-1]
         h=u.kernel_state['augment_hero'];self.assertEqual(h['permanent_true_damage'],6)

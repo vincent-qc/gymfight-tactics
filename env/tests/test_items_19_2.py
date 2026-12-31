@@ -15,6 +15,22 @@ def duel(item, stage=2, champion="DA_Taric19"):
 
 
 class ItemPatchTests(unittest.TestCase):
+    def test_edge_of_night_cleanses_only_external_disarm(self):
+        for item in ("DA_EdgeOfNight", "DA_EdgeOfNightRadiant"):
+            for champion in ("DA_Sona19", "DA_Nunu19", "DA_Ashe19"):
+                with self.subTest(item=item, champion=champion):
+                    sim = duel(item, champion=champion)
+                    holder, enemy = sim.units
+                    intrinsic = champion != "DA_Ashe19"
+                    if not intrinsic:
+                        self.assertTrue(sim.cc(holder, "disarm", 5))
+                    sim.damage(enemy, holder, holder.hp * .7, "true")
+                    self.assertIn("untargetable", holder.status)
+                    self.assertEqual("disarm" in holder.status, intrinsic)
+                    while sim.t < 2:
+                        sim.step()
+                    self.assertEqual(holder.attacks == 0, intrinsic)
+
     def test_static_health_bonuses_use_star_scaled_base(self):
         for star in (1, 2, 3):
             base = 700 * 1.8 ** (star - 1)

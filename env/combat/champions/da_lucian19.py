@@ -2,6 +2,7 @@
 from env.combat.champions import modify_incoming_damage, on_death, on_kill
 from env.combat.trait.da_encore19 import projectile_damage
 from env.combat.behavior import cast_plan, attack_plan, distance
+from env.lib.hex import to_local
 CHAMPION_ID = 'DA_Lucian19'
 PLAN = {'cast': [{'kind': 'physical',
            'values': [90.0, 135.0, 205.0],
@@ -46,8 +47,8 @@ def on_cast(sim, u, target):
     if options:
         previous=u.pos
         def priority(p):
-            depth=p[0] if u.team==0 else 7-p[0]
-            return depth,-abs(p[1]-previous[1]),distance(p,target.pos)
+            row, col = to_local(u.team, p)
+            return -row, -abs(p[1] - previous[1]), distance(p, target.pos), col
         u.pos=min(options,key=priority)
         sim.emit('move',u,position=list(u.pos),previous=list(previous),label='lucian_dash')
     if not u.traits_state.get('encore'):

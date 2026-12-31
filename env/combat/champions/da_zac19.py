@@ -1,7 +1,8 @@
 """Zac: source equations and explicit local combat behavior. See audit_second.data.json."""
 from env.combat.champions import on_start, on_attack, on_tick, modify_incoming_damage, on_death, on_kill
 from env.combat.patch19_2 import apply_spell
-from env.combat.engine import distance, neighbors
+from env.combat.projectiles import dash_to_target
+from env.lib.hex import distance
 CHAMPION_ID = 'DA_Zac19'
 PLAN = {'cast': [],
  'passive': None,
@@ -37,11 +38,6 @@ def _ap(u,key):
 def _area(sim,u,center,radius):
     return [v for v in sim.enemies(u) if distance(v.pos,center)<=radius]
 
-def _dash(sim,u,center):
-    occupied={v.pos for v in sim.units if v.alive and v is not u}
-    choices=[p for p in neighbors(center) if p not in occupied]
-    if choices:
-        old=u.pos;u.pos=min(choices,key=lambda p:(distance(u.pos,p),p));sim.emit('move',u,position=list(u.pos),previous=list(old))
 
 def _after(sim,u,delay,fn):
     if delay<=0:
@@ -52,7 +48,7 @@ def on_cast(sim, u, target):
     for v in _area(sim, u, target.pos, IMPACT_RADIUS[u.star - 1]):
         sim.damage(u, v, _ap(u, 'DamageAP'), 'magic')
         sim.cc(v, 'stun', KNOCKUP_SECONDS[u.star - 1], source=u)
-    _dash(sim, u, target.pos)
+    dash_to_target(sim, u, target, 'zac_dash')
 
 def on_cast_start(sim, u, target):
     duration = _n(u, 'ChargeDuration')

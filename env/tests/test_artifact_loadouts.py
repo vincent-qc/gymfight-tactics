@@ -202,6 +202,24 @@ class ItemSurvivalTests(unittest.TestCase):
                     self.assertEqual(u.alive, remaining > 0)
                     self.assertAlmostEqual(u.hp, 1 + bonus if remaining > 0 else 0)
 
+    def test_steraks_decay_preserves_damage_at_different_time_steps(self):
+        for dt in (.025, .05, .1, .25):
+            with self.subTest(dt=dt):
+                gear = ['DA_Artifact_ForbiddenIdol', 'DA_SteraksGage']
+                sim = Combat([[spec('DA_Taric19', items=gear)], [spec()]], traits=False, dt=dt)
+                holder, enemy = sim.units
+                holder.next_action = enemy.next_action = 5
+                sim.damage(enemy, holder, holder.hp / 2, 'true')
+                self.assertEqual(holder.shields, [[4, 300]])
+                sim.step()
+                self.assertAlmostEqual(holder.shields[0][1], 300 * (1 - dt / 4))
+                advance(sim, 1)
+                sim.damage(enemy, holder, 40, 'true')
+                advance(sim, 2)
+                self.assertAlmostEqual(holder.shields[0][1], 150 - 40)
+                advance(sim, 4)
+                self.assertFalse(holder.shields)
+
     def test_steraks_decay_uses_the_shield_left_after_conversion(self):
         for name, duration, ratio in [('DA_SteraksGage', 4, .4), ('DA_SteraksGageRadiant', 6, .8)]:
             idol = 'DA_Artifact_ForbiddenIdol'

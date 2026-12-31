@@ -145,8 +145,8 @@ def options(champions, context=()):
     add('DA_Vayne19', 'movement_order', 'dash_priority', 'depth_first',
         'return reach,-safety,-row,-distance(u.pos,p),col', 'return reach,-row,-safety,-distance(u.pos,p),col')
     add('DA_Lucian19', 'movement_order', 'dash_priority', 'lateral_first',
-        'return depth,-abs(p[1]-previous[1]),distance(p,target.pos)',
-        'return -abs(p[1]-previous[1]),depth,distance(p,target.pos)')
+        'return -row, -abs(p[1] - previous[1]), distance(p, target.pos), col',
+        'return -abs(p[1] - previous[1]), -row, distance(p, target.pos), col')
     add('DA_Lux19', 'spell_geometry', 'split_target', 'near_victim',
         'v for v in sim.nearest(u) if v is not target',
         'v for v in sorted(sim.nearest(u),key=lambda x:distance(x.pos,target.pos)) if v is not target')
@@ -221,7 +221,8 @@ def options(champions, context=()):
         'SHRED_BEFORE_BEAM = False', 'SHRED_BEFORE_BEAM = True')
     for model in [*Model().neighbors(0), *children(Model(), True)]:
         add('*', 'movement_order', 'movement', model, file='engine.py')
-    add('*', 'movement_order', 'path_tie', 'reverse', 'sorted(neighbors(pos),key=', 'sorted(reversed(list(neighbors(pos))),key=', 'engine.py')
+    add('*', 'movement_order', 'path_tie', 'reverse',
+        'neighbors(pos, u.team)', 'reversed(list(neighbors(pos, u.team)))', 'engine.py')
     add('*', 'interruption', 'stun_cancels_cast', True, "sim.invoke(unit, 'on_cast', target)",
         "if unit.status.get('stun', 0) <= sim.t:\n        sim.invoke(unit, 'on_cast', target)", 'timing.py')
     add('*', 'proc_stacking', 'shield_damage_order', 'application',

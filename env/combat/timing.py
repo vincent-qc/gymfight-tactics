@@ -78,7 +78,7 @@ def begin_attack(sim, unit, target):
                      action_unlock_delay=unlock, attack_period=period)
     with sim.rule('kernel.attack', event), sim.actor(unit):
         if launch > 0:
-            sim.later(launch, lambda: sim.resolve_attack(unit, target, generation))
+            unit.attack_launch_id = sim.later(launch, lambda: sim.resolve_attack(unit, target, generation))
         else:
             sim.resolve_attack(unit, target, generation)
 

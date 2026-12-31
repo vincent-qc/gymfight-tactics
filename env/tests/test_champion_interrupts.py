@@ -4,6 +4,7 @@ import unittest
 
 from env.combat.engine import CHAMPIONS, Combat
 from env.combat.timing import PROFILES
+from env.lib.hex import to_local
 from env.tests.test_combat import spec
 
 
@@ -19,10 +20,10 @@ PHYSICAL = set('''AkaliKDA Aphelios BaronNashor Briar Camille Draven Ezreal Gare
                   Varus Vi Viego Wukong Xayah Yasuo Yone Zeri'''.split())
 
 
-def arena(cid, gear=()):
+def arena(cid, gear=(), dt=.025):
     team = [spec(cid, 2, list(gear)), spec('DA_Ashe19', pos=[3, 1])]
     sim = Combat([team, [spec('DA_Amumu19', 3), spec('DA_Taric19', 3, pos=[0, 4])]],
-                 dt=.025, traits=False, stage=4, seed=46)
+                 dt=dt, traits=False, stage=4, seed=46)
     for unit in sim.units[1:]:
         unit.next_action = 99
     actor, ally, first, other = sim.units
@@ -48,6 +49,38 @@ def blade_stacks(sim):
 
 
 class ChampionInterrupts(unittest.TestCase):
+    def test_mirrored_dash_landings(self):
+        # Both front-row cells (0, 3) and (0, 4) are one step away.
+        # Only the former puts Taric inside Rakan's feather radius.
+        for name in ('Nunu', 'Rakan', 'Taliyah', 'Yasuo', 'Qiyana', 'Nidalee', 'Zac'):
+            for side in (0, 1):
+                with self.subTest(champion=name, side=side):
+                    enemies = [spec('DA_Amumu19', 3)]
+                    if name == 'Rakan':
+                        enemies.append(spec('DA_Taric19', 3, pos=[0, 5]))
+                    boards = [enemies]
+                    boards.insert(side, [spec(f'DA_{name}19', 2, pos=[1, 3])])
+                    sim = Combat(boards, dt=.025, traits=False, stage=4, seed=46)
+                    actor, = sim.living(side)
+                    targets = sim.living(1 - side)
+                    for unit in targets:
+                        unit.next_action = 99
+                    actor.target = targets[0].uid
+                    actor.mana = actor.stat('max_mana')
+                    if name == 'Taliyah':
+                        actor.casts = 2
+                    if name == 'Nidalee':
+                        actor.champion_state['form'] = 'cougar'
+                    sim.step()
+                    actor.next_action = 99
+                    advance(sim, 2.2)
+                    events = [e for e in sim.events if e['source'] == actor.uid]
+                    self.assertTrue(any(e['kind'] == 'cast_effect' for e in events))
+                    if name == 'Rakan':
+                        hits = [e['target'] for e in events if e['kind'] == 'damage']
+                        self.assertEqual([hits.count(u.uid) for u in targets], [4, 4])
+                    self.assertEqual(to_local(side, actor.pos), (0, 3))
+
     def windup(self, cid):
         # One target is lost during windup, or the attacker suffers a brief
         # disarm that ends before launch. Neither should pay an on-hit bonus.
@@ -75,6 +108,26 @@ class ChampionInterrupts(unittest.TestCase):
                 self.assertEqual(attack['parent_event_id'], retry['id'])
                 self.assertEqual(attack['target'], (other if removed else first).uid)
                 self.assertEqual(blade_stacks(sim), [.04 * actor.base_as])
+
+    def test_overtime_rescales_pending_attack(self):
+        # At .8 AS the 93% windup spans both the 30s and 31s speed increases.
+        # Without rescaling, the second windup cancels the first at 31.10.
+        for dt in (.05, .025):
+            for status in (None, 'stun', 'disarm'):
+                with self.subTest(dt=dt, status=status):
+                    sim, actor, _, target, _ = arena('DA_TwistedFate19', dt=dt)
+                    sim.t = 29.95 - dt
+                    advance(sim, 30.95)
+                    start, = own(sim, 'attack_start')
+                    self.assertAlmostEqual(start['t'], 29.95)
+                    if status:
+                        self.assertTrue(sim.cc(actor, status, .05, source=target))
+                        self.assertLess(actor.status[status], 31)
+                    advance(sim, 31.3)
+                    _, retry = own(sim, 'attack_start')
+                    self.assertAlmostEqual(retry['t'], 31.1)
+                    launches = [(e['t'], e['parent_event_id']) for e in own(sim, 'attack')]
+                    self.assertEqual(launches, [] if status else [(31 + dt, start['id'])])
 
     def test_attack_Jhin_instant_launch_survives_later_disarm(self):
         sim, jhin, _, first, _ = arena('DA_Jhin19', [BLADES])

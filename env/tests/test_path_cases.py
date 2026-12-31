@@ -72,6 +72,15 @@ ROUTES = {
 
 
 class PathCases(unittest.TestCase):
+    def test_mirrored_detours(self):
+        for allies, goal, step in [([(1, 0), (1, 1)], (1, 2), (0, 0)),
+                                   ([(2, 3), (3, 3), (3, 4)], (4, 3), (2, 2))]:
+            for team in (0, 1):
+                with self.subTest(team=team, goal=goal):
+                    sim, actor, _, _ = setup(team, 1, allies, [goal])
+                    sim.step()
+                    self.assertEqual(actor.pos, orient(team, step))
+
     def chase(self, team, reach, layout):
         origin, goal, walls = ROUTES[layout]
         sim, actor, blockers, (target,) = setup(team, reach, [origin] + walls, [goal])

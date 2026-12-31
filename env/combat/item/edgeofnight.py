@@ -10,7 +10,10 @@ _DEBUFFS = (*CC_STATUSES, 'burn', 'wound', 'shred', 'sunder', 'mana_reave',
 def on_damaged_primary(sim, u, cid, source, amount):
     def trigger():
         magnitudes = u.kernel_state.get('status_effects', {})
+        intrinsic = getattr(u.module, 'INTRINSIC_STATUSES', ())
         for key in _DEBUFFS:
+            if key in intrinsic:
+                continue
             u.status.pop(key, None)
             magnitudes.pop(key, None)
         u.kernel_state.pop('burn', None)

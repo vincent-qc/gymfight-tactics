@@ -1,6 +1,7 @@
 """Mordekaiser: source equations and explicit local combat behavior. See audit_second.data.json."""
 from env.combat.champions import on_start, on_attack, on_tick, modify_incoming_damage, on_death, on_kill
-from env.combat.engine import distance, neighbors
+from env.combat.projectiles import move_adjacent
+from env.lib.hex import distance
 CHAMPION_ID = 'DA_Mordekaiser19'
 PLAN = {'cast': [],
  'passive': None,
@@ -9,9 +10,8 @@ PLAN = {'cast': [],
  'effect_seconds': 1.475,
  'source_lock_seconds': 60,
  'estimate': True,
- 'limitations': ['Massive line geometry width is approximation',
-                 'Brief40%durability starts at effect because no cast-start hook; exact duration '
-                 'unknown'],
+ 'limitations': ['Massive line geometry width is approximate',
+                 'Durability is assumed to last through the cast'],
  'mana_lock_seconds': 60,
  'source_cast_seconds': 1.58,
  'channel_seconds': 0,
@@ -35,16 +35,14 @@ def _line(sim,u,target):
     span=distance(u.pos,target.pos)
     return [v for v in sim.enemies(u) if distance(u.pos,v.pos)+distance(v.pos,target.pos)<=span+1]
 
-def _dash(sim,u,center):
-    occupied={v.pos for v in sim.units if v.alive and v is not u}
-    choices=[p for p in neighbors(center) if p not in occupied]
-    if choices:
-        old=u.pos;u.pos=min(choices,key=lambda p:(distance(u.pos,p),p));sim.emit('move',u,position=list(u.pos),previous=list(old))
 
-def on_cast(sim,u,target):
-    for v in _line(sim,u,target):
-        sim.damage(u,v,_ap(u,'YeetDamage')*(1.25 if v in sim.nearest(u)[:4] else 1),'magic')
-    for v in sim.nearest(u)[:4]:_dash(sim,v,u.pos)
+def on_cast(sim, u, target):
+    closest = sim.nearest(u)[:4]
+    for v in _line(sim, u, target):
+        sim.damage(u, v, _ap(u, 'YeetDamage') * (1.25 if v in closest else 1), 'magic')
+    for v in closest:
+        if v.alive and v.status.get('untargetable', 0) <= sim.t and not sim.cc_immune(v):
+            move_adjacent(sim, v, u, 'mordekaiser_pull', acting_team=u.team)
     if not u.champion_state.get('morde_transformed'):
         u.champion_state['morde_transformed']=True
         sim.buff(u,'vamp',.2);sim.buff(u,'range',1)

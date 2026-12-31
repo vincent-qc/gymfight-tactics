@@ -2,7 +2,7 @@
 from env.combat.champions import modify_incoming_damage, on_death, on_kill
 from env.combat.behavior import attack_plan, distance
 from env.combat.projectiles import relocate
-from env.lib.hex import neighbors
+from env.lib.hex import landing_key, neighbors
 CHAMPION_ID = 'DA_Akali_TrueDamage19'
 PLAN = {'cast': [{'kind': 'magic',
            'values': [550.0, 835.0, 9999.0],
@@ -52,7 +52,11 @@ def on_cast_start(sim, u, target):
 def on_cast(sim, u, target):
     _packet(sim, u, target, 0, 1.5 if 'Tank' in target.definition['role_source'] else 1)
     start = u.pos
-    for pos in sorted(neighbors(target.pos), key=lambda p: (-distance(start, p), p)):
+    def priority(p):
+        span, row, col = landing_key(u.team, start, p)
+        return -span, row, col
+
+    for pos in sorted(neighbors(target.pos), key=priority):
         if distance(start, pos) > distance(start, target.pos) and relocate(sim, u, pos, 'akali_blink'):
             break
     victims = [v for v in sim.nearest(u) if distance(v.pos, target.pos) <= SOURCE_VARIABLES['ShroudHexRadius'][u.star]]

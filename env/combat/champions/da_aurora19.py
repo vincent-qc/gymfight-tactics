@@ -2,6 +2,7 @@
 from env.combat.champions import modify_incoming_damage, on_death, on_kill
 from env.combat.behavior import attack_plan, distance
 from env.combat.projectiles import ray_hits, relocate
+from env.lib.hex import to_local
 CHAMPION_ID = 'DA_Aurora19'
 PLAN = {'cast': [{'kind': 'magic',
            'values': [320.0, 480.0, 2000.0],
@@ -52,8 +53,12 @@ def on_cast(sim, u, target):
     if u.status.get('root', 0) > sim.t or not origins:
         origins = [start]
     options = ((p, ray_hits(sim, u, p, v.pos, width=.35)) for p in origins for v in enemies)
-    origin, victims = max(options, key=lambda row: (len(row[1]), target in row[1],
-                                                    distance(row[0], target.pos)))
+    def priority(option):
+        pos, hits = option
+        row, col = to_local(u.team, pos)
+        return len(hits), target in hits, distance(pos, target.pos), row, -col
+
+    origin, victims = max(options, key=priority)
     relocate(sim, u, origin, 'aurora_blink')
     strongest = sorted(victims, key=lambda v: (-v.hp, v.uid))[:2]
     for victim in victims:

@@ -8,10 +8,10 @@ def on_damaged_primary(sim,u,cid,source,amount):
         if not u.shields:return
         shield=u.shields[-1]
         # Conversion and received-shield modifiers change the amount that must decay.
-        decrement=shield[1]*.05/duration
+        decrement = shield[1] * sim.dt / duration
         def decay():
             if not any(s is shield for s in u.shields):return
             shield[1]=max(0,shield[1]-decrement)
-            if shield[1]>0:sim.later(.05,decay)
-        sim.later(.05,decay)
+            if shield[1]>0:sim.later(sim.dt,decay)
+        sim.later(sim.dt,decay)
     once_threshold(sim,u,cid,effect(cid,'MaxHealthProcThreshold'),trigger)
