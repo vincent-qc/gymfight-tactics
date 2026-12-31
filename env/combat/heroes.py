@@ -166,10 +166,9 @@ def cast(sim,u,target):
                     options.append(((stacks,-len(near),landing_key(u.team,u.pos,pos)),pos))
         if options:
             old=u.pos;u.pos=min(options)[1];sim.emit('move',u,position=list(u.pos),previous=list(old),reason='hero_augment')
-        for v in list(sim.enemies(u)):
-            if distance(u.pos,v.pos)<=1:
-                sim.damage(u,v,amount(u,'damage'),'magic',label='ability')
-                if v.alive:dust(sim,u,v)
+        for v in sim.enemies_in_radius(u, 1):
+            sim.damage(u,v,amount(u,'damage'),'magic',label='ability')
+            if v.alive:dust(sim,u,v)
     elif mode=='annie':
         nearby = (v for v in sim.nearest(u)
                   if v is not target and distance(v.pos, target.pos) <= a['secondary_range'])
@@ -197,7 +196,6 @@ def dismount(sim, rider):
 
 
 def hero_override(sim,u,hook,*args):
-    from env.combat.engine import distance
     from env.combat.augments import units, boost
     h=u.kernel_state.get('augment_hero')
     if not h:return False,None
@@ -232,8 +230,8 @@ def hero_override(sim,u,hook,*args):
                 u.next_action=sim.t
                 if ally:
                     sim.shield(ally,a['shield'][u.star-1]*u.stat('ap')/100,a['shield_seconds']);relocate(sim,u,ally)
-                    for v in list(sim.enemies(u)):
-                        if distance(u.pos,v.pos)<=a['radius']:sim.damage(u,v,amount(u,'dive_damage'),'physical',label='ability')
+                    for v in sim.enemies_in_radius(u, a['radius']):
+                        sim.damage(u, v, amount(u, 'dive_damage'), 'physical', label='ability')
         elif mode=='olaf'and h.get('axe_lock')and not h.get('axes'):
             h['axe_lock']=False;u.mana_locked_until=sim.t
     elif hook=='on_cast':cast(sim,u,args[0])

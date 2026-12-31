@@ -19,6 +19,25 @@ def attack(sim):
 
 
 class ArtifactAttackTests(unittest.TestCase):
+    def test_ludens_excludes_the_pending_victim_of_a_lethal_attack(self):
+        holder = spec('DA_Taric19', items=['DA_Artifact_VoidGauntlet', 'DA_Artifact_LudensTempest'])
+        foes = [spec('DA_Taric19', pos=[0, col], items=['DA_BrambleVest'] if col == 3 else [])
+                for col in (3, 2, 1, 0)]
+        sim = Combat([[holder], foes], traits=False)
+        caster, tank, secondary, left, right = sim.units
+        caster.hp = tank.hp = secondary.hp = 1
+        caster.stats['crit'] = 0
+        attack(sim)
+        hits = [e for e in sim.events if e['kind'] == 'damage']
+        self.assertEqual([e['label'] for e in hits if e['target'] == tank.uid], ['attack'])
+        lethal = [e for e in hits if e['target'] in (tank.uid, secondary.uid)]
+        self.assertEqual(len(lethal), 2)
+        expected = sorted(130 + e['calculation']['overkill'] for e in lethal)
+        for survivor in (left, right):
+            bolts = sorted(e['calculation']['raw'] for e in hits if e['target'] == survivor.uid
+                           and 'LudensTempest' in e['rule_id'])
+            self.assertEqual(bolts, expected)
+
     def test_ludens_skips_untargetable_enemies_but_can_hit_attack_immune_units(self):
         for item in ('DA_EdgeOfNight', 'DA_Artifact_ZhonyasParadox', None):
             with self.subTest(item=item):

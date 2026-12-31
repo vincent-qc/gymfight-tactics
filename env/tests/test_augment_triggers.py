@@ -2,7 +2,7 @@
 import unittest
 
 from env.combat import augments
-from env.combat.engine import Combat
+from env.combat.engine import Combat, distance
 from env.tests.test_combat import spec
 
 
@@ -12,6 +12,56 @@ KINDS = {
     "viktor", "electro", "orbs", "seraphim", "hearts", "statues", "gunblade",
     "slay", "fighter_flight", "deathbringer",
 }
+
+
+class AugmentAreaTests(unittest.TestCase):
+    def test_bramble_retaliation_stays_at_the_original_hex_after_a_dash(self):
+        tank = spec("DA_Taric19", items=["DA_BrambleVest"])
+        foes = [spec("DA_Ashe19"), spec("DA_Garen19", pos=[3, 0])]
+        sim = Combat([[tank], foes], traits=False, augments=[["DA_ChallengersGrace"], []])
+        holder, attacker, backline = sim.units
+        attacker.hp = 1
+        sim.resolve_attack(attacker, holder, attacker.attack_generation)
+        self.assertFalse(attacker.alive)
+        self.assertEqual(distance(holder.pos, backline.pos), 1)
+        self.assertEqual(backline.hp, backline.stat("max_hp"))
+
+    def test_takedown_dash_cannot_move_an_area_hit_in_progress(self):
+        for name in ("Braum", "Katarina", "Kennen", "DrMundo", "Lillia", "Renekton"):
+            for reverse in (False, True):
+                with self.subTest(name=name, reverse=reverse):
+                    team = [spec(f"DA_{name}19")]
+                    picks = ["DA_ChallengersGrace"]
+                    if name in ("Lillia", "Renekton"):
+                        picks.append(f"DA_{name}19_HeroAugment")
+                    if name == "Renekton":
+                        team.append(spec("DA_Taric19", pos=[1, 3]))
+                    foes = [spec("DA_Ashe19"), spec("DA_Garen19", 3, pos=[3, 0])]
+                    if reverse:
+                        foes.reverse()
+                    sim = Combat([team, foes], traits=False, augments=[picks, []])
+                    for unit in sim.units:
+                        unit.next_action = 100
+                    caster = sim.units[0]
+                    near, far = sorted(sim.enemies(caster), key=lambda v: distance(caster.pos, v.pos))
+                    near.hp = 1
+                    if name == "Renekton":
+                        sim.units[1].hp = 20  # Trigger the rescue dive.
+                        sim.step()
+                    elif name != "Kennen":
+                        sim.invoke(caster, "on_cast", near)
+                    if name in ("Kennen", "DrMundo"):
+                        while sim.t < 1:
+                            sim.step()
+                    self.assertFalse(near.alive)
+                    self.assertEqual(distance(caster.pos, far.pos), 1)
+                    self.assertEqual(far.hp, far.stat("max_hp"))
+                    self.assertNotIn("captivated", far.status)
+                    self.assertNotIn("stun", far.status)
+                    if name in ("Kennen", "DrMundo"):
+                        while sim.t < 2:
+                            sim.step()
+                        self.assertLess(far.hp, far.stat("max_hp"))
 
 
 class AugmentTriggers(unittest.TestCase):

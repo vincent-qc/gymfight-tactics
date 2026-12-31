@@ -1,6 +1,6 @@
 """Kennen: editable initial combat hypothesis, not client-certified."""
 from env.combat.champions import on_death, on_kill
-from env.combat.behavior import cast_plan, attack_plan, distance
+from env.combat.behavior import cast_plan, attack_plan
 CHAMPION_ID = 'DA_Kennen19'
 PLAN = {'cast': [],
  'passive': None,
@@ -33,9 +33,8 @@ def on_tick(sim, u, dt):
         return
     u.champion_state['last_second'] = second
     damage = [12, 18, 30][u.star - 1]
-    for v in sim.enemies(u):
-        if distance(v.pos, u.pos) <= 1:
-            sim.damage(u, v, damage * u.stat('ap') / 100, 'magic', label='passive')
+    for v in sim.enemies_in_radius(u, 1):
+        sim.damage(u, v, damage * u.stat('ap') / 100, 'magic', label='passive')
 
 def modify_incoming_damage(sim, u, amount):
     return max(0, amount - (7 + [6,9,14][u.star-1]*u.stat('ap')/100))

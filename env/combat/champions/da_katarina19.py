@@ -1,6 +1,6 @@
 """Katarina: editable initial combat hypothesis, not client-certified."""
 from env.combat.champions import modify_incoming_damage, on_death, on_kill
-from env.combat.behavior import attack_plan, distance
+from env.combat.behavior import attack_plan
 CHAMPION_ID = 'DA_Katarina19'
 PLAN = {'cast': [{'kind': 'magic',
            'values': [120.0, 180.0, 285.0],
@@ -38,8 +38,9 @@ def on_attack(sim, u, target):
     attack_plan(sim, u, target, PLAN)
 
 def on_cast(sim, u, target):
-    for v in sim.enemies(u):
-        if distance(v.pos,u.pos)<=1:_packet(sim,u,v,0);sim.cc(v,'captivated',8)
+    for v in sim.enemies_in_radius(u, 1):
+        _packet(sim, u, v, 0)
+        sim.cc(v, 'captivated', 8)
     _packet(sim,u,target,1);sim.cc(target,'captivated',8)
 
 def on_tick(sim, u, dt):

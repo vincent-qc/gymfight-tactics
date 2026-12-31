@@ -1,6 +1,6 @@
 """Braum: editable initial combat hypothesis, not client-certified."""
 from env.combat.champions import modify_incoming_damage, on_death, on_kill
-from env.combat.behavior import attack_plan, distance
+from env.combat.behavior import attack_plan
 CHAMPION_ID = 'DA_Braum19'
 PLAN = {'cast': [{'kind': 'shield',
            'values': [385.0, 435.0, 485.0],
@@ -48,8 +48,9 @@ def on_attack(sim, u, target):
 
 def on_cast(sim, u, target):
     _packet(sim,u,u,0)
-    for v in sim.enemies(u):
-        if distance(u.pos,v.pos)<=1:_packet(sim,u,v,1);sim.cc(v,'stun',1.5)
+    for v in sim.enemies_in_radius(u, 1):
+        _packet(sim, u, v, 1)
+        sim.cc(v, 'stun', 1.5)
 
 def on_tick(sim, u, dt):
     second = int(sim.t)
