@@ -228,7 +228,7 @@ def options(champions, context=()):
     add('*', 'proc_stacking', 'shield_damage_order', 'application',
         'for shield in sorted(target.shields):', 'for shield in target.shields:', 'engine.py')
     a, b = "if not u.kernel_state.get('summon'):self.invoke(u,'on_attack',target)", 'items.on_attack(self,u,target)'
-    a += "\n            self.lulu_onhit(u, target)"
+    a += "\n            u.kernel_state.pop('replacement_attack', None)\n            self.lulu_onhit(u, target)"
     add('*', 'proc_stacking', 'attack_proc_order', 'item_first', a+'\n            '+b, b+'\n            '+a, 'engine.py')
     local_hooks(add)
     contextual(add, context)

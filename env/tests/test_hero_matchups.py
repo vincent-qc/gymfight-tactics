@@ -46,6 +46,9 @@ class HeroMatchups(unittest.TestCase):
     def fight(self, attacker, defender, level):
         names = attacker, defender
         boards, bonuses = zip(*(lineup(n, level, i) for i, n in enumerate(names)))
+        if names == ("Sett", "Kennen") and level == 6:
+            # Stand behind Braum so Kennen survives long enough to test the bolts.
+            boards[1][1]["position"] = [1, 1]
         sim = Combat(list(boards), stage=STAGES[level], seed=190 + level, augments=list(bonuses))
         heroes = [u for u in sim.units if "augment_hero" in u.kernel_state]
         self.assertEqual([(u.team, u.cid) for u in heroes], [(i, f"DA_{n}19") for i, n in enumerate(names)])
