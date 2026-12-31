@@ -19,21 +19,18 @@ class ServerCheck(unittest.TestCase):
         self.assertEqual(result, server.run_combat({'boards': boards, 'seed': 0}))
         json.dumps(result)
 
-    def test_history_reads_only_board_training_reports(self):
-        import tempfile
+    def test_catalog_uses_runtime_values_and_local_portraits(self):
         from pathlib import Path
-        with tempfile.TemporaryDirectory() as tmp:
-            root=Path(tmp);store=root/'data'
-            (store/'runs/one').mkdir(parents=True);(store/'cases').mkdir()
-            (store/'runs/one/report.data.json').write_text(json.dumps({'status':'compared','summary':{'mean_loss':0},
-                'cases':[{'id':'fight','status':'compared','loss':0,'reasons':[],
-                          'candidate_gaps':[{'id':'first_effect'}], 'runs':[{'comparison':{'first_mismatch':None}}]}]}))
-            (store/'cases/fight.data.json').write_text(json.dumps({'id':'fight','source':{'kind':'synthetic'}}))
-            with patch.object(server,'PROJECT',root):
-                history=server.training_history()
-            self.assertEqual(history['records'][0]['summary']['mean_loss'],0)
-            self.assertEqual(history['records'][0]['cases'][0]['gaps'],['first_effect'])
-            self.assertEqual(history['cases'][0]['id'],'fight')
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as tmp, patch.object(server, 'ROOT', Path(tmp)):
+            icons = Path(tmp) / 'portraits'
+            icons.mkdir()
+            for name in ('DA_Sett19.webp', 'unknown.png', 'DA_Annie19.html'):
+                (icons / name).touch()
+            catalog = server.catalog()
+            self.assertEqual(catalog['portraits'], {'DA_Sett19': '/portraits/DA_Sett19.webp'})
+            self.assertEqual(catalog['champions']['DA_Varus19']['base_stats']['max_mana'], 65)
+            self.assertTrue(catalog['patch'].startswith('19.2'))
 
     def test_empty_or_invalid_input_never_starts_worker(self):
         with patch.object(server.subprocess,'run') as worker:

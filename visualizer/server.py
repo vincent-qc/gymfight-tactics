@@ -44,33 +44,6 @@ def run_combat(payload):
     return json.loads(result.stdout)
 
 
-def training_history():
-    store = PROJECT / 'data'
-    records, cases = [], []
-    for path in store.glob('**/runs/*/report.data.json'):
-        try:
-            data = json.loads(path.read_text())
-            rows = []
-            for case in data['cases']:
-                rows.append({'case_id': case['id'], 'status': case['status'], 'loss': case['loss'],
-                             'reasons': case['reasons'], 'augments': case.get('augments'), 'gaps': [g['id'] for g in case['candidate_gaps']],
-                             'first_errors': [s.get('comparison', {}).get('first_mismatch') for s in case['runs']]})
-            records.append({'id': path.parent.name, 'updated': path.stat().st_mtime,
-                            'status': data['status'], 'summary': data['summary'], 'cases': rows,
-                            'note': data.get('note', ''), 'before_after': data.get('before_after'),
-                            'report_file': str(path)})
-        except (OSError, ValueError, KeyError, TypeError):
-            continue
-    for path in store.glob('**/cases/*.data.json'):
-        try:
-            data = json.loads(path.read_text())
-            cases.append({'id': data['id'], 'name': data.get('name', data['id']), 'source': data['source']})
-        except (OSError, ValueError, KeyError, TypeError):
-            continue
-    records.sort(key=lambda x: x['updated'], reverse=True)
-    return {'records': records[:100], 'cases': cases}
-
-
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
@@ -85,14 +58,12 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
-        if self.path == '/api/training':
-            self.respond(200, training_history())
-        elif self.path == '/api/catalog':
+        if self.path == '/api/catalog':
             try:
                 self.respond(200, catalog())
             except (ValueError, OSError) as error:
                 self.respond(503, {'error': str(error)})
-        elif self.path in ('/', '/index.html', '/research.html', '/app.js', '/portraits.js', '/training.js', '/style.css'):
+        elif self.path in ('/', '/index.html', '/research.html', '/app.js', '/portraits.js', '/style.css'):
             super().do_GET()
         elif self.path.startswith('/portraits/') and self.path in catalog()['portraits'].values():
             super().do_GET()

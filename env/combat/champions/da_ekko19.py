@@ -1,5 +1,6 @@
 """Ekko: editable initial combat hypothesis, not client-certified."""
-from env.combat.behavior import cast_plan, attack_plan, distance
+from env.combat.champions import modify_incoming_damage, on_death, on_kill
+from env.combat.behavior import attack_plan
 CHAMPION_ID = 'DA_Ekko19'
 PLAN = {'cast': [{'kind': 'heal',
            'values': [125.0, 150.0, 200.0],
@@ -47,15 +48,6 @@ def on_tick(sim, u, dt):
         fraction=min(1,dt/max(dt,record[0]-sim.t));heal=record[1]*fraction;record[1]-=heal;sim.heal(u,heal,u)
     u.champion_state['rewind']=[r for r in pending if r[1]>1e-8]
 
-def modify_incoming_damage(sim, u, amount):
-    return amount
-
-def on_death(sim, u):
-    return False
-
-def on_kill(sim, u, target):
-    pass
-
 
 BASE_STATS_OVERRIDES = {}
 
@@ -66,12 +58,6 @@ def _packet(sim, u, target, index, multiplier=1):
     if op['kind'] == 'heal': return sim.heal(target, n, u)
     if op['kind'] == 'shield': return sim.shield(target, n, op.get('duration', 4))
     return sim.damage(u, target, n, op['kind'])
-
-def _upgraded(u):
-    return bool(u.champion_state.get('heartsteel_upgraded', False))
-
-def _active(sim, u, trait):
-    return trait in getattr(sim, 'active_traits', [{}, {}])[u.team]
 
 def _collect_rewind(sim,u):
     start=u.champion_state.get('rewind_event_index',0)

@@ -308,3 +308,6 @@ runs/
 
 # Personal Drive destination and incremental backup cache
 /.drive-tft/
+
+# Local user-supplied artwork
+visualizer/portraits/

@@ -21,3 +21,7 @@ Each case needs `boards` in the local combat format. Optional fields are `name`,
 - Survivor sets count all surviving actor IDs. First attack targets count the first resolved basic attack per starting unit. An initial lock or canceled windup does not count. Units without an attack receive `no_attack`.
 - Truncated fights appear in counts only. All other estimates exclude them. Undefined estimates are null. The normal combat timeout counts as a completed outcome under the engine's rules.
 - The replay fingerprint covers the model, boards, settings and ordered seeded results including event logs and snapshots. A model change within a case aborts the run. Retain the input and simulator version for reproduction.
+
+## Reproducing the input-order comparison
+
+Use the example above with 200 seeds starting at zero. Run it again with the two defenders listed in reverse order, preserving each unit’s position. Repeat both orderings with domain randomization enabled. For the asymmetric comparison, replace the Taric at [0, 3] with Braum and repeat all four conditions. Compare mean durations and track the defender at [0, 4] by position, since reversing the list also changes its actor ID. This is a sensitivity check, not an estimate of live-game accuracy.

@@ -18,6 +18,8 @@ Gymfight Tactics combines a Python combat simulator with Gymnasium and PettingZo
 
 Run `python -B visualizer/server.py` from the project root and open [Gymfight](http://127.0.0.1:8765/). Choose **Simulator** to set up the opposing boards and run a replay. **Research** explains the uncertainty model and review process.
 
+The viewer generates a distinct emblem per unit. To use your own portraits, put PNG or WebP files named by champion ID in `visualizer/portraits/` (for example, `DA_Sett19.webp`). Reload the page to pick up changes.
+
 ## Research baseline
 
 Runtime balance targets [Riot 19.2 through December 18](https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/). The 19.1c source assets and the frozen training baseline remain historical inputs. The runtime overlays reviewed changes. Use a fresh model fingerprint for comparisons.

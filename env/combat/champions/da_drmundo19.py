@@ -1,6 +1,7 @@
 """Dr. Mundo: editable initial combat hypothesis, not client-certified."""
+from env.combat.champions import modify_incoming_damage, on_death, on_kill
 from env.combat.patch19_2 import apply_spell
-from env.combat.behavior import cast_plan, attack_plan, distance
+from env.combat.behavior import distance
 CHAMPION_ID = 'DA_DrMundo19'
 PLAN = {'cast': [{'kind': 'heal',
            'values': [555.0, 605.0, 4300.0],
@@ -93,15 +94,6 @@ def on_tick(sim, u, dt):
     _pumped_up(sim, u)
 
 
-def modify_incoming_damage(sim, u, amount):
-    return amount
-
-def on_death(sim, u):
-    return False
-
-def on_kill(sim, u, target):
-    pass
-
 
 BASE_STATS_OVERRIDES = {}
 
@@ -112,9 +104,3 @@ def _packet(sim, u, target, index, multiplier=1):
     if op['kind'] == 'heal': return sim.heal(target, n, u)
     if op['kind'] == 'shield': return sim.shield(target, n, op.get('duration', 4))
     return sim.damage(u, target, n, op['kind'])
-
-def _upgraded(u):
-    return bool(u.champion_state.get('heartsteel_upgraded', False))
-
-def _active(sim, u, trait):
-    return trait in getattr(sim, 'active_traits', [{}, {}])[u.team]

@@ -1,5 +1,5 @@
 """Graves: editable initial combat hypothesis, not client-certified."""
-from env.combat.behavior import cast_plan, attack_plan, distance
+from env.combat.champions import modify_incoming_damage, on_death
 import math
 from env.combat.projectiles import dash_to_target, ray_hits
 CHAMPION_ID = 'DA_Graves19'
@@ -62,12 +62,6 @@ def on_tick(sim, u, dt):
         return
     u.champion_state['last_second'] = second
 
-def modify_incoming_damage(sim, u, amount):
-    return amount
-
-def on_death(sim, u):
-    return False
-
 def on_kill(sim, u, target):
     if u.champion_state.get('empowered_attacks',0)>0:u.champion_state['empowered_attacks']+=1
 
@@ -81,9 +75,3 @@ def _packet(sim, u, target, index, multiplier=1):
     if op['kind'] == 'heal': return sim.heal(target, n, u)
     if op['kind'] == 'shield': return sim.shield(target, n, op.get('duration', 4))
     return sim.damage(u, target, n, op['kind'])
-
-def _upgraded(u):
-    return bool(u.champion_state.get('heartsteel_upgraded', False))
-
-def _active(sim, u, trait):
-    return trait in getattr(sim, 'active_traits', [{}, {}])[u.team]

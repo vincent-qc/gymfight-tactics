@@ -1,5 +1,5 @@
 """Sett: source equations and explicit local combat behavior. See audit_second.data.json."""
-from env.combat.engine import distance, neighbors
+from env.combat.champions import on_start, on_attack, modify_incoming_damage, on_death, on_kill
 from env.combat.trait.da_heartsteel19 import upgraded
 CHAMPION_ID = 'DA_Sett19'
 PLAN = {'cast': [],
@@ -25,25 +25,6 @@ def _n(u,key):
 def _ap(u,key):
     return _n(u,key)*u.stat('ap')/100
 
-def _ad(u,key):
-    return _n(u,key)*u.stat('ad')/100
-
-def _base_as(u):
-    return getattr(u,'base_as',u.stats['as'])
-
-def _area(sim,u,center,radius):
-    return [v for v in sim.enemies(u) if distance(v.pos,center)<=radius]
-
-def _line(sim,u,target):
-    span=distance(u.pos,target.pos)
-    return [v for v in sim.enemies(u) if distance(u.pos,v.pos)+distance(v.pos,target.pos)<=span+1]
-
-def _dash(sim,u,center):
-    occupied={v.pos for v in sim.units if v.alive and v is not u}
-    choices=[p for p in neighbors(center) if p not in occupied]
-    if choices:
-        old=u.pos;u.pos=min(choices,key=lambda p:(distance(u.pos,p),p));sim.emit('move',u,position=list(u.pos),previous=list(old))
-
 def _hit(sim,u,target,n,kind='magic',**kwargs):
     if u.alive and target.alive:return sim.damage(u,target,n,kind,**kwargs)
     return 0
@@ -62,34 +43,13 @@ def _period(u,key,period,dt):
         u.champion_state[key]=elapsed-period;return True
     u.champion_state[key]=elapsed;return False
 
-def _mana(sim,u,n,reason):
-    sim.gain_mana(u,n,u,reason=reason,ignore_lock=(reason=='qiyana_blue'))
-
-def _execute(sim,u,v):
-    return sim.execute(u,v)
-
 MAX_HEALTH_MULTIPLIER = 1.3
-
-def on_start(sim,u):
-    pass
 
 def on_cast(sim,u,target):
     sim.heal(u,_ap(u,'HealAmount')+.04*u.stat('max_hp'),u)
     for i in range(2):_after(sim,u,i*_spacing(2),lambda: _hit(sim,u,target,.07*u.stat('max_hp'),'physical'))
 
-def on_attack(sim,u,target):
-    pass
-
 def on_tick(sim,u,dt):
     if upgraded(sim, u) and _period(u,'heartsteel_heal',4,dt):
         missing=1-u.hp/max(1,u.stat('max_hp'))
         sim.heal(u,.04*u.stat('max_hp')*(1+missing),u)
-
-def modify_incoming_damage(sim,u,amount):
-    return amount
-
-def on_death(sim,u):
-    return False
-
-def on_kill(sim,u,target):
-    pass

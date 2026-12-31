@@ -1,6 +1,7 @@
 """Kayn: sourced AD/AP damage and dash/line; landing/width are explicit estimates."""
+from env.combat.champions import modify_incoming_damage, on_death, on_kill
 import math
-from env.combat.behavior import attack_plan, distance
+from env.combat.behavior import distance
 from env.lib.hex import xy
 from env.combat.projectiles import segment_hits
 from env.combat.trait.da_heartsteel19 import upgraded
@@ -82,25 +83,5 @@ def on_tick(sim, u, dt):
     if upgraded(sim, u) and not u.champion_state.get('shadow_assassin') and u.hp/u.stat('max_hp')<=.7:
         u.champion_state['shadow_assassin']=True;sim.cc(u,'untargetable',.5)
 
-def modify_incoming_damage(sim, u, amount):
-    return amount
-
-def on_death(sim, u):
-    return False
-
-def on_kill(sim, u, target):
-    pass
-
 
 BASE_STATS_OVERRIDES = {}
-
-def _packet(sim, u, target, index, multiplier=1):
-    from env.combat.behavior import value
-    op = PLAN['cast'][index]
-    n = value(u, op) * multiplier
-    if op['kind'] == 'heal': return sim.heal(target, n, u)
-    if op['kind'] == 'shield': return sim.shield(target, n, op.get('duration', 4))
-    return sim.damage(u, target, n, op['kind'])
-
-def _active(sim, u, trait):
-    return trait in getattr(sim, 'active_traits', [{}, {}])[u.team]

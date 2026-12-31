@@ -1,6 +1,7 @@
 """Camille: editable initial combat hypothesis, not client-certified."""
+from env.combat.champions import modify_incoming_damage, on_death, on_kill
 from env.combat.patch19_2 import apply_spell
-from env.combat.behavior import cast_plan, attack_plan, distance
+from env.combat.behavior import attack_plan
 from env.combat.projectiles import dash_to_target
 from env.combat.behavior import ability_ad_multiplier
 from env.combat.projectiles import cone_hits
@@ -50,15 +51,6 @@ def on_tick(sim, u, dt):
         return
     u.champion_state['last_second'] = second
 
-def modify_incoming_damage(sim, u, amount):
-    return amount
-
-def on_death(sim, u):
-    return False
-
-def on_kill(sim, u, target):
-    pass
-
 
 def on_enemy_death(sim, u, victim):
     if victim.uid != u.target:
@@ -83,9 +75,3 @@ def _packet(sim, u, target, index, multiplier=1):
     if op['kind'] == 'heal': return sim.heal(target, n, u)
     if op['kind'] == 'shield': return sim.shield(target, n, op.get('duration', 4))
     return sim.damage(u, target, n, op['kind'])
-
-def _upgraded(u):
-    return bool(u.champion_state.get('heartsteel_upgraded', False))
-
-def _active(sim, u, trait):
-    return trait in getattr(sim, 'active_traits', [{}, {}])[u.team]

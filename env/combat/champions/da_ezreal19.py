@@ -1,6 +1,7 @@
 """Ezreal: source AD/AP detonation and33-percent splash; exact release phases estimated."""
+from env.combat.champions import modify_incoming_damage, on_death, on_kill
 from env.combat.trait.da_encore19 import projectile_damage
-from env.combat.behavior import cast_plan, attack_plan, distance
+from env.combat.behavior import attack_plan, distance
 from env.combat.behavior import ability_ad_multiplier
 from env.combat.trait.da_heartsteel19 import upgraded
 CHAMPION_ID = 'DA_Ezreal19'
@@ -41,17 +42,5 @@ def on_tick(sim, u, dt):
         return
     u.champion_state['last_second'] = second
 
-def modify_incoming_damage(sim, u, amount):
-    return amount
-
-def on_death(sim, u):
-    return False
-
-def on_kill(sim, u, target):
-    pass
-
 
 BASE_STATS_OVERRIDES = {}
-
-def _active(sim, u, trait):
-    return trait in getattr(sim, 'active_traits', [{}, {}])[u.team]
