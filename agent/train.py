@@ -11,11 +11,15 @@ from .data import SCHEMA, load_episode
 from .model import Policy, FIELDS
 
 
+DEFAULT_BATCH_SIZE = 16
+DEFAULT_STEPS = 8
+
+
 def cursor():
     return dict(epoch=0, start=0, offset=0, hidden=None, total=0., count=0, correct=0)
 
 
-def fit(model, optimizer, episodes, *, epochs=1, batch_size=4, steps=16, seed=0,
+def fit(model, optimizer, episodes, *, epochs=1, batch_size=DEFAULT_BATCH_SIZE, steps=DEFAULT_STEPS, seed=0,
         progress=None, after_step=None):
     """Resume at the next unprocessed chunk. after_step returns True to stop."""
     episodes = list(episodes)
@@ -28,15 +32,20 @@ def fit(model, optimizer, episodes, *, epochs=1, batch_size=4, steps=16, seed=0,
     while pos['epoch'] < epochs:
         order = episodes.copy()
         random.Random(seed + pos['epoch']).shuffle(order)
-        for start in range(pos['start'], len(order), batch_size):
-            group = [x if isinstance(x, dict) else load_episode(x)
-                     for x in order[start:start+batch_size]]
-            lengths = np.array([len(e['labels']) for e in group])
+        start = pos['start']
+        while start < len(order):
+            # A saved GRU state belongs to exactly the old batch. Finish its
+            # suffix with shorter chunks before switching to the requested size.
             hidden = pos['hidden']
+            width = hidden.shape[1] if hidden is not None else batch_size
+            chunk = min(steps, max(1, batch_size*steps//width))
+            group = [x if isinstance(x, dict) else load_episode(x)
+                     for x in order[start:start+width]]
+            lengths = np.array([len(e['labels']) for e in group])
             if hidden is not None:
                 hidden = hidden.to(device)
-            for offset in range(pos['offset'], int(max(lengths)), steps):
-                time = np.arange(offset, min(offset + steps, max(lengths)))
+            for offset in range(pos['offset'], int(max(lengths)), chunk):
+                time = np.arange(offset, min(offset + chunk, max(lengths)))
                 keep = time[None, :] < lengths[:, None]
                 # Repeat the last legal state for padding, with zero loss weight.
                 indices = np.minimum(time[None, :], lengths[:, None]-1)
@@ -56,8 +65,8 @@ def fit(model, optimizer, episodes, *, epochs=1, batch_size=4, steps=16, seed=0,
                 pos['total'] += loss.item() * n
                 pos['count'] += n
                 pos['correct'] += int(stats['correct'].view_as(mask)[mask].sum().item())
-                finished = offset + steps >= max(lengths)
-                end_epoch = bool(finished and start + batch_size >= len(order))
+                finished = offset + chunk >= max(lengths)
+                end_epoch = bool(finished and start + width >= len(order))
                 metrics = dict(epoch=pos['epoch']+1, batch=start//batch_size+1,
                                batches=(len(order)+batch_size-1)//batch_size,
                                decisions=pos['count'], nll=pos['total']/pos['count'],
@@ -67,11 +76,12 @@ def fit(model, optimizer, episodes, *, epochs=1, batch_size=4, steps=16, seed=0,
                     history.append(dict(decisions=pos['count'], nll=metrics['nll']))
                     pos.update(cursor(), epoch=pos['epoch']+1)
                 elif finished:
-                    pos.update(start=start+batch_size, offset=0, hidden=None)
+                    pos.update(start=start+width, offset=0, hidden=None)
                 else:
-                    pos.update(offset=offset+steps, hidden=hidden)
+                    pos.update(offset=offset+chunk, hidden=hidden)
                 if after_step and after_step(metrics):
                     return history
+            start += width
     return history
 
 

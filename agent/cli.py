@@ -16,7 +16,7 @@ import torch
 
 from .dagger import rollout
 from .data import save_episode
-from .train import Policy, cursor, fit, restore, save_checkpoint
+from .train import DEFAULT_BATCH_SIZE, DEFAULT_STEPS, Policy, cursor, fit, restore, save_checkpoint
 
 
 class Controls:
@@ -70,8 +70,10 @@ During training type status, save or stop and press Enter. Ctrl-C also saves and
     parser.add_argument('--init', type=Path, help='start a new run from existing policy weights')
     parser.add_argument('--device', choices=('auto', 'cpu', 'mps', 'cuda'), default='auto', help='training device (default auto)')
     parser.add_argument('--epochs', type=int, help='total epochs per round, including completed epochs (default 1)')
-    parser.add_argument('--batch-size', type=int, help='episodes per batch (default 4)')
-    parser.add_argument('--steps', type=int, help='decisions per recurrent chunk (default 16)')
+    parser.add_argument('--batch-size', type=int, help=f'episodes per batch (default {DEFAULT_BATCH_SIZE})')
+    parser.add_argument('--steps', type=int, help=f'decisions per recurrent chunk (default {DEFAULT_STEPS})')
+    parser.add_argument('--activation-checkpointing', action=argparse.BooleanOptionalAction,
+                        help='recompute board layers during backward to save memory (default on)')
     parser.add_argument('--lr', type=float, help='AdamW learning rate (default 0.0003)')
     parser.add_argument('--seed', type=int, help='shuffle and rollout seed (default 0)')
     parser.add_argument('--log-every', type=int, default=10, help='updates between stats (default 10)')
@@ -122,6 +124,8 @@ def setup(args):
         if not run:
             raise ValueError('No training cursor. Use --init and supply demonstrations.')
         for key, value in run['options'].items():
+            if key in ('batch_size', 'steps', 'activation_checkpointing'):
+                continue
             if getattr(args, key) not in (None, value):
                 raise ValueError(f'Cannot change {key} on resume. Use --init instead.')
         if args.epochs is not None:
@@ -141,7 +145,7 @@ def setup(args):
                 raise ValueError(f'No demonstrations in {entry}')
             for path in paths:
                 files[str(path.resolve())] = fingerprint(path)
-        options = dict(batch_size=args.batch_size or 4, steps=args.steps or 16, seed=args.seed or 0,
+        options = dict(seed=args.seed or 0,
                        lr=args.lr or 3e-4, expert=args.expert, games=args.games or 1,
                        betas=args.betas or [.5, .25, 0.], explore=args.explore or 0.,
                        ordered_planning=args.ordered_planning)
@@ -150,6 +154,16 @@ def setup(args):
         opt = torch.optim.AdamW(model.parameters(), lr=options['lr'])
         run = dict(files=files, options=options, epochs=args.epochs or 1, pos=cursor(),
                    updates=0, decisions=0, elapsed=0., round=0, game=0, last={})
+    cfg = run['options']
+    # Old checkpoints predate configurable activation checkpointing. Migrate
+    # those runs to the memory-saving defaults, then retain explicit overrides.
+    legacy = 'activation_checkpointing' not in cfg
+    for key, default in [('batch_size', DEFAULT_BATCH_SIZE), ('steps', DEFAULT_STEPS),
+                         ('activation_checkpointing', True)]:
+        override = getattr(args, key)
+        if override is not None or legacy:
+            cfg[key] = default if override is None else override
+    model.activation_checkpointing = cfg['activation_checkpointing']
     return output, model, opt, run
 
 
@@ -220,6 +234,7 @@ def train(monitor):
     print(f"{'DAgger' if cfg['expert'] else 'BC'} | {monitor.args.device} | "
           f"{sum(p.numel() for p in model.parameters()):,} parameters | {len(run['files'])} episodes | "
           f"update {run['updates']} | target {run['epochs']} epochs\n"
+          f"batch size {cfg['batch_size']} | steps {cfg['steps']} | activation checkpointing {cfg['activation_checkpointing']}\n"
           f"Checkpoint {monitor.output}\nCommands: status | save | stop | Ctrl-C", flush=True)
     if cfg['expert']:
         from env.game.gym import TFTEnv
@@ -254,7 +269,7 @@ def train(monitor):
                     monitor.save('episode complete')
                     if control.stop:
                         return
-            fit(model, monitor.opt, [Path(p) for p in run['files']], epochs=run['epochs'],
+            fit(model, monitor.opt, run['files'].keys(), epochs=run['epochs'],
                 batch_size=cfg['batch_size'], steps=cfg['steps'], seed=cfg['seed']+r,
                 progress=run['pos'], after_step=monitor.step)
             if control.stop or not cfg['expert']:

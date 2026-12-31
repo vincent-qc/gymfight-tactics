@@ -49,7 +49,14 @@ settings, start a new run with `--init data/agent/run1` to reuse weights only.
 The default device selection tries CUDA, then MPS, then CPU. Override it with
 `--device cpu`, `--device mps`, or `--device cuda`. Batch size counts episodes.
 The trainer shuffles whole episodes and detaches recurrent state after each
-chunk of `--steps` decisions (default 16).
+chunk of `--steps` decisions. Defaults are `--batch-size 16 --steps 8
+--activation-checkpointing`. The board Transformer recomputes its layers during
+backpropagation to reduce memory. Disable with `--no-activation-checkpointing`.
+
+These three options can change on resume. Older checkpoints adopt these defaults
+on first resume unless overridden. Subsequent saves remember the chosen values.
+A partially processed group finishes with its original GRU states and shorter
+chunks if needed. Changing batch size or steps changes optimizer updates.
 
 ## Policy
 
@@ -190,7 +197,7 @@ python agent/data/gen/pos_strategy.py --boards 100
 python agent/data/gen/augment_strategy.py --boards 100
 python agent/data/gen/carousel_strategy.py --boards 100
 python agent/data/gen/economy_strategy.py --boards 100
-python -m agent agent/data/bc/items agent/data/bc/positions agent/data/bc/augments agent/data/bc/carousel agent/data/bc/economy -o agent/checkpoints/bc --batch-size 32 --epochs 5
+python -m agent agent/data/bc/items agent/data/bc/positions agent/data/bc/augments agent/data/bc/carousel agent/data/bc/economy -o agent/checkpoints/bc --batch-size 16 --steps 8 --epochs 5
 ```
 
 The teachers use synthetic solo scenarios and heuristic choices. Prior picks

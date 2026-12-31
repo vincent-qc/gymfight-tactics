@@ -1,6 +1,7 @@
 """Recurrent player-view policy. All input fields have batch and time axes."""
 import torch
 from torch import nn
+from torch.utils.checkpoint import checkpoint
 from env.game.gym import CHAMPION_IDS, AUGMENT_IDS, ITEM_IDS, CONSUMABLES
 from .actions import ActionHead
 from .data import FIELDS
@@ -29,6 +30,7 @@ class Policy(nn.Module):
         self.context = nn.Linear(10 + len(CONSUMABLES), d)
         self.position = nn.Embedding(37, d)
         self.bank = nn.Embedding(5, d)
+        self.activation_checkpointing = True
         self.board = transformer(d, board_layers)
         self.lobby = transformer(d, lobby_layers)
         self.gru = nn.GRU(d, memory, batch_first=True)
@@ -46,7 +48,15 @@ class Policy(nn.Module):
         units = self.champ(u[..., 0].long()) + self.item(u[..., 2:5].long()).sum(-2)
         units = units + self.position.weight + self.unit(numeric(u[..., [1, 5, 6, 7, 8]]))
         players = self.player(numeric(o['players'])) + self.aug(o['augments'].long()).sum(-2)
-        boards = self.board(torch.cat([players.unsqueeze(2), units], 2).flatten(0, 1))
+        boards = torch.cat([players.unsqueeze(2), units], 2).flatten(0, 1)
+        if self.activation_checkpointing and self.training and torch.is_grad_enabled():
+            # The board encoder processes all eight players. Its layers have zero
+            # dropout, so recomputation needs no RNG snapshots.
+            for layer in self.board.layers:
+                boards = checkpoint(layer, boards, use_reentrant=False, preserve_rng_state=False)
+            boards = self.board.norm(boards)
+        else:
+            boards = self.board(boards)
         boards = boards.reshape(len(viewer), 8, 38, -1)
         own = boards[row, viewer]
         global_info = self.context(numeric(torch.cat([context, o['consumables'].float()], -1)))

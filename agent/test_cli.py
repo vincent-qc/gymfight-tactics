@@ -71,6 +71,30 @@ class CliTests(unittest.TestCase):
             self.assertEqual(len(resumed.run['files']), 2)
             self.assertEqual(resumed.run['decisions'], 6)
 
+    def test_resize_legacy_partial_batch(self):
+        with patch.object(sys, 'argv', ['agent', '--device', 'cpu', *self.train]):
+            _, model, opt, run = cli.setup(cli.parse())
+        run['options'].pop('activation_checkpointing')
+        model.activation_checkpointing = False
+        cli.fit(model, opt, run['files'], batch_size=2, steps=2,
+                progress=run['pos'], after_step=lambda _: True)
+        self.assertEqual(run['pos']['offset'], 2)
+        path = self.root/'old.pt'
+        run['rng'] = torch.get_rng_state()
+        save_checkpoint(path, model, opt, run)
+        with patch.object(sys, 'argv', ['agent', '--device', 'cpu', '--resume', str(path)]):
+            _, model, opt, run = cli.setup(cli.parse())
+        self.assertTrue(model.activation_checkpointing)
+        self.assertEqual((run['options']['batch_size'], run['options']['steps']), (16, 8))
+        with patch.object(sys, 'argv', ['agent', '--device', 'cpu', '--resume', str(path),
+                                       '--batch-size', '1', '--steps', '3', '--no-activation-checkpointing']):
+            _, model, opt, run = cli.setup(cli.parse())
+        self.assertFalse(model.activation_checkpointing)
+        cfg = run['options']
+        history = cli.fit(model, opt, run['files'], batch_size=cfg['batch_size'], steps=cfg['steps'],
+                          progress=run['pos'], epochs=2)
+        self.assertEqual([v['decisions'] for v in history], [32, 32])
+
     def test_atomic_write(self):
         model, opt = restore(self.init)
         with patch('torch.save', side_effect=OSError('interrupted')):
