@@ -19,6 +19,23 @@ class TimedItemsTests(unittest.TestCase):
     def setUp(self):
         self.boards = [[spec("DA_Senna19")], [spec("DA_Jax19")]]
 
+    def test_first_timed_item_activates_cybernetics_once(self):
+        for bonus, stat in (("DA_CyberneticImplants_Gold", "ad"),
+                            ("DA_CyberneticUplink_Gold", "mana_regen")):
+            with self.subTest(bonus=bonus):
+                events = [event(.05, ROD), event(.10, BELT, [ROD])]
+                events[1]["after"] = [ROD, BELT]
+                sim = Combat(self.boards, traits=False, augments=[[bonus], []], item_events=events)
+                unit = sim.units[0]
+                hp, base = unit.stat("max_hp"), unit.stat(stat)
+                expected = base + (unit.base_ad * .15 if stat == "ad" else 2)
+                sim.step()
+                self.assertEqual(unit.stat("max_hp"), hp + 100)
+                self.assertAlmostEqual(unit.stat(stat), expected)
+                sim.step()
+                self.assertEqual(unit.stat("max_hp"), hp + 100 + items.base_stats(BELT)["max_hp"])
+                self.assertAlmostEqual(unit.stat(stat), expected)
+
     def test_no_early_bonus_and_reproducible_event_time(self):
         events = [event(0.101, ROD, unit="1:0")]
         sim = Combat(self.boards, item_events=events, traits=False)

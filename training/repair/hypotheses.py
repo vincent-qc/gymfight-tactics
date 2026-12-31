@@ -148,7 +148,7 @@ def options(champions, context=()):
             anchor = 'distance(u.pos,p)' + ('>' if n == 4 else '<=')
             add(cid, 'movement_order', 'dash_range', radius, anchor + str(n), anchor + str(radius))
     add('DA_Vayne19', 'movement_order', 'dash_priority', 'depth_first',
-        'return reach,-safety,depth,-distance(u.pos,p)', 'return reach,depth,-safety,-distance(u.pos,p)')
+        'return reach,-safety,-row,-distance(u.pos,p),col', 'return reach,-row,-safety,-distance(u.pos,p),col')
     add('DA_Lucian19', 'movement_order', 'dash_priority', 'lateral_first',
         'return depth,-abs(p[1]-previous[1]),distance(p,target.pos)',
         'return -abs(p[1]-previous[1]),depth,distance(p,target.pos)')

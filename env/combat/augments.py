@@ -236,6 +236,11 @@ def start(sim):
                 if rule:start_rule(sim,team,cid,rule['kind'],rule['params'],selection['state'])
 
 
+def apply_cybernetic(sim, u, params):
+    boost(sim, u, max_hp=params['hp'], ad_pct=params.get('ad', 0),
+          mana_regen=params.get('mana_regen', 0))
+
+
 def start_rule(sim,team,cid,kind,p,ctx):
     allies=sim.living(team)if kind in ('boxing','group_hug','hold_line','makeshift')else units(sim,team);front=[u for u in allies if u.initial_state.get('augment_start_row',u.pos[0])==(3 if team==0 else 4)]
     back=lambda u:u.pos[0]<2 if team==0 else u.pos[0]>5
@@ -331,7 +336,7 @@ def start_rule(sim,team,cid,kind,p,ctx):
         once(sim,team,cid,p['delay'],lambda:[boost(sim,u,mana_regen=p['after']-p['initial'])for u in units(sim,team)])
     elif kind=='cybernetic':
         for u in allies:
-            if u.items:boost(sim,u,max_hp=p['hp'],ad_pct=p.get('ad',0),mana_regen=p.get('mana_regen',0))
+            if u.items:apply_cybernetic(sim,u,p)
     elif kind=='double':
         counts=Counter(u.cid for u in allies)
         for u in allies:

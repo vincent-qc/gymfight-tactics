@@ -59,7 +59,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_Artifact_Dawncore` | Dawncore | dawncore / discount, on_cast_secondary, start_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_Artifact_DeathsDefiance` | Death's Defiance | deathsdefiance / modify_incoming_damage | — | Uses quarter-second deferred nonlethal ticks; source gives4s total but not tick granularity. |
 | [ ] | `DA_Artifact_EternalPact` | Eternal Pact | eternalpact / on_ally_cast, on_ally_death, start_primary | — | Ally shield duration omitted by source; currently6s matching frequency, not source-certified. Binding needs final start-of-combat maximum-health ordering. |
-| [ ] | `DA_Artifact_Fishbones` | Fishbones | fishbones / start_primary | — | Check targeting cadence and range against footage. |
+| [ ] | `DA_Artifact_Fishbones` | Fishbones | fishbones / start_primary | yes | Check targeting cadence and range against footage. |
 | [ ] | `DA_Artifact_ForbiddenIdol` | Forbidden Idol | forbiddenidol / modify_shield | yes | Order relative to incoming shield amplification and overtime needs verification. |
 | [ ] | `DA_Artifact_GamblersBlade` | Gambler's Blade | gamblersblade / on_attack_primary, start_primary, tick_continuous | yes | Initial gold must be supplied in unit state. Live gold-bank rescaling after drops not yet implemented. Tooltip contains unresolved placeholders; do not treat missing numbers as known zeros. |
 | [ ] | `DA_Artifact_GoldCollector` | Gold Collector | goldcollector / on_damage_primary, on_kill_holder | — | Tooltip contains unresolved placeholders; do not treat missing numbers as known zeros. |
@@ -334,8 +334,8 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_CritQuintessence` | Crit Rune | stats | — | Check combat triggers. |
 | [ ] | `DA_CritQuintessencePlus` | Crit Rune+ | stats | — | Check combat triggers. |
 | [ ] | `DA_CryMeARiver` | Cry Me A River | river | — | Check combat triggers. |
-| [ ] | `DA_CyberneticImplants_Gold` | Cybernetic Implants | cybernetic | — | Check combat triggers. |
-| [ ] | `DA_CyberneticUplink_Gold` | Cybernetic Uplink | cybernetic | — | Check combat triggers. |
+| [ ] | `DA_CyberneticImplants_Gold` | Cybernetic Implants | cybernetic | yes | Check combat triggers. |
+| [ ] | `DA_CyberneticUplink_Gold` | Cybernetic Uplink | cybernetic | yes | Check combat triggers. |
 | [ ] | `DA_DeadlierBlades` | Deadlier Blades | deadlier_blade | — | permanent_stat_credit, inputs — takedowns_by_unit |
 | [ ] | `DA_DeadlierCaps` | Deadlier Caps | deadlier_cap | — | permanent_stat_credit, inputs — takedowns_by_unit |
 | [ ] | `DA_DemonVision19_Deathbringer` | Deathbringer | deathbringer | — | permanent_stat_credit, inputs — takedowns |

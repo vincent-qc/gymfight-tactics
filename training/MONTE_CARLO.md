@@ -42,3 +42,19 @@ of units. Boards progress from stage two to five with different item budgets
 and star levels. Levels five through seven build on the same eight cores.
 The default is eight. Passing stage only to the Monte Carlo runner changes
 combat scaling but keeps the input boards unchanged.
+
+## Equipment and augment regressions
+
+Run `python -B -m unittest env.tests.test_loadouts` for 568 additional
+matchups and a coverage check. Each scenario uses seed 31000 plus its
+zero-based index. To isolate the first case, run
+`python -B -m unittest env.tests.test_loadouts.LoadoutTests.test_loadout_000`.
+For independent seed sweeps, pipe `python -B -m training.loadouts` into
+`python -B -m training.monte_carlo - --iterations 3`.
+
+The generator varies equipment and augments between side assignments.
+Use the original paired cases for side comparisons. All 33 artifacts and
+seven hero augments appear. The suite checks starting equipment, selected
+bonuses, combat completion, and health, shield and occupancy constraints
+at one-second snapshots. Inclusion alone does not validate effect timing
+or agreement with real fights.

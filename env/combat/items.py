@@ -316,6 +316,11 @@ def equip(sim, u, event):
         MODULES[cid].on_equip(sim, u, cid)
     elif cid not in _START_ONLY:
         primary(sim, u, _Copy(cid, after[cid]) if after[cid] > 1 else cid, old_max)
+    if not before and not u.kernel_state.get('summon'):
+        from env.combat import augments
+        for bonus, params, _ in augments.selections(sim, u.team, 'cybernetic'):
+            with sim.rule(f'augments.{bonus}.equip'):
+                augments.apply_cybernetic(sim, u, params)
     # Keep missing health constant, including the net change from a recipe.
     u.hp = min(u.stat('max_hp'), max(0., hp + u.stat('max_hp') - old_max))
     u.mana = min(u.stat('max_mana'), u.mana)
