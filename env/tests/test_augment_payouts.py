@@ -20,6 +20,44 @@ class AugmentPayouts(unittest.TestCase):
         self.p.augment_offers = ['DA_' + name]
         self.game.select_augment(self.p, 0)
 
+    def test_fourcing_tracks_only_the_granted_unit(self):
+        p, game = self.p, self.game
+        self.choose('18_FOURcing')
+        slot, granted = p.bench[0]
+        self.assertEqual(granted.cost, 4)
+        self.assertEqual(game.combat_augments(p, 0), [])
+        p.slots[5], p.slots[slot] = granted, None
+        self.assertEqual(game.combat_augments(p, 1)[0]['state']['champion_uid'], '1:1')
+        game.sell(p, 5)
+        game.acquire(p, granted.champion)
+        self.assertEqual(game.combat_augments(p, 0), [])
+        self.assertTrue(game.pool.audit(game))
+
+    def test_fourcing_follows_merge_into_a_fielded_copy(self):
+        p, game = self.p, self.game
+        self.choose('18_FOURcing')
+        _, granted = p.bench[0]
+        other = game.acquire(p, granted.champion)
+        p.slots[5], p.slots[29] = other, None
+        game.acquire(p, granted.champion)
+        self.assertEqual(other.star, 2)
+        self.assertEqual(p.augment_state['DA_18_FOURcing']['champion_uid'], other.uid)
+        self.assertEqual(game.combat_augments(p, 0)[0]['state']['champion_uid'], '0:1')
+        self.assertTrue(game.pool.audit(game))
+
+    def test_fourcing_grant_merges_without_selecting_an_older_two_star(self):
+        p, game = self.p, self.game
+        old = game.acquire(p, 'DA_Mel19', star=2)
+        p.slots[0], p.slots[28] = old, None
+        pair = game.acquire(p, 'DA_Mel19')
+        game.acquire(p, 'DA_Mel19')
+        with patch.object(game.rng, 'choice', return_value='DA_Mel19'):
+            self.choose('18_FOURcing')
+        self.assertEqual(pair.star, 2)
+        self.assertEqual(p.augment_state['DA_18_FOURcing']['champion_uid'], pair.uid)
+        self.assertEqual(game.combat_augments(p, 0), [])
+        self.assertTrue(game.pool.audit(game))
+
     def test_component_quest_initial_and_terminal_gold(self):
         self.choose('ComponentQuest')
         p = self.p

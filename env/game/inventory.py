@@ -61,8 +61,9 @@ class Inventory:
             if sum(u.champion==cid and u.star==star for u in p.units)>=2:p.slots.append(unit)
             else:p.overflow_units.append(unit);return unit
         else:p.slots[free]=unit
-        self.settle(p);return next((u for u in p.units if u.uid==unit.uid),None)or next((u for u in p.units if u.champion==cid and u.star>=star),unit)
-    def settle(self,p):
+        return self.settle(p, unit)
+    def settle(self,p,tracked=None):
+        """Follow an acquired copy through merges, including overflow settlement."""
         changed=True
         while changed:
             changed=False
@@ -76,7 +77,14 @@ class Inventory:
                     base.pool_copies=sum(p.slots[i].pool_copies for i in matches);base.star+=1;base.items=[]
                     base.rounds_fought=max(p.slots[i].rounds_fought for i in matches);base.kills=sum(p.slots[i].kills for i in matches)
                     base.permanent_health=max(p.slots[i].permanent_health for i in matches)
-                    for i in matches[1:]:p.slots[i]=None
+                    fource = p.augment_state.get('DA_18_FOURcing')
+                    for i in matches[1:]:
+                        consumed = p.slots[i]
+                        if tracked is consumed:
+                            tracked = base
+                        if fource and fource.get('champion_uid') == consumed.uid:
+                            fource['champion_uid'] = base.uid
+                        p.slots[i] = None
                     for it in all_items:self.add_equipped(p,base,it)
                     self.emit('merge',player=p.index,unit=base.uid,champion=cid,star=base.star)
                     self.on_merge(p,base);changed=True;break
@@ -88,7 +96,9 @@ class Inventory:
         while p.overflow_units:
             free=next((i for i in range(28,37)if p.slots[i]is None),None)
             if free is None:break
-            p.slots[free]=p.overflow_units.pop(0);self.settle(p)
+            p.slots[free] = p.overflow_units.pop(0)
+            tracked = self.settle(p, tracked)
+        return tracked
     def buy(self,p,index):
         if not self.can_buy(p,index):raise IllegalAction('Shop purchase cannot settle onto the bench')
         cid=p.shop[index];p.gold-=CHAMPIONS[cid]['cost'];p.shop[index]=None;p.bought_this_round=True

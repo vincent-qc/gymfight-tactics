@@ -68,12 +68,16 @@ class GameAugments(SpecialAugments):
     def grant_random_champion(self,p,cost,star=1,trait=None):
         choices=[cid for cid,row in CHAMPIONS.items()if row['cost']==cost and(cid not in self.unlocks or cid in p.unlocked)and(not trait or trait in row['traits'])]
         if not choices:return None
-        unit=self.acquire(p,self.rng.choice(choices),star=star,grant=True);p.progress['last_grant_uid']=unit.uid
-        return unit
+        return self.acquire(p,self.rng.choice(choices),star=star,grant=True)
     def schedule(self,p,delay,reward):
         p.progress.setdefault('scheduled',[]).append({'round':self.combat_index+delay,**reward})
     def generic_grants(self,p,cid):
         if AUGMENTS[cid].get('rule',{}).get('kind')=='dummy':return
+        if cid == 'DA_18_FOURcing':
+            granted = self.grant_random_champion(p, 4)
+            if granted:
+                p.augment_state[cid]['champion_uid'] = granted.uid
+            return
         text=AUGMENTS[cid]['description_plain']
         # Initial packages owned by selection, level or combat hooks must not
         # also be inferred from later clauses of the displayed description.
@@ -157,14 +161,9 @@ class GameAugments(SpecialAugments):
         cid=p.augment_offers[index];p.augment_offers=[];p.augment_rerolled.clear();p.augments.append(cid)
         s=p.augment_state.setdefault(cid,{});s['progress_start']={k:v for k,v in p.progress.items()if type(v)in(int,float)}
         s.update(selected_round=self.round_index,selected_combat_round=self.combat_index,selected_fights=p.rounds_fought)
-        prior={u.uid for u in p.units}
         if 'PrismaticTour'not in cid and cid not in('DA_BoosterBox','DA_BoosterPack','DA_BoosterPackPlus','DA_BoosterPackPlusPlus'):self.generic_grants(p,cid)
         if self.special_select(p,cid):return
         kind=AUGMENTS[cid].get('rule',{}).get('kind')
-        if kind=='fourcing':
-            target=next((u for u in p.units if u.uid not in prior and u.cost==4),None)
-            if target:s['champion_uid']=target.uid
-            elif p.progress.get('last_grant_uid'):s['champion_uid']=p.progress['last_grant_uid']
         if kind=='manager':p.progress['manager_hexes']=sorted(set(p.progress.get('manager_hexes',[]))|{9,11})
         if kind=='stick':
             item=self.rng.choice(EMBLEMS);self.add_item(p,item);s['trait']=self.emblem_traits[item][0]

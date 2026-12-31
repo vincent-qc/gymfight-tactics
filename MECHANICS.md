@@ -304,7 +304,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 
 | Review | ID | Name | Route | Test ID | Check or historical flag |
 |---|---|---|---|---|---|
-| [ ] | `DA_18_FOURcing` | FOURcing | fourcing | — | inputs — champion_uid |
+| [ ] | `DA_18_FOURcing` | FOURcing | fourcing | yes | inputs — champion_uid |
 | [ ] | `DA_19_HundredPercentChanceOfSlay` | 100% Chance of Slay | slay | — | Check combat triggers. |
 | [ ] | `DA_19_RareCollection` | Rare Collection | rare | — | inputs — unlockable_ids |
 | [ ] | `DA_ArcaneViktory` | Arcane Viktor-y | viktor | — | Check combat triggers. |

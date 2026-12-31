@@ -85,7 +85,7 @@ class CombatAdapter:
                 elif required=='rounds_fought':ctx[required]=p.rounds_fought-s.get('selected_fights',0)
                 elif required=='player_health':ctx[required]=max(0,p.hp)
                 elif required=='unlockable_ids':ctx[required]=list(self.unlocks)
-                elif required=='champion_uid':ctx[required]=indexed.get(s.get('champion_uid'),next(iter(indexed.values()),'not_fielded'))
+                elif required=='champion_uid':ctx[required]=indexed.get(s.get('champion_uid'))
                 elif required=='bias_uids':ctx[required]=[indexed[uid]for uid in p.progress.get('bias_uids',[p.progress.get('bias_uid')])if uid in indexed]
                 elif required=='manager_uids':ctx[required]=[indexed[u.uid]for slot,u in p.board if slot in p.progress.get('manager_hexes',[])]
                 elif required=='trait':
