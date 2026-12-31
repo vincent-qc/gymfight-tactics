@@ -208,6 +208,37 @@ class ClassicalTests(unittest.TestCase):
 
 
 class AbilityMechanicsTests(unittest.TestCase):
+    def test_zoe_ricochet_spends_only_the_remaining_spell_damage(self):
+        for amp, first_mr, shield, second_mr, expected in [
+            (.5, 0, 0, 0, 605), (0, 100, 0, 100, 135),
+            (0, 100, 50, 0, 170), (0, 0, 50, 100, 160),
+        ]:
+            with self.subTest(amp=amp, first=first_mr, shield=shield, second=second_mr):
+                sim, zoe, (blocker, rear) = fixture("Zoe", [(3, 2), (3, 6)])
+                zoe.stats["amp"] = amp
+                blocker.hp = 100
+                blocker.stats["mr"], rear.stats["mr"] = first_mr, second_mr
+                if shield:
+                    sim.shield(blocker, shield)
+                before = rear.hp
+                sim.invoke(zoe, "on_cast", rear)
+                self.assertFalse(blocker.alive)
+                self.assertAlmostEqual(before - rear.hp, expected)
+
+    def test_zoe_ricochet_does_not_roll_another_critical_hit(self):
+        for remainder in (0, 100):
+            with self.subTest(excess=remainder):
+                gear = ["DA_StrikersFlail", "DA_JeweledGauntlet"]
+                sim = Combat([[spec("DA_Zoe19", items=gear)],
+                              [spec("DA_Ashe19"), spec("DA_Garen19", 3, pos=[3, 3])]], traits=False)
+                zoe, blocker, rear = sim.units
+                zoe.stats.update(ap=100, amp=0, crit=1, crit_mult=1.4)
+                blocker.hp = 470 * 1.4 - remainder
+                blocker.stats["mr"] = 0
+                sim.invoke(zoe, "on_cast", rear)
+                self.assertEqual(damage(sim, rear), [100] if remainder else [])
+                self.assertAlmostEqual(zoe.stat("amp"), .05)
+
     def test_pinball_rechecks_targetability_between_bounces(self):
         for item in ("DA_EdgeOfNight", "DA_Artifact_ZhonyasParadox"):
             with self.subTest(item=item):

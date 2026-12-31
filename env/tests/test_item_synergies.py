@@ -16,6 +16,33 @@ def duel(*gear):
 
 
 class ItemSynergyTests(unittest.TestCase):
+    def test_mail_health_gain_refreshes_justice_before_retaliation(self):
+        from itertools import permutations
+        for gear in permutations(['DA_HandOfJustice', 'DA_BrambleVest', 'DA_Artifact_MogulsMail']):
+            with self.subTest(gear=gear):
+                sim = Combat([[spec('DA_Taric19', items=list(gear))], [spec('DA_Taric19')]], traits=False)
+                holder, enemy = sim.units
+                hp = holder.hp
+                lost = sim.damage(enemy, holder, (hp / 2 + 1) / .95, 'true', label='attack')
+                self.assertEqual(holder.stat('max_hp'), hp + 3)
+                retaliation = enemy.stat('max_hp') - enemy.hp
+                self.assertAlmostEqual(holder.hp, hp - lost + 3 + retaliation * .12)
+
+    def test_bramble_uses_justice_omnivamp_after_the_triggering_hit(self):
+        for suffix, vamp in [('', .12), ('Radiant', .25)]:
+            gear = ['DA_HandOfJustice' + suffix, 'DA_BrambleVest']
+            for order in (gear, gear[::-1]):
+                for fraction, multiplier in [(.4, 1), (.6, 2)]:
+                    with self.subTest(items=order, damage=fraction):
+                        sim = Combat([[spec('DA_Taric19', items=order)], [spec('DA_Taric19', 2)]],
+                                     traits=False)
+                        holder, enemy = sim.units
+                        hp = holder.hp
+                        lost = sim.damage(enemy, holder, fraction * hp, 'true', label='attack')
+                        retaliation = enemy.stat('max_hp') - enemy.hp
+                        self.assertGreater(retaliation, 0)
+                        self.assertAlmostEqual(holder.hp, hp - lost + retaliation * vamp * multiplier)
+
     def test_radiant_edge_heal_refreshes_justice_before_the_next_attack(self):
         for suffix in ('', 'Radiant'):
             gear = ['DA_HandOfJustice' + suffix, 'DA_EdgeOfNightRadiant']

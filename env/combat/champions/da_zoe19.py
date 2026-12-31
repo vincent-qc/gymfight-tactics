@@ -37,10 +37,12 @@ def on_cast(sim,u,target):
     if not hits:return
     v=hits[0];raw=_ap(u,'SpellDamageAP')
     sim.emit('projectile_collision',u,v,aimed_target=aimed.uid,projectile='zoe_paddle_ball',approximate_geometry=True)
-    start=len(sim.events)
-    sim.damage(u,v,raw,'magic')
-    packet=next((e for e in sim.events[start:] if e['kind']=='damage' and e['source']==u.uid and e['target']==v.uid and e.get('label')=='ability'),{})
-    excess=packet.get('calculation',{}).get('overkill',0)
-    if not v.alive:
-        others=[x for x in sim.nearest(u) if x is not v]
-        if others:sim.damage(u,others[0],excess,'magic')
+    dealt = sim.damage(u, v, raw, 'magic')
+    excess = v.kernel_state.get('fatal_overkill', 0)
+    if v.alive or excess <= 0:
+        return
+    other = next(iter(sim.nearest(u)), None)
+    if other:
+        # Carry the unused fraction of the original roll through the next target's defenses.
+        remaining = u.kernel_state['ricochet_base'] * excess / (dealt + excess)
+        sim.damage(u, other, remaining, 'magic', can_crit=False)

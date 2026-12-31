@@ -185,10 +185,11 @@ def options(champions, context=()):
     for duration in (2, 3, 4):
         add('DA_Yorick19', 'multihit_spacing', 'zone_duration', duration,
             "duration = max(1, PLAN['cast_seconds'] - PLAN['effect_seconds'])", f'duration={duration}')
-    add('DA_Zoe19', 'proc_stacking', 'overkill_scaling', 'unspent_raw_fraction',
-        "excess=packet.get('calculation',{}).get('overkill',0)",
-        "excess=packet.get('calculation',{}).get('overkill',0)\n"
-        "    if excess:excess=raw*excess/packet['calculation']['after_item_rules']")
+    add('DA_Zoe19', 'proc_stacking', 'overkill_scaling', 'independent_crit',
+        "remaining = u.kernel_state['ricochet_base'] * excess / (dealt + excess)\n"
+        "        sim.damage(u, other, remaining, 'magic', can_crit=False)",
+        "remaining = raw * excess / (dealt + excess)\n"
+        "        sim.damage(u, other, remaining, 'magic')")
     for reduction in (.15, .3, .5):
         add('DA_Jax19', 'spell_geometry', 'beam_falloff', reduction,
             'for v in sim.nearest(u)[:2]:_packet(sim,u,v,1)',
