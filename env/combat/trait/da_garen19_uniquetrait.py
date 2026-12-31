@@ -11,7 +11,8 @@ def on_damaged(sim, u, source, amount):
     state = get(u, TRAIT_ID)
     if not state.get('member') or state.get('triggered'):
         return
-    if not 0 < u.hp / u.stat('max_hp') <= state['variables']['UniqueTrait_HealthThreshold']:
+    hp, max_hp = sim.hit_health(u)
+    if not 0 < hp / max_hp <= state['variables']['UniqueTrait_HealthThreshold']:
         return
     state['triggered'] = True
     variables = state['variables']

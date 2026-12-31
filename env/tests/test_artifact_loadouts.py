@@ -66,12 +66,11 @@ class ArtifactLoadouts(unittest.TestCase):
         previous_hp_cap = u.stat('max_hp')
         sim.damage(enemy, u, .02 * total, 'true')
         if name == 'MogulsMail':
-            # Simulator assumption: same-hit effects dispatch in slot order.
-            # Vow sees the second stack only when Mail fires first.
+            # Vow sees the first stack, before the triggering hit adds another.
             current_hp_cap = u.stat('max_hp')
             self.assertAlmostEqual(previous_hp_cap - total, 3)
             self.assertAlmostEqual(current_hp_cap - previous_hp_cap, 3)
-            total = current_hp_cap if u.items[0] == 'DA_Artifact_MogulsMail' else previous_hp_cap
+            total = previous_hp_cap
         vow = total * (.1 if name == 'ForbiddenIdol' else .2)
         self.assertAlmostEqual(sum(s[1] for s in u.shields), vow)
         if name == 'LightshieldCrest':

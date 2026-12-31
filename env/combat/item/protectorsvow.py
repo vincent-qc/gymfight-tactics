@@ -18,8 +18,8 @@ def start_secondary(sim, u, cid, original_hp):
 
 
 def on_damaged_primary(sim,u,cid,source,amount):
-    def trigger():
-        mana(sim,u,effect(cid,'ProcGainMana'));sim.shield(u,u.stat('max_hp')*effect(cid,'ProcShield%MaxHealth'),45)
+    def trigger(max_hp):
+        mana(sim,u,effect(cid,'ProcGainMana'));sim.shield(u,max_hp*effect(cid,'ProcShield%MaxHealth'),45)
     once_threshold(sim,u,cid,effect(cid,'Proc%HealthThreshold'),trigger)
 
 on_deferred_damage = on_damaged_primary

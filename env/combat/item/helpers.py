@@ -33,8 +33,10 @@ def percent_hp(sim,u,fraction):
 
 def once_threshold(sim,u,cid,threshold,fn):
     s=state(u,cid)
-    if not s.get('triggered') and u.hp<=u.stat('max_hp')*threshold:
-        s['triggered']=True;fn()
+    hp, max_hp = sim.hit_health(u)
+    if not s.get('triggered') and hp / max_hp <= threshold:
+        s['triggered'] = True
+        fn(max_hp)
 def dynamic(sim,u,cid,stat,desired):
     s=state(u,cid);key='dynamic_'+stat
     previous=s.get(key,0)
