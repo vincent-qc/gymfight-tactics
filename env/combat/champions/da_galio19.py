@@ -48,7 +48,7 @@ def on_attack(sim, u, target):
 
 def on_cast(sim, u, target):
     _packet(sim,u,u,0)
-    v=max(sim.enemies(u),key=lambda x:(x.damage,x.uid),default=None)
+    v=max(sim.nearest(u),key=lambda x:(x.damage,x.uid),default=None)
     if v:_packet(sim,u,v,1);sim.cc(v,'stun',1)
 
 def on_tick(sim, u, dt):

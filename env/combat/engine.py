@@ -341,6 +341,8 @@ class Combat:
         applied=min(value,max(0,u.stat('max_hp')-u.hp));u.hp+=applied
         u.kernel_state['healing_received']=u.kernel_state.get('healing_received',0)+applied
         self.emit('heal',source or u,u,amount=round(applied,4))
+        if applied and u.items:
+            items.dispatch('on_heal', self, u)
         augment_rules.after_heal(self,u,max(0,value-applied))
         return applied
     def gain_mana(self,u,amount,source=None,reason='effect',ignore_lock=False):

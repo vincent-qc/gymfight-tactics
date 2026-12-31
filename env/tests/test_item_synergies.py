@@ -16,6 +16,34 @@ def duel(*gear):
 
 
 class ItemSynergyTests(unittest.TestCase):
+    def test_radiant_edge_heal_refreshes_justice_before_the_next_attack(self):
+        for suffix in ('', 'Radiant'):
+            gear = ['DA_HandOfJustice' + suffix, 'DA_EdgeOfNightRadiant']
+            for order in (gear, gear[::-1]):
+                with self.subTest(items=order):
+                    sim = Combat([[spec('DA_Senna19', items=order)], [spec('DA_Taric19', 3)]])
+                    holder, enemy = sim.units
+                    holder.stats['crit'] = 0
+                    full = [holder.stat(k) for k in ('ad', 'ap', 'vamp')]
+                    sim.damage(enemy, holder, .7 * holder.hp, 'true')
+                    self.assertEqual(holder.hp, holder.stat('max_hp'))
+                    for key, value in zip(('ad', 'ap', 'vamp'), full):
+                        self.assertAlmostEqual(holder.stat(key), value)
+                    sim.resolve_attack(holder, enemy, holder.attack_generation)
+                    hit, = [e for e in sim.events if e.get('label') == 'attack' and e['kind'] == 'damage']
+                    self.assertAlmostEqual(hit['calculation']['raw'], full[0])
+
+    def test_hatchet_loses_speed_as_missing_health_is_recovered(self):
+        sim, holder, enemy = duel('DA_Artifact_HellfireHatchet')
+        initial = holder.stat('as')
+        sim.damage(enemy, holder, holder.hp * .4, 'true')
+        bonus = holder.stat('as') - initial
+        self.assertGreater(bonus, 0)
+        sim.heal(holder, holder.stat('max_hp') * .2)
+        self.assertAlmostEqual(holder.stat('as'), initial + bonus / 2)
+        sim.heal(holder, holder.stat('max_hp'))
+        self.assertAlmostEqual(holder.stat('as'), initial)
+
     def test_nashors_counts_critical_replacement_attacks_once(self):
         for champion in ('DA_Ashe19', 'DA_Graves19'):
             with self.subTest(champion=champion):

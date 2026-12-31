@@ -57,7 +57,7 @@ def on_cast(sim, u, target):
         sim.grant_max_health(u, value(u, PLAN['cast'][0]))
         u.champion_state['spider_form'] = True
     else:_packet(sim,u,u,2)
-    aimed=max(sim.enemies(u),key=lambda x:(x.damage,x.uid),default=None)
+    aimed=max(sim.nearest(u),key=lambda x:(x.damage,x.uid),default=None)
     if aimed is None:return
     from env.combat.projectiles import segment_hits
     hits=segment_hits(sim,u,aimed.pos,PLAN['projectile_radius_hex'])
