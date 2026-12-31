@@ -5,6 +5,20 @@ import json,re
 from env.game.state import COMPONENTS, COMPLETED, ARTIFACTS, RADIANT, EMBLEMS, ITEMS, CHAMPIONS, IllegalAction
 TABLES=json.loads((ASSETS / 'game/research_tables.data.json').read_text())
 BASIC_COMPONENTS=[x for x in COMPONENTS if not any(k in x for k in('Spatula','FryingPan'))]
+# Ionic Spark gifts use the same stat units as permanent combat bonuses.
+IONIC_BOOSTS = {
+    'DA_IonicSpark19_SmallADConsumable': ('ad_pct', .15),
+    'DA_IonicSpark19_SmallAPConsumable': ('ap', 15),
+    'DA_IonicSpark19_SmallASConsumable': ('as_pct', .12),
+    'DA_IonicSpark19_SmallCritConsumable': ('crit', .10),
+    'DA_IonicSpark19_SmallHPConsumable': ('hp_pct', .15),
+    'DA_IonicSpark19_LargeAPConsumable': ('ap', 50),
+    'DA_IonicSpark19_LargeASConsumable': ('as_pct', .50),
+    'DA_IonicSpark19_LargeCritConsumable': ('crit', .50),
+    'DA_IonicSpark19_LargeHPConsumable': ('hp_pct', .50),
+}
+IONIC_ENCORES = ('DA_IonicSpark19_LesserEncore', 'DA_IonicSpark19_GreaterEncore')
+IONIC_GIFTS = (*IONIC_BOOSTS, *IONIC_ENCORES)
 CONSUMABLE_NAMES={'Reforger':'reforger','Item Remover':'remover','Magnetic Remover':'remover','Golden Item Remover':'golden_remover','Lesser Champion Duplicator':'lesser_duplicator','Tiny Champion Duplicator':'tiny_duplicator','Champion Duplicator':'duplicator','Masterwork Upgrade':'masterwork','Lucky Item Chest':'lucky_chest','Radiant Lucky Item Chest':'radiant_lucky_chest'}
 
 def token_count(token):
@@ -47,7 +61,8 @@ class Loot:
             for _ in range(n*int(random_components.group(1))):self.add_item(p,self.rng.choice(BASIC_COMPONENTS))
             return
         if token in CONSUMABLE_NAMES:
-            kind=CONSUMABLE_NAMES[token];p.consumables[kind]=p.consumables.get(kind,0)+n;return
+            self.grant_consumable(p, CONSUMABLE_NAMES[token], n)
+            return
         anvils={'Component Anvil':'component','Completed Item Anvil':'completed','Artifact Anvil':'artifact','Artifact Item Anvil':'artifact'}
         if token in anvils:
             for _ in range(n):self.offer_anvil(p,anvils[token])

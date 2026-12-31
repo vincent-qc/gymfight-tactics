@@ -6,6 +6,7 @@ import re
 
 from env.combat import augments, heroes, items, traits
 from env.game.augments import MODE_EXCLUDED, RECEIVED_ONLY, SUPPORTED
+from env.game.loot import CONSUMABLE_NAMES, IONIC_BOOSTS, IONIC_ENCORES
 from env.game.state import ARTIFACTS
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,12 +54,20 @@ def generate():
         'For executable coverage, run the loadout and team tests in `env/tests`. They check board participation, '
         'equipment and trait activation. Every champion, nonhero combat augment and equippable item has at least '
         'three configurations, including quest markers in `test_quest_items.py`. '
-        'Each hero augment has five, including duplicate holders. Active Solo Leveling uses a one-champion board. '
+        'Each hero augment has five team scenarios plus two fights that transfer an artifact between copies '
+        'in `test_hero_history.py`. Active Solo Leveling uses a one-champion board. '
         'The 49 fieldable traits are checked in three matchup settings. Mystical Instrument is a shop collectible '
         'covered by `test_composer.py`. These counts describe scenarios, not verified effect accuracy. '
-        '`test_offer_coverage.py` exercises selection, replacement, resource conservation and exclusions. '
+        '`test_offer_coverage.py` checks each of 247 eligible noncombat offers on a starter board, '
+        'a team saving gold and a team with a full bench. It exercises selection, replacement, '
+        'resource conservation and exclusions. '
         'For payout boundaries see `test_champion_grants.py`, `test_item_grants.py`, '
         '`test_delayed_rewards.py` and `test_augment_payouts.py`.',
+        '',
+        'For the 22 consumable IDs, see `test_duplicators.py`, `test_item_chests.py`, '
+        '`test_ionic_consumables.py` and `test_removers.py`. The two Tiny Duplicator IDs share a charge. '
+        'The six Stats on Stats actions are separate and covered in `test_boosters.py`. '
+        'Consumable tests exercise planning actions, including rejected targets, overflow and stacking.',
         '',
         'Historical flags come from `data/rules/item/audit.data.json`, `trait/audit.data.json` and '
         '`augments.data.json`. They are review prompts from 19.1 and may already be resolved by 19.2 changes. '
@@ -113,6 +122,19 @@ def generate():
 
     def item(key):
         row = items.CATALOG[key]
+        if items.is_consumable(key):
+            if key in IONIC_BOOSTS or key in IONIC_ENCORES:
+                effect = 'copy' if key in IONIC_ENCORES else IONIC_BOOSTS[key][0]
+                return row['name'], 'Ionic Spark / ' + effect, 'Check reward weights, persistence and emblem targeting.'
+            if key == 'DA_ScissorSalvager':
+                return row['name'], 'return_gear / salvage', 'Check special items without recipes.'
+            kind = CONSUMABLE_NAMES[row['name']]
+            check = 'Verify targeting and grant timing.'
+            if kind == 'reforger':
+                check = 'The action rerolls one loose item. Reforging an entire equipped set is not modeled.'
+            elif kind.endswith('lucky_chest'):
+                check = 'Armory uses three role-based recommendations. Check per-champion offers.'
+            return row['name'], 'use_consumable / ' + kind, check
         family = items.REGISTRY.get(key)
         calls = hooks(items.MODULES[key]) if key in items.MODULES else []
         route = f'{family} / ' + (', '.join(calls) or 'no local hook') if family else 'missing family'

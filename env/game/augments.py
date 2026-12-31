@@ -158,7 +158,7 @@ class GameAugments(SpecialAugments):
         for name,key in [('Magnetic Remover','remover'),('Golden Item Remover','golden_remover'),('Reforger','reforger'),('Lesser Champion Duplicator','lesser_duplicator'),('Tiny Duplicator','tiny_duplicator'),('Champion Duplicator','duplicator')]:
             pattern=r'(?<!Lesser )(?:(\d+) |an? )'+re.escape(name)+r's?'
             match=re.search(pattern,initial,re.I)
-            if match:p.consumables[key]=p.consumables.get(key,0)+int(match.group(1)or 1)
+            if match:self.grant_consumable(p, key, int(match.group(1) or 1))
         anvil=re.search(r'(?:Gain |, |and )(\d+|an?|another) (?:random )?(Completed Item |Artifact |Component )?anvils?\b',initial,re.I)
         if anvil:
             n=int(anvil.group(1))if anvil.group(1).isdigit()else 1

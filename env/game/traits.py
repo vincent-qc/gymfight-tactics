@@ -4,6 +4,7 @@ from pathlib import Path
 import json,re
 from env.game.state import CHAMPIONS, ITEMS, COMPONENTS, COMPLETED, RADIANT, EMBLEMS, SOURCE_TO_ID
 from env.game.augments import NAME_ITEMS, NAME_CHAMPS, norm
+from env.game.loot import CONSUMABLE_NAMES, IONIC_GIFTS
 from env.combat.traits import RESEARCH, SERAPHINE, INDIE, SUPERSTAR, seraphine_form
 from env.combat.items import BARD_HORN, REGISTRY
 TABLES=json.loads((ASSETS / 'game/loot_tables.data.json').read_text())
@@ -108,9 +109,9 @@ class GameTraits:
         if multiple:n=int(multiple.group(1));token=multiple.group(2)
         gold=re.fullmatch(r'(\d+) gold',token)
         if gold:p.gold+=int(gold.group(1))*n;return
-        kinds={'Item Remover':'remover','Champion Duplicator':'duplicator','Lesser Champion Duplicator':'lesser_duplicator','Tiny Champion Duplicator':'tiny_duplicator','Golden Item Remover':'golden_remover','Reforger':'reforger'}
-        if token in kinds:
-            key=kinds[token];p.consumables[key]=p.consumables.get(key,0)+n;return
+        if token in CONSUMABLE_NAMES:
+            self.grant_consumable(p, CONSUMABLE_NAMES[token], n)
+            return
         if token=='every item upgraded to radiant':
             p.items=[self.radiant(i)for i in p.items]
             for u in p.units:u.items=[self.radiant(i)for i in u.items]
@@ -119,7 +120,7 @@ class GameTraits:
         if pool:
             for _ in range(n):self.add_item(p,self.rng.choice(pool))
             return
-        if 'Anvil'in token or 'Lucky Item Chest'in token:
+        if 'Anvil'in token:
             kind='component'if 'Component'in token else'artifact'if 'Artifact'in token else'radiant'if 'Radiant'in token else'completed'
             for _ in range(n):self.offer_anvil(p,kind)
             return
@@ -207,4 +208,4 @@ class GameTraits:
             v=self.trait_variables(p,'DA_IonicSpark19');p.add_progress('ionic_performances',1)
             if p.progress['ionic_performances']%v['PerformanceNumRounds']==0:
                 p.gold+=self.rng.randint(2,5) # Gold/consumable reward weights are explicitly approximate.
-                self.add_item(p,self.rng.choice(COMPONENTS))
+                self.add_item(p,self.rng.choice(IONIC_GIFTS))

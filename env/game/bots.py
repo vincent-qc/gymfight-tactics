@@ -61,7 +61,7 @@ class BaselinePolicy:
             if target is not None and game.can_move(p,slot,target):game.apply(index,{'type':'move','source':slot,'target':target})
             if game.action_phase(p)!='planning':return
         for _ in range(20):
-            choice=next(((j,i)for i,u in sorted(p.board,key=lambda pair:-score(pair[1]))for j,item in enumerate(p.items)if game.can_equip(u,item)),None)
+            choice=next(((j,i)for i,u in sorted(p.board,key=lambda pair:-score(pair[1]))for j in range(len(p.items))if game.can_apply_item(p,j,i)),None)
             if choice is None:break
             item,slot=choice;game.apply(index,{'type':'equip','item':item,'slot':slot})
             if game.action_phase(p)!='planning':return

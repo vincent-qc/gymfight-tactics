@@ -8,7 +8,9 @@ The active simulator lists 175 items including 33 artifacts, 50 traits and 384 a
 
 Each unchecked row needs independent validation against a same-patch client fight or game trace. A hook or rule identifies executable code. A game ID reference can be a condition or exclusion. A generic route may only parse grants. The test column counts literal ID presence in test source, so parameterized tests can be missed and a mention alone proves no behavior.
 
-For executable coverage, run the loadout and team tests in `env/tests`. They check board participation, equipment and trait activation. Every champion, nonhero combat augment and equippable item has at least three configurations, including quest markers in `test_quest_items.py`. Each hero augment has five, including duplicate holders. Active Solo Leveling uses a one-champion board. The 49 fieldable traits are checked in three matchup settings. Mystical Instrument is a shop collectible covered by `test_composer.py`. These counts describe scenarios, not verified effect accuracy. `test_offer_coverage.py` exercises selection, replacement, resource conservation and exclusions. For payout boundaries see `test_champion_grants.py`, `test_item_grants.py`, `test_delayed_rewards.py` and `test_augment_payouts.py`.
+For executable coverage, run the loadout and team tests in `env/tests`. They check board participation, equipment and trait activation. Every champion, nonhero combat augment and equippable item has at least three configurations, including quest markers in `test_quest_items.py`. Each hero augment has five team scenarios plus two fights that transfer an artifact between copies in `test_hero_history.py`. Active Solo Leveling uses a one-champion board. The 49 fieldable traits are checked in three matchup settings. Mystical Instrument is a shop collectible covered by `test_composer.py`. These counts describe scenarios, not verified effect accuracy. `test_offer_coverage.py` checks each of 247 eligible noncombat offers on a starter board, a team saving gold and a team with a full bench. It exercises selection, replacement, resource conservation and exclusions. For payout boundaries see `test_champion_grants.py`, `test_item_grants.py`, `test_delayed_rewards.py` and `test_augment_payouts.py`.
+
+For the 22 consumable IDs, see `test_duplicators.py`, `test_item_chests.py`, `test_ionic_consumables.py` and `test_removers.py`. The two Tiny Duplicator IDs share a charge. The six Stats on Stats actions are separate and covered in `test_boosters.py`. Consumable tests exercise planning actions, including rejected targets, overflow and stacking.
 
 Historical flags come from `data/rules/item/audit.data.json`, `trait/audit.data.json` and `augments.data.json`. They are review prompts from 19.1 and may already be resolved by 19.2 changes. The active registries include patch overlays. This inventory cannot detect entities absent from every local catalog.
 
@@ -101,7 +103,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_Bloodthirster` | Bloodthirster | bloodthirster / on_damaged_primary | yes | Threshold crossing against a single lethal packet requires client verification. |
 | [ ] | `DA_BloodthirsterRadiant` | Radiant Bloodthirster | bloodthirster / on_damaged_primary | — | Threshold crossing against a single lethal packet requires client verification. |
 | [ ] | `DA_BlueBuff` | Blue Buff | bluebuff / start_primary | yes | Check stats, stacking and acquisition. |
-| [ ] | `DA_BlueBuffRadiant` | Radiant Blue Buff | bluebuff / start_primary | — | Check stats, stacking and acquisition. |
+| [ ] | `DA_BlueBuffRadiant` | Radiant Blue Buff | bluebuff / start_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_Bodyguard19_Emblem` | Bodyguard Emblem | emblems / modify_outgoing_damage, on_attack_primary, on_cast_primary, on_damage_primary, on_kill_secondary, start_primary, tick_continuous / DA_Bodyguard19 | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
 | [ ] | `DA_BrambleVest` | Bramble Vest | bramblevest / modify_incoming_damage, on_damaged_primary, start_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_BrambleVestRadiant` | Radiant Bramble Vest | bramblevest / modify_incoming_damage, on_damaged_primary, start_primary | — | Check stats, stacking and acquisition. |
@@ -117,11 +119,11 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_Component_SparringGloves` | Sparring Gloves | stats_only / no local hook | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
 | [ ] | `DA_Component_Spatula` | Spatula | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
 | [ ] | `DA_Component_TearOfTheGoddess` | Tear Of The Goddess | stats_only / no local hook | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
-| [ ] | `DA_Consumable_ChampionDuplicator` | Champion Duplicator | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
-| [ ] | `DA_Consumable_GoldenItemRemover` | Golden Item Remover | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
-| [ ] | `DA_Consumable_ItemRemover` | Item Remover | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
-| [ ] | `DA_Consumable_LesserChampionDuplicator` | Lesser Champion Duplicator | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
-| [ ] | `DA_Consumable_TinyChampionDuplicator` | Tiny Champion Duplicator | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
+| [ ] | `DA_Consumable_ChampionDuplicator` | Champion Duplicator | use_consumable / duplicator | yes | Verify targeting and grant timing. |
+| [ ] | `DA_Consumable_GoldenItemRemover` | Golden Item Remover | use_consumable / golden_remover | yes | Verify targeting and grant timing. |
+| [ ] | `DA_Consumable_ItemRemover` | Item Remover | use_consumable / remover | yes | Verify targeting and grant timing. |
+| [ ] | `DA_Consumable_LesserChampionDuplicator` | Lesser Champion Duplicator | use_consumable / lesser_duplicator | yes | Verify targeting and grant timing. |
+| [ ] | `DA_Consumable_TinyChampionDuplicator` | Tiny Champion Duplicator | use_consumable / tiny_duplicator | yes | Verify targeting and grant timing. |
 | [ ] | `DA_Crownguard` | Crownguard | crownguard / on_equip, start_primary | yes | Shield creation order relative to later item/trait maxHP grants requires start-phase verification. |
 | [ ] | `DA_CrownguardRadiant` | Radiant Crownguard | crownguard / on_equip, start_primary | yes | Shield creation order relative to later item/trait maxHP grants requires start-phase verification. |
 | [ ] | `DA_Deathblade` | Deathblade | deathblade / on_kill_holder, start_primary | yes | Check stats, stacking and acquisition. |
@@ -155,18 +157,18 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_InfinityEdgeRadiant` | Radiant Infinity Edge | infinityedge / start_primary | — | Check stats, stacking and acquisition. |
 | [ ] | `DA_IonicSpark` | Ionic Spark | ionicspark / on_enemy_cast, tick_primary | — | Check stats, stacking and acquisition. |
 | [ ] | `DA_IonicSpark19_Emblem` | Ionic Spark Emblem | ionicsparkemblem / no local hook / DA_IonicSpark19 | — | Emblem trait grant handled by source emblem mapping; no unrelated fake AP proc. |
-| [ ] | `DA_IonicSpark19_GreaterEncore` | Encore | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
-| [ ] | `DA_IonicSpark19_LargeAPConsumable` | Large Hex Mix | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
-| [ ] | `DA_IonicSpark19_LargeASConsumable` | Large Shark Chips | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
-| [ ] | `DA_IonicSpark19_LargeCritConsumable` | Large Purritos Bag | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
-| [ ] | `DA_IonicSpark19_LargeHPConsumable` | Large SHREDDED Celery | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
-| [ ] | `DA_IonicSpark19_LesserEncore` | Small Encore | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
+| [ ] | `DA_IonicSpark19_GreaterEncore` | Encore | Ionic Spark / copy | — | Check reward weights, persistence and emblem targeting. |
+| [ ] | `DA_IonicSpark19_LargeAPConsumable` | Large Hex Mix | Ionic Spark / ap | — | Check reward weights, persistence and emblem targeting. |
+| [ ] | `DA_IonicSpark19_LargeASConsumable` | Large Shark Chips | Ionic Spark / as_pct | — | Check reward weights, persistence and emblem targeting. |
+| [ ] | `DA_IonicSpark19_LargeCritConsumable` | Large Purritos Bag | Ionic Spark / crit | — | Check reward weights, persistence and emblem targeting. |
+| [ ] | `DA_IonicSpark19_LargeHPConsumable` | Large SHREDDED Celery | Ionic Spark / hp_pct | — | Check reward weights, persistence and emblem targeting. |
+| [ ] | `DA_IonicSpark19_LesserEncore` | Small Encore | Ionic Spark / copy | — | Check reward weights, persistence and emblem targeting. |
 | [ ] | `DA_IonicSpark19_PrismaticQuestItem` | Ionic Spark Prismatic Quest | ionicsparkquest / no local hook | — | Quest progression/rewards not supplied as complete combat behavior; no fake periodic buff. |
-| [ ] | `DA_IonicSpark19_SmallADConsumable` | Fearless Charm | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
-| [ ] | `DA_IonicSpark19_SmallAPConsumable` | Passion Charm | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
-| [ ] | `DA_IonicSpark19_SmallASConsumable` | Energetic Charm | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
-| [ ] | `DA_IonicSpark19_SmallCritConsumable` | Lucky Charm | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
-| [ ] | `DA_IonicSpark19_SmallHPConsumable` | Joyous Charm | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
+| [ ] | `DA_IonicSpark19_SmallADConsumable` | Fearless Charm | Ionic Spark / ad_pct | — | Check reward weights, persistence and emblem targeting. |
+| [ ] | `DA_IonicSpark19_SmallAPConsumable` | Passion Charm | Ionic Spark / ap | — | Check reward weights, persistence and emblem targeting. |
+| [ ] | `DA_IonicSpark19_SmallASConsumable` | Energetic Charm | Ionic Spark / as_pct | — | Check reward weights, persistence and emblem targeting. |
+| [ ] | `DA_IonicSpark19_SmallCritConsumable` | Lucky Charm | Ionic Spark / crit | — | Check reward weights, persistence and emblem targeting. |
+| [ ] | `DA_IonicSpark19_SmallHPConsumable` | Joyous Charm | Ionic Spark / hp_pct | — | Check reward weights, persistence and emblem targeting. |
 | [ ] | `DA_IonicSparkRadiant` | Radiant Ionic Spark | ionicspark / on_enemy_cast, tick_primary | — | Check stats, stacking and acquisition. |
 | [ ] | `DA_Jazz19_Emblem` | Jazz Emblem | stats_only / no local hook / DA_Jazz19 | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
 | [ ] | `DA_JeweledGauntlet` | Jeweled Gauntlet | jeweledgauntlet / start_primary | yes | Check stats, stacking and acquisition. |
@@ -178,9 +180,9 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_KrakensFury_Radiant` | Radiant Kraken's Fury | krakensfury / on_attack_primary | — | Check stats, stacking and acquisition. |
 | [ ] | `DA_LastWhisper` | Last Whisper | lastwhisper / on_damage_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_LastWhisperRadiant` | Radiant Last Whisper | lastwhisper / on_damage_primary | — | Check stats, stacking and acquisition. |
-| [ ] | `DA_LuckyItemChest` | Lucky Item Chest | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
+| [ ] | `DA_LuckyItemChest` | Lucky Item Chest | use_consumable / lucky_chest | yes | Armory uses three role-based recommendations. Check per-champion offers. |
 | [ ] | `DA_Manager19_Emblem` | Manager Emblem | emblems / modify_outgoing_damage, on_attack_primary, on_cast_primary, on_damage_primary, on_kill_secondary, start_primary, tick_continuous / DA_Manager19 | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
-| [ ] | `DA_MasterworkUpgrade` | Masterwork Upgrade | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
+| [ ] | `DA_MasterworkUpgrade` | Masterwork Upgrade | use_consumable / masterwork | yes | Verify targeting and grant timing. |
 | [ ] | `DA_Morellonomicon` | Morellonomicon | morellonomicon / on_damage_primary | — | Check stats, stacking and acquisition. |
 | [ ] | `DA_MorellonomiconRadiant` | Radiant Morellonomicon | morellonomicon / on_damage_primary | — | Check stats, stacking and acquisition. |
 | [ ] | `DA_Mosher19_Emblem` | Slayer Emblem | emblems / modify_outgoing_damage, on_attack_primary, on_cast_primary, on_damage_primary, on_kill_secondary, start_primary, tick_continuous / DA_Mosher19 | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
@@ -196,13 +198,13 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_QuicksilverRadiant` | Radiant Quicksilver | quicksilver / start_primary | — | Check stats, stacking and acquisition. |
 | [ ] | `DA_RabadonsDeathcap` | Rabadon's Deathcap | rabadonsdeathcap / start_primary | — | Check stats, stacking and acquisition. |
 | [ ] | `DA_RabadonsDeathcap_Radiant` | Radiant Rabadon's Deathcap | rabadonsdeathcap / start_primary | — | Check stats, stacking and acquisition. |
-| [ ] | `DA_RadiantLuckyItemChest` | Radiant Lucky Item Chest | stats_only / no local hook | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
+| [ ] | `DA_RadiantLuckyItemChest` | Radiant Lucky Item Chest | use_consumable / radiant_lucky_chest | yes | Armory uses three role-based recommendations. Check per-champion offers. |
 | [ ] | `DA_RanduinsOmen` | Randuin's Omen | randuinsomen / start_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_RedBuff` | Red Buff | redbuff / on_damage_primary | — | Check stats, stacking and acquisition. |
 | [ ] | `DA_RedBuffRadiant` | Radiant Red Buff | redbuff / on_damage_primary | — | Check stats, stacking and acquisition. |
-| [ ] | `DA_Reforger` | Reforger | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
+| [ ] | `DA_Reforger` | Reforger | use_consumable / reforger | yes | The action rerolls one loose item. Reforging an entire equipped set is not modeled. |
 | [ ] | `DA_Renegade19_Emblem` | Renegade Emblem | emblems / modify_outgoing_damage, on_attack_primary, on_cast_primary, on_damage_primary, on_kill_secondary, start_primary, tick_continuous / DA_Renegade19 | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
-| [ ] | `DA_ScissorSalvager` | Salvager | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
+| [ ] | `DA_ScissorSalvager` | Salvager | return_gear / salvage | yes | Check special items without recipes. |
 | [ ] | `DA_SpearOfShojin` | Spear of Shojin | spearofshojin / on_attack_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_SpearOfShojinRadiant` | Radiant Spear of Shojin | spearofshojin / on_attack_primary | — | Check stats, stacking and acquisition. |
 | [ ] | `DA_SpiritVisage` | Spirit Visage | spiritvisage / start_primary | yes | Check stats, stacking and acquisition. |
@@ -232,7 +234,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_WarmogsArmorRadiant` | Radiant Warmog's Armor | warmogsarmor / start_primary | — | Check stats, stacking and acquisition. |
 | [ ] | `DA_ZZRotPortal` | Zz'Rot Portal | zzrotportal / no local hook | yes | Voidspawn summon stats by stage are absent; no arbitrary500HP summon claimed correct. |
 | [ ] | `DA_ZekesHerald` | Zeke's Herald | zekesherald / start_primary | yes | Check stats, stacking and acquisition. |
-| [ ] | `TFT_Consumable_ChampionDuplicator_I` | Tiny Champion Duplicator | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
+| [ ] | `TFT_Consumable_ChampionDuplicator_I` | Tiny Champion Duplicator | use_consumable / tiny_duplicator | yes | Verify targeting and grant timing. |
 | [ ] | `TFT_Emblem_CHANGEME` | Prodigy Emblem | prodigy_emblem / on_cast_primary / DA_Prodigy19 | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
 
 ## Traits (50)
@@ -467,7 +469,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_19_VirtuososCrown` | Classical Crown | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_AdvancedLoan` | Advanced Loan | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_AdvancedLoanPlus` | Advanced Loan+ | game ID reference | — | Check grants and later triggers. |
-| [ ] | `DA_AllThatShimmers` | All That Shimmers | game ID reference | — | Check grants and later triggers. |
+| [ ] | `DA_AllThatShimmers` | All That Shimmers | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_AllThatShimmers+` | All That Shimmers+ | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_Augment19_Manager_ManagementTrack` | Management Track | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_Augment19_Manager_ManagementTrackPlus` | Management Track+ | game ID reference | — | Check grants and later triggers. |
@@ -531,7 +533,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_CraftedCrafting` | Crafted Crafting | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_CursedCrown` | Cursed Crown | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_DuoQueue` | Duo Queue | game ID reference | — | Check grants and later triggers. |
-| [ ] | `DA_DuplicatorDeal` | Duplicator Deal | game ID reference | — | Check grants and later triggers. |
+| [ ] | `DA_DuplicatorDeal` | Duplicator Deal | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_EpicRolldown` | Epic Rolldown | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_Epoch` | Epoch | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_EpochPlus` | Epoch+ | game ID reference | — | Check grants and later triggers. |
@@ -588,7 +590,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_MaliciousMonetization` | Malicious Monetization | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_MarksmanApprentice` | Marksman Apprentice | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_MaxBuild` | Max Build | game ID reference | — | Check grants and later triggers. |
-| [ ] | `DA_Min_Max` | Min-Max | generic / inspect | — | Check grants and later triggers. |
+| [ ] | `DA_Min_Max` | Min-Max | generic / inspect | yes | Check grants and later triggers. |
 | [ ] | `DA_MissedConnections` | Missed Connections | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_MoneyHungryPlus` | Money Hungry+ | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_MoneyHungry_NotBroken` | Money Hungry | game ID reference | yes | Check grants and later triggers. |
@@ -617,7 +619,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_RadiantRascal` | Radiant Rascal | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_RadiantRelic` | Radiant Relics | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_RanduinsOmenAugment` | Randuin's Omen | generic / inspect | — | Check grants and later triggers. |
-| [ ] | `DA_Recombobulator` | Recombobulator | game ID reference | — | Check grants and later triggers. |
+| [ ] | `DA_Recombobulator` | Recombobulator | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_Renegade19_HighRolling` | High Rolling | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_Replication` | Replication | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_ReunionShowI` | Reunion Show | game ID reference | — | Check grants and later triggers. |

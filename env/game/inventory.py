@@ -1,5 +1,6 @@
 """Atomic buy, merge, movement and item settlement; no animation intermediate states."""
 from env.combat.items import BARD_HORN, GU_FENG_SCROLLS, TACTICIANS, is_consumable, unique_conflict
+from env.game.loot import CONSUMABLE_NAMES, IONIC_BOOSTS, IONIC_ENCORES, IONIC_GIFTS
 from env.game.state import Piece, IllegalAction, CHAMPIONS, ITEMS, RECIPES, COMPONENTS, COMPLETED, REROLL_POOLS
 
 class Inventory:
@@ -27,8 +28,16 @@ class Inventory:
         if p.gold<CHAMPIONS[cid]['cost']:return False
         merge=sum(u.champion==cid and u.star==1 for u in p.units)>=2
         return any(x is None for x in p.slots[28:])or merge
+    def grant_consumable(self, p, kind, count=1):
+        if kind == 'remover' and p.consumables.get('golden_remover'):
+            kind = 'reforger'
+        p.consumables[kind] = p.consumables.get(kind, 0) + count
+
     def add_item(self,p,item,from_choice=False):
         if item not in ITEMS:raise ValueError('Unknown item '+item)
+        if is_consumable(item) and ITEMS[item]['name'] in CONSUMABLE_NAMES:
+            self.grant_consumable(p, CONSUMABLE_NAMES[ITEMS[item]['name']])
+            return
         if item in COMPONENTS and 'DA_ComponentBuffet'in p.augments and not from_choice:
             self.offer_anvil(p,'component',4);return
         (p.items if len(p.items)<20 else p.overflow_items).append(item)
@@ -143,16 +152,20 @@ class Inventory:
         cid=p.shop[index];p.gold-=CHAMPIONS[cid]['cost'];p.shop[index]=None;p.bought_this_round=True
         p.unlock_weights[cid]=1.;u=self.acquire(p,cid,reserved=1)
         self.on_buy(p,u);self.emit('buy',player=p.index,champion=cid,shop_slot=index)
+    def return_gear(self, p, u, *, salvage=False):
+        for item in u.items:
+            parts = ITEMS[item]['components'] if salvage and item in COMPLETED else ()
+            for recovered in parts or (item,):
+                self.add_item(p, recovered)
+        u.state.pop('cappa_hats', None)
+        u.items = []
+
     def sell(self,p,slot):
         u=p.slots[slot]
         if not u:raise IllegalAction('Cannot sell an empty slot')
         if 'DA_NoScoutNoPivot'in p.augments and u.rounds_fought:raise IllegalAction('NO SCOUT NO PIVOT locks fielded champions')
         p.gold+=u.sell_value;self.pool.put(u.champion,u.pool_copies);p.slots[slot]=None
-        for item in u.items:
-            recipe=ITEMS[item].get('components',[])
-            if any(x in p.augments for x in('DA_SalvageBin','DA_SalvageBinPlus'))and len(recipe)==2 and 'Emblem'not in item and 'Tactician'not in item:
-                for component in recipe:self.add_item(p,component)
-            else:self.add_item(p,item)
+        self.return_gear(p, u, salvage=bool({'DA_SalvageBin', 'DA_SalvageBinPlus'}.intersection(p.augments)))
         self.settle(p);self.emit('sell',player=p.index,unit=u.uid,gold=u.sell_value)
     def can_move(self,p,source,target):
         if not 0<=source<37 or not 0<=target<37 or source==target or not p.slots[source]:return False
@@ -172,10 +185,40 @@ class Inventory:
             if benched:
                 self.return_restricted_items(p, benched, benched=True)
         self.settle(p);self.emit('move',player=p.index,source=source,target=target)
-    def equip(self,p,item_index,slot):
-        if not 0<=item_index<len(p.items)or not self.can_equip(p.slots[slot],p.items[item_index]):raise IllegalAction('Illegal equip')
-        item=p.items.pop(item_index);self.add_equipped(p,p.slots[slot],item);self.settle(p)
-        self.emit('equip',player=p.index,item=item,slot=slot)
+    def can_apply_item(self, p, item_index, slot):
+        if not 0 <= item_index < len(p.items) or not p.slots[slot]:
+            return False
+        item, u = p.items[item_index], p.slots[slot]
+        if item == 'DA_ScissorSalvager':
+            return bool(u.items)
+        if item in IONIC_GIFTS:
+            if 'DA_IonicSpark19' not in self.unit_traits(u):
+                return False
+            if item == 'DA_IonicSpark19_LesserEncore' and u.cost > 3:
+                return False
+            return item not in IONIC_ENCORES or self.copy_fits(p, u)
+        return self.can_equip(u, item)
+
+    def equip(self, p, item_index, slot):
+        # A consumable can target a unit through the usual item action but
+        # never enters its three gear slots or the combat item registry.
+        if not self.can_apply_item(p, item_index, slot):
+            raise IllegalAction('Illegal equip')
+        item, u = p.items.pop(item_index), p.slots[slot]
+        if item == 'DA_ScissorSalvager':
+            self.return_gear(p, u, salvage=True)
+        elif item in IONIC_ENCORES:
+            self.acquire(p, u.champion, grant=True)
+        elif item in IONIC_BOOSTS:
+            stat, amount = IONIC_BOOSTS[item]
+            self.boost_unit(u, {stat: amount})
+        else:
+            self.add_equipped(p, u, item)
+        self.settle(p)
+        if is_consumable(item):
+            self.emit('consumable', player=p.index, consumable=item, target=slot)
+        else:
+            self.emit('equip', player=p.index, item=item, slot=slot)
     def combine_items(self,p,a,b):
         if a==b or not 0<=a<len(p.items)or not 0<=b<len(p.items):raise IllegalAction('Illegal bench recipe')
         recipe=RECIPES.get(tuple(sorted((p.items[a],p.items[b]))))
@@ -183,19 +226,30 @@ class Inventory:
         for i in sorted((a,b),reverse=True):p.items.pop(i)
         self.add_item(p,recipe);self.on_craft(p,recipe);self.settle(p)
 
+    @staticmethod
+    def copy_fits(p, u):
+        return (any(x is None for x in p.slots[28:])
+                or sum(x.champion == u.champion and x.star == 1 for x in p.units) >= 2)
+
+    @staticmethod
+    def boost_unit(u, stats):
+        bonuses = u.state.setdefault('permanent_bonuses', {})
+        for key, amount in stats.items():
+            bonuses[key] = bonuses.get(key, 0) + amount
+
     def can_duplicate(self,p,slot,kind):
         u=p.slots[slot]
         if not u or p.consumables.get(kind,0)<=0:return False
         if kind=='lesser_duplicator'and u.cost>3:return False
         if kind=='tiny_duplicator'and u.cost>1:return False
-        return any(x is None for x in p.slots[28:])or sum(x.champion==u.champion and x.star==1 for x in p.units)>=2
+        return self.copy_fits(p, u)
     def use_consumable(self,p,kind,slot):
         if kind.startswith('stat_'):
             u=p.slots[slot]
             if not u or p.consumables.get(kind,0)<=0:raise IllegalAction('Stat booster needs a champion')
             from env.game.research_rules import FACTS
-            p.consumables[kind]-=1;bonuses=u.state.setdefault('permanent_bonuses',{})
-            for key,amount in FACTS['stat_boosters'][kind].items():bonuses[key]=bonuses.get(key,0)+amount
+            p.consumables[kind]-=1
+            self.boost_unit(u, FACTS['stat_boosters'][kind])
         elif kind=='masterwork':
             u=p.slots[slot]
             choices=[item for item in u.items if item in COMPLETED]if u else []
@@ -203,11 +257,14 @@ class Inventory:
             p.consumables[kind]-=1;p.choices.append({'kind':'masterwork','source':'masterwork','unit':u.uid,'originals':choices,'options':[self.radiant(item)for item in choices]})
         elif kind in('lucky_chest','radiant_lucky_chest'):
             u=p.slots[slot]
-            if not u or p.consumables.get(kind,0)<=0 or u.items:raise IllegalAction('Item chest needs an unequipped champion')
+            if not u or p.consumables.get(kind,0)<=0:raise IllegalAction('Item chest needs a champion')
             from types import SimpleNamespace
             from env.combat.augments import recommended
             p.consumables[kind]-=1
-            for item in recommended(SimpleNamespace(definition=CHAMPIONS[u.champion])):self.add_equipped(p,u,self.radiant(item)if kind=='radiant_lucky_chest'else item)
+            options = recommended(SimpleNamespace(definition=CHAMPIONS[u.champion]))
+            if kind == 'radiant_lucky_chest':
+                options = [self.radiant(item) for item in options]
+            p.choices.append({'kind': 'item', 'source': kind, 'options': options})
         elif kind in('duplicator','lesser_duplicator','tiny_duplicator'):
             if not self.can_duplicate(p,slot,kind):raise IllegalAction('Duplicator cannot settle')
             cid=p.slots[slot].champion;p.consumables[kind]-=1;self.acquire(p,cid,grant=True)
@@ -215,9 +272,8 @@ class Inventory:
             u=p.slots[slot]
             if not u or not u.items or p.consumables.get(kind,0)<=0:raise IllegalAction('Remover needs an equipped unit')
             if kind!='golden_remover':p.consumables[kind]-=1
-            for item in u.items:self.add_item(p,item)
-            u.state.pop('cappa_hats', None)
-            u.items=[];self.settle(p)
+            self.return_gear(p, u)
+            self.settle(p)
         elif kind=='reforger':
             if not 0<=slot<len(p.items)or p.consumables.get(kind,0)<=0:raise IllegalAction('Reforger needs an item')
             old=p.items[slot]

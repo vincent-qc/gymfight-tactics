@@ -36,52 +36,91 @@ class OfferCoverageTests(unittest.TestCase):
             self.assertIn(item, ITEMS)
 
     def test_noncombat_offers(self):
-        """Smoke only. Ordinary selections do not verify any specific initial reward."""
+        """Exercise selection and settlement, without asserting each reward's value."""
         for cid in sorted(SUPPORTED - set(COMBAT_IDS) - NO_ROUND):
-            with self.subTest(augment=cid):
-                game = Match(23)
-                p = game.players[0]
-                row = AUGMENTS[cid]
-                tags = row.get('tags', [])
-                rounds = [i for i, name in enumerate(('Early', 'Mid', 'Late'))
-                          if 'Augment.RoundVariant.' + name in tags]
-                tier = int(row['tier'][-1])
-                game.stage, game.round = RULES['augment_rounds'][rounds[0] if rounds else 1]
-                p.level, p.gold = game.stage * 2, 30
-                trait = row.get('trait')
-                if trait and not game.trait_units(p, trait):
-                    _, champion = min((v['cost'], k) for k, v in CHAMPIONS.items()
-                                      if trait in v['traits'] and k not in game.unlocks)
-                    member = game.acquire(p, champion, grant=True)
-                    game.move_piece(p, p.slots.index(member), 0)
+            for pick, setting in enumerate(('starter', 'saving', 'crowded')):
+                with self.subTest(augment=cid, board=setting):
+                    self.check_offer(cid, setting, pick)
 
-                # Narrow the random draw without bypassing any eligibility checks.
-                game.phase = 'augment'
-                p.augment_offers = [game.offer_augment(p, tier, SUPPORTED - {cid})]
-                for _ in range(2):
-                    p.augment_offers.append(game.offer_augment(p, tier, p.augment_offers))
-                game.apply(0, {'type': 'choose_augment', 'index': 0})
-                selected = cid
-                if any(token in cid for token in ('BlindBox', 'Destiny', 'PandorasBox')):
-                    selected, = [e['new'] for e in game.events if e['kind'] == 'augment_replacement'
-                                 and e['player'] == p.index and e['old'] == cid]
-                    self.assertIn(selected, SUPPORTED)
-                    self.assertNotEqual(selected, cid)
-                    expected = row['tier'] if 'Destiny' in cid else (
-                        'tier3' if 'BoxII' in cid else 'tier2')
-                    self.assertEqual(AUGMENTS[selected]['tier'], expected)
-                    self.assertNotIn(cid, p.augment_state)
-                self.assertEqual(p.augments, [selected])
-                self.assertIn(selected, p.augment_state)
-                self.assertFalse(p.augment_offers)
-                self.check_inventory(game, p)
-                for _ in range(20):
-                    if not p.choices:
-                        break
-                    index = 5 if p.choices[0]['kind'] == 'shop' else 0
-                    game.apply(0, {'type': 'choose_item', 'index': index})
-                    self.check_inventory(game, p)
-                self.assertFalse(p.choices)
+    def check_offer(self, cid, setting, pick):
+        game = Match((23, 41, 73)[pick])
+        p = game.players[0]
+        row = AUGMENTS[cid]
+        tier = int(row['tier'][-1])
+        rounds = [i for i, name in enumerate(('Early', 'Mid', 'Late'))
+                  if 'Augment.RoundVariant.' + name in row.get('tags', [])] or [1]
+        game.stage, game.round = RULES['augment_rounds'][rounds[pick % len(rounds)]]
+        p.level, p.gold = game.stage * 2, 30
+        if setting == 'saving':
+            p.level -= 1
+            p.gold = 15 if game.stage == 2 else 50
+            game.move_piece(p, 3, 24)  # Varus plays behind Olaf.
+            core = [('Olaf', 3), ('Camille', 5), ('Ezreal', 22),
+                    ('Sett', 1), ('Swain', 2), ('Lucian', 26)]
+        elif setting == 'crowded':
+            p.gold = 4
+            # Kayn starts in the front row. Add Heartsteel and Encore.
+            core = [('Sett', 1), ('Varus', 24), ('Ezreal', 22),
+                    ('Lucian', 26), ('Illaoi', 5), ('KSante', 2), ('Bard', 21)]
+        trait = row.get('trait')
+        if trait and not game.trait_units(p, trait):
+            _, champion = min((v['cost'], k) for k, v in CHAMPIONS.items()
+                              if trait in v['traits'] and k not in game.unlocks)
+            member = game.acquire(p, champion, grant=True)
+            role = CHAMPIONS[champion]['role_source']
+            destination = 25 if 'Caster' in role or 'Marksman' in role else 0
+            game.move_piece(p, p.slots.index(member), destination)
+
+        if setting != 'starter':
+            for name, slot in core:
+                if len(p.board) >= p.level:
+                    break
+                champion = 'DA_' + name + '19'
+                if not p.has(champion):
+                    unit = game.acquire(p, champion)
+                    game.move_piece(p, p.slots.index(unit), slot)
+            owned = {u.champion for u in p.units}
+            recruits = [k for k, v in CHAMPIONS.items() if v['cost'] < game.stage
+                        and k not in game.unlocks and k not in owned]
+            bench = 2 if setting == 'saving' else 9
+            for champion in game.rng.sample(recruits, bench):
+                game.acquire(p, champion)
+            game.add_item(p, 'DA_WarmogsArmor' if setting == 'saving' else 'DA_InfinityEdge')
+            game.equip(p, len(p.items) - 1, 3 if p.slots[3] else 0)
+            self.assertEqual(len(p.board), p.level)
+            self.assertEqual(sum(bool(u) for u in p.slots[28:]), bench)
+        self.check_inventory(game, p)
+
+        # Narrow the random draw without bypassing any eligibility checks.
+        game.phase = 'augment'
+        p.augment_offers = [game.offer_augment(p, tier, SUPPORTED - {cid})]
+        for _ in range(2):
+            p.augment_offers.append(game.offer_augment(p, tier, p.augment_offers))
+        game.apply(0, {'type': 'choose_augment', 'index': 0})
+        selected = cid
+        if any(token in cid for token in ('BlindBox', 'Destiny', 'PandorasBox')):
+            selected, = [e['new'] for e in game.events if e['kind'] == 'augment_replacement'
+                         and e['player'] == p.index and e['old'] == cid]
+            self.assertIn(selected, SUPPORTED)
+            self.assertNotEqual(selected, cid)
+            expected = row['tier'] if 'Destiny' in cid else (
+                'tier3' if 'BoxII' in cid else 'tier2')
+            self.assertEqual(AUGMENTS[selected]['tier'], expected)
+            self.assertNotIn(cid, p.augment_state)
+        self.assertEqual(p.augments, [selected])
+        self.assertIn(selected, p.augment_state)
+        self.assertFalse(p.augment_offers)
+        self.check_inventory(game, p)
+        for _ in range(20):
+            if not p.choices:
+                break
+            choice = p.choices[0]
+            index = pick % len(choice['options'])
+            if choice['kind'] == 'shop' and (setting == 'starter' or p.gold < choice['cost'] or all(p.slots[28:])):
+                index = 5
+            game.apply(0, {'type': 'choose_item', 'index': index})
+            self.check_inventory(game, p)
+        self.assertFalse(p.choices)
 
     def test_excluded_noncombat_ids_are_not_solo_offers(self):
         """Exclusion checks only. No partner or disabled effect is exercised."""

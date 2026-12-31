@@ -117,7 +117,7 @@ class TFTEnv(gym.Env):
                 elif kind=='reroll':valid=not self.game.shop_disabled(p)and(p.gold>=2 or p.free_rerolls>0)
                 elif kind=='sell':valid=p.slots[a['slot']]is not None and not('DA_NoScoutNoPivot'in p.augments and p.slots[a['slot']].rounds_fought)
                 elif kind=='move':valid=self.game.can_move(p,a['source'],a['target'])
-                elif kind=='equip':valid=a['item']<len(p.items)and self.game.can_equip(p.slots[a['slot']],p.items[a['item']])
+                elif kind=='equip':valid=self.game.can_apply_item(p,a['item'],a['slot'])
                 elif kind=='combine':valid=a['b']<len(p.items)and tuple(sorted((p.items[a['a']],p.items[a['b']])))in RECIPES
                 elif kind=='place_dummy':
                     cid=a['augment'];slot=a['slot'];valid=cid in p.augments and p.slots[slot]is None and slot not in {v for k,v in p.progress.get('dummy_positions',{}).items()if k!=cid}
@@ -127,8 +127,7 @@ class TFTEnv(gym.Env):
                     elif key=='masterwork':
                         from env.game.state import COMPLETED
                         unit=p.slots[slot];valid=bool(unit and any(i in COMPLETED for i in unit.items)and p.consumables.get(key,0)>0)
-                    elif key in('lucky_chest','radiant_lucky_chest'):valid=bool(p.slots[slot]and not p.slots[slot].items and p.consumables.get(key,0)>0)
-                    elif key.startswith('stat_'):valid=p.slots[slot]is not None and p.consumables.get(key,0)>0
+                    elif key in('lucky_chest','radiant_lucky_chest') or key.startswith('stat_'):valid=p.slots[slot]is not None and p.consumables.get(key,0)>0
                     elif 'duplicator'in key:valid=self.game.can_duplicate(p,slot,key)
                     else:valid=p.slots[slot]is not None and bool(p.slots[slot].items)and p.consumables.get(key,0)>0
                 elif kind=='bias':

@@ -100,7 +100,7 @@ class SpecialAugments(ResearchRules):
         elif cid in('DA_AllThatShimmers','DA_AllThatShimmers+'):
             pool=[i for i in ARTIFACTS if 'gold'in ITEMS[i].get('description','').lower()]
             p.choices.append({'kind':'item','source':'gold_artifact','options':self.rng.sample(pool,min(4,len(pool)))})
-            p.consumables['remover']=p.consumables.get('remover',0)+1
+            self.grant_consumable(p, 'remover')
             if cid.endswith('+'):p.gold+=4
         elif cid in('DA_BacklineBlueprint','DA_FrontlineFoundation','DA_StarOfTheShow'):self.blueprint(p,cid)
         elif cid=='DA_CallToChaos':self.approximate_reward(p,cid,gold=20,components=2,completed=1)
