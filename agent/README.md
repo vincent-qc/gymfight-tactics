@@ -67,6 +67,34 @@ consumables, context and the legal mask. It omits detailed quest and special
 mechanic state. Two observations that differ only in omitted fields can look
 identical to the policy. The action vocabulary comes from `env.game.gym.ACTIONS`.
 
+## Ordered planning
+
+For policy play, replace `TFTEnv` with the optional learner environment.
+
+```python
+from agent.planning import OrderedPlanningEnv
+env = OrderedPlanningEnv(moves_per_unit=1, domain_randomization=False)
+```
+
+Use `--ordered-planning 1` or `--ordered-planning 2` with the DAgger CLI's
+`--expert` flag. The setting persists on resume. Both the teacher and the
+policy must respect the current observation's action mask. Existing BC
+episodes keep their original masks. Ordinary `TFTEnv` play stays unrestricted.
+
+Each round starts in the shop. The `end` action passes to positioning, then
+items, then commits the round. Passing allows saving gold and skipping
+unnecessary changes. `info['planning_stage']` identifies the current stage.
+Augments, carousel and mandatory choices use the simulator's normal masks.
+
+- Shop includes rerolls, buying, selling, XP and locking.
+- Positioning counts both units in a swap, including bench swaps. Each copy
+  has its own move budget. Lock, record side, each dummy, bias and instrument
+  setting can each be changed once per round to prevent repeated toggles.
+- Items includes crafting, equipping and consumables. If a capacity change
+  leaves no legal action in the stage, selling is allowed to free space.
+
+The simulator's overall action and episode limits still apply.
+
 ## Behavioral cloning
 
 Use one reset-to-end sequence per file, including the decision before termination

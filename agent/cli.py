@@ -82,6 +82,8 @@ During training type status, save or stop and press Enter. Ctrl-C also saves and
     group.add_argument('--betas', nargs='+', type=float, help='teacher probabilities per round (default 0.5 0.25 0)')
     group.add_argument('--games', type=int, help='games per round (default 1)')
     group.add_argument('--explore', type=float, help='probability of exploring a legal action on learner turns (default 0)')
+    group.add_argument('--ordered-planning', type=int, choices=(1, 2), metavar='{1,2}',
+                       help='use shop, position and item stages with this many moves per champion per round')
     args = parser.parse_args()
     if args.resume and (args.init or args.episodes):
         parser.error('--resume reuses the saved episodes. Use --init for a new dataset.')
@@ -93,6 +95,8 @@ During training type status, save or stop and press Enter. Ctrl-C also saves and
         value = getattr(args, name)
         if value is not None and (value <= 0 or not math.isfinite(value)):
             parser.error(f'{name} must be positive')
+    if args.ordered_planning is not None and not args.expert:
+        parser.error('--ordered-planning requires --expert')
     if args.explore is not None and (not args.expert or not 0 <= args.explore <= 1):
         parser.error('--explore requires --expert and a probability in [0,1]')
     if args.betas and any(not 0 <= b <= 1 for b in args.betas):
@@ -139,7 +143,8 @@ def setup(args):
                 files[str(path.resolve())] = fingerprint(path)
         options = dict(batch_size=args.batch_size or 4, steps=args.steps or 16, seed=args.seed or 0,
                        lr=args.lr or 3e-4, expert=args.expert, games=args.games or 1,
-                       betas=args.betas or [.5, .25, 0.], explore=args.explore or 0.)
+                       betas=args.betas or [.5, .25, 0.], explore=args.explore or 0.,
+                       ordered_planning=args.ordered_planning)
         torch.manual_seed(options['seed'])
         model = restore(checkpoint(args.init), args.device)[0] if args.init else Policy().to(args.device)
         opt = torch.optim.AdamW(model.parameters(), lr=options['lr'])
@@ -220,7 +225,11 @@ def train(monitor):
         from env.game.gym import TFTEnv
         module, name = cfg['expert'].split(':')
         expert = getattr(import_module(module), name)
-        env = TFTEnv(domain_randomization=False)
+        if cfg.get('ordered_planning'):
+            from .planning import OrderedPlanningEnv
+            env = OrderedPlanningEnv(moves_per_unit=cfg['ordered_planning'], domain_randomization=False)
+        else:
+            env = TFTEnv(domain_randomization=False)
     try:
         control.poll()
         while not control.stop:
