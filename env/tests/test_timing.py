@@ -160,9 +160,9 @@ class TimingTests(unittest.TestCase):
         sim.step()
         self.assertAlmostEqual(victim.hp, initial - 100)
 
-    def fixture(self, champion='DA_Elise19', dt=.01):
+    def fixture(self, champion='DA_Elise19', dt=.01, **options):
         sim = Combat([[spec(champion)], [spec('DA_Alistar19', 3)]], traits=False,
-                     dt=dt, snapshot_interval=.25, max_time=10)
+                     dt=dt, snapshot_interval=.25, max_time=10, **options)
         actor, enemy = sim.units
         enemy.next_action = 1000
         enemy.stats.update(max_hp=1e9, armor=0, mr=0)
@@ -219,6 +219,44 @@ class TimingTests(unittest.TestCase):
         self.assertLess(enemy.hp, before)
         attack = next(e for e in sim.events if e['kind'] == 'attack' and e['source'] == actor.uid)
         self.assertEqual(attack['parent_event_id'], start['id'])
+
+    def test_no_attack_lock_cancels_an_unlaunched_attack(self):
+        sim, actor, _ = self.fixture(attack_cast_lock='none')
+        sim.step()
+        actor.mana = actor.stat('max_mana')
+        sim.step()
+        self.assertEqual(actor.casts, 1)
+        self.assertIsNone(actor.attack_launch_id)
+        self.advance(sim, .5)
+        self.assertEqual(actor.attacks, 0)
+
+    def test_shorter_recovery_keeps_launch_and_halves_remaining_delay(self):
+        sim, actor, _ = self.fixture(attack_cast_lock='half_recovery')
+        sim.step()
+        start = next(e for e in sim.events if e['kind'] == 'attack_start')
+        midpoint = start['t'] + (start['launch_delay'] + start['action_unlock_delay']) / 2
+        actor.mana = actor.stat('max_mana')
+        self.advance(sim, midpoint - sim.dt)
+        self.assertEqual((actor.attacks, actor.casts), (1, 0))
+        sim.step()
+        self.assertEqual(actor.casts, 1)
+        self.assertAlmostEqual(sim.t, midpoint, delta=sim.dt)
+
+    def test_cast_lock_variants_preserve_other_action_gates(self):
+        for mode in ('half_recovery', 'none'):
+            for gate in ('stun', 'mana', 'move', 'cast'):
+                with self.subTest(mode=mode, gate=gate):
+                    sim, actor, _ = self.fixture(attack_cast_lock=mode)
+                    sim.step()
+                    actor.mana = actor.stat('max_mana')
+                    if gate == 'stun':
+                        actor.status['stun'] = 1.
+                    elif gate == 'mana':
+                        actor.mana_locked_until = 1.
+                    else:
+                        actor.action_kind = gate
+                    self.advance(sim, .60)
+                    self.assertEqual(actor.casts, 0)
 
     def test_cast_begins_after_attack_unlock_without_waiting_full_cycle(self):
         sim, actor, _ = self.fixture()

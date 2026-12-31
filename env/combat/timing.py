@@ -14,6 +14,7 @@ def begin_cast(sim, unit):
     scale = 1. if unit.kernel_state.get('augment_hero') else reference_rules.cast_scale(sim, unit)
     action_end = round(sim.t + plan['cast_seconds'] * scale + plan.get('channel_seconds', 0), 8)
     unit.attack_generation += 1
+    unit.attack_launch_id = None
     unit.next_action = action_end
     unit.attack_ready_at = action_end
     unit.action_kind = 'cast'
@@ -69,6 +70,10 @@ def begin_attack(sim, unit, target):
     unlock = period * (unlock_fraction if unlock_fraction is not None else 1)
     unit.attack_ready_at = sim.t + period
     unit.next_action = sim.t + unlock
+    # A shorter casting delay must not release movement or a second attack.
+    unit.attack_cast_at = sim.t
+    if sim.attack_cast_lock == 'half_recovery':
+        unit.attack_cast_at += launch + max(0., unlock - launch) / 2
     unit.action_kind = 'attack'
     unit.attack_generation += 1
     generation = unit.attack_generation
