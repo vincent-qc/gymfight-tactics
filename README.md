@@ -101,31 +101,44 @@ Set `domain_randomization=False` to hold those assumptions fixed while debugging
 
 ## Methodology
 
-![A late hit prompts a trial delay of 0.50 seconds. After review on held-out fights, the selected baseline determines the next uniform sampling interval.](assets/delay-calibration.svg)
+![Compare a recording with seeded replays, trace the first disagreement, test a candidate on matched inputs, and review it on other fights before updating the rules or parameter distribution.](assets/combat-calibration.svg)
 
-*Figure 1. Fitting a first-hit delay. The labels in step 4 give the baseline delays, and the bars show the full sampling intervals. All times are illustrative.*
+*Figure 1. Calibrating the combat simulator. Circles show the current model and diamonds show the candidate. In this illustrative example, the candidate improves fights A and C but makes fight B worse.*
 
 ### Locating the first contradiction
 
-We reconstruct both boards from a recording and replay the fight across several random seeds. We compare only visible events, starting with the earliest disagreement. A late hit can give a unit time to cast, changing the targets and damage totals for the rest of the fight. Counting each later mismatch as a separate error would obscure the cause.
+We reconstruct both boards from a recording and replay the fight across several random seeds. We compare visible events in order. In Figure 1, the unit moves from C3 to D3 in every replay, then attacks B instead of A. The damage totals differ too, but the two targets may have different defenses. We check range and target priority before changing the damage calculation.
 
-In Figure 1, the target loses health between 0.40 and 0.50 seconds after the cast begins. All three simulated hits land after 0.60 seconds. We trace the damage event back to the cast and target selection. Both agree with the recording, so we test a shorter delay. If the caster had targeted a different unit, we would investigate targeting first.
+Other discrepancies lead to different tests. If a unit takes a different path, we check which hexes were occupied. If a cast starts early, we trace mana gains and lockouts. A disagreement suggests a hypothesis. A replay with a different random draw may also explain it.
 
-### Fitting the delay
+### Comparing candidate models
 
-For a spell with an unknown first-hit time, let $b_t$ be the current baseline delay in seconds. The [local search](training/repair/local.py) tests nearby values, halving the step size after each pass. We evaluate each candidate $b$ on the same $N$ fights and $K$ seeds so that a lucky sequence of critical strikes is less likely to favor one candidate.
+Write the simulator at iteration $t$ as $M_t=(r_t,q_t)$, where $r_t$ contains the rules and fixed values, and $q_t$ describes the parameters sampled when domain randomization is enabled. A [candidate](training/repair/hypotheses.py) can change a rule, an estimated value, or both. We evaluate each candidate on the same $N$ starting boards and $K$ seeds to reduce variation from chance events such as critical strikes.
 
 $$
-\hat b = \underset{b \in \mathcal C_t}{\arg\min}\;
-\frac{1}{NK} \sum_{i=1}^{N} \sum_{k=1}^{K}
-\ell_{\mathrm{end}}\bigl(S(x_i,b,s_k), y_i\bigr)
+L(M) = \frac{1}{NK} \sum_{i=1}^{N} \sum_{k=1}^{K}
+\ell_{\mathrm{end}}\bigl(S(x_i,M,s_k), y_i\bigr)
 $$
 
-Here $\mathcal C_t$ includes the current baseline, $S(x_i,b,s_k)$ is the simulated final board for starting state $x_i$ and seed $s_k$, and $y_i$ is the observed final board. The [default loss](training/repair/scores.py) penalizes differences in survivor identities and positions. The first contradiction tells us **what to vary**. The score tells us **whether the change helps across fights**.
+Here $S(x_i,M,s_k)$ is the simulated final board for starting state $x_i$ and seed $s_k$. The [ending loss](training/repair/scores.py) compares it with the observed board $y_i$ using survivor identities and positions. We also inspect individual fights because a lower average can hide regressions.
 
-### Updating the distribution
+### Reviewing an update
 
-We review the best candidate on held-out fights. If we adopt it, $b_{t+1}=\hat b$. Otherwise $b_{t+1}=b_t$. The [runtime sampler](env/combat/domain.py) then derives the new distribution for the first-hit delay $D$ from that baseline.
+We select a candidate $M'=(r',q')$ before checking it on a separate set of fights. The [calibration harness](training/repair/README.md) produces a patch for review. We adopt it only after examining the new behavior and any regressions.
+
+$$
+(r_{t+1},q_{t+1}) =
+\begin{cases}
+(r',q') & \text{if approved},\\
+(r_t,q_t) & \text{otherwise}.
+\end{cases}
+$$
+
+A change to target priority can leave the parameter distribution unchanged. A change to a timing estimate can move the interval from which the simulator draws a value.
+
+### Example of a timing update
+
+When a spell's first-hit time is unknown, the [local search](training/repair/local.py) tests nearby baseline delays and halves the step size after each pass. Given the reviewed baseline $b_{t+1}$ in seconds, the [runtime sampler](env/combat/domain.py) draws the first-hit delay $D_{t+1}$ as follows.
 
 $$
 \begin{aligned}
