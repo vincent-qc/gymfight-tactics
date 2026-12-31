@@ -104,6 +104,11 @@ class Unit:
     def stat(self,key):
         value=self.stats.get(key,0.)
         total=value+sum(b[2] for b in self.buffs if b[1]==key)
+        if key in ('armor', 'mr') and 'resist_per_attacker' in self.items_state:
+            # Target changes can happen between two queued effects on the same tick.
+            count = sum(v.current_target == self.uid for v in self.targeting_roster
+                        if v.alive and v.team != self.team)
+            total += count * self.items_state['resist_per_attacker'][key]
         # Conversions must see changes made between the holder's turns.
         if key in ('ad', 'ap') and 'resist_conversion' in self.items_state:
             ratio = self.items_state['resist_conversion']
@@ -566,8 +571,6 @@ class Combat:
 
     def _damage(self,source,target,value,kind,proc,label,resist_ignore,armor_ignore,mr_ignore,can_crit):
         if target.status.get('invulnerable',0)>self.t:return 0.
-        if target.items:
-            items.dispatch('before_damage', self, target)
         if hasattr(target.module, 'before_damage') and not target.kernel_state.get('summon'):
             self.invoke(target, 'before_damage')
         raw=value

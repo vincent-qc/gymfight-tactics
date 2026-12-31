@@ -6,6 +6,26 @@ from env.combat.items import CATALOG, base_stats, CONSUMABLE_IDS, GU_FENG_SCROLL
 def spec(cid='DA_Sett19',star=1,items=None,pos=None):return {'champion':cid,'star':star,'items':items or [],'position':pos or [0,3]}
 
 class CombatTests(unittest.TestCase):
+    def test_senna_does_not_gain_amp_for_a_cast_landing_after_death(self):
+        for marked in (False, True):
+            with self.subTest(marked=marked):
+                sim = Combat([[spec('DA_Senna19'), spec('DA_Jhin19', 2, pos=[1, 3])],
+                              [spec('DA_Ashe19'), spec('DA_Taric19', 3, pos=[2, 2])]], traits=False)
+                senna, ally, target, other = sim.units
+                if marked:
+                    sim.invoke(senna, 'on_cast', target)
+                ally.next_action = target.next_action = other.next_action = 10
+                senna.mana = senna.stat('max_mana')
+                sim.step()
+                self.assertEqual(senna.casts, 1)
+                sim.damage(ally, target, 1000, 'true')
+                self.assertFalse(target.alive)
+                while sim.t < 1.4:
+                    sim.step()
+                self.assertEqual([e['target'] for e in sim.events if e['kind'] == 'cast_effect'], [target.uid])
+                self.assertAlmostEqual(senna.stat('amp'), .08 if marked else 0.)
+                self.assertNotIn('senna_mark:' + target.uid, senna.champion_state)
+
     def test_evelynn_checks_living_allies_before_each_hit(self):
         team = [spec('DA_Evelynn19')] + [spec('DA_Taric19', pos=[2, col]) for col in (0, 2, 4)]
         sim = Combat([team, [spec('DA_Ashe19')]], traits=False)

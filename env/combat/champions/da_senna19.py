@@ -31,6 +31,8 @@ def on_start(sim,u):
     sim.buff(u,'mana_regen',2)
 
 def on_cast(sim,u,target):
+    if not target.alive:
+        return
     key='senna_mark:'+target.uid
     marked=u.champion_state.get(key,False)
     sim.damage(u,target,(_ad(u,'SpellAD')+_ap(u,'SpellAP'))*(1.5 if marked else 1),'physical')

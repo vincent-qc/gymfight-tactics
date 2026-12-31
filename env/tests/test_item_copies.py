@@ -85,12 +85,11 @@ class ItemCopiesTests(unittest.TestCase):
 
     def test_gargoyles_update_independently_and_revert(self):
         sim, u, enemy = duel('DA_GargoyleStoneplate')
+        enemy.target = None
         before = u.stat('armor')
         enemy.target = u.uid
-        items.tick(sim, u, .05)
         self.assertEqual(u.stat('armor'), before + 20)
         enemy.target = None
-        items.tick(sim, u, .05)
         self.assertEqual(u.stat('armor'), before)
 
     def test_gargoyle_mitigation_tracks_targets_between_ticks(self):
@@ -102,7 +101,8 @@ class ItemCopiesTests(unittest.TestCase):
                     sim = Combat([[spec('DA_Taric19', items=gear)],
                                   [spec('DA_Ashe19'), spec('DA_Ashe19', pos=[0, 1])]], traits=False)
                     holder, first, second = sim.units
-                    base = holder.stat(stat)
+                    base = holder.stats[stat]
+                    self.assertEqual(holder.stat(stat), base + 2 * gain)
 
                     def check(count):
                         lost = sim.damage(first, holder, 100, kind, can_crit=False)
@@ -115,6 +115,20 @@ class ItemCopiesTests(unittest.TestCase):
                     check(2)
                     sim.die(second, holder)
                     check(1)
+
+    def test_gargoyle_converts_resists_as_summon_changes_target(self):
+        gear = ['DA_Bodyguard19_Emblem', 'DA_GargoyleStoneplate']
+        sim = Combat([[spec('DA_Taric19', items=gear)], [spec('DA_Ashe19')]], traits=False)
+        holder, enemy = sim.units
+        ad, ap = holder.stat('ad'), holder.stat('ap')
+        sim.summon(enemy, 'Bear')
+        summon = sim.units[-1]
+        summon.target = holder.uid
+        self.assertAlmostEqual(holder.stat('ad'), ad + .02 * holder.base_ad)
+        self.assertAlmostEqual(holder.stat('ap'), ap + 2)
+        summon.target = None
+        self.assertAlmostEqual(holder.stat('ad'), ad)
+        self.assertAlmostEqual(holder.stat('ap'), ap)
 
     def test_lich_bane_charges_per_copy(self):
         sim, u, enemy = duel('DA_Artifact_LichBane')
