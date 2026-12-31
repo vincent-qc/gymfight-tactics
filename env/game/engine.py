@@ -43,7 +43,7 @@ class Match(Inventory,Unlocks,GameAugments,CombatAdapter,GameTraits,Loot,Carouse
             members=[u for _,u in p.board if u.champion==cid];traits=set().union(*(self.unit_traits(u)for u in members))
             for u in members:
                 for item in u.items:traits.update(EMBLEMS.get(item,()))
-            for tid in traits:counts[tid]+=max(u.star for u in members)if tid=='DA_KDA19'else 1
+            for tid in traits:counts[tid]+=max(u.star for u in members if tid in self.unit_traits(u))if tid=='DA_KDA19'else 1
         return {tid:n for tid,n in counts.items()if tid in RESEARCH and any(e['minUnits']<=n for e in RESEARCH[tid]['effects'])and(not nonunique or not RESEARCH[tid].get('unique'))}
     def gain_xp(self,p,n):
         if n<=0 or p.level>=10:return
