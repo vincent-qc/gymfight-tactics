@@ -3,6 +3,7 @@ import math
 import re
 from env.game.state import AUGMENTS, CHAMPIONS, ITEMS, COMPONENTS, COMPLETED, ARTIFACTS, RADIANT, EMBLEMS, SOURCE_TO_ID, IllegalAction
 from env.combat.augments import COMBAT_IDS
+from env.combat.items import SPATULA_ITEMS
 from env.game.loot import BASIC_COMPONENTS
 
 from env.game.special_augments import SpecialAugments
@@ -286,7 +287,7 @@ class GameAugments(SpecialAugments):
             self.special_round(p,cid,new_stage)
             if cid=='DA_CookingPot':
                 from env.combat.engine import distance
-                holders=[(slot,u)for slot,u in p.board if any('Spatula'in item or 'FryingPan'in item or 'Emblem'in item for item in u.items)]
+                holders=[(slot,u)for slot,u in p.board if not SPATULA_ITEMS.isdisjoint(u.items)]
                 for slot,owner in holders:
                     candidates=[(i,u)for i,u in p.board if u is not owner]or[(slot,owner)]
                     pos=lambda i:(3-i//7,i%7)
@@ -303,7 +304,7 @@ class GameAugments(SpecialAugments):
             elif cid in('DA_WorththeWait','DA_WorththeWaitII')and s.get('champion'):self.acquire(p,s['champion'],grant=True)
             elif cid=='DA_BuriedTreasuresIII'and age<=6:self.add_item(p,self.rng.choice(COMPONENTS))
             elif 'PandorasItems'in cid:
-                p.items=[self.rng.choice(COMPONENTS if item in COMPONENTS else RADIANT if item in RADIANT else COMPLETED)for item in p.items]
+                p.items = self.roll_items(p.items)
             elif cid=='DA_PandorasBench':
                 for slot in range(34,37):
                     u=p.slots[slot]
@@ -320,6 +321,7 @@ class GameAugments(SpecialAugments):
                     weights=[math.comb(self.pool.available[champ],copies) for champ in choices]
                     u.champion=self.rng.choices(choices,weights)[0]
                     self.pool.take(u.champion,copies);u.pool_copies=copies
+                    self.return_invalid_scrolls(p, u)
                 self.settle(p)
             elif cid=='DA_TimeSkip' and self.combat_index >= s['disabled_until'] and not s.get('paid'):
                 s['paid'] = True

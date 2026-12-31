@@ -1,6 +1,6 @@
 """Atomic buy, merge, movement and item settlement; no animation intermediate states."""
-from env.combat.items import GU_FENG_SCROLLS, unique_conflict
-from env.game.state import Piece, IllegalAction, CHAMPIONS, ITEMS, RECIPES, COMPONENTS, COMPLETED, RADIANT, ARTIFACTS, EMBLEMS
+from env.combat.items import GU_FENG_SCROLLS, TACTICIANS, is_consumable, unique_conflict
+from env.game.state import Piece, IllegalAction, CHAMPIONS, ITEMS, RECIPES, COMPONENTS, COMPLETED, REROLL_POOLS
 
 class Inventory:
     @staticmethod
@@ -11,7 +11,7 @@ class Inventory:
     def team_cap(self,p):
         if 'DA_SoloLeveling'in p.augments and p.augment_state.get('DA_SoloLeveling',{}).get('combats_remaining',0)>0:return 1
         bonus=2 if 'DA_CursedCrown'in p.augments else 0
-        bonus+=sum(i in ('DA_TacticiansCrown','DA_TacticiansCape','DA_TacticiansShield')for i in p.items+p.overflow_items+[item for u in p.units for item in u.items])
+        bonus += sum(i in TACTICIANS for i in p.items + p.overflow_items + [item for u in p.units for item in u.items])
         return min(28,p.level+bonus)
     def piece_size(self,p,u):
         extra=int(CHAMPIONS[u.champion]['source_id']=='DA_BaronNashor19')
@@ -29,8 +29,17 @@ class Inventory:
         if item in COMPONENTS and 'DA_ComponentBuffet'in p.augments and not from_choice:
             self.offer_anvil(p,'component',4);return
         (p.items if len(p.items)<20 else p.overflow_items).append(item)
+
+    def return_invalid_scrolls(self, p, unit):
+        if 'DA_Heavenscale19' in CHAMPIONS[unit.champion]['traits']:
+            return
+        for item in tuple(unit.items):
+            if item in GU_FENG_SCROLLS:
+                unit.items.remove(item)
+                self.add_item(p, item)
+
     def can_equip(self,u,item):
-        if not u or ITEMS[item].get('category_source')=='consumable':return False
+        if not u or is_consumable(item):return False
         if item in GU_FENG_SCROLLS and 'DA_Heavenscale19' not in CHAMPIONS[u.champion]['traits']:return False
         if unique_conflict(item, u.items):return False
         if any('ThiefsGloves'in x for x in u.items):return False
@@ -179,8 +188,8 @@ class Inventory:
             u.items=[];self.settle(p)
         elif kind=='reforger':
             if not 0<=slot<len(p.items)or p.consumables.get(kind,0)<=0:raise IllegalAction('Reforger needs an item')
-            old=p.items[slot];pool=COMPONENTS if old in COMPONENTS else RADIANT if old in RADIANT else ARTIFACTS if old in ARTIFACTS else EMBLEMS if old in EMBLEMS else COMPLETED
-            pool=[x for x in pool if x!=old]
+            old=p.items[slot]
+            pool=[x for x in REROLL_POOLS.get(old, ()) if x!=old]
             if not pool:raise IllegalAction('No alternative in this item family')
             p.consumables[kind]-=1;p.items[slot]=self.rng.choice(pool)
         else:raise IllegalAction('Unknown consumable')

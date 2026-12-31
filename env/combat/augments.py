@@ -458,8 +458,8 @@ def start_rule(sim,team,cid,kind,p,ctx):
     elif kind in ('vow','solo_plate','dragon','spatula','retribution','seraphim','deadlier_blade','deadlier_cap','infinity_shield'):
         item={'vow':'DA_ProtectorsVow','solo_plate':'DA_GargoyleStoneplate','dragon':'DA_Artifact_MogulsMail','retribution':'DA_HandOfJustice','deadlier_blade':'DA_Deathblade','deadlier_cap':'DA_RabadonsDeathcap','infinity_shield':'DA_Artifact_InfinityForce'}.get(kind)
         for u in allies:
-            from env.combat.items import REGISTRY
-            n=len(family_items(u,REGISTRY[item]))if item else sum('Spatula'in i or 'FryingPan'in i or 'Emblem'in i for i in u.items)if kind=='spatula'else 0
+            from env.combat.items import REGISTRY, SPATULA_ITEMS
+            n=len(family_items(u,REGISTRY[item]))if item else sum(i in SPATULA_ITEMS for i in u.items)if kind=='spatula'else 0
             if kind=='vow'and n:
                 boost(sim,u,max_hp=p['hp']*n);u.items_state['mana_gain_multiplier']=u.items_state.get('mana_gain_multiplier',1)+p['mana_gain']*n
             elif kind=='solo_plate'and n and sum(v.pos[0]==u.pos[0]for v in allies)==1:boost(sim,u,hp_pct=p['hp_pct']*n)

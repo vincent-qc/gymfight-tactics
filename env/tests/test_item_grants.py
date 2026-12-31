@@ -1,12 +1,38 @@
 """Item reward boundaries relative to selection, including intervening PvE fights."""
 import unittest
 
+from env.combat.items import TACTICIANS, resolve
 from env.game.augments import SUPPORTED
 from env.game.engine import Match
-from env.game.state import ARTIFACTS, AUGMENTS, COMPLETED, COMPONENTS, EMBLEMS, ITEMS, RULES
+from env.game.state import ARTIFACTS, AUGMENTS, COMPLETED, COMPONENTS, EMBLEMS, ITEMS, RADIANT, RULES, IllegalAction
 
 
 class ItemGrantTests(unittest.TestCase):
+    def test_pandora_and_reforger_preserve_each_item_family(self):
+        game, p = self.select('PandorasItemsI', 2)
+        pools = (ARTIFACTS, EMBLEMS, TACTICIANS, RADIANT, COMPLETED, COMPONENTS)
+        scroll = 'DA_Heavenscale19_DangerousItem'
+        p.items = [pool[0] for pool in pools] + [scroll]
+        game.round_augments(p)
+        p.consumables['reforger'] = len(p.items)
+        for slot, pool in enumerate(pools):
+            before = p.items[slot]
+            self.assertIn(before, pool)
+            game.use_consumable(p, 'reforger', slot)
+            self.assertIn(p.items[slot], pool)
+            self.assertNotEqual(p.items[slot], before)
+        with self.assertRaises(IllegalAction):
+            game.use_consumable(p, 'reforger', len(pools))
+        self.assertEqual(p.items[-1], scroll)
+        self.assertEqual(p.consumables['reforger'], 1)
+
+    def test_pandoras_box_rerolls_valid_equipped_sets(self):
+        game = Match(23)
+        for _ in range(64):
+            rolled = game.roll_items(['DA_Deathblade', 'DA_WarmogsArmor', 'DA_InfinityEdge'], equipped=True)
+            self.assertNotIn('DA_ThiefsGloves', rolled)
+            self.assertEqual(resolve(rolled), rolled)
+
     def select(self, name, stage):
         game = Match(23)
         p = game.players[0]

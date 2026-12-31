@@ -7,7 +7,7 @@ from env.game.engine import Match
 from env.game.bots import BaselinePolicy
 from env.game.loot import BASIC_COMPONENTS
 from env.game.observations import player_view, encode, observation_spaces, DEFAULT_NODES, DEFAULT_TEXT
-from env.game.state import CHAMPION_IDS, ITEM_IDS, AUGMENT_IDS, RECIPES, IllegalAction
+from env.game.state import CHAMPION_IDS, ITEM_IDS, AUGMENT_IDS, RECIPES, REROLL_POOLS, IllegalAction
 
 ACTIONS=[{'type':'end'},{'type':'reroll'},{'type':'buy_xp'},{'type':'lock'}]
 ACTIONS +=[{'type':'buy','index':i}for i in range(5)]
@@ -123,7 +123,7 @@ class TFTEnv(gym.Env):
                     cid=a['augment'];slot=a['slot'];valid=cid in p.augments and p.slots[slot]is None and slot not in {v for k,v in p.progress.get('dummy_positions',{}).items()if k!=cid}
                 elif kind=='consumable':
                     key=a['consumable'];slot=a['slot']
-                    if key=='reforger':valid=slot<len(p.items)and p.consumables.get(key,0)>0
+                    if key=='reforger':valid=slot<len(p.items)and p.items[slot] in REROLL_POOLS and p.consumables.get(key,0)>0
                     elif key=='masterwork':
                         from env.game.state import COMPLETED
                         unit=p.slots[slot];valid=bool(unit and any(i in COMPLETED for i in unit.items)and p.consumables.get(key,0)>0)

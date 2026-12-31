@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT=ASSETS / 'game'
 RULES=json.loads((ROOT/'rules.data.json').read_text())
 from env.combat.engine import CHAMPIONS
-from env.combat.items import CATALOG as ITEMS
+from env.combat.items import CATALOG as ITEMS, COMPLETED, RADIANT, TACTICIANS
 from env.combat.augments import CATALOG as AUGMENTS
 
 # Catalog IDs and source IDs can differ; all market ownership uses combat-canonical IDs.
@@ -19,10 +19,11 @@ ITEM_IDS=sorted(ITEMS)
 AUGMENT_IDS=sorted(AUGMENTS)
 RECIPES={tuple(sorted(v.get('components',[]))):k for k,v in ITEMS.items()if len(v.get('components',[]))==2 and all('Component' in x for x in v['components'])}
 COMPONENTS=[k for k in ITEMS if 'Component' in k and not any(x in k for x in('Duplicator','Remover'))]
-COMPLETED=[k for k,v in ITEMS.items()if v.get('rich_category')=='completed'and len(v.get('components',[]))==2]
 ARTIFACTS=[k for k,v in ITEMS.items()if 'Artifact' in k]
-RADIANT=[k for k in ITEMS if 'Radiant'in k]
 EMBLEMS=[k for k,v in ITEMS.items()if 'Emblem'in k]
+
+REROLL_POOLS = {cid: pool for pool in (COMPONENTS, COMPLETED, TACTICIANS, RADIANT, ARTIFACTS, EMBLEMS)
+                for cid in pool}
 
 class IllegalAction(ValueError):pass
 

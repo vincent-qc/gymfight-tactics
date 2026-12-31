@@ -664,8 +664,15 @@ class Combat:
         while self.t<self.max_time and self.living(0) and self.living(1):
             self.step()
             if self.t+1e-8>=next_snapshot:self.capture();next_snapshot+=self.interval
-        if self.snapshots[-1]['t']!=round(self.t,5):self.capture()
         alive=[bool(self.living(i)) for i in (0,1)];winner=0 if alive==[True,False] else 1 if alive==[False,True] else None
+        if winner is not None:
+            for u in self.units:
+                if u.team == winner and u.items:
+                    items.dispatch('on_victory', self, u)
+        # Include final payouts even if the fight ended on a snapshot boundary.
+        if self.snapshots[-1]['t'] == round(self.t, 5):
+            self.snapshots.pop()
+        self.capture()
         truncated=all(alive) and self.t<overtime.END
         resolution='simulation_limit' if truncated else 'combat_timeout' if all(alive) else 'elimination' if winner is not None else 'mutual_elimination'
         outcomes=[None,None] if truncated else ['win','loss'] if winner==0 else ['loss','win'] if winner==1 else ['loss','loss']

@@ -1,10 +1,11 @@
 import unittest
+from unittest.mock import patch
 
 from env.combat.engine import Combat
 from env.combat.trait.da_heavenscale19 import TRAIT_ID
 from env.game.bots import BaselinePolicy
 from env.game.engine import Match
-from env.game.state import IllegalAction
+from env.game.state import CHAMPIONS, IllegalAction
 
 
 def board(count, levels=(), extras=1):
@@ -15,6 +16,27 @@ def board(count, levels=(), extras=1):
 
 
 class GuFeng(unittest.TestCase):
+    def test_pandoras_bench_returns_scroll_from_ineligible_replacement(self):
+        game = Match(7)
+        p = game.players[0]
+        p.level = 8
+        scroll = 'DA_Heavenscale19_HeavenlyPrayer'
+        unit = game.acquire(p, 'DA_Janna19', items=[scroll])
+        game.move_piece(p, p.slots.index(unit), 34)
+        p.augment_offers = ['DA_PandorasBench']
+        game.select_augment(p, 0)
+
+        def replacement(candidates, weights):
+            return [next(cid for cid in candidates if TRAIT_ID not in CHAMPIONS[cid]['traits'])]
+
+        with patch.object(game.rng, 'choices', side_effect=replacement):
+            game.round_augments(p)
+        self.assertEqual(unit.items, [])
+        self.assertEqual(p.items.count(scroll), 1)
+        game.move_piece(p, 34, 1)
+        game.pool.audit(game)
+        Combat([game.combat_board(p), board(0)])
+
     def offer(self, level=8, auto=False):
         game = Match(7)
         p = game.players[0]

@@ -80,6 +80,20 @@ _PRODIGY_IDS = {'DA_Prodigy19_Emblem', 'TFT_Emblem_CHANGEME'}
 GU_FENG_SCROLLS = {'DA_Heavenscale19_HeavenlyPrayer', 'DA_Heavenscale19_DangerousItem'}
 
 
+COMPLETED = [cid for cid, row in CATALOG.items()
+             if row.get('category_source') == 'normal' and row.get('rich_category') == 'completed']
+RADIANT = [cid for cid, row in CATALOG.items() if row.get('rich_category') == 'radiant']
+TACTICIANS = tuple(cid for cid, row in CATALOG.items() if row.get('category_source') == 'spatula')
+SPATULA_ITEMS = {cid for cid, row in CATALOG.items()
+                 if row.get('category_source') in ('spatula', 'emblem')
+                 or 'Item.Equippable.Item.Component.SpatOrPan' in row.get('tags', ())}
+
+
+def is_consumable(cid):
+    row = CATALOG[cid]
+    return row.get('rich_category', row.get('category_source')) == 'consumable' or cid in CONSUMABLE_IDS
+
+
 def unique_conflict(cid, equipped):
     if cid in _PRODIGY_IDS:
         return not _PRODIGY_IDS.isdisjoint(equipped)
@@ -102,8 +116,7 @@ def resolve(values):
             if len(matches) != 1:
                 raise ValueError(f'Unknown or ambiguous item: {x}')
             cid = matches[0]
-        category = CATALOG[cid].get('rich_category', CATALOG[cid].get('category_source'))
-        if category == 'consumable' or cid in CONSUMABLE_IDS:
+        if is_consumable(cid):
             raise ValueError(f'{cid} is a consumable. Apply its effect to input state before combat.')
         if unique_conflict(cid, result):
             raise ValueError(f'{cid} can only be equipped once per champion')
@@ -133,79 +146,9 @@ def base_stats(cid):
                 break
     return out
 
-GENERATED_POOLS = {'radiant': ['DA_AdaptiveHelm_Radiant',
-             'DA_ArchangelsStaffRadiant',
-             'DA_BloodthirsterRadiant',
-             'DA_BlueBuffRadiant',
-             'DA_BrambleVestRadiant',
-             'DA_CrownguardRadiant',
-             'DA_DeathbladeRadiant',
-             'DA_DragonsClawRadiant',
-             'DA_EdgeOfNightRadiant',
-             'DA_EvenshroudRadiant',
-             'DA_GargoyleStoneplate_Radiant',
-             'DA_GiantSlayer_Radiant',
-             'DA_GuinsoosRagebladeRadiant',
-             'DA_HandOfJusticeRadiant',
-             'DA_HextechGunbladeRadiant',
-             'DA_InfinityEdgeRadiant',
-             'DA_IonicSparkRadiant',
-             'DA_JeweledGauntletRadiant',
-             'DA_KrakensFury_Radiant',
-             'DA_LastWhisperRadiant',
-             'DA_MorellonomiconRadiant',
-             'DA_NashorsToothRadiant',
-             'DA_ProtectorsVowRadiant',
-             'DA_QuicksilverRadiant',
-             'DA_RabadonsDeathcap_Radiant',
-             'DA_RedBuffRadiant',
-             'DA_SpearOfShojinRadiant',
-             'DA_SpiritVisage_Radiant',
-             'DA_SteadfastHeartRadiant',
-             'DA_SteraksGageRadiant',
-             'DA_StrikersFlailRadiant',
-             'DA_SunfireCape_Radiant',
-             'DA_TitansResolve_Radiant',
-             'DA_VoidStaffRadiant',
-             'DA_WarmogsArmorRadiant'],
- 'completed': ['DA_AdaptiveHelm',
-               'DA_ArchangelsStaff',
-               'DA_Bloodthirster',
-               'DA_BlueBuff',
-               'DA_BrambleVest',
-               'DA_Crownguard',
-               'DA_Deathblade',
-               'DA_DragonsClaw',
-               'DA_EdgeOfNight',
-               'DA_Evenshroud',
-               'DA_GargoyleStoneplate',
-               'DA_GiantSlayer',
-               'DA_GuinsoosRageblade',
-               'DA_HandOfJustice',
-               'DA_HextechGunblade',
-               'DA_InfinityEdge',
-               'DA_IonicSpark',
-               'DA_JeweledGauntlet',
-               'DA_KrakensFury',
-               'DA_LastWhisper',
-               'DA_Morellonomicon',
-               'DA_NashorsTooth',
-               'DA_ProtectorsVow',
-               'DA_Quicksilver',
-               'DA_RabadonsDeathcap',
-               'DA_RedBuff',
-               'DA_SpearOfShojin',
-               'DA_SpiritVisage',
-               'DA_SteadfastHeart',
-               'DA_SteraksGage',
-               'DA_StrikersFlail',
-               'DA_SunfireCape',
-               'DA_TacticiansCape',
-               'DA_TacticiansCrown',
-               'DA_TacticiansShield',
-               'DA_TitansResolve',
-               'DA_VoidStaff',
-               'DA_WarmogsArmor']}
+# Generated equipment cannot itself roll another pair of gloves.
+GENERATED_POOLS = {kind: [cid for cid in pool if 'ThiefsGloves' not in cid]
+                   for kind, pool in (('radiant', RADIANT), ('completed', COMPLETED))}
 
 from importlib import import_module
 from env.combat.item import REGISTRY, FEATURES, HOLDER_KILL_HOOKS, CONSUMABLE_IDS
@@ -292,7 +235,7 @@ def schedule(boards, events, limit):
             raise ValueError('Only one addition or component upgrade per event')
         cid = added[0]
         if (CATALOG[cid].get('category_source') != 'basic' and
-                (cid not in GENERATED_POOLS['completed'] or cid.startswith('DA_Tacticians') or cid == 'DA_Quicksilver')):
+                (cid not in GENERATED_POOLS['completed'] or cid == 'DA_Quicksilver')):
             raise ValueError(f'Unsupported timed item: {cid}')
         if removed and removed[0] not in CATALOG[cid].get('components', []):
             raise ValueError('Only recipe components may be replaced')

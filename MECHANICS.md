@@ -196,7 +196,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_QuicksilverRadiant` | Radiant Quicksilver | quicksilver / start_primary | — | Check stats, stacking and acquisition. |
 | [ ] | `DA_RabadonsDeathcap` | Rabadon's Deathcap | rabadonsdeathcap / start_primary | — | Check stats, stacking and acquisition. |
 | [ ] | `DA_RabadonsDeathcap_Radiant` | Radiant Rabadon's Deathcap | rabadonsdeathcap / start_primary | — | Check stats, stacking and acquisition. |
-| [ ] | `DA_RadiantLuckyItemChest` | Radiant Lucky Item Chest | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
+| [ ] | `DA_RadiantLuckyItemChest` | Radiant Lucky Item Chest | stats_only / no local hook | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
 | [ ] | `DA_RanduinsOmen` | Randuin's Omen | randuinsomen / start_primary | yes | Check stats, stacking and acquisition. |
 | [ ] | `DA_RedBuff` | Red Buff | redbuff / on_damage_primary | — | Check stats, stacking and acquisition. |
 | [ ] | `DA_RedBuffRadiant` | Radiant Red Buff | redbuff / on_damage_primary | — | Check stats, stacking and acquisition. |
@@ -216,9 +216,9 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_SunfireCape` | Sunfire Cape | sunfirecape / start_primary | yes | Strongest global burn/nonstacking logic delegated kernel. Target tie selection not independently sourced. |
 | [ ] | `DA_SunfireCape_Radiant` | Radiant Sunfire Cape | sunfirecape / start_primary | — | Strongest global burn/nonstacking logic delegated kernel. Target tie selection not independently sourced. |
 | [ ] | `DA_Swiftstriker19_Emblem` | Swiftstriker Emblem | emblems / modify_outgoing_damage, on_attack_primary, on_cast_primary, on_damage_primary, on_kill_secondary, start_primary, tick_continuous / DA_Swiftstriker19 | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. Tooltip contains unresolved placeholders; do not treat missing numbers as known zeros. |
-| [ ] | `DA_TacticiansCape` | Tactician's Cape | stats_only / no local hook | yes | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
-| [ ] | `DA_TacticiansCrown` | Tacticians Crown | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
-| [ ] | `DA_TacticiansShield` | Tacticians Shield | stats_only / no local hook | — | Source-only/cosmetic/economy/consumable entries may have no combat action; see each source description. |
+| [ ] | `DA_TacticiansCape` | Tactician's Cape | tacticians / on_death, on_victory, start_primary | yes | Verify payout eligibility for dead or benched holders and temporary copies. |
+| [ ] | `DA_TacticiansCrown` | Tacticians Crown | tacticians / on_death, on_victory, start_primary | yes | Verify payout eligibility for dead or benched holders and temporary copies. |
+| [ ] | `DA_TacticiansShield` | Tacticians Shield | tacticians / on_death, on_victory, start_primary | yes | Verify payout eligibility for dead or benched holders and temporary copies. |
 | [ ] | `DA_ThiefsGloves` | Thief's Gloves | thiefsgloves / start_primary | yes | Actual random-item drop table not supplied; retains explicit existing craftable/radiant pool, including source-only team-size entries. |
 | [ ] | `DA_ThiefsGlovesRadiant` | Radiant Thief's Gloves | thiefsgloves / start_primary | yes | Actual random-item drop table not supplied; retains explicit existing craftable/radiant pool, including source-only team-size entries. |
 | [ ] | `DA_TitansResolve` | Titan's Resolve | titansresolve / on_attack_primary, on_damaged_primary, stack | yes | Duplicate copies currently share per-ID state; exact per-copy stack ownership needs slot identities. |
@@ -331,7 +331,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_Classical19_CombatAugment` | Immortalized in Theater | statues | yes | statue_health, inputs — statue_health_fraction |
 | [ ] | `DA_ClockworkAccelerator` | Clockwork Accelerator | clockwork | — | Check combat triggers. |
 | [ ] | `DA_ComebackStory` | Comeback Story | comeback | — | inputs — player_health |
-| [ ] | `DA_CookingPot` | Cooking Pot | cooking | — | inputs — permanent_health_by_unit |
+| [ ] | `DA_CookingPot` | Cooking Pot | cooking | yes | inputs — permanent_health_by_unit |
 | [ ] | `DA_Corrosion` | Corrosion | corrosion | — | corrosion_position_scope |
 | [ ] | `DA_CritQuintessence` | Crit Rune | stats | — | Check combat triggers. |
 | [ ] | `DA_CritQuintessencePlus` | Crit Rune+ | stats | — | Check combat triggers. |
@@ -410,7 +410,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_TonsOfStatsII` | TONS of Stats! | stats | — | Check combat triggers. |
 | [ ] | `DA_TrueDamage19_PainIntoPassion` | Pain into Passion | bling | — | inputs — bling, side |
 | [ ] | `DA_TwinGuardians` | Twin Guardians | twin | — | Check combat triggers. |
-| [ ] | `DA_URF` | U.R.F | spatula | — | Check combat triggers. |
+| [ ] | `DA_URF` | U.R.F | spatula | yes | Check combat triggers. |
 | [ ] | `DA_VerticalityI` | Verticality | vertical | — | Check combat triggers. |
 | [ ] | `DA_VerticalityII` | Verticality II | vertical | — | Check combat triggers. |
 | [ ] | `DA_VerticalityIII` | Verticality III | vertical | — | Check combat triggers. |
@@ -517,7 +517,7 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_CheatCode` | Cheat Code | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_CheatCodeGold` | Cheat Code II | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_CheatCodePrismatic` | Cheat Code III | generic / inspect | yes | Check grants and later triggers. |
-| [ ] | `DA_Choreographer19_DanceParty` | Dance Party | game ID reference | — | Check grants and later triggers. |
+| [ ] | `DA_Choreographer19_DanceParty` | Dance Party | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_ClearMind` | Clear Mind | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_Cloning` | Cloning | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_ClutteredMind` | Cluttered Mind | game ID reference | — | Check grants and later triggers. |
@@ -595,11 +595,11 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_MoneyMonsoon` | Money Monsoon | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_NestingAnvils` | Nesting Anvils | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_NestingAnvilsPlus` | Nesting Anvils+ | game ID reference | — | Check grants and later triggers. |
-| [ ] | `DA_Oceansong19_EconAugment` | Unearthed Treasure | game ID reference | — | Check grants and later triggers. |
+| [ ] | `DA_Oceansong19_EconAugment` | Unearthed Treasure | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_OneBuffTwoBuff` | One Buff Two Buff | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_OneTwoFive` | One, Two, Five! | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_OneTwosThree` | One Twos Three | generic / inspect | — | Check grants and later triggers. |
-| [ ] | `DA_PandorasBench` | Pandora's Bench | game ID reference | — | Check grants and later triggers. |
+| [ ] | `DA_PandorasBench` | Pandora's Bench | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_PandorasBox` | Supercombobulator | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_PandorasItemsI` | Pandora's Items | generic / inspect | — | Check grants and later triggers. |
 | [ ] | `DA_PandorasItemsIII` | Pandora's Items III | generic / inspect | — | Check grants and later triggers. |
@@ -658,10 +658,10 @@ Historical game approximation areas from `data/rules/game/coverage.data.json`
 | [ ] | `DA_TimeSkip` | Time Skip | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_TradeSector` | Trade Sector | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_TradeSectorPlus` | Trade Sector+ | game ID reference | — | Check grants and later triggers. |
-| [ ] | `DA_TraitLadder` | Trait Ladder | game ID reference | — | Check grants and later triggers. |
+| [ ] | `DA_TraitLadder` | Trait Ladder | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_UpwardMobility` | Upward Mobility | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_UrfsGrabBag` | Urf's Grab Bag | generic / inspect | — | Check grants and later triggers. |
-| [ ] | `DA_Warpath` | Warpath | game ID reference | — | Check grants and later triggers. |
+| [ ] | `DA_Warpath` | Warpath | game ID reference | yes | Check grants and later triggers. |
 | [ ] | `DA_WorldTour` | World Tour | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_WorththeWait` | Worth the Wait | game ID reference | — | Check grants and later triggers. |
 | [ ] | `DA_WorththeWaitII` | Worth the Wait II | game ID reference | — | Check grants and later triggers. |

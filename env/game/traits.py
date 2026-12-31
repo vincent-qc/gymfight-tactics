@@ -173,7 +173,9 @@ class GameTraits:
             v=self.trait_variables(p,'DA_GlitterBomb19');hypers={uid:u for uid,u in members.items()if 'DA_GlitterBomb19'in self.unit_traits(u)}
             takedowns=0;recent={}
             for e in replay.get('events',[]):
-                if e['kind']=='damage'and e.get('source')in hypers:recent.setdefault(e['target'],{})[e['source']]=e['t']
+                if (e['kind'] == 'damage' and e.get('source') in hypers
+                        and (e.get('amount', 0) > 0 or e.get('shield_damage', 0) > 0)):
+                    recent.setdefault(e['target'], {})[e['source']] = e['t']
                 if e['kind']=='death'and e.get('target','').startswith(str(1-side)+':'):
                     takedowns+=sum(e['t']-t<=v['TakedownTimer']+1e-8 for t in recent.get(e['target'],{}).values())
             hype=(sum(v[str(u.star)+'StarPoints']for u in hypers.values())+takedowns*v['KillsPerPoint'])*v['HypeMult']
@@ -193,6 +195,9 @@ class GameTraits:
                 p.hp=min(p.max_hp,p.hp+v['SideA_HealEachRound']);self.gain_xp(p,v['SideA_XPGainEachRound'])
             p.add_progress('record_rounds',1)
             if p.progress['record_rounds']%v['RoundsBetweenCashouts']==0:p.choices.append({'kind':'cashout','source':'True Damage','options':['cash_out','keep_rising']})
+        elif p.progress.get('record_losses'):
+            # Only consecutive player losses with B-Side active advance the bonus.
+            p.progress['record_losses'] = 0
         if 'DA_IonicSpark19'in active and active['DA_IonicSpark19']>=7:
             v=self.trait_variables(p,'DA_IonicSpark19');p.add_progress('ionic_performances',1)
             if p.progress['ionic_performances']%v['PerformanceNumRounds']==0:

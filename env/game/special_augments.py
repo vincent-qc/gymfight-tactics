@@ -1,11 +1,22 @@
 """Bespoke economy chains. Undocumented loot weights use explicit, logged approximations."""
 from collections import Counter
-from env.game.state import CHAMPIONS, ITEMS, COMPONENTS, COMPLETED, ARTIFACTS, RADIANT, EMBLEMS, SOURCE_TO_ID
+from env.combat.items import unique_conflict
+from env.game.state import CHAMPIONS, ITEMS, COMPONENTS, COMPLETED, ARTIFACTS, EMBLEMS, SOURCE_TO_ID, REROLL_POOLS
 
 from env.game.research_rules import ResearchRules
 from env.game.loot import TABLES
 
 class SpecialAugments(ResearchRules):
+    def roll_items(self, items, *, equipped=False):
+        # Approximate Pandora's draw weights within each item family.
+        rolled = []
+        for cid in items:
+            pool = REROLL_POOLS.get(cid)
+            if pool and equipped and len(items) > 1:
+                pool = [i for i in pool if 'ThiefsGloves' not in i and not unique_conflict(i, rolled)]
+            rolled.append(self.rng.choice(pool) if pool else cid)
+        return rolled
+
     def approximate_reward(self,p,cid,gold=0,components=0,completed=0):
         p.gold+=gold
         for _ in range(components):self.add_item(p,self.rng.choice(COMPONENTS))
@@ -32,6 +43,7 @@ class SpecialAugments(ResearchRules):
             if not choices:continue
             self.pool.put(u.champion,u.pool_copies);cid=self.rng.choice(choices);physical=min(u.copies,self.pool.available[cid]);self.pool.take(cid,physical)
             u.champion=cid;u.pool_copies=physical;u.state={};u.kills=0
+            self.return_invalid_scrolls(p, u)
         self.settle(p)
     def stat_boosters(self,p,count):self.sourced_stat_boosters(p,count)
     def dice_reward(self,p,cid,dice=3):
@@ -61,14 +73,14 @@ class SpecialAugments(ResearchRules):
             if cid=='DA_PrismaticDestiny':p.gold+=4;self.emit('approximate_unknown_gold',player=p.index,augment=cid,gold=4)
             return self.replace_with_random_augment(p,cid,tier)
         if cid=='DA_SliceOfLife':
-            cost=min(5,max(1,self.stage-1));self.grant_random_champion(p,cost);s['finished']=cost==5
+            cost=min(5,max(1,self.stage));self.grant_random_champion(p,cost);s['finished']=cost==5
         elif cid in('DA_Recombobulator','DA_PandorasBox'):
             self.transform_board(p)
             if cid=='DA_PandorasBox':
-                p.items=[self.rng.choice(COMPONENTS if i in COMPONENTS else COMPLETED)for i in p.items]
+                p.items = self.roll_items(p.items)
                 for u in p.units:
                     u.state.pop('cappa_hats', None)
-                    u.items=[self.rng.choice(COMPONENTS if i in COMPONENTS else COMPLETED)for i in u.items]
+                    u.items = self.roll_items(u.items, equipped=True)
                 self.add_item(p,self.rng.choice(COMPLETED));return self.replace_with_random_augment(p,cid,2)
         elif cid in('DA_ReunionShowI','DA_ReunionShowII'):
             traits=[tid for tid in self.trait_catalog if any(row['cost']==1 and tid in row['traits']for row in CHAMPIONS.values())]
@@ -132,12 +144,13 @@ class SpecialAugments(ResearchRules):
             if unit:
                 p.slots[36]=None;self.pool.put(unit.champion,unit.pool_copies);s['consumed']=s.get('consumed',0)+unit.cost*unit.copies
                 for item in unit.items:self.add_item(p,item)
+                self.settle(p)
                 if s['consumed']>=33 and not s.get('paid'):s['paid']=True;self.academy_reward(p,'expedition','After losing 33 gold of champions')
         elif cid=='DA_Pilfer'and p.progress.get('first_kill')in CHAMPIONS:
             champion=p.progress['first_kill'];self.acquire(p,champion,grant=True);s['value']=s.get('value',0)+CHAMPIONS[champion]['cost']
             if s['value']>=21 and not s.get('paid'):s['paid']=True;self.add_item(p,'DA_ThiefsGloves')
         elif cid=='DA_SliceOfLife'and not s.get('finished')and self.round in(1,5):
-            cost=min(5,max(1,self.stage-1));self.grant_random_champion(p,cost);s['finished']=cost==5
+            cost=min(5,max(1,self.stage));self.grant_random_champion(p,cost);s['finished']=cost==5
         elif cid=='DA_StarOfTheShow'and(self.stage,self.round)==(3,1)and not s.get('paid'):
             s['paid']=True
             for _ in range(6):self.acquire(p,s['champion'],grant=True)
@@ -173,6 +186,10 @@ class SpecialAugments(ResearchRules):
             if cid=='DA_GoldenEgg':
                 s['remaining']-=1+int(pvp and won)
                 if s['remaining']<=0 and not s.get('paid'):s['paid']=True;self.weighted_reward(p,TABLES['golden_egg'],'DA_GoldenEgg')
+            # Dance Party specifies any combat win. Both combat paths record survivors.
+            if cid == 'DA_Choreographer19_DanceParty' and won:
+                chance = min(1, .05 + .15 * len(self.trait_units(p, 'DA_Choreographer19')))
+                p.gold += sum(self.rng.random() < chance for _ in range(p.progress.get('last_survivors', 0)))
             if not pvp:continue
             if cid=='DA_TrueDamage19_PainIntoPassion' and not won and p.progress.get('true_damage_side')=='B':
                 s['pending_gold']=3
@@ -194,10 +211,8 @@ class SpecialAugments(ResearchRules):
                 else:self.acquire(p,unit.champion,grant=True)
             elif cid=='DA_Warpath'and p.progress.get('player_damage',0)-s.get('progress_start',{}).get('player_damage',0)>=80 and not s.get('paid'):
                 s['paid']=True;self.academy_reward(p,'warpath','After dealing 80 player damage')
-            elif cid=='DA_Choreographer19_DanceParty'and won:
-                chance=min(1,.05+.15*len(self.trait_units(p,'DA_Choreographer19')))
-                p.gold+=sum(self.rng.random()<chance for _ in range(p.progress.get('last_survivors',0)))
             elif cid=='DA_Oceansong19_EconAugment':
+                # The export specifies eligibility only. Chance and gold are estimates.
                 unique={u.champion for slot,u in p.board if slot in p.progress.get('beach_hexes',[])and 'DA_OceanSong19'in self.unit_traits(u)}
                 p.gold+=sum(2 for _ in unique if self.rng.random()<.25)
             elif cid=='DA_TraitLadder':

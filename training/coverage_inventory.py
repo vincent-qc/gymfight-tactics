@@ -129,6 +129,8 @@ def generate():
             flag = 'Role pools approximate recommended items. Verify champion lists and roll timing.'
         elif key == 'DA_Heavenscale19_DangerousItem':
             flag = 'Check XP rounding and level 11 shop odds. The special finale is unmodeled.'
+        elif key in items.TACTICIANS:
+            flag = 'Verify payout eligibility for dead or benched holders and temporary copies.'
         elif key in {'DA_Artifact_WitsEnd','DA_Artifact_LichBane','DA_Artifact_TitanicHydra','DA_Artifact_HellfireHatchet'}:
             flag = 'Compare stage boundaries and on-hit order against client.'
         return row['name'], route, flag or 'Check stats, stacking and acquisition.'
