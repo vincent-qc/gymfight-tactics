@@ -32,6 +32,17 @@ class ServerCheck(unittest.TestCase):
             self.assertEqual(catalog['champions']['DA_Varus19']['base_stats']['max_mana'], 65)
             self.assertTrue(catalog['patch'].startswith('19.2'))
 
+    def test_worker_preserves_experiment_settings_and_timed_equipment(self):
+        boards = [[{'champion': cid, 'position': [0, 3]}] for cid in ('DA_Senna19', 'DA_Jax19')]
+        rod = 'DA_Component_NeedlesslyLargeRod'
+        options = dict(stage=8, traits=False, dt=.1, max_time=1, domain_randomization=True,
+                       item_events=[{'unit': '1:0', 't': .5, 'before': [], 'after': [rod]}])
+        replay = server.run_combat(dict(boards=boards, seed=9, **options))
+        self.assertEqual(replay['model_manifest']['config'], dict(options, snapshot_interval=.25))
+        self.assertEqual(replay['snapshots'][0]['units'][1]['items'], [])
+        self.assertEqual(replay['snapshots'][-1]['units'][1]['items'], [rod])
+        self.assertTrue(replay['truncated'])
+
     def test_empty_or_invalid_input_never_starts_worker(self):
         with patch.object(server.subprocess,'run') as worker:
             for payload in (None, {}, {'boards': [[], []]}, {'boards': [[], [], []]},

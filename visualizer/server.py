@@ -29,15 +29,17 @@ def run_combat(payload):
     if not isinstance(boards, list) or len(boards) != 2 or any(not isinstance(b, list) or not 1 <= len(b) <= 28 for b in boards):
         raise ValueError('Place between 1 and 28 units on each board')
     seed = payload.get('seed', 0)
-    if type(seed) is not int or abs(seed) > 2**31:
+    if type(seed) is not int or not -(2**31) <= seed < 2**31:
         raise ValueError('Seed must be a 32-bit integer')
     # A fresh worker loads edits made by the simulator thread on every Run.
     # Timeout bounds a broken simulator without affecting the web server.
     worker = ('import json,sys; from env.combat import simulate; '
               'p=json.load(sys.stdin); '
               'json.dump(simulate(p["boards"],seed=p["seed"],snapshot_interval=.25,**p.get("options",{})),sys.stdout)')
+    keys = ('augments', 'stage', 'domain_randomization', 'dt', 'max_time', 'traits', 'item_events')
+    options = {key: payload[key] for key in keys if key in payload}
     result = subprocess.run([sys.executable, '-c', worker], cwd=PROJECT,
-                            input=json.dumps({'boards': boards, 'seed': seed, 'options': {k: payload[k] for k in ('augments', 'stage', 'domain_randomization') if k in payload}}),
+                            input=json.dumps({'boards': boards, 'seed': seed, 'options': options}),
                             capture_output=True, text=True, timeout=30)
     if result.returncode:
         raise ValueError('Simulator could not run. ' + result.stderr.strip()[-1500:])

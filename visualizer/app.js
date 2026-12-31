@@ -241,6 +241,15 @@ function renderInspector() {
     const rm = el('button', 'remove', 'Remove unit');
     rm.onclick = () => {
       const [team, i] = state.selectedUnit.split(':').map(Number);
+      // Scheduled equipment follows the original unit when array indices shift.
+      if (state.options.item_events) {
+        state.options.item_events = state.options.item_events
+          .filter((event) => event.unit !== state.selectedUnit)
+          .map((event) => {
+            const [side, index] = event.unit.split(':').map(Number);
+            return side === team && index > i ? { ...event, unit: `${side}:${index - 1}` } : event;
+          });
+      }
       state.boards[team].splice(i, 1);
       state.selectedUnit = null;
       changed();
@@ -316,7 +325,9 @@ function render() {
     $('summary').textContent =
       state.frame < state.replay.snapshots.length - 1
         ? 'Combat'
-        : winner === 0
+        : state.replay.truncated
+          ? 'Truncated'
+          : winner === 0
           ? 'Blue team wins'
           : winner === 1
             ? 'Red team wins'
@@ -529,13 +540,22 @@ $('file').onchange = async () => {
       notice('Imported combat replay.');
     } else if (data.boards) {
       const boards = validateBoards(data.boards);
+      const settings = { ...data.config, ...data };
+      const { stage = 2, seed = 0, item_events } = settings;
+      if (!Number.isInteger(stage) || stage < 1 || stage > 10) throw Error('Stage must be 1–10.');
+      if (!Number.isInteger(seed) || seed < -(2 ** 31) || seed >= 2 ** 31)
+        throw Error('Seed must be a 32-bit integer.');
+      if (item_events != null && (!Array.isArray(item_events) ||
+          item_events.some((e) => typeof e?.unit !== 'string')))
+        throw Error('Expected a list of timed equipment changes with unit IDs.');
       stop();
       state.boards = boards;
-      state.options = { augments: data.augments, domain_randomization: data.domain_randomization };
+      const { augments, domain_randomization, dt, max_time, traits } = settings;
+      state.options = { augments, domain_randomization, dt, max_time, traits, item_events };
       state.replay = null;
       state.selectedChampion = null;
-      if ([2, 3, 4, 5, 6, 7].includes(data.stage)) $('stage').value = data.stage;
-      if (Number.isInteger(data.seed)) $('seed').value = data.seed;
+      $('stage').value = stage;
+      $('seed').value = seed;
       state.mode = 'build';
       state.selectedUnit = null;
       render();
