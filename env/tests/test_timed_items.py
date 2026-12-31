@@ -17,6 +17,37 @@ def event(t, item, before=None, unit="0:0"):
 
 
 class TimedItemsTests(unittest.TestCase):
+    def test_urf_grants_speed_and_mana_on_each_new_component(self):
+        for first, second in (("Spatula", "FryingPan"), ("FryingPan", "Spatula")):
+            with self.subTest(first=first):
+                a, b = "DA_Component_" + first, "DA_Component_" + second
+                events = [event(.1, a), dict(unit="0:0", t=.2, before=[a], after=[a, b])]
+                sim = Combat(self.boards, traits=False, dt=.1, augments=[["DA_URF"], []], item_events=events)
+                holder, enemy = sim.units
+                regen = holder.stat("mana_regen")
+                holder.next_action = enemy.next_action = 1
+                for count in (1, 2, 2):
+                    before = holder.mana
+                    sim.step()
+                    self.assertAlmostEqual(holder.stat("as"), holder.base_as * (1 + .2 * count))
+                    self.assertAlmostEqual(holder.mana - before, (regen + 3 * count) * sim.dt)
+
+    def test_deadlier_caps_grants_regen_when_completed_mid_combat(self):
+        cap = "DA_RabadonsDeathcap"
+        for before in ([], [ROD], [cap, ROD]):
+            with self.subTest(before=before):
+                after = [cap] * (before.count(cap) + 1)
+                pick = dict(id="DA_DeadlierCaps", state={"takedowns_by_unit": {"0:0": 0}})
+                boards = [[spec("DA_Ashe19", items=before)], [spec()]]
+                equip = dict(unit="0:0", t=.1, before=before, after=after)
+                sim = Combat(boards, traits=False, dt=.1, augments=[[pick], []], item_events=[equip])
+                holder, enemy = sim.units
+                holder.next_action = enemy.next_action = 1
+                initial = holder.mana
+                sim.step()
+                self.assertEqual(holder.stat("mana_regen"), len(after))
+                self.assertAlmostEqual(holder.mana - initial, len(after) * sim.dt)
+
     def test_periodic_items_fire_on_first_step_at_each_deadline(self):
         for item, kind, period in (
             (VISAGE, "heal", 1),

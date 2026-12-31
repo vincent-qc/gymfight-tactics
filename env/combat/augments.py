@@ -264,6 +264,13 @@ def on_equip(sim, u, before, after, item):
             elif kind == 'component':
                 part = p['item']
                 component_bonus(sim, u, p, after[part] - before[part])
+            elif kind == 'spatula':
+                from env.combat.items import SPATULA_ITEMS
+                delta = sum(after[i] - before[i] for i in (before.keys() | after.keys()) & SPATULA_ITEMS)
+                if delta:
+                    boost(sim, u, as_pct=p['as'] * delta, mana_regen=p['mana_regen'] * delta)
+            elif kind == 'deadlier_cap' and item == 'DA_RabadonsDeathcap':
+                boost(sim, u, mana_regen=p['mana_regen'])
             elif kind == 'retribution' and item == 'DA_HandOfJustice':
                 from env.combat.items import REGISTRY
                 if len(family_items(u, REGISTRY[item])) == 1:

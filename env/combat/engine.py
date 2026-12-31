@@ -84,6 +84,12 @@ class Unit:
     def stat(self,key):
         value=self.stats.get(key,0.)
         total=value+sum(b[2] for b in self.buffs if b[1]==key)
+        # Conversions must see changes made between the holder's turns.
+        if key in ('ad', 'ap') and 'resist_conversion' in self.items_state:
+            ratio = self.items_state['resist_conversion']
+            total += ratio * (self.base_ad * self.stat('armor') / 100 if key == 'ad' else self.stat('mr'))
+        if key == 'amp' and 'amp_per_1000_hp' in self.items_state:
+            total += self.items_state['amp_per_1000_hp'] * self.stat('max_hp') / 1000
         if key in ('ad','as') and hasattr(self.module, 'converted_stat'):
             total = self.module.converted_stat(self, key, total)
         if key in ('ad','ap'):total*=self.items_state.get(key+'_multiplier',1.)
@@ -570,6 +576,7 @@ class Combat:
             return
         u.hp=0;death_event=self.emit('death',killer,u)
         with self.rule('kernel.death',death_event):
+            trait_rules.dispatch('on_death', self, u)
             with self.rule('traits.DA_Virtuosos19.on_enemy_death', death_event):
                 classical.on_enemy_death(self, u)
             # Use the same damage-credit proxy for item and augment takedowns.

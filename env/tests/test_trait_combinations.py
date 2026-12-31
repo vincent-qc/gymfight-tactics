@@ -8,6 +8,39 @@ from env.tests.test_mechanics import advance, fixture
 
 
 class TraitCombinations(unittest.TestCase):
+    def test_last_bodyguard_death_removes_defense_before_kill_damage(self):
+        for side in (0, 1):
+            with self.subTest(side=side):
+                team = [spec('DA_Jax19', pos=[0, 3]), spec('DA_Kennen19', pos=[0, 2]),
+                        spec('DA_Senna19', pos=[3, 3])]
+                enemy = [spec('DA_Jhin19', 3, ['DA_Artifact_LudensTempest'])]
+                sim = Combat([team, enemy] if side == 0 else [enemy, team], seed=1)
+                carry = sim.living(side)[2]
+                hits = [e for e in sim.run()['events'] if e.get('label') == 'item'
+                        and e['kind'] == 'damage' and e['target'] == carry.uid]
+                self.assertEqual([e['calculation']['base_resistance'] for e in hits], [50, 35])
+
+    def test_emblems_convert_current_stats_at_queued_hit_time(self):
+        gear = ['DA_Evenshroud', 'DA_Bodyguard19_Emblem', 'DA_Juggernaut19_Emblem']
+        for order in (gear, gear[::-1]):
+            with self.subTest(items=order):
+                sim = Combat([[spec('DA_Senna19', items=order)], [spec()]], traits=False)
+                holder, enemy = sim.units
+                holder.next_action = enemy.next_action = 20
+                sim.buff(holder, 'max_hp', 500, 15)
+                observed = []
+
+                def check_stats():
+                    observed.append(sim.t)
+                    self.assertAlmostEqual(holder.stat('ad'), holder.base_ad * (1 + .002 * holder.stat('armor')))
+                    self.assertAlmostEqual(holder.stat('ap'), 100 + .2 * holder.stat('mr'))
+                    self.assertAlmostEqual(holder.stat('amp'), .05 * holder.stat('max_hp') / 1000)
+
+                for t in (14.95, 15, 15.05):
+                    sim.later(t, check_stats)
+                advance(sim, 15.05)
+                self.assertEqual(observed, [14.95, 15, 15.05])
+
     def test_swiftstriker_and_clockwork_keep_independent_deadlines(self):
         team = [spec('DA_Bard19'), spec('DA_Jax19', pos=[0, 1])]
         sim = Combat([team, [spec()]], dt=.24, augments=[['DA_ClockworkAccelerator'], []])
