@@ -10,7 +10,7 @@ def cast_scale(sim, unit):
     profile = POLICY['cast_speed'].get(unit.cid)
     if not profile:
         return 1.
-    base = unit.module.PLAN['cast_seconds']
+    base = sim.domain.get('cast_seconds', {}).get(unit.cid, unit.module.PLAN['cast_seconds'])
     if base <= 0:
         return 1.
     inverse = profile['reference_attack_speed'] / sim.attack_speed(unit)

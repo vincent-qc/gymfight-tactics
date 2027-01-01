@@ -11,21 +11,31 @@ PROFILES['olaf']['published']['damage']=[165,250,400,680]
 PROFILES['elise']['published']['tank_bonus']=.4
 
 
+def ability(profile):
+    a=deepcopy(profile['published'])
+    for key,value in profile['assumptions'].items():
+        if type(value)in(int,float):a[key]=value
+    a.setdefault('mana_lock_seconds',a['cast_seconds']);a.setdefault('effect_seconds',a['cast_seconds'])
+    return a
+
+
 def prepare_hero(sim,team,cid,p,ctx):
     from env.combat.augments import units, context_number
     candidates=[u for u in units(sim,team)if u.cid==p['champion']]
     if not candidates:return
     u=max(candidates,key=lambda u:(u.star,len(u.items),u.base_ad,u.uid));mode=p['mode'];profile=PROFILES[mode]
-    a=deepcopy(profile['published'])
-    for key,value in profile['assumptions'].items():
-        if type(value)in(int,float):a[key]=value
-    a.setdefault('mana_lock_seconds',a['cast_seconds']);a.setdefault('effect_seconds',a['cast_seconds'])
+    from env.combat.domain import apply_fields
+    values = sim.parameter_values.get(cid, {})
+    a = ability(profile)
+    apply_fields(a, values, 'ability')
     overrides=ctx.get('ability',{})
     if not isinstance(overrides,dict):raise ValueError('Hero ability overrides must be a mapping')
     for key,value in overrides.items():
         if isinstance(value,(int,float)):context_number(overrides,key)
     a.update(overrides)
-    s=profile['base_stats'];u.definition=deepcopy(u.definition)
+    s=profile['base_stats'].copy()
+    apply_fields(s, values, 'stats')
+    u.definition=deepcopy(u.definition)
     u.definition['base_stats'].update(s);u.definition['traits']=sorted(set(profile['traits'])|set(u.initial_state.get('additional_traits',[])))
     u.definition['role_source']='Attack Marksman'if mode=='olaf'else 'Magic Caster'if mode=='annie'else 'Attack Fighter'if mode in('sett','renekton')else 'Magic Fighter'if mode=='lillia'else 'Magic Assassin'
     u.base_ad=s['attack_damage']*1.5**(u.star-1);u.base_hp=s['health']*1.8**(u.star-1);u.base_as=s['attack_speed']

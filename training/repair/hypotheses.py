@@ -118,8 +118,8 @@ def options(champions, context=()):
     if PROFILES['DA_Jhin19']['cast'].get('attackLaunchFraction') is None:
         for fraction in (.1, .2, .3):
             add('DA_Jhin19', 'attack_phase', 'launch', fraction,
-                "fraction = sim.domain.get('attack_launch_fraction', {}).get(unit.cid)",
-                f"fraction = sim.domain.get('attack_launch_fraction', {{}}).get(unit.cid, {fraction} if unit.cid == 'DA_Jhin19' else None)",
+                "fraction = sim.domain.get('attack_launch_fraction', {}).get(unit.cid, fraction)",
+                f"fraction = sim.domain.get('attack_launch_fraction', {{}}).get(unit.cid, {fraction} if unit.cid == 'DA_Jhin19' else fraction)",
                 'timing.py')
 
     for cid in sorted(champions):

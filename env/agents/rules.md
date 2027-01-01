@@ -45,7 +45,10 @@ Ordinary targeting uses hex distance, role preference, estimated surface distanc
 then stable ID. The radius estimate is 0.25 hex units with 10% growth per extra
 star and an explicit kernel-state override. This is accepted by project decision.
 Ranged basic attacks, attack retargeting and chase destinations use center
-distance less both estimated radii. Melee keeps hex adjacency. This is a
+distance less both estimated radii and a 0.1 hex ranged allowance. Each ranged
+unit waits before chasing only if a foe starts within one step of reach.
+Amumu may cast halfway from attack launch to action unlock. His movement
+and attack clocks are unchanged. Melee keeps hex adjacency. This is a
 [measured project estimate](../../combat-reviews/core/CORE-ranged-reach.json).
 Spells and snapshot scoring retain their prior geometry.
 Post-move target re-evaluation and documented older system rules count as confirmed
@@ -156,6 +159,10 @@ That set stays constant for the combat and applies equally to both teams.
 Repeated seeds reproduce the samples, and saved match states preserve the flag.
 Replays include the flag and every sampled parameter under `domain_randomization`.
 The policy observation does not expose the samples.
+
+The optional `priors` mapping selects per-combat experiments. See
+[Sampling uncertain mechanics](../../training/MONTE_CARLO.md#sampling-uncertain-mechanics)
+for distributions, fixed coefficients, and evidence updates.
 
 The current ranges in `combat/domain.py` are engineering judgments, not measured confidence bounds:
 

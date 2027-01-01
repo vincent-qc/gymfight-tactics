@@ -167,10 +167,21 @@ def once(sim,team,cid,delay,fn):
         sim.later(delay,lambda:fn() if sim.living(team) else None)
 
 
+def sampled_params(parameters):
+    from env.combat.domain import apply_fields
+    result = {}
+    for cid, values in parameters.items():
+        if cid in CATALOG:
+            params = deepcopy(CATALOG[cid]['rule']['params'])
+            apply_fields(params, values, 'params')
+            result[cid] = params
+    return result
+
+
 def selections(sim,team,kind=None):
     for selection in getattr(sim,'augments',[[],[]])[team]:
         cid=selection['id'];rule=CATALOG[cid].get('rule')
-        if rule and (kind is None or rule['kind']==kind):yield cid,rule['params'],selection['state']
+        if rule and (kind is None or rule['kind']==kind):yield cid,getattr(sim, 'augment_params', {}).get(cid, rule['params']),selection['state']
 
 
 def nonunique_traits(sim,team):
@@ -238,7 +249,7 @@ def start(sim):
             cid=selection['id'];rule=CATALOG[cid].get('rule')
             with sim.rule(f'augments.{cid}.start'):
                 sim.emit('augment',team=team,augment=cid,combat=bool(rule))
-                if rule:start_rule(sim,team,cid,rule['kind'],rule['params'],selection['state'])
+                if rule:start_rule(sim,team,cid,rule['kind'],sim.augment_params.get(cid, rule['params']),selection['state'])
 
 
 def apply_cybernetic(sim, u, params):

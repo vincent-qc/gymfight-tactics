@@ -126,6 +126,8 @@ class CombatAdapter:
                     self.spread_pyramid(player,opponent)
         boards=[self.combat_board(a),self.combat_board(b)]
         config={'seed':self.rng.randrange(2**32),'stage':min(10,self.stage),'augments':[self.combat_augments(a,0),self.combat_augments(b,1)],'snapshot_interval':self.snapshot_interval,'domain_randomization':self.domain_randomization}
+        if self.priors is not None:
+            config['priors'] = self.priors
         replay=self.combat_backend(boards,**config)
         if replay.get('truncated'):raise RuntimeError('Full-game battle backend returned an unfinished fight')
         self.consume_combat(a,replay,0)
@@ -226,7 +228,7 @@ class CombatAdapter:
         for unit in boards[0]:
             if BARD_HORN in unit['items']:
                 unit['state']['bard_horn_disabled'] = True
-        combat=Combat(boards,seed=self.rng.randrange(2**32),stage=min(10,stage),snapshot_interval=self.snapshot_interval,domain_randomization=self.domain_randomization,augments=[self.combat_augments(p,0),[]])
+        combat=Combat(boards,seed=self.rng.randrange(2**32),stage=min(10,stage),snapshot_interval=self.snapshot_interval,domain_randomization=self.domain_randomization,priors=self.priors,augments=[self.combat_augments(p,0),[]])
         health,ad=(140,8)if stage==1 else(450,25)if stage==2 else(500,35)if stage==3 else(650,45)if stage==4 else(3000,80)
         for u in combat.units:
             if u.team!=1:continue
