@@ -28,6 +28,8 @@ def run_case(case, *, iterations=200, seed=0, stage=None, domain_randomization=N
         raise ValueError("Each case must be an object containing boards")
     settings = {"stage": 2, "domain_randomization": False, "dt": .05,
                 "max_time": 45, "traits": True, "augments": None, "item_events": None}
+    if "priors" in case:
+        settings["priors"] = case["priors"]
     unknown = set(case) - settings.keys() - {"boards", "name"}
     if unknown:
         raise ValueError(f"Unknown case keys: {sorted(unknown)}")

@@ -43,16 +43,16 @@ class Model:
 
     def render(self, source):
         """Compile only known fragments. Fail closed on drift, including for baseline."""
-        gate = 'if self.t<=.25 and u.stat("range")>1:continue'
-        step = 'u.next_action=self.t+.25/(overtime.state(self.t)'
+        gate = "self.domain.get('ranged_chase_seconds', {}).get(u.cid, .25)"
+        step = "self.domain.get('step_seconds', {}).get(u.cid, .25)"
         order = 'self.rng.shuffle(order)'
         for anchor in (gate, step, order):
             if source.count(anchor) != 1:
                 raise ValueError(f'Recheck model templates against engine: {anchor}')
         if self.chase != 'constant' or self.delay != .25:
-            source = source.replace(gate, gate.replace('.25', CHASE[self.chase].format(delay=self.delay)))
+            source = source.replace(gate, CHASE[self.chase].format(delay=self.delay))
         if self.step != .25:
-            source = source.replace(step, step.replace('.25', str(self.step)))
+            source = source.replace(step, str(self.step))
         if self.order != 'shuffle':
             # Stable sort preserves the shuffled tie order and consumes no extra RNG.
             source = source.replace(order, order + '\n        order.sort(key=lambda u: ' + ORDER[self.order] + ')')

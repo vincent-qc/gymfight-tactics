@@ -101,10 +101,15 @@ class Set19ReferenceTests(unittest.TestCase):
         self.assertTrue(sim.attack_reaches(senna,senna.pos,kennen))
         kennen.star=1
         kennen.pos=(3,2)
+        self.assertTrue(sim.attack_reaches(senna,senna.pos,kennen))
+        self.assertAlmostEqual(sim.targeting_radius(kennen), .25)
+        kennen.kernel_state['targeting_radius_hex']=.2
         self.assertFalse(sim.attack_reaches(senna,senna.pos,kennen))
         kennen.kernel_state['targeting_radius_hex']=.4
         self.assertTrue(sim.attack_reaches(senna,senna.pos,kennen))
         kennen.kernel_state['targeting_radius_hex']=float('nan')
+        self.assertTrue(sim.attack_reaches(senna,senna.pos,kennen))
+        kennen.pos=(3,1)
         self.assertFalse(sim.attack_reaches(senna,senna.pos,kennen))
         kennen.kernel_state['targeting_radius_hex']=10
         senna.stats['range']=1

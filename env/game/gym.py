@@ -45,10 +45,11 @@ class TFTEnv(gym.Env):
     planning runs combat synchronously; no combat-tick or animation actions exist.
     """
     metadata={'render_modes':['ansi'],'render_fps':1}
-    def __init__(self,player=0,opponents=None,render_mode=None,max_steps=3000,max_actions_per_round=64,snapshot_interval=5.,combat_backend=None,max_observation_nodes=DEFAULT_NODES,max_observation_text=DEFAULT_TEXT,domain_randomization=True):
+    def __init__(self,player=0,opponents=None,render_mode=None,max_steps=3000,max_actions_per_round=64,snapshot_interval=5.,combat_backend=None,max_observation_nodes=DEFAULT_NODES,max_observation_text=DEFAULT_TEXT,domain_randomization=True, priors=None):
         if not 0<=player<8:raise ValueError('Learning player must be0..7')
         self.player=player;self.opponents=opponents or {};self.render_mode=render_mode;self.max_steps=max_steps;self.max_actions_per_round=max_actions_per_round
         self.domain_randomization=domain_randomization
+        self.priors=deepcopy(priors)
         self.snapshot_interval=snapshot_interval;self.combat_backend=combat_backend;self.baseline=BaselinePolicy();self.game=None;self.steps=0;self.round_actions=0
         self.max_observation_nodes=max_observation_nodes;self.max_observation_text=max_observation_text
         if max_observation_nodes<1 or max_observation_text<1:raise ValueError("Observation capacities must be positive")
@@ -95,7 +96,7 @@ class TFTEnv(gym.Env):
     def reset(self,*,seed=None,options=None):
         super().reset(seed=seed)
         actual_seed=int(seed)if seed is not None else int(self.np_random.integers(0,2**31))
-        self.game=Match(actual_seed,combat_backend=self.combat_backend,snapshot_interval=self.snapshot_interval,domain_randomization=self.domain_randomization);self.steps=0;self.round_actions=0;self._done=False
+        self.game=Match(actual_seed,combat_backend=self.combat_backend,snapshot_interval=self.snapshot_interval,domain_randomization=self.domain_randomization,priors=self.priors);self.steps=0;self.round_actions=0;self._done=False
         self._autoplay();return self.observe(),self.info()
     def action_id(self,action):return ACTION_INDEX[tuple(sorted(action.items()))]
     def action_masks(self,player=None):

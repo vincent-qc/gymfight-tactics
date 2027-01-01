@@ -22,7 +22,7 @@ class TFTAECEnv(AECEnv):
                  max_actions_per_round=64, snapshot_interval=5.,
                  combat_backend=None, max_observation_nodes=DEFAULT_NODES,
                  max_observation_text=DEFAULT_TEXT, shuffle_seats=True,
-                 domain_randomization=True):
+                 domain_randomization=True, priors=None):
         super().__init__()
         if render_mode not in (None, 'ansi'):
             raise ValueError('Supported render mode: ansi')
@@ -41,7 +41,7 @@ class TFTAECEnv(AECEnv):
             snapshot_interval=snapshot_interval, combat_backend=combat_backend,
             max_observation_nodes=max_observation_nodes,
             max_observation_text=max_observation_text,
-            domain_randomization=domain_randomization)
+            domain_randomization=domain_randomization, priors=priors)
         self.action_spaces = {agent: spaces.Discrete(len(ACTIONS))
                               for agent in self.possible_agents}
         self.observation_spaces = {agent: self._interface.observation_space
@@ -66,7 +66,7 @@ class TFTAECEnv(AECEnv):
         actual_seed = int(seed) if seed is not None else int(self.np_random.integers(0, 2**31))
         self.game = Match(actual_seed, combat_backend=self._interface.combat_backend,
                           snapshot_interval=self._interface.snapshot_interval,
-                          domain_randomization=self.domain_randomization)
+                          domain_randomization=self.domain_randomization, priors=self._interface.priors)
         self._interface.game = self.game
         self.steps = 0
         self.round_actions = {agent: 0 for agent in self.possible_agents}
