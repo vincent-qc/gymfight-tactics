@@ -92,6 +92,8 @@ def catalog(owners=None):
             continue
         module = _module(row)
         fields = timing_priors(cid, module.PLAN)
+        if 'wave_seconds_per_hex' in module.PLAN:
+            fields['wave_seconds_per_hex'] = lognormal(module.PLAN['wave_seconds_per_hex'])
         fields.update(_numeric({**row['base_stats'], **module.BASE_STATS_OVERRIDES}, 'stats'))
         fields.update(_numeric(getattr(module, 'BASE_STATS_BY_STAR', {}), 'by_star'))
         fields.update(_numeric(module.SOURCE_VARIABLES, 'source'))

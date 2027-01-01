@@ -1,19 +1,20 @@
 """Qiyana: source equations and explicit local combat behavior. See audit_second.data.json."""
-from env.combat.champions import on_start, on_attack, on_tick, modify_incoming_damage, on_death, on_kill
+from random import Random
+
+from env.combat.champions import on_attack, modify_incoming_damage, on_death, on_kill
 from env.combat.projectiles import dash_to_target
 from env.lib.hex import distance
 from env.combat.behavior import ability_ad_multiplier
 CHAMPION_ID = 'DA_Qiyana19'
 PLAN = {'cast': [],
- 'passive': None,
+ 'passive': {'ring_seconds': 1.5, 'gold_chance': [.1, .1, .2]},
  'passive_only': False,
  'cast_seconds': 1.501,
  'effect_seconds': 0.401,
  'source_lock_seconds': 1.501,
  'estimate': True,
- 'limitations': ['Ringperiodunknown: no automatic randomcolor chosen; explicitstate.ring_color '
-                 'enablesbonus',
-                 'Linegeometry/dashend approximated'],
+ 'limitations': ['Independent ring draws use the combat clock. Cast pauses or resets are unverified.',
+                 'Line geometry and dash endpoint approximated.'],
  'mana_lock_seconds': 1.501,
  'source_cast_seconds': 1.501,
  'channel_seconds': 0,
@@ -36,17 +37,41 @@ def _line(sim,u,target):
     return [v for v in sim.enemies(u) if distance(u.pos,v.pos)+distance(v.pos,target.pos)<=span+1]
 
 
-def _mana(sim,u,n,reason):
-    sim.gain_mana(u,n,u,reason=reason,ignore_lock=(reason=='qiyana_blue'))
+RING_EFFECTS = ('red', 'green', 'blue')
+
+
+def on_start(sim, u):
+    if 'ring_color' not in u.champion_state:
+        u.champion_state['ring_phase'] = -1
+        on_tick(sim, u, 0)
+
+
+def on_tick(sim, u, dt):
+    state = u.champion_state
+    if 'ring_phase' not in state:
+        return
+    phase = int((sim.t + 1e-8) / PLAN['passive']['ring_seconds'])
+    if phase == state['ring_phase']:
+        return
+    # Independent of attack order, timestep and the shared combat RNG.
+    rng = Random(f'{sim.seed}:qiyana:{u.uid}:{phase}')
+    gold_chance = PLAN['passive']['gold_chance'][u.star - 1]
+    state['ring_phase'] = phase
+    state['ring_color'] = 'gold' if rng.random() < gold_chance else rng.choice(RING_EFFECTS)
+
+
+def on_cast_start(sim, u, target):
+    u.champion_state['cast_ring_color'] = u.champion_state['ring_color']
+
 
 def on_cast(sim,u,target):
-    color=u.champion_state.get('ring_color')
+    color = u.champion_state.pop('cast_ring_color', u.champion_state['ring_color'])
     if color=='gold':
         u.champion_state['gold_estimate']=u.champion_state.get('gold_estimate',0)+1
-        color=sim.rng.choice(['red','green','blue'])
+        color = Random(f'{sim.seed}:qiyana-gold:{u.uid}:{u.casts}').choice(RING_EFFECTS)
     n=(_ap(u,'DamageAP')+_ad(u,'DamageAD'))*(1.2 if color=='red' else 1)
     lost=0
     for v in _line(sim,u,target):lost+=sim.damage(u,v,n if v is target else n*.5,'physical')
     if color=='green':sim.heal(u,.2*lost,u)
-    if color=='blue':_mana(sim,u,10,'qiyana_blue')
+    if color=='blue':sim.gain_mana(u,10,u,reason='qiyana_blue',ignore_lock=True)
     dash_to_target(sim, u, target, 'qiyana_dash')

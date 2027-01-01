@@ -32,6 +32,47 @@ def drain(sim):
 
 
 class ChampionScalingTests(unittest.TestCase):
+    def test_bard_wave_keeps_launch_order_and_travels_between_hex_rings(self):
+        for side in (0, 1):
+            with self.subTest(side=side):
+                team = [spec("DA_Bard19", pos=[3, 3])]
+                enemies = [spec(pos=[3, 3]), spec(pos=[0, 3]), spec(pos=[0, 2])]
+                sim = Combat([team, enemies] if not side else [enemies, team], traits=False)
+                bard, = sim.living(side)
+                rear, left, right = sim.enemies(bard)
+                for unit in sim.units:
+                    unit.next_action = 10
+                sim.invoke(bard, "on_cast", left)
+                self.assertEqual(hits(sim), [265, 265 * .7])
+                rear.pos = (2, 3) if side == 0 else (5, 3)
+                advance(sim, .45)
+                self.assertEqual(len(hits(sim)), 2)
+                advance(sim, .5)
+                packets = [e for e in sim.events if e["kind"] == "damage"]
+                self.assertEqual([(e["target"], e["t"]) for e in packets],
+                                 [(left.uid, 0), (right.uid, 0), (rear.uid, .5)])
+                self.assertAlmostEqual(hits(sim)[-1], 265 * .7 ** 2)
+
+    def test_bard_wave_skips_a_dead_target_without_reassigning_damage(self):
+        enemies = [spec(pos=[row, 3]) for row in (0, 1, 3)]
+        sim = Combat([[spec("DA_Bard19")], enemies], traits=False)
+        bard, front, middle, rear = sim.units
+        sim.invoke(bard, "on_cast", front)
+        sim.damage(bard, middle, 10000, "true")
+        self.assertFalse(middle.alive)
+        sim.events.clear()
+        drain(sim)
+        self.assertEqual([e["target"] for e in sim.events if e["kind"] == "damage"], [rear.uid])
+        self.assertAlmostEqual(hits(sim)[0], 265 * .7 ** 2)
+
+    def test_bard_horn_cast_queues_no_wave(self):
+        bard = spec("DA_Bard19", items=["DA_Bard19_UniqueItem"])
+        sim = Combat([[bard], [spec(), spec(pos=[3, 3])]], traits=False)
+        sim.invoke(sim.units[0], "on_cast", sim.units[1])
+        drain(sim)
+        self.assertEqual([e["xp"] for e in sim.events if e["kind"] == "economy_cast"], [1])
+        self.assertFalse(hits(sim))
+
     def test_spell_aim_skips_hidden_enemies_but_allows_attack_only_protection(self):
         for name in ("Zoe", "Elise", "Galio"):
             for hidden in (True, False):
