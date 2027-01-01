@@ -60,16 +60,18 @@ def on_death(sim, u):
     u.attack_generation += 1
     u.attack_launch_id = None
     u.action_kind = 'revive'
-    u.hp = u.stat('max_hp') / passive['ticks']
-    sim.buff(u, 'as', _base_as(u))
-    sim.emit('revive', u)
 
-    # Add each installment separately so damage during recovery is preserved.
+    # Check Wound on each pulse. The first one must work at zero HP.
     def refill():
         if u.alive:
             maximum = u.stat('max_hp')
-            u.hp = min(maximum, u.hp + maximum / passive['ticks'])
+            amount = maximum / passive['ticks'] * (1 - sim.status_strength(u, 'wound', .33))
+            u.hp = min(maximum, u.hp + amount)
 
+    u.hp = 0.
+    refill()
+    sim.buff(u, 'as', _base_as(u))
+    sim.emit('revive', u)
     for i in range(1, passive['ticks']):
         sim.later(i * passive['refill_interval'], refill, boundary=True)
     return True
