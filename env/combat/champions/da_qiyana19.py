@@ -64,14 +64,18 @@ def on_cast_start(sim, u, target):
     u.champion_state['cast_ring_color'] = u.champion_state['ring_color']
 
 
-def on_cast(sim,u,target):
-    color = u.champion_state.pop('cast_ring_color', u.champion_state['ring_color'])
-    if color=='gold':
-        u.champion_state['gold_estimate']=u.champion_state.get('gold_estimate',0)+1
+def on_cast(sim, u, target):
+    state = u.champion_state
+    color = state.pop('cast_ring_color', state['ring_color'])
+    if color == 'gold':
+        state['gold_estimate'] = state.get('gold_estimate', 0) + 1
         color = Random(f'{sim.seed}:qiyana-gold:{u.uid}:{u.casts}').choice(RING_EFFECTS)
-    n=(_ap(u,'DamageAP')+_ad(u,'DamageAD'))*(1.2 if color=='red' else 1)
-    lost=0
-    for v in _line(sim,u,target):lost+=sim.damage(u,v,n if v is target else n*.5,'physical')
-    if color=='green':sim.heal(u,.2*lost,u)
-    if color=='blue':sim.gain_mana(u,10,u,reason='qiyana_blue',ignore_lock=True)
+    damage = (_ap(u, 'DamageAP') + _ad(u, 'DamageAD')) * (1.2 if color == 'red' else 1)
+    lost = 0
+    for v in _line(sim, u, target):
+        lost += sim.damage(u, v, damage if v is target else damage * .5, 'physical')
+    if color == 'green':
+        sim.heal(u, .2 * lost, u)
+    elif color == 'blue':
+        sim.gain_mana(u, 10, u, reason='qiyana_blue', ignore_lock=True)
     dash_to_target(sim, u, target, 'qiyana_dash')
