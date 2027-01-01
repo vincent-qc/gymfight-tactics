@@ -2,5 +2,4 @@
 from env.combat.item.helpers import *
 
 def start_secondary(sim, u, cid, original_hp):
-    # Wait for mana gain modifiers in every item slot.
-    mana(sim, u, effect(cid, 'StartingMana'))
+    sim.gain_mana(u, effect(cid, 'StartingMana'), reason='starting_mana')

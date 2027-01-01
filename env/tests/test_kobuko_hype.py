@@ -13,12 +13,12 @@ class KobukoHypeTests(unittest.TestCase):
         sett = dict(champion='DA_Sett19', position=[0, 3])
         return Combat([[first, second, ziggs, sett], [sett.copy()]]).snapshots[0]['units'][:2]
 
-    def test_passive_fills_only_strongest_including_frontman_multiplier(self):
+    def test_passive_fills_only_strongest_after_frontman_snapshot(self):
         base, other = self.board(0)
         self.assertEqual(base['hp'], base['max_hp'])
         for hype in (12, 23):
             strongest, weaker = self.board(hype)
-            self.assertAlmostEqual(strongest['max_hp'] - base['max_hp'], hype * .75 * 1.15, places=2)
+            self.assertAlmostEqual(strongest['max_hp'] - base['max_hp'], hype * .75, places=2)
             self.assertEqual(strongest['hp'], strongest['max_hp'])
             self.assertEqual(weaker['hp'], other['hp'])
             self.assertEqual(weaker['max_hp'], other['max_hp'])

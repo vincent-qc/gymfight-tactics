@@ -57,7 +57,7 @@ class ItemEffectsTests(unittest.TestCase):
                         sim = Combat([team, [spec()]], traits=False, augments=[bonuses, []])
                         u = sim.units[0]
                         multiplier = 1 + extra + (.15 if bonuses else 0)
-                        self.assertAlmostEqual(u.mana, min(90, 30 + opening * multiplier))
+                        self.assertAlmostEqual(u.mana, min(90, 30 + opening))
                         u.mana = 0
                         self.assertAlmostEqual(sim.gain_mana(u, 5), 5 * multiplier)
                         self.assertEqual(u.hp, u.base_hp + (175 if bonuses else 0))

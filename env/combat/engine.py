@@ -441,7 +441,9 @@ class Combat:
         if not ignore_lock and self.t<u.mana_locked_until:return 0.
         if self._rule_id and self._rule_id.startswith('traits.DA_Manager19.'):
             amount*=u.kernel_state.get('augment_manager_multiplier',1.)
-        amount=max(0,amount)*u.items_state.get('mana_gain_multiplier',1.)
+        amount=max(0,amount)
+        if reason != 'starting_mana':
+            amount *= u.items_state.get('mana_gain_multiplier', 1.)
         maximum=u.stat('max_mana');before=u.mana
         trigger=reference_rules.mana_trigger(self)
         eligible=reason!='tank_damage' and reference_rules.POLICY['rules']['mana_overflow']
@@ -585,7 +587,7 @@ class Combat:
         for i in range(1, ticks + 1):
             self.later(i * interval, pulse)
 
-    def damage(self,source,target,value,kind='physical',proc=True,label='ability',resist_ignore=0.,armor_ignore=0.,mr_ignore=0.,can_crit=None):
+    def damage(self,source,target,value,kind='physical',proc=True,label='ability',resist_ignore=0.,armor_ignore=0.,mr_ignore=0.,can_crit=None,crit_result=None):
         if not target.alive or target.hp <= 0:return 0.
         owners={id(u):u for u in (source,target)}
         keys=('last_damage_kind','last_damage_label','last_attack_critical','fatal_overkill','ricochet_base')
@@ -594,7 +596,7 @@ class Combat:
             u.kernel_state.update(last_damage_kind=kind,last_damage_label=label,fatal_overkill=0.)
         self._damage_depth+=1
         try:
-            return self._damage(source,target,value,kind,proc,label,resist_ignore,armor_ignore,mr_ignore,can_crit)
+            return self._damage(source,target,value,kind,proc,label,resist_ignore,armor_ignore,mr_ignore,can_crit,crit_result)
         finally:
             self._damage_depth-=1
             if self._damage_depth:
@@ -602,7 +604,7 @@ class Combat:
                     for name in keys:u.kernel_state.pop(name,None)
                     u.kernel_state.update(saved[key])
 
-    def _damage(self,source,target,value,kind,proc,label,resist_ignore,armor_ignore,mr_ignore,can_crit):
+    def _damage(self,source,target,value,kind,proc,label,resist_ignore,armor_ignore,mr_ignore,can_crit,crit_result):
         if target.status.get('invulnerable',0)>self.t:return 0.
         if hasattr(target.module, 'before_damage') and not target.kernel_state.get('summon'):
             self.invoke(target, 'before_damage')
@@ -622,7 +624,7 @@ class Combat:
             value*=1-classical.reduction(self,source)
         value*=1+self.status_strength(target,'vulnerable',.1)
         eligible=(label=='attack' or label in ('ability','passive') and (items.has(source,'infinityedge','jeweledgauntlet') or (source.traits_state.get('ability_crit') or source.kernel_state.get('augment_precision')))) if can_crit is None else can_crit
-        critical=bool(eligible and self.rng.random()<max(0,min(1,source.stat('crit'))))
+        critical = crit_result if crit_result is not None else bool(eligible and self.rng.random() < max(0, min(1, source.stat('crit'))))
         # Official 13.23 reverted excess-crit conversion to one half.
         crit_multiplier=source.stat('crit_mult')+max(0,source.stat('crit')-1)*.5
         if critical:

@@ -293,6 +293,8 @@ def start(sim,u):
         primary(sim, u, cid, original_hp)
     u.hp=u.stat('max_hp');u.mana=min(u.stat('max_mana'),u.mana)
     dispatch('start_secondary',sim,u,original_hp)
+    if u.items:
+        u.items_state['equipped_health'] = u.stats['max_hp'] + u.base_hp * u.items_state.get('base_hp_percent', 0.)
     u.hp=u.stat('max_hp')
 
 def on_attack(sim,u,target):

@@ -14,7 +14,7 @@ def start_primary(sim, u, cid, original_hp):
 
 
 def start_secondary(sim, u, cid, original_hp):
-    mana(sim, u, effect(cid, 'StartingMana'))
+    sim.gain_mana(u, effect(cid, 'StartingMana'), reason='starting_mana')
 
 
 def on_damaged_primary(sim,u,cid,source,amount):

@@ -55,6 +55,22 @@ class ItemPatchTests(unittest.TestCase):
                         sim.buff(unit, 'max_hp', 100)
                         self.assertAlmostEqual(unit.stat('max_hp'), expected + 130)
 
+        # Frontman scales the equipped pool once, before flat team grants.
+        for gear, equipped in (([], 700), (['Rock Emblem'], 950), (["Warmog's Armor"], 1376)):
+            with self.subTest(items=gear):
+                team = [spec(items=gear), spec('DA_Kobuko19', pos=[0, 4])]
+                sim = Combat([team, [spec()]])
+                sett, kobuko = sim.living(0)
+                self.assertEqual(kobuko.hp, 980)
+                for fraction in (.15, .25):
+                    expected = 700 + 1.3 * (equipped - 700 + 175 + equipped * fraction)
+                    self.assertAlmostEqual(sett.stat('max_hp'), expected)
+                    if not sett.casts:
+                        self.assertAlmostEqual(sett.hp, expected)
+                        while sim.t < 20 and not sett.casts:
+                            sim.step()
+                        self.assertEqual(sett.casts, 1)
+
     def test_health_percent_does_not_rescale_flat_item_grants(self):
         for item, expected in (('Sunfire Cape', 1206), ('Bramble Vest', 1042),
                                ("Dragon's Claw", 1063), ("Radiant Warmog's Armor", 2552)):

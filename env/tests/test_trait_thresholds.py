@@ -111,10 +111,10 @@ class TraitThresholds(unittest.TestCase):
         elif name == 'Frontman':
             flat, initial, after = values
             full = baseline.stat('max_hp') + flat
-            self.assertAlmostEqual(u.stat('max_hp'), full * (1 + member * initial))
+            self.assertAlmostEqual(u.stat('max_hp'), full + baseline.stat('max_hp') * member * initial)
             for _ in range(2):
                 traits.on_cast(sim, u)
-                self.assertAlmostEqual(u.stat('max_hp'), full * (1 + member * after))
+                self.assertAlmostEqual(u.stat('max_hp'), full + baseline.stat('max_hp') * member * after)
                 self.assertAlmostEqual(u.hp, u.stat('max_hp'))
         elif name == 'GlitterBomb':
             hp, hp_step, speed, speed_step = values
