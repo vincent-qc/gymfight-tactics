@@ -107,6 +107,31 @@ class OlafReviveTimingTests(unittest.TestCase):
         sim.step()
         self.assertAlmostEqual(olaf.hp, maximum - 71.5)
 
+    def test_burn_reduces_revival_healing_before_its_first_damage_tick(self):
+        sim = duel()
+        olaf, enemy = sim.units
+        enemy.next_action = 10
+        sim.apply_burn(enemy, olaf, .01, 3)
+        sim.damage(enemy, olaf, olaf.hp, 'true')
+        self.assertAlmostEqual(olaf.hp, 650 * .67 / 9)
+        advance(sim, .8)
+        self.assertAlmostEqual(olaf.hp, 650 * .67)
+        advance(sim, 1)
+        self.assertAlmostEqual(olaf.hp, 650 * .66)
+
+    def test_only_refill_pulses_during_wound_are_reduced(self):
+        sim = duel()
+        olaf, enemy = sim.units
+        enemy.next_action = 10
+        sim.damage(enemy, olaf, olaf.hp, 'true')
+        advance(sim, .15)
+        sim.cc(olaf, 'wound', .35, source=enemy, magnitude=.5)
+        # Pulses at .2, .3 and .4 are reduced. The one at .5 is full.
+        advance(sim, .5)
+        self.assertAlmostEqual(olaf.hp, 650 * 4.5 / 9)
+        advance(sim, .8)
+        self.assertAlmostEqual(olaf.hp, 650 * 7.5 / 9)
+
     def test_refill_preserves_damage_and_delays_the_next_attack(self):
         sim = duel()
         olaf, enemy = sim.units
