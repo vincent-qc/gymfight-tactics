@@ -321,6 +321,26 @@ class PriorTests(unittest.TestCase):
         self.assertAlmostEqual(actor.mana_locked_until, .8)
         self.assertAlmostEqual(timing.effect_delay(sim, actor, state), .2)
 
+    def test_wave_travel_is_independent_of_first_contact_and_cast_lock(self):
+        cid = 'DA_Bard19'
+        field = 'wave_seconds_per_hex'
+        defaults = domain.catalog([cid])[cid]
+        self.assertEqual(defaults[field], lognormal(1 / 6))
+        for interval in (0, .2):
+            sim = Combat([[spec(cid)], [spec(), spec(pos=[3, 3])]], traits=False,
+                         domain_randomization=True, priors={cid: {field: lognormal(interval)}})
+            bard, front, rear = sim.units
+            for actor in sim.units:
+                actor.next_action = 10
+            sim.invoke(bard, 'on_cast', front)
+            self.assertLess(front.hp, front.stat('max_hp'))
+            self.assertEqual(rear.hp == rear.stat('max_hp'), interval > 0)
+            while sim.t < .6:
+                sim.step()
+            hits = [e['t'] for e in sim.events if e['kind'] == 'damage']
+            self.assertEqual(hits, [0, round(3 * interval, 2)])
+            self.assertEqual(bard.module.PLAN[field], 1 / 6)
+
     def test_augment_is_local_and_visible_to_later_hooks(self):
         sim = self.fight({ARMOR: {'params.resists': lognormal(77)}}, augments=[[ARMOR], []])
         self.assertEqual(sim.units[0].stat('armor') - sim.units[1].stat('armor'), 77)

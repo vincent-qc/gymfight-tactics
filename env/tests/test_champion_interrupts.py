@@ -1,9 +1,12 @@
 """Attack cancellation, cast release and mana banking across the pinned roster."""
 import math
 import unittest
+from collections import Counter
 
+from env.combat import domain
 from env.combat.engine import CHAMPIONS, Combat
 from env.combat.timing import PROFILES
+from env.game.engine import Match
 from env.lib.hex import to_local
 from env.tests.test_combat import spec
 
@@ -46,6 +49,86 @@ def own(sim, kind):
 def blade_stacks(sim):
     return [e['value'] for e in own(sim, 'buff')
             if e['rule_id'] == f'items.{BLADES}.on_attack_primary' and e['stat'] == 'as']
+
+
+class QiyanaRingTests(unittest.TestCase):
+    def duel(self, seed, star=1, dt=.05, **state):
+        qiyana = dict(spec('DA_Qiyana19', star), state=state)
+        sim = Combat([[qiyana], [spec('DA_Jax19')]], seed=seed, traits=False, dt=dt)
+        actor, target = sim.units
+        actor.next_action = target.next_action = 99
+        return sim, actor, target
+
+    def test_clock_changes_ring_during_windup_but_does_not_change_cast(self):
+        for dt in (.05, .025):
+            sim, actor, _ = self.duel(3, dt=dt)
+            actor.hp = 200
+            actor.next_action = 1.45
+            actor.mana = 40
+            advance(sim, 1.45)
+            self.assertEqual(actor.champion_state['ring_color'], 'red')
+            self.assertEqual(own(sim, 'cast')[0]['t'], 1.45)
+            advance(sim, 1.5)
+            self.assertEqual(actor.champion_state['ring_color'], 'green')
+            advance(sim, 2)
+            self.assertEqual(own(sim, 'damage')[0]['amount'], 192)
+            self.assertEqual(actor.hp, 200)
+
+    def test_phase_draws_are_local_and_use_star_specific_gold_chance(self):
+        priors = domain.catalog(['DA_Qiyana19'])['DA_Qiyana19']
+        self.assertEqual(priors['passive.ring_seconds'], domain.lognormal(1.5))
+        for star, chance in ((1, .1), (2, .1), (3, .2)):
+            self.assertEqual(priors[f'passive.gold_chance.{star - 1}'], domain.beta(chance))
+            sim, actor, _ = self.duel(0, star)
+            before = sim.rng.getstate()
+            colors = Counter()
+            for i in range(2000):
+                sim.t = i * 1.5
+                sim.invoke(actor, 'on_tick', sim.dt)
+                colors[actor.champion_state['ring_color']] += 1
+            self.assertEqual(sim.rng.getstate(), before)
+            self.assertAlmostEqual(colors['gold'] / 2000, chance, delta=.03)
+            for effect in ('red', 'green', 'blue'):
+                self.assertAlmostEqual(colors[effect] / 2000, (1 - chance) / 3, delta=.04)
+
+    def test_explicit_color_persists_and_blue_refunds_during_mana_lock(self):
+        for color, damage, heal, refund in (
+            ('red', 192, 0, 0), ('green', 160, 32, 0), ('blue', 160, 0, 10)
+        ):
+            sim, actor, _ = self.duel(2, ring_color=color)
+            actor.hp = 200
+            actor.next_action = 3
+            actor.mana = 40
+            advance(sim, 3.5)
+            self.assertEqual(actor.champion_state['ring_color'], color)
+            self.assertEqual(own(sim, 'damage')[0]['amount'], damage)
+            self.assertEqual((actor.hp, actor.mana), (200 + heal, refund))
+            self.assertGreater(actor.mana_locked_until, sim.t)
+            self.assertEqual(sim.current_gold(0), 0)
+
+    def test_gold_requires_release_and_settles_once(self):
+        for interrupted in (False, True):
+            game = Match(8)
+            player = game.players[0]
+            unit = game.acquire(player, 'DA_Qiyana19')
+            game.move_piece(player, player.slots.index(unit), 3)
+            before = player.gold
+            sim = Combat([game.combat_board(player), [spec('DA_Jax19')]], seed=2, traits=False)
+            actor, target = sim.units
+            actor.mana = 40
+            target.hp = 1
+            target.next_action = 99
+            sim.step()
+            self.assertEqual(actor.champion_state['ring_color'], 'gold')
+            self.assertEqual(sim.current_gold(0), before)
+            if interrupted:
+                sim.execute(target, actor)
+            replay = sim.run()
+            expected = before + int(not interrupted)
+            self.assertEqual(sim.current_gold(0), expected)
+            game.consume_combat(player, replay, 0, False)
+            self.assertEqual(player.gold, expected)
+            self.assertNotIn('gold_estimate', game.combat_board(player)[0]['state'])
 
 
 class ChampionInterrupts(unittest.TestCase):
