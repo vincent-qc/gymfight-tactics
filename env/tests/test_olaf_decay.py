@@ -9,11 +9,11 @@ LUDEN = 'DA_Artifact_LudensTempest'
 CAPPA = 'DA_Artifact_CappaJuice'
 
 
-def duel(items=(), augments=()):
+def duel(items=(), augments=(), dt=.05):
     return Combat([
         [{'champion': 'DA_Olaf19', 'position': [0, 0], 'items': list(items)}],
         [{'champion': 'DA_Sett19', 'position': [0, 0]}],
-    ], traits=False, augments=[[], list(augments)])
+    ], traits=False, augments=[[], list(augments)], dt=dt)
 
 
 class OlafDecayTests(unittest.TestCase):
@@ -21,11 +21,11 @@ class OlafDecayTests(unittest.TestCase):
         olaf, enemy = sim.units
         sim.damage(enemy, olaf, olaf.hp, 'true')
         self.assertTrue(olaf.alive)
-        self.assertEqual(olaf.hp, olaf.stat('max_hp'))
-        # Advance the passive alone, without further attacks or healing.
-        for tick in range(1, 92):
-            sim.t = tick * sim.dt
-            sim.invoke(olaf, 'on_tick', sim.dt)
+        self.assertAlmostEqual(olaf.hp, olaf.stat('max_hp') / 9)
+        # Run the recovery queue and drain without any further attacks.
+        olaf.next_action = enemy.next_action = 10
+        while sim.t < 6.5:
+            sim.step()
         self.assertFalse(olaf.alive)
 
     def test_decay_cannot_trigger_holder_kill_items(self):
@@ -58,5 +58,10 @@ class OlafDecayTests(unittest.TestCase):
         olaf, enemy = sim.units
         for _ in range(2):
             sim.damage(enemy, olaf, olaf.hp, 'true')
+        while sim.t < 1:
+            sim.step()
+        self.assertEqual(olaf.hp, 0)
+        self.assertFalse(olaf.alive)
+        self.assertEqual(sum(e['kind'] == 'revive' for e in sim.events), 1)
         deaths = [e for e in sim.events if e['kind'] == 'death']
         self.assertEqual([(e['source'], e['target']) for e in deaths], [(enemy.uid, olaf.uid)])

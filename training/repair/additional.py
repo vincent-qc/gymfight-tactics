@@ -6,13 +6,13 @@ def local_hooks(add):
     add('DA_Kennen19', 'proc_stacking', 'zap_order', 'current_target_first',
         'for v in sim.enemies_in_radius(u, 1):',
         'for v in sorted(sim.enemies_in_radius(u, 1), key=lambda v: v.uid != u.target):')
-    # The speed bonus is fixed. Does reviving start a new attack cycle?
+    # Preserve the revival lock but discard any longer pre-revive attack cooldown.
     add('DA_Olaf19', 'interruption', 'revive_cycle', 'reset',
-        "sim.buff(u,'as',_base_as(u));sim.emit('revive',u);return True",
-        "sim.buff(u,'as',_base_as(u))\n"
-        "        if u.action_kind=='attack':\n"
-        "            u.attack_generation+=1;u.next_action=sim.t;u.attack_ready_at=sim.t\n"
-        "        sim.emit('revive',u);return True")
+        '    u.next_action = max(u.next_action, sim.t + lock)',
+        "    if u.action_kind == 'attack':\n"
+        "        u.attack_ready_at = u.next_action = sim.t + lock\n"
+        "    else:\n"
+        "        u.next_action = max(u.next_action, sim.t + lock)")
     for width in (.15, .5):
         add('DA_Illaoi19', 'spell_geometry', 'tentacle_width', width,
             'length=2, width=.25', f'length=2, width={width}')
@@ -35,9 +35,11 @@ def local_hooks(add):
         "event['t'] + REWIND_INTERVAL", "event['t']")
     add('DA_Lillia19', 'proc_stacking', 'weaken_order', 'before_hit',
         "_packet(sim,u,v,1);sim.cc(v,'weaken_amp',5)", "sim.cc(v,'weaken_amp',5);_packet(sim,u,v,1)")
+    volley = "            sim.damage(u, v, amount if v is target else amount * .5, 'physical')"
+    slow = "sim.cc(v, 'slow', 4, source=u, magnitude=.2)"
     add('DA_Varus19', 'proc_stacking', 'slow_order', 'before_hit',
-        "projectile_damage(sim,u,v,n if v is target else n*.5,'physical');sim.cc(v,'slow',4,source=u,magnitude=.2)",
-        "sim.cc(v,'slow',4,source=u,magnitude=.2);projectile_damage(sim,u,v,n if v is target else n*.5,'physical')")
+        f"{volley}\n            hit[v.uid] = v\n    for v in hit.values():\n        {slow}",
+        f"            if v.uid not in hit:\n                {slow}\n            hit[v.uid] = v\n{volley}")
     add('DA_Renekton19', 'proc_stacking', 'spin_hp', 'snapshot',
         "    for v in _area(sim,u,u.pos,1):sim.damage(u,v,.08*u.stat('max_hp')+_ad(u,'DamageAD'),'physical')",
         "    damage=.08*u.stat('max_hp')+_ad(u,'DamageAD')\n"

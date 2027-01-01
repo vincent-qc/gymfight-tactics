@@ -411,7 +411,7 @@ class HeroEdgeTests(unittest.TestCase):
         olaf.hp = 300
         sim.invoke(sett, 'on_cast', olaf)
         self.assertTrue(olaf.alive)
-        self.assertEqual(olaf.hp, olaf.stat('max_hp'))
+        self.assertAlmostEqual(olaf.hp, olaf.stat('max_hp') / 9)
         self.assertEqual(ashe.hp, before)
         olaf.hp = 300
         sim.invoke(sett, 'on_cast', olaf)

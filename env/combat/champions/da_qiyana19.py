@@ -7,7 +7,8 @@ from env.lib.hex import distance
 from env.combat.behavior import ability_ad_multiplier
 CHAMPION_ID = 'DA_Qiyana19'
 PLAN = {'cast': [],
- 'passive': {'ring_seconds': 1.5, 'gold_chance': [.1, .1, .2]},
+ 'passive': None,
+ 'passive_params': {'ring_seconds': 1.5, 'gold_chance': [.1, .1, .2]},
  'passive_only': False,
  'cast_seconds': 1.501,
  'effect_seconds': 0.401,
@@ -50,12 +51,12 @@ def on_tick(sim, u, dt):
     state = u.champion_state
     if 'ring_phase' not in state:
         return
-    phase = int((sim.t + 1e-8) / PLAN['passive']['ring_seconds'])
+    phase = int((sim.t + 1e-8) / PLAN['passive_params']['ring_seconds'])
     if phase == state['ring_phase']:
         return
     # Independent of attack order, timestep and the shared combat RNG.
     rng = Random(f'{sim.seed}:qiyana:{u.uid}:{phase}')
-    gold_chance = PLAN['passive']['gold_chance'][u.star - 1]
+    gold_chance = PLAN['passive_params']['gold_chance'][u.star - 1]
     state['ring_phase'] = phase
     state['ring_color'] = 'gold' if rng.random() < gold_chance else rng.choice(RING_EFFECTS)
 

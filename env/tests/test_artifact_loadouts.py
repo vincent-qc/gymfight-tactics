@@ -167,7 +167,9 @@ class ItemSurvivalTests(unittest.TestCase):
         u, _, enemy, _ = sim.units
         sim.damage(enemy, u, u.hp, 'true')
         self.assertTrue(u.alive)
-        self.assertEqual(u.hp, u.stat('max_hp'))
+        self.assertAlmostEqual(u.hp, u.stat('max_hp') / 9)
+        advance(sim, .8)
+        self.assertAlmostEqual(u.hp, u.stat('max_hp'))
         sim.damage(enemy, u, u.hp, 'true')
         self.assertFalse(u.alive)
         self.assertEqual([e['kind'] for e in sim.events if e['kind'] in ('revive', 'death')],

@@ -99,6 +99,7 @@ def catalog(owners=None):
         fields.update(_numeric(module.SOURCE_VARIABLES, 'source'))
         for key in ('cast', 'passive'):
             fields.update(_numeric(module.PLAN.get(key), key))
+        fields.update(_numeric(module.PLAN.get('passive_params'), 'passive'))
         result[cid] = fields
     for cid, row in augments.CATALOG.items():
         if owners is not None and cid not in owners:
