@@ -9,7 +9,7 @@ PLAN = {'cast': [],
  'effect_seconds': 0,
  'source_lock_seconds': 0,
  'estimate': True,
- 'limitations': ['Recastorbdoesnotstack; sourcepermanentstateassumedboolean'],
+ 'limitations': ['Orb hits resolve with the attack. Individual flight times are unknown.'],
  'mana_lock_seconds': 0,
  'source_cast_seconds': 0,
  'channel_seconds': 0,
@@ -27,8 +27,11 @@ def _ap(u,key):
 def _ad(u,key):
     return _n(u,key)*ability_ad_multiplier(u)
 
-def on_cast(sim,u,target):
-    u.champion_state['orb']=True
+def on_cast(sim, u, target):
+    u.champion_state['orb'] = u.champion_state.get('orb', 0) + 1
 
-def on_attack(sim,u,target):
-    if u.champion_state.get('orb'):sim.damage(u,target,_ad(u,'ADDamage')+_ap(u,'APDamage'),'physical',label='passive')
+def on_attack(sim, u, target):
+    for _ in range(u.champion_state.get('orb', 0)):
+        if not target.alive:
+            break
+        sim.damage(u, target, _ad(u, 'ADDamage') + _ap(u, 'APDamage'), 'physical', label='passive')

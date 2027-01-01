@@ -1,6 +1,6 @@
 """Varus: source equations and explicit local combat behavior. See audit_second.data.json."""
 from env.combat.champions import on_attack, on_tick, modify_incoming_damage, on_death, on_kill
-from env.combat.trait.da_encore19 import projectile_damage
+from env.combat.trait.da_encore19 import projectile_amounts
 from env.combat.engine import distance
 from env.combat.behavior import ability_ad_multiplier
 CHAMPION_ID = 'DA_Varus19'
@@ -11,8 +11,8 @@ PLAN = {'cast': [],
  'effect_seconds': 0.428,
  'source_lock_seconds': 1,
  'estimate': True,
- 'limitations': ['Source20%slow requiresper-statusmagnitude kernel currentlyfixed30%; reported '
-                 'ratherthanfalselyclaimcorrect'],
+ 'limitations': ['Assume the Encore volley retargets the nearest eligible enemy if the first '
+                 'volley kills its primary target. Both volleys resolve at the same time.'],
  'mana_lock_seconds': 1,
  'source_cast_seconds': 1,
  'channel_seconds': 0,
@@ -36,7 +36,19 @@ def _area(sim,u,center,radius):
 def on_start(sim,u):
     sim.buff(u,'mana_regen',2)
 
-def on_cast(sim,u,target):
-    n=_ad(u,'DamageAD')+_ap(u,'DamageAP')
-    for v in _area(sim,u,target.pos,1):
-        projectile_damage(sim,u,v,n if v is target else n*.5,'physical');sim.cc(v,'slow',4,source=u,magnitude=.2)
+def on_cast(sim, u, target):
+    damage = _ad(u, 'DamageAD') + _ap(u, 'DamageAP')
+    primary_alive = target.alive
+    hit = {}
+    for i, amount in enumerate(projectile_amounts(u, damage)):
+        # Estimate the new center only if the first volley killed its target.
+        if i and primary_alive and not target.alive:
+            candidates = sim.nearest(u, role_priority=True)
+            if not candidates:
+                break
+            target = candidates[0]
+        for v in _area(sim, u, target.pos, 1):
+            sim.damage(u, v, amount if v is target else amount * .5, 'physical')
+            hit[v.uid] = v
+    for v in hit.values():
+        sim.cc(v, 'slow', 4, source=u, magnitude=.2)

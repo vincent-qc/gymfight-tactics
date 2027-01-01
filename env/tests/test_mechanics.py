@@ -208,6 +208,34 @@ class ClassicalTests(unittest.TestCase):
 
 
 class AbilityMechanicsTests(unittest.TestCase):
+    def test_yunara_gains_one_orb_per_cast_and_keeps_them_on_retarget(self):
+        sim, yunara, (first, second) = fixture(["Yunara", "Yunara"], [(3, 2), (3, 3)])
+        copy = sim.units[1]
+        first.stats["armor"] = second.stats["armor"] = 25
+        for casts in range(4):
+            target = first if casts < 2 else second
+            if casts:
+                sim.invoke(yunara, "on_cast", target)
+            sim.events.clear()
+            attack(sim, yunara, target)
+            self.assertEqual(damage(sim, target, "attack"), [50])
+            self.assertEqual(damage(sim, target, "passive"), [17] * casts)
+            orbs = [e["amount"] for e in sim.events if e.get("label") == "passive"]
+            self.assertAlmostEqual(sum(orbs), 13.6 * casts)
+        sim.events.clear()
+        attack(sim, copy, second)
+        self.assertFalse(damage(sim, second, "passive"))
+
+    def test_yunara_stops_firing_orbs_on_a_lethal_hit(self):
+        sim, yunara, (first, other) = fixture("Yunara", [(3, 2), (3, 3)])
+        for _ in range(3):
+            sim.invoke(yunara, "on_cast", first)
+        first.hp = 51
+        attack(sim, yunara, first)
+        self.assertFalse(first.alive)
+        self.assertEqual(damage(sim, first, "passive"), [17])
+        self.assertFalse(damage(sim, other))
+
     def test_zoe_ricochet_spends_only_the_remaining_spell_damage(self):
         for amp, first_mr, shield, second_mr, expected in [
             (.5, 0, 0, 0, 605), (0, 100, 0, 100, 135),

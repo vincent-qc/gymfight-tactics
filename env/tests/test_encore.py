@@ -6,6 +6,34 @@ from env.tests.test_mechanics import advance, attack, damage, fixture
 
 
 class EncoreTests(unittest.TestCase):
+    def test_varus_repeats_around_a_new_target_only_after_a_lethal_volley(self):
+        cases = [
+            (False, True, [[275], [137.5], [], [137.5]]),
+            (True, False, [[275, 68.75], [137.5, 34.375], [], [137.5, 34.375]]),
+            (True, True, [[275], [137.5, 68.75], [34.375], [137.5]]),
+        ]
+        for encore, lethal, expected in cases:
+            with self.subTest(encore=encore, lethal=lethal):
+                allies = ['Varus', 'Ezreal'] if encore else ['Varus']
+                sim, varus, victims = fixture(allies, [(1, 2), (2, 1), (2, 0), (1, 3)], traits=True)
+                varus.pos = (6, 3)
+                primary, nearest, beyond, _ = victims
+                if lethal:
+                    primary.hp = 1
+                sim.invoke(varus, 'on_cast', primary)
+                self.assertEqual(primary.alive, not lethal)
+                self.assertEqual([damage(sim, v) for v in victims], expected)
+                self.assertEqual(sim.status_strength(beyond, 'slow', 0), .2 if encore and lethal else 0)
+                self.assertEqual(len(nearest.kernel_state['status_effects']['slow']), 1)
+
+    def test_varus_has_no_repeat_target_after_wiping_the_group(self):
+        sim, varus, victims = fixture(['Varus', 'Ezreal'], [(3, 2), (3, 3)], traits=True)
+        for victim in victims:
+            victim.hp = 1
+        sim.invoke(varus, 'on_cast', victims[0])
+        self.assertFalse(sim.enemies(varus))
+        self.assertEqual([damage(sim, v) for v in victims], [[275], [137.5]])
+
     def test_neeko_confetti_grant_matches_the_next_round_with_the_same_gear(self):
         for gear in ([], ['DA_Component_NeedlesslyLargeRod'], ['DA_RabadonsDeathcap']):
             for encore in (False, True):

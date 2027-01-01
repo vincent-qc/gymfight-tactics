@@ -17,7 +17,7 @@ PASSIVES = {'DA_Gnar19', 'DA_Jhin19', 'DA_Kennen19', 'DA_Olaf19', 'DA_Smeech19'}
 # abilities only empower later attacks, so damage alone cannot verify release.
 ATTACK_SPEED = {'Ashe': .5, 'Graves': 1.25, 'Kaisa': .15, 'Kayle': .8, 'TwistedFate': 1}
 STATE = {'Nunu': ('disco_growth', 1), 'Swain': ('swain_demon', True),
-         'Vayne': ('vayne_shots', 3), 'Yunara': ('orb', True)}
+         'Vayne': ('vayne_shots', 3), 'Yunara': ('orb', 1)}
 PHYSICAL = set('''AkaliKDA Aphelios BaronNashor Briar Camille Draven Ezreal Garen Jinx KSante
                   Kayn LeeSin Lucian MissFortune Pyke Qiyana Renekton Samira Senna Sett Tristana
                   Varus Vi Viego Wukong Xayah Yasuo Yone Zeri'''.split())
