@@ -9,6 +9,9 @@ PROFILES=json.loads((ROOT.parent / 'data/rules/hero_augments.data.json').read_te
 # Patch 19.2 hero balance.
 PROFILES['olaf']['published']['damage']=[165,250,400,680]
 PROFILES['elise']['published']['tank_bonus']=.4
+# Transformed casters start empty even when the normal unit starts with mana.
+for _mode in ('lillia', 'annie'):
+    PROFILES[_mode]['base_stats']['starting_mana'] = 0.
 
 
 def ability(profile):

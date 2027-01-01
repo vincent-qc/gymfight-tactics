@@ -167,5 +167,109 @@ class DuelTests(unittest.TestCase):
         self.stoneplate([0, 2], 95)
 
 
+class PairedItemTests(unittest.TestCase):
+    """Change one equipped item while preserving both formations."""
+
+    def fight(self, front, carry, opponent, item, *, tank=False):
+        def team(tank_spec, carry_spec, equipment, on_tank=False):
+            holder_row = 0 if on_tank else 3
+            return [spec(f'DA_{name}19', star, [equipment] if row == holder_row else [], [row, 3])
+                    for row, (name, star) in ((0, tank_spec), (3, carry_spec))]
+
+        boards = [team(front, carry, item, tank), team(*opponent)]
+        return Combat(boards, stage=4, seed=0, domain_randomization=True)
+
+    def draven(self, item):
+        return self.fight(('Braum', 1), ('Draven', 1),
+                          (('Kennen', 2), ('Senna', 1), 'Infinity Edge'), item)
+
+    def test_draven_infinity_edge(self):
+        sim = self.draven('Infinity Edge')
+        carry = sim.units[1]
+        self.assertAlmostEqual(carry.stat('crit'), .60)
+        self.assertEqual(round(carry.stat('ad')), 65)
+        self.assertEqual(sim.run()['winner'], 1)
+
+    def test_draven_deathblade(self):
+        sim = self.draven('Deathblade')
+        carry = sim.units[1]
+        self.assertAlmostEqual(carry.stat('crit'), .25)
+        self.assertEqual(round(carry.stat('ad')), 81)
+        self.assertEqual(sim.run()['winner'], 1)
+
+    def neeko(self, item):
+        return self.fight(('Gragas', 2), ('Neeko', 2),
+                          (('Kobuko', 2), ('Lulu', 2), 'Blue Buff'), item)
+
+    def test_neeko_jeweled_gauntlet(self):
+        sim = self.neeko('Jeweled Gauntlet')
+        carry = sim.units[1]
+        self.assertAlmostEqual(carry.stat('crit'), .60)
+        self.assertEqual(carry.hp, 900)
+        self.assertEqual(sim.run()['winner'], 1)
+
+    def test_neeko_blighting_jewel(self):
+        sim = self.neeko('Blighting Jewel')
+        carry = sim.units[1]
+        self.assertAlmostEqual(carry.stat('crit'), .25)
+        other = self.neeko('Jeweled Gauntlet').units[1]
+        self.assertEqual(other.stat('ap') - carry.stat('ap'), 15)
+        self.assertEqual(sim.run()['winner'], 1)
+
+    def senna(self, item):
+        return self.fight(('Kennen', 2), ('Senna', 2),
+                          (('Renekton', 2), ('Ashe', 2), "Guinsoo's Rageblade"), item)
+
+    def test_senna_statikk_shiv(self):
+        sim = self.senna('Statikk Shiv')
+        carry = sim.units[1]
+        self.assertAlmostEqual(sim.attack_speed(carry), 1.05)
+        self.assertEqual(carry.stat('ap'), 125)
+        self.assertEqual(sim.run()['winner'], 0)
+
+    def test_senna_infinity_edge(self):
+        sim = self.senna('Infinity Edge')
+        carry = sim.units[1]
+        self.assertAlmostEqual(sim.attack_speed(carry), .75)
+        self.assertAlmostEqual(carry.stat('crit'), .60)
+        self.assertEqual(sim.run()['winner'], 0)
+
+    def yuumi(self, item):
+        sim = self.fight(('Illaoi', 2), ('Yuumi', 1),
+                         (('Leona', 1), ('Kaisa', 2), 'Infinity Edge'), item)
+        while sim.t < .5:
+            sim.step()
+        self.assertEqual(sim.units[1].attacks, 1)
+        return sim
+
+    def test_yuumi_shojin_behind_illaoi(self):
+        sim = self.yuumi('Spear of Shojin')
+        self.assertAlmostEqual(sim.units[1].mana, 7 + 5 + 3 * .5)
+        self.assertEqual(sim.run()['winner'], 0)
+
+    def test_yuumi_lich_bane_behind_illaoi(self):
+        sim = self.yuumi('Lich Bane')
+        self.assertAlmostEqual(sim.units[1].mana, 7 + 2 * .5)
+        self.assertAlmostEqual(sim.attack_speed(sim.units[1]), .88)
+        self.assertEqual(sim.run()['winner'], 0)
+
+    def nasus(self, item):
+        return self.fight(('Nasus', 1), ('Samira', 1),
+                          (('Galio', 1), ('Bard', 1), "Guinsoo's Rageblade"), item, tank=True)
+
+    def test_nasus_stoneplate(self):
+        sim = self.nasus('Gargoyle Stoneplate')
+        tank = sim.units[0]
+        self.assertEqual((tank.hp, tank.stat('armor'), tank.stat('mr')), (1050, 90, 90))
+        self.assertEqual(sim.run()['winner'], 1)
+
+    def test_nasus_dragons_claw(self):
+        sim = self.nasus("Dragon's Claw")
+        tank = sim.units[0]
+        self.assertAlmostEqual(tank.hp, 950 * 1.09)
+        self.assertEqual((tank.stat('armor'), tank.stat('mr')), (45, 105))
+        self.assertEqual(sim.run()['winner'], 0)
+
+
 if __name__ == '__main__':
     unittest.main()

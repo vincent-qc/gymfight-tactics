@@ -41,6 +41,7 @@ class HeroAugmentTests(unittest.TestCase):
 
     def test_lillia_spin_applies_independent_sixteen_second_dust_stacks(self):
         s,u=self.make('DA_Lillia19',"Dancin' n' Prancin'");enemy=s.units[-1]
+        self.assertEqual(u.mana, 0)
         self.assertAlmostEqual(u.stat('vamp'),.18)
         s.invoke(u,'on_cast',enemy)
         self.assertLessEqual(distance(u.pos,enemy.pos),1)
@@ -95,6 +96,7 @@ class HeroAugmentTests(unittest.TestCase):
 
     def test_annie_rides_with_invulnerability_and_four_ap_per_second(self):
         s,u=self.make('DA_Annie19',"Tibbers! I Can't See the Stage",allies=[spec('DA_Tibbers19',pos=[1,2])]);bear,enemy=s.units[1:]
+        self.assertEqual(u.mana, 0)
         before=u.hp;self.assertEqual(s.damage(enemy,u,100000,'true',proc=False),0);self.assertEqual(u.hp,before)
         ap=u.stat('ap');self.advance(s,1);self.assertAlmostEqual(u.stat('ap'),ap+4)
         s.damage(enemy,bear,100000,'true',proc=False);self.advance(s,.01)
