@@ -308,6 +308,13 @@ class Combat:
             surface=max(0.,self.center_distance(u.pos,v.pos)-self.targeting_radius(v))
             return distance(u.pos,v.pos),priority,surface,domain.target_key(self,u,v)
         return sorted(candidates,key=key)
+
+    def basic_attack_targets(self, u, *, role_priority=True):
+        # Only redirect new attacks. Spells and committed hits keep their targets.
+        candidates = self.nearest(u, for_attack=True, role_priority=role_priority)
+        preferred = [v for v in candidates if v.status.get('attack_deprioritized', 0) <= self.t]
+        return preferred or candidates
+
     def later(self, delay, fn, *, boundary=False):
         rule_id,parent,actor=self._rule_id,self._parent_event_id,self._actor
         def execute():
@@ -915,6 +922,17 @@ class Combat:
             targets=self.nearest(u,role_priority=True)
             if not targets:continue
             target=next((v for v in targets if v.uid==u.target),targets[0])
+            if not can_cast and (target.status.get('attack_deprioritized', 0) > self.t
+                                 or targets[0].status.get('attack_deprioritized', 0) > self.t):
+                targets = self.basic_attack_targets(u)
+                if not targets:
+                    continue
+                if target not in targets:
+                    # An idle attacker need not commit to a replacement until it can act.
+                    if self.t + 1e-8 < u.attack_ready_at and self.attack_reaches(u, u.pos, targets[0]):
+                        continue
+                    self.emit('retarget', u, targets[0], previous_target=target.uid, reason='attack_priority')
+                    target = targets[0]
             if reference_rules.POLICY['rules']['retarget_after_move'] and u.action_kind=='move' and not self.attack_reaches(u,u.pos,target):
                 if target is not targets[0]:
                     self.emit('retarget',u,targets[0],previous_target=target.uid,reason='after_move')
@@ -938,11 +956,11 @@ class Combat:
                     self.later(timing.effect_delay(self,u,cast_state),lambda u=u,v=target,state=cast_state:timing.resolve_cast(self,u,v,state))
                 continue
             if target.status.get('attack_untargetable',0)>self.t:
-                targets=self.nearest(u,for_attack=True,role_priority=True)
+                targets = self.basic_attack_targets(u)
                 if not targets:continue
                 target=targets[0];u.target=target.uid
             if not self.attack_reaches(u,u.pos,target):
-                in_range=[v for v in self.nearest(u,for_attack=True,role_priority=True) if self.attack_reaches(u,u.pos,v)]
+                in_range=[v for v in self.basic_attack_targets(u) if self.attack_reaches(u,u.pos,v)]
                 if OFFICIAL_RULES['runtime']['retarget_before_chase'] and in_range:
                     previous=u.target;target=in_range[0];u.target=target.uid
                     self.emit('retarget',u,target,previous_target=previous,reason='in_range_before_chase')
@@ -954,7 +972,7 @@ class Combat:
             if u.status.get('disarm',0)>self.t:continue
             if self.t + 1e-8 < u.attack_ready_at:continue
             if u.items_state.get('random_attack_targets'):
-                eligible = [v for v in self.nearest(u, for_attack=True) if self.attack_reaches(u, u.pos, v)]
+                eligible = [v for v in self.basic_attack_targets(u, role_priority=False) if self.attack_reaches(u, u.pos, v)]
                 if len(eligible) > 1:
                     target = self.rng.choice(eligible)
             timing.begin_attack(self,u,target)
