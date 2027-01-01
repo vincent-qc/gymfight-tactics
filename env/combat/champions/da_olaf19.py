@@ -6,11 +6,12 @@ PLAN = {'cast': [],
  'passive_params': {'ticks': 9, 'refill_interval': .1, 'drain_delay': 2., 'drain_interval': .5,
              'fraction': .22},
  'passive_only': True,
+ 'revive_retarget_seconds': .7,
  'cast_seconds': 1.501,
  'effect_seconds': 0.501,
  'source_lock_seconds': 1.501,
  'estimate': True,
- 'limitations': ['Refill and drain timing are estimates. Revival does not change enemy targeting.'],
+ 'limitations': ['Refill, drain and enemy retarget timing are estimates.'],
  'mana_lock_seconds': 1.501,
  'source_cast_seconds': 1.501,
  'channel_seconds': 0,
@@ -51,7 +52,10 @@ def on_death(sim, u):
     passive = PLAN['passive_params']
     u.champion_state['olaf_revived'] = True
     u.champion_state['olaf_next_drain'] = sim.t + passive['drain_delay']
-    lock = sim.parameter_values.get(u.cid, {}).get('cast_seconds', PLAN['cast_seconds'])
+    values = sim.parameter_values.get(u.cid, {})
+    delay = values.get('revive_retarget_seconds', PLAN['revive_retarget_seconds'])
+    u.status['attack_deprioritized'] = round(sim.t + delay, 8)
+    lock = values.get('cast_seconds', PLAN['cast_seconds'])
     u.next_action = max(u.next_action, sim.t + lock)
     u.attack_generation += 1
     u.attack_launch_id = None
