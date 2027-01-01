@@ -1,5 +1,6 @@
 """19.2 catalog regressions and defensive item interactions."""
 import heapq
+from itertools import permutations
 import unittest
 
 from env.combat import items
@@ -12,6 +13,43 @@ def fight(*equipment):
 
 
 class ItemEffectsTests(unittest.TestCase):
+    def test_offensive_multipliers_only_amplify_gains(self):
+        for item, stat, grant, multiplier in (
+            ('DA_Deathblade', 'ad', .60, 1.15),
+            ('DA_DeathbladeRadiant', 'ad', 1., 1.30),
+            ('DA_RabadonsDeathcap', 'ap', .60, 1.15),
+            ('DA_RabadonsDeathcap_Radiant', 'ap', 1.15, 1.30),
+        ):
+            for star in (1, 2, 3):
+                with self.subTest(item=item, star=star):
+                    sim = Combat([[spec('DA_Taric19', star, [item])], [spec()]], traits=False)
+                    u = sim.units[0]
+                    base = 65 * 1.5 ** (star - 1) if stat == 'ad' else 100
+                    expected = base + base * grant * multiplier
+                    self.assertAlmostEqual(u.stat(stat), expected)
+                    sim.buff(u, stat, 20, duration=.05)
+                    self.assertAlmostEqual(u.stat(stat), expected + 20 * multiplier)
+                    sim.step()
+                    self.assertAlmostEqual(u.stat(stat), expected)
+                    sim.buff(u, stat, -base * grant - 5)
+                    self.assertAlmostEqual(u.stat(stat), base - 5)
+
+    def test_stacked_multipliers_and_jhin_conversion(self):
+        for gear in permutations(['DA_Deathblade', 'DA_DeathbladeRadiant', 'DA_Component_RecurveBow']):
+            sim = Combat([[spec('DA_Jhin19', items=list(gear))], [spec()]], traits=False)
+            u = sim.units[0]
+            # The bow grants 10% AS, converted into 8% bonus AD.
+            self.assertAlmostEqual(u.stat('ad') / u.base_ad, 1 + (.60 + 1 + .08) * 1.45)
+        cap = fight('DA_RabadonsDeathcap', 'DA_RabadonsDeathcap').units[0]
+        self.assertAlmostEqual(cap.stat('ap'), 100 + 120 * 1.30)
+
+    def test_opening_mana_is_flat_in_any_slot(self):
+        for equipment in permutations(['DA_AdaptiveHelm', 'DA_BlueBuff', 'DA_ProtectorsVow']):
+            sim = fight(*equipment)
+            u = sim.units[0]
+            self.assertEqual(u.mana, 60)
+            self.assertAlmostEqual(sim.gain_mana(u, 5), 5 * 1.15)
+
     def test_missing_catalog_hp(self):
         for cid, hp in [('DA_SteadfastHeartRadiant', 500), ('DA_ZekesHerald', 150),
                         ('DA_ChaliceOfPower', 150), ('DA_ZZRotPortal', 150)]:

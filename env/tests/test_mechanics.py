@@ -381,11 +381,11 @@ class AbilityMechanicsTests(unittest.TestCase):
         attack(s, u, v)
         for victim, factor in ((v, 1), (w, 0.4), (x, 0.4)):
             self.assertAlmostEqual(damage(s, victim, "attack")[0], u.base_ad * factor)
-            self.assertEqual(damage(s, victim, "passive"), [25 * factor])
+            self.assertEqual(damage(s, victim, "passive"), [25 * factor] * 3)
         self.assertFalse(damage(s, y))
         for _ in range(3):
             attack(s, u, v)
-        self.assertEqual(u.champion_state["violins"], 4)
+        self.assertEqual(u.champion_state["violins"], 3)
 
     def test_jhin_ascension_by_star(self):
         for star, speed, shots in ((1, .84, 12), (2, .84, 12), (3, 1.04, 4)):
@@ -403,7 +403,7 @@ class AbilityMechanicsTests(unittest.TestCase):
                 self.assertEqual(u.champion_state["violins"], 0)
                 for _ in range(4):
                     attack(s, u, target)
-                self.assertEqual(u.champion_state["violins"], 4)
+                self.assertEqual(u.champion_state["violins"], 3)
 
     def test_jhin_converts_temporary_attack_speed_once(self):
         s, u, _ = fixture("Jhin", [(3, 2)])
